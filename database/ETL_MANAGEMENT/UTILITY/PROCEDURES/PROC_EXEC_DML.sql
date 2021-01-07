@@ -44,13 +44,14 @@ var response = {
 };
 
 // determine correct connection
-///// TODO 
+//var sql = 'USE DATABASE '+input.Database;
+//response = run_stmt(sql, response);
 
 // create SQL statement
-var sql = input.InsertSQL.replace('@TaskKey',input.TaskKey).replace('@CDCMinDate',input.CDCMinDate).replace('@CDCMaxDate',input.CDCMaxDate);
+var sql = input.InsertSQL.replace(/@TaskKey/g,input.TaskKey).replace(/@CDCMinDate/g,input.CDCMinDate).replace(/@CDCMaxDate/g,input.CDCMaxDate);
 
 // execute SQL
-response = run_stmt(sql,response);
+response = run_stmt(sql, response);
 
 //return sql;
 return JSON.stringify(response);
