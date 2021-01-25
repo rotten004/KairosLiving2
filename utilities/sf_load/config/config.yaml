@@ -1,0 +1,23 @@
+---
+#Variable placeholders will be populated with values specified in the SSIS package parameters. The values can be  customized
+#by accessing the package configurations via SSMS SSISDB directory.
+
+SWITCH:
+    PROCESS_RAW: True
+    PROCESS_DM: True
+
+FILE:
+    TABLES: files/table_list.txt
+    COLUMNS: files/columns.csv
+    CONSTRAINTS: files/constraints.csv
+
+SOURCE:
+    #SYS_TYPE: SQL SERVER
+    SYS_NAME: TBD
+    SCHEMA: TBD
+
+TARGET:
+    #DATABASE: TBD
+    DATAMART_TABLE_SCHEMA: TBD
+    DATAMART_VIEW_SCHEMA: TBD
+    RAW_SCHEMA_PREFIX: TBD

@@ -1,0 +1,25 @@
+---
+OS_PATH:
+    ROOT_DIR: '.'              #root directory of source control
+    #CICD_DIR: 'cicd'
+    BUILD_OUTPUT_DIR: 'build_output'
+    DB_DEPLOY_FILE: 'db-deploy-manifest.txt'
+    ACCT_DEPLOY_FILE: 'acct-deploy-manifest.txt'
+    CHANGE_FILE: 'change.sql'
+    ROLLBACK_FILE: 'rollback.sql'
+
+ARTIFACT:
+    ACCT_DIRS: ['database/ACCOUNT']
+    DB_DIRS: ['database/OBJECTS','database/MANUAL']
+    SYSADMIN_DIRS: ['database/ACCOUNT/DATABASE','database/ACCOUNT/WAREHOUSES']
+    
+SNOWFLAKE:
+    USER: '*****'
+    ROLE: 'SYSADMIN'
+    PASSWORD: '*****'
+    ACCOUNT: ''
+    WAREHOUSE: ''
+    DEV_DB: ''
+    PRD_DB: ''
+    
+    

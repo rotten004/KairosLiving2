@@ -1,0 +1,6 @@
+/*CHANGE*/
+CREATE OR REPLACE STREAM {schema}_ETL.{table}_STREAM
+ON TABLE {schema}_ETL.{table};
+
+/*ROLLBACK*/
+DROP STREAM IF EXISTS {schema}_ETL.{table}_STREAM;

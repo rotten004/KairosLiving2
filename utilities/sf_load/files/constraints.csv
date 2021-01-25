@@ -1,0 +1,6 @@
+﻿SERVER,CONSTRAINT_CATALOG,CONSTRAINT_SCHEMA,CONSTRAINT_NAME,CONSTRAINT_TYPE,TABLE_CATALOG,TABLE_NAME,TABLE_SCHEMA,COLUMN_NAME,ORDINAL_POSITION
+SPRBGSQL01,SuggestiveSell,dbo,PK_CustomerHeader,PRIMARY KEY,SuggestiveSell,CustomerHeader,dbo,AccountCode,2
+SPRBGSQL01,SuggestiveSell,dbo,PK_CustomerHeader,PRIMARY KEY,SuggestiveSell,CustomerHeader,dbo,BU,1
+SPRBGSQL01,SuggestiveSell,dbo,PK_CustomerProductDetail,PRIMARY KEY,SuggestiveSell,CustomerProductDetail,dbo,AccountCode,2
+SPRBGSQL01,SuggestiveSell,dbo,PK_CustomerProductDetail,PRIMARY KEY,SuggestiveSell,CustomerProductDetail,dbo,BU,1
+SPRBGSQL01,SuggestiveSell,dbo,PK_CustomerProductDetail,PRIMARY KEY,SuggestiveSell,CustomerProductDetail,dbo,Item_Code,3

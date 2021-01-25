@@ -1,0 +1,12 @@
+##################################################
+# add all script paths to the area below the header:
+#   1. all script paths must start with relative path (e.g.'database/')
+#   2. the order that you list the scripts below will be the order they are deployed.
+#   3. the rollback order will be reversed.
+#----standard build example----
+#database/ACCOUNT/SECURITY/grants.sql
+#----null build example----
+#null-build
+#
+###################################################
+

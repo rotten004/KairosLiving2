@@ -1,0 +1,23 @@
+## Setup for Snowflake
+parameters:
+  - name: working_directory
+    default: ''
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.8'
+    addToPath: true
+    architecture: 'x64'
+
+#- task: Cache@2
+#  displayName: Cache Python Dependencies
+#  inputs:
+#    key: python_dependencies_zip
+#    path: /opt/hostedtoolcache/Python/3.7.6/x64/lib/python3.7/site-packages
+
+- script: |
+    echo "###vso[task.setvariable variable=PYTHONPATH]$(deploy-code-dir)"
+    pip install -r $(deploy-code-dir)/requirements-pip.txt
+  workingDirectory: '${{ parameters.working_directory }}'
+  displayName: Install Core Python Requirements

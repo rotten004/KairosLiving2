@@ -1,0 +1,14 @@
+# GENERATE ARTIFACTS
+
+parameters:
+- name: type
+  default: 'objects'
+
+steps:
+- task: PythonScript@0
+  displayName: 'Generate Artifacts'
+  inputs:
+    scriptSource: inline
+    script: |
+      import build.artifacts
+      build.artifacts.generate_artifacts('${{ parameters.type }}')

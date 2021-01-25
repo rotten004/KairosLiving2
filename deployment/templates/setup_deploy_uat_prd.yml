@@ -1,0 +1,23 @@
+## Prepare Build Paths
+parameters:
+  - name: publish_prefix
+    default: ''
+
+steps:
+- download: snowflake-obj-uat-build 
+  artifact: ${{ parameters.publish_prefix }}$(build-output-dir)
+
+- task: CopyFiles@2
+  displayName: Move Artifact Dir
+  inputs:
+    SourceFolder: '$(Pipeline.Workspace)/snowflake-obj-uat-build/${{ parameters.publish_prefix }}$(build-output-dir)'
+    Contents: |
+      *.sql
+      !/$(deploy-code-dir)
+    TargetFolder: '$(build-output-dir)'
+
+- task: CopyFiles@2
+  displayName: Move Deploy Code Dir
+  inputs:
+    SourceFolder: '$(Pipeline.Workspace)/snowflake-obj-uat-build/${{ parameters.publish_prefix }}$(build-output-dir)/$(deploy-code-dir)'
+    TargetFolder: '$(deploy-code-dir)'

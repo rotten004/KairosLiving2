@@ -1,0 +1,1 @@
+python -m sf.gen_ddl
