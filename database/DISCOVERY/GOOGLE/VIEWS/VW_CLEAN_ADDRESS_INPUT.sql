@@ -1,7 +1,13 @@
--- THIS IS currnetly in "sql-query/copy_address_to_json_query.json" and called in Pipeline_Clean_Addresses
--- should update with my new script and fn_full_address_function
+/*CHANGE*/
+CREATE OR REPLACE VIEW GOOGLE.VW_CLEAN_ADDRESS_INPUT 
+AS
+SELECT UPPER(REPLACE(raw_address__c, ' ', '-')) AS address 
+FROM salesforce.lead 
+WHERE is_current = TRUE AND isdeleted = FALSE AND UPPER(status) = 'RE-PROCESS'
+;
 
-CREATE OR REPLACE VIEW google.vw_clean_address_input AS
+/*ROLLBACK*/
+ALTER VIEW google.vw_clean_address_input AS
 -- SELECT DISTINCT fn_full_address(address  ,NULL,     city,state_code,zip) as address FROM one_off.deal_upload
 -- UNION
 -- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.bustoffer

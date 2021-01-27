@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_sat_property_hc_details AS
+CREATE VIEW dv_stage.vw_sat_property_hc_details 
+AS
 SELECT DISTINCT 
         COALESCE(CL.formatted_address, RV.address_full, 'UNKNOWN') AS ADDRESS
         ,CL.original_address																				AS ORIGINAL_ADDRESS

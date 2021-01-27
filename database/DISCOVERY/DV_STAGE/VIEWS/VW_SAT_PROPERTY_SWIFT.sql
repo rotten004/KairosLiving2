@@ -1,7 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_sat_property_swift 
+CREATE VIEW dv_stage.vw_sat_property_swift 
 AS
-select distinct 
+SELECT DISTINCT 
         COALESCE(CONCAT(c.street_number, ' ', street_name), l.address_1) AS address_1
         ,nvl(l.address_2, '')                                            AS address_2
         ,COALESCE(c.formatted_address, CONCAT(REPLACE(l.address_1, ' ', '-'), '-', IFNULL(l.address_2, ''), l.city, '-', l.state_code, '-', l.zip)) AS address_full 

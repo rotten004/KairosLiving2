@@ -1,0 +1,30 @@
+/*CHANGE*/
+CREATE TABLE HOUSECANARY.SALES_HISTORY (
+	TABLE_KEY                    VARCHAR(40)
+	,ADDRESS_FULL                VARCHAR(255) NOT NULL
+	,SALE_AMOUNT                 NUMBER(38,0)
+	,APN                         VARCHAR(50)
+	,EVENT_TYPE                  VARCHAR(255)
+	,FIPS                        VARCHAR(12)
+	,GRANTEE_1_FORENAMES         VARCHAR(255)
+	,GRANTEE_1                   VARCHAR(255)
+	,GRANTEE_2_FORENAMES         VARCHAR(255)
+	,GRANTEE_2                   VARCHAR(255)
+	,GRANTOR_1_FORENAMES         VARCHAR(255)
+	,GRANTOR_1                   VARCHAR(255)
+	,GRANTOR_2_FORENAMES         VARCHAR(255)
+	,GRANTOR_2                   VARCHAR(255)
+	,RECORD_BOOK                 VARCHAR(255)
+	,RECORD_DATE                 DATE NOT NULL
+	,RECORD_DOC                  VARCHAR(255)
+	,RECORD_PAGE                 VARCHAR(255)
+	,ETL_TASK_KEY                NUMBER(38,0) NOT NULL
+	,ETL_INSERTED_DATE           TIMESTAMP_NTZ(9) NOT NULL
+	,ETL_INSERTED_BY             VARCHAR(100) NOT NULL
+	,IS_CURRENT                  BOOLEAN NOT NULL
+	,HASH_DIFF_KEY               VARCHAR(40)
+);
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS HOUSECANARY.SALES_HISTORY
+;

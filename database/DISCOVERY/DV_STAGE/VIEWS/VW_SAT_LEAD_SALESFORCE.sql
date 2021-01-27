@@ -1,5 +1,5 @@
 /*CHANGE*/ 
-CREATE OR REPLACE VIEW dv_stage.sat_lead_salesforce 
+CREATE VIEW dv_stage.sat_lead_salesforce 
 AS 
 SELECT DISTINCT id, 
                 isdeleted                              AS IS_DELETED, 
