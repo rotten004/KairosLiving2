@@ -1,0 +1,124 @@
+## Deploy Snowflake code
+
+trigger:
+- none
+
+variables:
+- group: snowflake-vars-common
+- name: envt
+  value: 'PROD'
+
+stages:
+###############################################################################
+###############################################################################
+- stage: Prod
+  variables:
+  - group: snowflake-vars-prod
+  - group: kv-secrets-prod
+
+  jobs:
+###############################################################################
+  - job: prod_build
+    displayName: Prod Build
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+
+    # SETUP PYTHON
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.8'
+        addToPath: true
+        architecture: 'x64'
+
+    - script: |
+        echo "###vso[task.setvariable variable=PYTHONPATH]$(deploy-code-dir)"
+        pip install pyyaml
+      workingDirectory: ''
+      displayName: Install Core Python Requirements     
+
+    # GENERATE ARTIFACTS
+    - task: PythonScript@0
+      displayName: 'Generate Artifacts'
+      inputs:
+        scriptSource: inline
+        script: |
+          import build.artifacts
+          build.artifacts.generate_artifacts('objects',$(envt))
+
+    # PUBLISH ARTIFACTS
+    - task: CopyFiles@2
+      displayName: Copy Deployment code to Build folder
+      inputs:
+        SourceFolder: '$(deploy-code-dir)'
+        Contents: |
+          **
+          !*.yml
+          !/templates/**
+        TargetFolder: '$(build-output-dir)/$(deploy-code-dir)'
+
+    - task: PublishPipelineArtifact@1
+      displayName: Publish Artifacts
+      inputs:
+        targetPath: '$(build-output-dir)'
+        artifact: 'prod_$(build-output-dir)'
+        publishLocation: 'pipeline'
+
+###############################################################################
+  - deployment: prod_deploy
+    displayName: Prod Deploy
+    pool:
+      vmImage: 'ubuntu-latest'
+    environment: 'snowflake-prod'
+    dependsOn: prod_build
+    strategy: 
+      runOnce:
+        deploy:
+          steps:
+
+          # SETUP
+          - download: current 
+            artifact: prod_$(build-output-dir)
+
+          - task: CopyFiles@2
+            displayName: Move Artifact Dir
+            inputs:
+              SourceFolder: '$(Pipeline.Workspace)/prod_$(build-output-dir)'
+              Contents: |
+                *.sql
+                !/$(deploy-code-dir)
+              TargetFolder: '$(build-output-dir)'
+
+          - task: CopyFiles@2
+            displayName: Move Deploy Code Dir
+            inputs:
+              SourceFolder: '$(Pipeline.Workspace)/prod_$(build-output-dir)/$(deploy-code-dir)'
+              TargetFolder: '$(deploy-code-dir)'          
+
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.8'
+              addToPath: true
+              architecture: 'x64'
+
+          - script: |
+              echo "###vso[task.setvariable variable=PYTHONPATH]$(deploy-code-dir)"
+              pip install -r $(deploy-code-dir)/requirements-pip.txt
+            workingDirectory: ''
+            displayName: Install Core Python Requirements
+
+          # DEPLOY CHANGES
+          - task: PythonScript@0
+            displayName: 'Deploy Changes'
+            inputs:
+              scriptSource: inline
+              script: |
+                import build.snowflake
+                db = '$(snowflake-db-name)'
+                kwargs = {'account':'$(SnowflakeAccount)'}
+                kwargs['user'] = '$(SnowflakeDeployUser)'
+                kwargs['password'] = '$(SnowflakeDeployPWD)'
+                kwargs['role'] = '$(snowflake-role)'
+                with build.snowflake.get_conn(db, **kwargs) as conn:
+                  build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(change-file)')
+              workingDirectory: ''

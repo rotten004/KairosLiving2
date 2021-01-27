@@ -1,4 +1,4 @@
-#!python
+#!/Users/jharmann/miniconda3/envs/kairos/bin/python
 
 import logging, sys
 from build import snowflake, artifacts, config

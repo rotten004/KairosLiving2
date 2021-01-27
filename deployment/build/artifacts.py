@@ -12,6 +12,7 @@ ACCOUNT = 'account'
 
 acct_deploy_file = config['OS_PATH']['ACCT_DEPLOY_FILE']
 db_deploy_file = config['OS_PATH']['DB_DEPLOY_FILE']
+db_areas = config['ARTIFACT']['DB_AREAS']
 
 ###############################################################################
 def get_scripts(sql_file, script_type, contents):
@@ -57,7 +58,7 @@ def get_scripts(sql_file, script_type, contents):
     return change_content, rollback_content
 
 ###############################################################################
-def generate_artifacts(script_type):
+def generate_artifacts(script_type, envt=None):
     '''Build overall change and rollback scripts by looping through the entries
     in the build manifest and accessing the files.'''
 
@@ -66,7 +67,9 @@ def generate_artifacts(script_type):
     change_file = os.path.join(output_dir,config['OS_PATH']['CHANGE_FILE'])
     rollback_file = os.path.join(output_dir,config['OS_PATH']['ROLLBACK_FILE'])
     ACCT_DIRS = config['ARTIFACT']['ACCT_DIRS']
-    DB_DIRS = config['ARTIFACT']['DB_DIRS']
+    #DB_DIRS = config['ARTIFACT']['DB_DIRS']
+    DB_DIRS = [ area['REPO_DIR'] for area in db_areas ]
+
     change_script = ''
     rollback_script = ''
 
@@ -82,6 +85,7 @@ def generate_artifacts(script_type):
         sys.exit(1)
 
     changes_cnt = 0
+    current_database = ''
 
     try:
         with open(deploy_file) as lines:
@@ -91,7 +95,6 @@ def generate_artifacts(script_type):
                     continue
                 if line in os.linesep:      #drop blank lines
                     continue
-
                 if line == 'null-build' :
                     change_script = "SELECT 'THIS IS A NULL BUILD' FROM DUAL"
                     rollback_script = "SELECT 'THIS IS A NULL BUILD' FROM DUAL"
@@ -111,6 +114,17 @@ def generate_artifacts(script_type):
                             log.error(f'This entry belongs in {acct_deploy_file}: {sql_file}')
                             sys.exit(1)
 
+                    #switch to the correct database
+                    for area in db_areas:
+                        if area['REPO_DIR'] in sql_file: #check if something like 'database/DISCOVERY' is part of the filename
+                            database = area['DB'][envt]
+                            if database != current_database:
+                                use_database = f'\n--Switch Database \nUSE DATABASE {database};\n'
+                                change_script += use_database
+                                rollback_script += use_database
+                                current_database = database
+
+                    # process the file
                     try:    
                         with open(sql_file) as file:
 
@@ -149,4 +163,3 @@ def get_temp_db_name():
     timestamp = f'{datetime.now():%Y_%m_%d_%H_%M_%S}'
     name = 'cicd_build_'+timestamp
     return name
-

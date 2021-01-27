@@ -10,16 +10,14 @@ OS_PATH:
 
 ARTIFACT:
     ACCT_DIRS: ['database/ACCOUNT']
-    DB_DIRS: ['database/OBJECTS','database/MANUAL']
+    DB_DIRS: ['database/DATAHUB','database/DISCOVERY']
     SYSADMIN_DIRS: ['database/ACCOUNT/DATABASE','database/ACCOUNT/WAREHOUSES']
+    #DB_AREAS: {'DISCOVERY':{'REPO_DIR':'database/DISCOVERY','DB':{'DEV': 'DISCOVERY_DEV', 'PROD': 'DISCOVERY_PROD'}},'DATAHUB':{'REPO_DIR':'database/DATAHUB','DB':{'DEV': 'DATAHUB_DEV', 'PROD': 'DATAHUB_PROD'}}}
+    DB_AREAS: [{'AREA':'DISCOVERY','REPO_DIR':'database/DISCOVERY','DB':{'DEV': 'DISCOVERY_DEV', 'TEST': 'DISCOVERY_TEST','PROD': 'DISCOVERY_PROD'}},{'AREA':'DATAHUB','REPO_DIR':'database/DATAHUB','DB':{'DEV': 'DATAHUB_DEV', 'TEST': 'DATAHUB_TEST', 'PROD': 'DATAHUB_PROD'}}]
     
 SNOWFLAKE:
-    USER: '*****'
+    USER: 'JHARMANN'
     ROLE: 'SYSADMIN'
-    PASSWORD: '*****'
-    ACCOUNT: ''
-    WAREHOUSE: ''
-    DEV_DB: ''
-    PRD_DB: ''
-    
-    
+    PASSWORD: 'Nv.wmArgavk9fTJ'
+    ACCOUNT: 'lq23097.east-us-2.azure'
+    WAREHOUSE: 'COMPUTE_WH'
