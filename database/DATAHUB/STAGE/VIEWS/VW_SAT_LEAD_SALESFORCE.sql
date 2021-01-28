@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_LEAD_SALESFORCE AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_LEAD_SALESFORCE
@@ -2323,3 +2323,5 @@ LEFT JOIN DV.SAT_LEAD_SALESFORCE T
       ON L.PROPERTY_KEY = T.PROPERTY_KEY
 WHERE T.PROPERTY_KEY IS NULL
 );
+
+/*ROLLBACK*/

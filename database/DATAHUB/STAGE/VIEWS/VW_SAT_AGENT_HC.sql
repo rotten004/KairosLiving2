@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_AGENT_HC AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_HC_AGENT
@@ -142,3 +142,5 @@ UNION ALL
         ON A.AGENT_KEY = T.AGENT_KEY
     WHERE T.AGENT_KEY IS NULL
 );
+
+/*ROLLBACK*/

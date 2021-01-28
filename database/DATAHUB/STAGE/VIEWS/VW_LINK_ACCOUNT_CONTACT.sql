@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_LINK_ACCOUNT_CONTACT AS(
 
 /***********************************************************************************************
@@ -30,3 +30,5 @@ DATE             AUTHOR              DESCRIPTION
     WHERE ACCOUNT_CONTACT_KEY NOT IN (SELECT AGENT_PROPERTY_KEY
                                FROM DV.LINK_AGENT_PROPERTY)
                                );
+
+/*ROLLBACK*/

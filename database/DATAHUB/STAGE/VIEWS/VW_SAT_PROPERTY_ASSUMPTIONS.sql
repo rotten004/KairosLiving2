@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_PROPERTY_ASSUMPTIONS AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_PROPERTY_ASSUMPTIONS
@@ -796,3 +796,5 @@ DATE             AUTHOR              DESCRIPTION
 
 --END VIEW
 );
+
+/*ROLLBACK*/

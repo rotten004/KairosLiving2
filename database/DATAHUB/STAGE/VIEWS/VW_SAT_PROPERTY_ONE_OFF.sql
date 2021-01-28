@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_PROPERTY_ONE_OFF AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_PROPERTY_ONE_OFF
@@ -349,3 +349,5 @@ UNION ALL
         ON A.PROPERTY_KEY = T.PROPERTY_KEY
     WHERE T.PROPERTY_KEY IS NULL
 );
+
+/*ROLLBACK*/

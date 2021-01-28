@@ -1,0 +1,66 @@
+/*CHANGE*/
+CREATE TABLE DV.SAT_ACCOUNT_SALESFORCE (
+	PROPERTY_KEY                VARCHAR(40)
+	,EFFECTIVE_TO_DATE          TIMESTAMP_NTZ(9)
+	,ID                         VARCHAR(50) NOT NULL
+	,MASTER_RECORD_ID           VARCHAR(50)
+	,NAME                       VARCHAR(255)
+	,TYPE                       VARCHAR(40)
+	,RECORD_TYPE_ID             VARCHAR(50)
+	,PARENT_ID                  VARCHAR(50)
+	,BILLING_STREET             VARCHAR(100)
+	,BILLING_CITY               VARCHAR(75)
+	,BILLING_STATE              VARCHAR(50)
+	,BILLING_POSTAL_CODE        VARCHAR(25)
+	,BILLING_COUNTRY            VARCHAR(75)
+	,BILLING_LAT                NUMBER(12,9)
+	,BILLING_LONG               NUMBER(12,9)
+	,SHIPPING_STREET            VARCHAR(100)
+	,SHIPPING_CITY              VARCHAR(75)
+	,SHIPPING_STATE             VARCHAR(50)
+	,SHIPPING_POSTAL_CODE       VARCHAR(25)
+	,SHIPPING_COUNTRY           VARCHAR(75)
+	,SHIPPING_LAT               NUMBER(12,9)
+	,SHIPPING_LONG              NUMBER(12,9)
+	,PHONE                      VARCHAR(40)
+	,WEBSITE                    VARCHAR(255)
+	,PHOTOURL                   VARCHAR(255)
+	,INDUSTRY                   VARCHAR(40)
+	,NUMBER_OF_EMPLOYEES        NUMBER(38,0)
+	,DESCRIPTION                VARCHAR(32000)
+	,OWNER_ID                   VARCHAR(50)
+	,CREATED_DATE               TIMESTAMP_NTZ(9)
+	,CREATED_BY_ID              VARCHAR(50)
+	,LAST_MODIFIED_DATE         TIMESTAMP_NTZ(9)
+	,LAST_MODIFIED_BY_ID        VARCHAR(50)
+	,SYSTEM_MOD_STAMP           TIMESTAMP_NTZ(9)
+	,LAST_ACTIVITY_DATE         DATE
+	,LAST_VIEWED_DATE           TIMESTAMP_NTZ(9)
+	,LAST_REFERENCED_DATE       TIMESTAMP_NTZ(9)
+	,JIGSAW                     VARCHAR(20)
+	,JIGSAW_COMPANY_ID          VARCHAR(50)
+	,ACCOUNT_SOURCE             VARCHAR(40)
+	,SICDESC                    VARCHAR(80)
+	,SUBTYPE_C                  VARCHAR(255)
+	,UNIQUE_ID_C                VARCHAR(255)
+	,ADDRESS_C                  VARCHAR(255)
+	,CITY_C                     VARCHAR(255)
+	,STATE_C                    VARCHAR(255)
+	,ZIP_C                      VARCHAR(255)
+	,PRIMARY_EMAIL_C            VARCHAR(80)
+	,PRIMARY_PHONE_C            VARCHAR(40)
+	,CLOSING_DATE_C             DATE
+	,LAST_INBOUND_EMAIL_C       DATE
+	,OPPORTUNITY_C              VARCHAR(50)
+	,SOURCE_NAME                VARCHAR(50)
+	,HASH_DIFF_KEY              VARCHAR(40)
+	,ETL_TASK_KEY               NUMBER(38,0) NOT NULL
+	,ETL_INSERTED_DATE          TIMESTAMP_NTZ(9) NOT NULL
+	,ETL_INSERTED_BY            VARCHAR(100) NOT NULL
+	,IS_CURRENT                 BOOLEAN NOT NULL
+);
+
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS DV.SAT_ACCOUNT_SALESFORCE
+;

@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_CONTACT_SALESFORCE AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_CONTACT_SALESFORCE
@@ -416,3 +416,5 @@ UNION ALL
         ON A.PROPERTY_KEY = T.PROPERTY_KEY
     WHERE T.PROPERTY_KEY IS NULL
 );
+
+/*ROLLBACK*/

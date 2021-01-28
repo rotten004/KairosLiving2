@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_PROPERTY_HC_LTV AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_PROPERTY_HC_LTV
@@ -409,3 +409,5 @@ UNION ALL
         ON A.PROPERTY_KEY = T.PROPERTY_KEY
     WHERE T.PROPERTY_KEY IS NULL
 );
+
+/*ROLLBACK*/

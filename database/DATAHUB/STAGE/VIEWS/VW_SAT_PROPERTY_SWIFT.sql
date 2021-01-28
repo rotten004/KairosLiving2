@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_PROPERTY_SWIFT AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_PROPERTY_SWIFT
@@ -469,3 +469,5 @@ UNION ALL
     WHERE T.PROPERTY_KEY IS NULL
 
 );
+
+/*ROLLBACK*/

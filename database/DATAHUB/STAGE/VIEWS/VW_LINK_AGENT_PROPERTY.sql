@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_LINK_AGENT_PROPERTY AS(
 
 /***********************************************************************************************
@@ -34,3 +34,5 @@ DATE             AUTHOR              DESCRIPTION
   
 
 );
+
+/*ROLLBACK*/

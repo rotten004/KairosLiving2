@@ -1,4 +1,4 @@
-
+/*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_HUB_AGENT as (
 /***********************************************************************************************
 VIEW:            VW_HUB_AGENT
@@ -58,3 +58,4 @@ AND AGENT_KEY NOT IN (SELECT AGENT_KEY
   
 
   );
+/*ROLLBACK*/
