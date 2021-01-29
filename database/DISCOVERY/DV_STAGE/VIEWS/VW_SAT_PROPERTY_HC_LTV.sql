@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE VIEW dv_stage.vw_sat_property_hc_ltv 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_hc_ltv 
 AS
 SELECT COALESCE(c.formatted_address, l.address_full, 'UNKNOWN') AS address
         ,c.original_address
@@ -53,5 +53,3 @@ QUALIFY ROW_NUMBER() OVER(PARTITION BY address_full ORDER BY total_lien) = 1
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_property_hc_ltv 
-;

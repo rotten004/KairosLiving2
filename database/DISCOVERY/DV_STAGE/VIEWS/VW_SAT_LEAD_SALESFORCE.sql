@@ -324,5 +324,3 @@ WHERE is_current = TRUE
 ; 
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_lead_salesforce
-;

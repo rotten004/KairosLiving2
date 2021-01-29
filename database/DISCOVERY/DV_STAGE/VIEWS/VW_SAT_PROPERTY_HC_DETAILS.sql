@@ -1,9 +1,9 @@
 /*CHANGE*/
-CREATE VIEW dv_stage.vw_sat_property_hc_details 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_hc_details 
 AS
 SELECT DISTINCT 
-        COALESCE(CL.formatted_address, RV.address_full, 'UNKNOWN') AS ADDRESS
-        ,CL.original_address																				AS ORIGINAL_ADDRESS
+        COALESCE(CL.formatted_address, RV.address_full, 'UNKNOWN')                                          AS ADDRESS
+        ,CL.original_address
         ,UPPER(REPLACE(TRIM(REPLACE(COALESCE(CL.formatted_address,address,'UNKNOWN'), ',', '')), ' ', '-'))	AS FORMATTED_ADDRESS
         ,RV.price_upr																						AS RV_PRICE_UPR
         ,RV.price_lwr								        AS RV_PRICE_LWR
@@ -73,5 +73,3 @@ WHERE CL.is_current = TRUE AND CL.is_processed = TRUE
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_property_hc_details
-;

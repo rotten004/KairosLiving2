@@ -20,7 +20,6 @@ WITH cte AS (
 )
 SELECT DISTINCT 
         cte.PROPERTY_KEY 
-        ,-1                                                             AS ETL_TASK_KEY
         ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                                 AS ETL_INSERTED_BY 
 FROM cte 

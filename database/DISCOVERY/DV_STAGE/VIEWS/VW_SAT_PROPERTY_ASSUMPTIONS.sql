@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE VIEW dv_stage.vw_sat_property_assumptions 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_assumptions 
 AS
 SELECT DISTINCT COALESCE(c.original_address, l.id)                                         AS original_address ,
                 UPPER(REPLACE(TRIM(REPLACE(COALESCE(c.original_address, c.formatted_address, CONCAT(l.address, ', ', l.city, ', ', l.state, ' ', l.zip), 'UNKNOWN'), ',', '')), ' ', '-')) AS formatted_address , 
@@ -1491,4 +1491,3 @@ WHERE l.is_current = TRUE
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_property_assumptions 

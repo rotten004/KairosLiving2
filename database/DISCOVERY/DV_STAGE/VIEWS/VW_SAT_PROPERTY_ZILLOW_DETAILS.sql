@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE VIEW dv_stage.vw_sat_property_zillow_details 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_zillow_details 
 AS
 SELECT COALESCE(c.formatted_address, z.address, 'UNKNOWN')                                                       AS address
           ,c.original_address
@@ -29,5 +29,3 @@ QUALIFY ROW_NUMBER() OVER(PARTITION BY COALESCE(c.formatted_address, z.address, 
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_property_zillow_details 
-;

@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE VIEW dv_stage.vw_sat_property_swift 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_swift 
 AS
 SELECT DISTINCT 
         COALESCE(CONCAT(c.street_number, ' ', street_name), l.address_1) AS address_1
@@ -52,13 +52,11 @@ SELECT DISTINCT
         ,l.reject_reason
         ,l.etl_inserted_date                                        AS lead_date
         ,convert_timezone('UTC', CURRENT_TIMESTAMP)::timestamp_ntz  AS etl_inserted_date
-        ,CURRENT_USER                                               AS etl_inserted_by
+        ,CURRENT_USER()                                             AS etl_inserted_by
         ,TRUE                                                       AS is_current
-FROM vw_swift                   AS l 
+FROM DV_STAGE.vw_swift          AS l 
 LEFT JOIN google.clean_address  AS c ON UPPER(c.original_address) = UPPER(CONCAT(REPLACE(l.address_1, ' ', '-'), '-', ifnull(l.address_2, ''), REPLACE(l.city, ' ', '-'), '-', l.state_code, '-', l.zip)) AND c.is_processed = TRUE
 WHERE l.is_current = TRUE 
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_property_swift 
-;
