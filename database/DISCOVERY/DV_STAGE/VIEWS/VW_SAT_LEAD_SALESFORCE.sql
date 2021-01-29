@@ -1,5 +1,5 @@
 /*CHANGE*/ 
-CREATE VIEW dv_stage.sat_lead_salesforce 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_lead_salesforce 
 AS 
 SELECT DISTINCT id, 
                 isdeleted                              AS IS_DELETED, 
@@ -316,14 +316,13 @@ SELECT DISTINCT id,
                 pre_secur_period__c                    AS PRE_SECUR_PERIOD_C, 
                 libor_rate__c                          AS LIBOR_RATE_C, 
                 reprocess_date__c                      AS REPROCESS_DATE_C, 
-                @taskkey                               AS ETL_TASK_KEY, 
                 CURRENT_TIMESTAMP :: Timestamp_ntz(9)  AS ETL_INSERTED_DATE, 
                 CURRENT_USER()                         AS ETL_INSERTED_BY, 
                 TRUE                                   AS IS_CURRENT 
 FROM salesforce.lead 
-WHERE etl_inserted_date >= To_timestamp_ntz('@CDCMinDate') AND is_current = TRUE
+WHERE is_current = TRUE
 ; 
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.sat_lead_salesforce
+DROP VIEW IF EXISTS dv_stage.vw_sat_lead_salesforce
 ;
