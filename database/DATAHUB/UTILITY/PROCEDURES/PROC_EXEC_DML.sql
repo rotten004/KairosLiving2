@@ -48,15 +48,33 @@ var response = {
 //response = run_stmt(sql, response);
 
 // create SQL statement
-var sql = input.InsertSQL.replace(/@TaskKey/g,input.TaskKey).replace(/@CDCMinDate/g,input.CDCMinDate).replace(/@CDCMaxDate/g,input.CDCMaxDate);
+
+if (typeof input.DESTINATION_DB === 'string') {
+  var dest_db = input.DESTINATION_DB + '.'
+} else {
+  var dest_db = ''
+}
+
+if (typeof input.SOURCE_DB === 'string') {
+  var src_db = input.SOURCE_DB + '.'
+} else { 
+  var src_db = ''  
+}
+
+var sql = input.InsertSQL.replace(/@TaskKey/g, input.TaskKey||'-1')
+                         .replace(/@CDCMinDate/g, input.CDCMinDate||'1900-01-01')
+                         .replace(/@CDCMaxDate/g, input.CDCMaxDate||'2999-12-31')
+                         .replace(/@SOURCE_DB./g, src_db)
+                         .replace(/@DESTINATION_DB./g, dest_db);
 
 // execute SQL
+//return sql;
 response = run_stmt(sql, response);
 
-//return sql;
 return JSON.stringify(response);
 
 $$;
+
 
 /*ROLLBACK*/
 DROP PROCEDURE IF EXISTS UTILITY.PROC_EXEC_DML (VARCHAR);
