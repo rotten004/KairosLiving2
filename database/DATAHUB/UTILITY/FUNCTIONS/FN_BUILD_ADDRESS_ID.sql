@@ -1,0 +1,24 @@
+/*CHANGE*/
+CREATE OR REPLACE FUNCTION UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS_1 VARCHAR, ADDRESS_2 VARCHAR, CITY VARCHAR, STATE_CODE VARCHAR, ZIP VARCHAR)
+RETURNS VARCHAR
+LANGUAGE SQL
+AS 
+'UPPER(
+    REPLACE((
+        CONCAT(
+            TRIM(ADDRESS_1) 
+            , ''-'' 
+            , DECODE(NVL(TRIM(ADDRESS_2),''''),'''','''',CONCAT(TRIM(ADDRESS_2), ''-'')) 
+            , TRIM(CITY) 
+            , ''-'' 
+            , TRIM(STATE_CODE) 
+            , ''-'' 
+            , NVL(ZIP,'''')
+        )
+    ), '' '', ''-'')
+ )'
+;
+
+/*ROLLBACK*/
+DROP FUNCTION IF EXISTS UTILITY.FN_BUILD_ADDRESS_ID(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR)
+;
