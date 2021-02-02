@@ -78,7 +78,8 @@ SELECT DISTINCT
         ,CURRENT_USER()               AS ETL_INSERTED_BY
         ,TRUE                         AS IS_CURRENT 
 FROM housecanary.lead_feed      AS L 
-LEFT JOIN google.clean_address  AS C ON UPPER(C.original_address) = UPPER(L.id) AND C.is_processed = TRUE
+LEFT JOIN google.clean_address  AS C 
+  ON UPPER(C.original_address) = UPPER(L.id) AND C.is_processed = TRUE
 WHERE l.address NOT LIKE '%+-%' AND L.is_current = true 
 ;
 

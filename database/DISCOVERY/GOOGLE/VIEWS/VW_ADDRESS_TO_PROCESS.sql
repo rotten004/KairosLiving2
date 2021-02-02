@@ -8,3 +8,4 @@ SELECT DISTINCT formatted_address AS address
 ;
 
 /*ROLLBACK*/
+DROP VIEW IF EXISTS google.vw_address_to_process;
