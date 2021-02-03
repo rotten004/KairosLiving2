@@ -1,31 +1,38 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW stage.vw_hub_property 
-AS 
-WITH cte AS (
-    SELECT property_key FROM dv.sat_property_hc_lead_feed       WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_hc_details         WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_hc_ltv             WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_zillow_details     WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_melissa_details    WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_assumptions        WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_one_off            WHERE is_current = true
-    UNION
-    SELECT property_key FROM dv.sat_property_swift              WHERE is_current = true
+CREATE OR REPLACE VIEW stage.vw_hub_property AS 
+WITH src AS (
+    SELECT *,
+           SHA1(UPPER(CONCAT(
+                    TRIM(NVL(formatted_address_id::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(formatted_address::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(street_number::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(street_name::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(city::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(state_code::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(zip::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(county::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(longitude::STRING, 'UNKNOWN')), '|',
+                    TRIM(NVL(latitude::STRING, 'UNKNOWN'))
+                ))) AS hash_diff_key
+      FROM stage.hub_property
 )
-SELECT DISTINCT 
-        cte.property_key 
-        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS etl_inserted_date
-        ,CURRENT_USER()                                                 AS etl_inserted_by 
-FROM cte 
-LEFT JOIN dv.hub_property AS h ON h.property_key = cte.property_key 
-WHERE h.property_key IS NULL 
+--no changes
+SELECT tgt.*
+  FROM dv.hub_property tgt
+  LEFT JOIN src ON tgt.property_key = src.property_key
+ WHERE src.property_key IS NULL                 --no new record to process
+    OR src.hash_diff_key = tgt.hash_diff_key    --no changes
+ 
+ UNION
+ 
+--inserts/updates
+SELECT src.*
+  FROM src
+  LEFT JOIN dv.hub_property tgt ON src.property_key = tgt.property_key
+ WHERE tgt.property_key IS NULL                 --new record
+    OR tgt.hash_diff_key <> src.hash_diff_key   --update
 ;
+
 
 /*ROLLBACK*/
 CREATE OR REPLACE VIEW STAGE.VW_HUB_PROPERTY as (

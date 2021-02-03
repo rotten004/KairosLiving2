@@ -114,14 +114,15 @@ def generate_artifacts(script_type, envt=None):
                             log.error(f'This entry belongs in {acct_deploy_file}: {sql_file}')
                             sys.exit(1)
 
+                    rollback_db = ''
                     #switch to the correct database
                     for area in db_areas:
                         if area['REPO_DIR'] in sql_file: #check if something like 'database/DISCOVERY' is part of the filename
                             database = area['DB'][envt]
+                            use_database = f'\n--Switch Database \nUSE DATABASE {database};\n'
+                            rollback_db = use_database
                             if database != current_database:
-                                use_database = f'\n--Switch Database \nUSE DATABASE {database};\n'
                                 change_script += use_database
-                                rollback_script += use_database
                                 current_database = database
 
                     # process the file
@@ -132,7 +133,7 @@ def generate_artifacts(script_type, envt=None):
                             contents = file.read()
                             changes, rollbacks = get_scripts(sql_file, script_type, contents)
                             change_script += changes
-                            rollback_script = rollbacks + rollback_script
+                            rollback_script = rollback_db + rollbacks + rollback_script
                             changes_cnt += 1
 
                     except FileNotFoundError:
