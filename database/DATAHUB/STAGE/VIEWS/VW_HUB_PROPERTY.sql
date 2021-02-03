@@ -1,30 +1,30 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW STAGE.VW_HUB_PROPERTY 
+CREATE OR REPLACE VIEW stage.vw_hub_property 
 AS 
 WITH cte AS (
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_HC_LEAD_FEED       WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_hc_lead_feed       WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_HC_DETAILS         WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_hc_details         WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_HC_LTV             WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_hc_ltv             WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_ZILLOW_DETAILS     WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_zillow_details     WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_MELISSA_DETAILS    WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_melissa_details    WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_ASSUMPTIONS        WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_assumptions        WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_ONE_OFF            WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_one_off            WHERE is_current = true
     UNION
-    SELECT PROPERTY_KEY FROM DV.SAT_PROPERTY_SWIFT              WHERE IS_CURRENT = TRUE
+    SELECT property_key FROM dv.sat_property_swift              WHERE is_current = true
 )
 SELECT DISTINCT 
-        cte.PROPERTY_KEY 
-        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS ETL_INSERTED_DATE
-        ,CURRENT_USER()                                                 AS ETL_INSERTED_BY 
+        cte.property_key 
+        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS etl_inserted_date
+        ,CURRENT_USER()                                                 AS etl_inserted_by 
 FROM cte 
-LEFT JOIN DV.HUB_PROPERTY AS h ON h.PROPERTY_KEY = cte.PROPERTY_KEY 
-WHERE h.PROPERTY_KEY IS NULL 
+LEFT JOIN dv.hub_property AS h ON h.property_key = cte.property_key 
+WHERE h.property_key IS NULL 
 ;
 
 /*ROLLBACK*/

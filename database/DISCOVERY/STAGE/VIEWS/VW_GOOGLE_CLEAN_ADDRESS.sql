@@ -1,158 +1,74 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW STAGE.VW_GOOGLE_CLEAN_ADDRESS AS (
-SELECT TGT.TABLE_KEY
-,TGT.PLACE_ID
-,TGT.ORIGINAL_ADDRESS
-,TGT.FORMATTED_ADDRESS
-,TGT.STREET_NUMBER
-,TGT.STREET_NAME
-,TGT.CITY
-,TGT.STATE_CODE
-,TGT.ZIP
-,TGT.COUNTY
-,TGT.LONGITUDE
-,TGT.LATITUDE
-,TGT.DIRTY_ADDRESS_FILENAME
-,TGT.ETL_TASK_KEY
-,TGT.ETL_INSERTED_DATE
-,TGT.ETL_INSERTED_BY
-,TGT.IS_CURRENT
-,TGT.HASH_DIFF_KEY
-,TGT.IS_PROCESSED
-FROM GOOGLE.CLEAN_ADDRESS AS TGT
-WHERE TGT.IS_CURRENT = 0
+CREATE OR REPLACE VIEW stage.vw_google_clean_address AS 
+WITH src AS (
+    SELECT SHA1(original_address_id) AS table_key, 
+           *,
+           SHA1(UPPER(CONCAT(
+                  TRIM(NVL(place_id::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(original_address_id::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(formatted_address_id::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(formatted_address::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(street_number::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(street_name::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(city::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(state_code::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(zip::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(county::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(longitude::STRING, 'UNKNOWN')), '|',
+                  TRIM(NVL(latitude::STRING, 'UNKNOWN'))))) AS hash_diff_key
+      FROM stage.google_clean_address
+)
+-- reload unchanged records
+SELECT tgt.table_key
+      ,tgt.place_id
+      ,tgt.original_address_id
+      ,tgt.formatted_address_id
+      ,tgt.formatted_address
+      ,tgt.street_number
+      ,tgt.street_name
+      ,tgt.city
+      ,tgt.state_code
+      ,tgt.zip
+      ,tgt.county
+      ,tgt.longitude
+      ,tgt.latitude
+      ,tgt.etl_inserted_date
+      ,tgt.etl_inserted_by
+      ,tgt.is_processed
+      ,tgt.hash_diff_key
+      ,tgt.etl_task_key
+ FROM google.clean_address AS tgt
+ LEFT JOIN src ON tgt.table_key = src.table_key
+WHERE src.table_key IS NULL                     --no incoming record
+   OR tgt.hash_diff_key = src.hash_diff_key     --record had no differences
 
 UNION ALL
 
-SELECT SHA1(UPPER(CONCAT(NVL(SRC.PLACE_ID::STRING, 'UNKNOWN'), '|', 'DISCOVERY_DEV'))) AS TABLE_KEY
-,SRC.PLACE_ID
-,SRC.ORIGINAL_ADDRESS
-,SRC.FORMATTED_ADDRESS
-,SRC.STREET_NUMBER
-,SRC.STREET_NAME
-,SRC.CITY
-,SRC.STATE_CODE
-,SRC.ZIP
-,SRC.COUNTY
-,SRC.LONGITUDE
-,SRC.LATITUDE
-,SRC.DIRTY_ADDRESS_FILENAME
-,SRC.ETL_TASK_KEY
-,SRC.ETL_INSERTED_DATE
-,SRC.ETL_INSERTED_BY
-,TRUE
-,SHA1(UPPER(CONCAT(
-TRIM(NVL(SRC.PLACE_ID::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.ORIGINAL_ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.FORMATTED_ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STREET_NUMBER::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STREET_NAME::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.CITY::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STATE_CODE::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.ZIP::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.COUNTY::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.LONGITUDE::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.LATITUDE::STRING, 'UNKNOWN'))))) AS NEW_HASH_DIFF_KEY
-,SRC.IS_PROCESSED
-FROM STAGE.GOOGLE_CLEAN_ADDRESS AS SRC
-LEFT JOIN GOOGLE.CLEAN_ADDRESS AS TGT
-ON SRC.PLACE_ID = TGT.PLACE_ID
-WHERE TGT.TABLE_KEY IS NULL
-OR (
-TGT.TABLE_KEY IS NOT NULL
-AND NEW_HASH_DIFF_KEY <> TGT.HASH_DIFF_KEY
-AND TGT.IS_CURRENT <> FALSE
-)
+-- inserts & updates
+SELECT src.table_key
+      ,src.place_id
+      ,src.original_address_id
+      ,src.formatted_address_id
+      ,src.formatted_address
+      ,src.street_number
+      ,src.street_name
+      ,src.city
+      ,src.state_code
+      ,src.zip
+      ,src.county
+      ,src.longitude
+      ,src.latitude
+      ,src.etl_inserted_date
+      ,src.etl_inserted_by
+      ,src.is_processed
+      ,src.hash_diff_key
+      ,src.etl_task_key
+  FROM src
+  LEFT JOIN google.clean_address AS tgt ON src.table_key = tgt.table_key
+ WHERE tgt.table_key IS NULL                    --insert
+    OR src.hash_diff_key <> tgt.hash_diff_key   --update
+;
 
-UNION ALL
-
-SELECT TGT.TABLE_KEY
-,TGT.PLACE_ID
-,TGT.ORIGINAL_ADDRESS
-,TGT.FORMATTED_ADDRESS
-,TGT.STREET_NUMBER
-,TGT.STREET_NAME
-,TGT.CITY
-,TGT.STATE_CODE
-,TGT.ZIP
-,TGT.COUNTY
-,TGT.LONGITUDE
-,TGT.LATITUDE
-,TGT.DIRTY_ADDRESS_FILENAME
-,TGT.ETL_TASK_KEY
-,TGT.ETL_INSERTED_DATE
-,TGT.ETL_INSERTED_BY
-,FALSE AS IS_CURRENT
-,TGT.HASH_DIFF_KEY
-,TGT.IS_PROCESSED
-FROM GOOGLE.CLEAN_ADDRESS AS TGT
-JOIN STAGE.GOOGLE_CLEAN_ADDRESS AS SRC
-ON SRC.PLACE_ID = TGT.PLACE_ID
-WHERE TGT.IS_CURRENT = 1
-AND TGT.HASH_DIFF_KEY NOT IN (
-SELECT SHA1(UPPER(CONCAT(
-TRIM(NVL(SRC.PLACE_ID::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.ORIGINAL_ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.FORMATTED_ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STREET_NUMBER::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STREET_NAME::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.CITY::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STATE_CODE::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.ZIP::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.COUNTY::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.LONGITUDE::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.LATITUDE::STRING, 'UNKNOWN'))))) AS NEW_HASH_DIFF_KEY
-
-FROM STAGE.GOOGLE_CLEAN_ADDRESS AS SRC
-)
-
-UNION ALL
-
-SELECT TGT.TABLE_KEY
-,TGT.PLACE_ID
-,TGT.ORIGINAL_ADDRESS
-,TGT.FORMATTED_ADDRESS
-,TGT.STREET_NUMBER
-,TGT.STREET_NAME
-,TGT.CITY
-,TGT.STATE_CODE
-,TGT.ZIP
-,TGT.COUNTY
-,TGT.LONGITUDE
-,TGT.LATITUDE
-,TGT.DIRTY_ADDRESS_FILENAME
-,TGT.ETL_TASK_KEY
-,TGT.ETL_INSERTED_DATE
-,TGT.ETL_INSERTED_BY
-,TGT.IS_CURRENT
-,TGT.HASH_DIFF_KEY
-,TGT.IS_PROCESSED
-FROM GOOGLE.CLEAN_ADDRESS AS TGT
-LEFT JOIN STAGE.GOOGLE_CLEAN_ADDRESS AS SRC
-ON SRC.PLACE_ID = TGT.PLACE_ID
-WHERE TGT.IS_CURRENT = 1
-AND (
-TGT.HASH_DIFF_KEY IN (
-SELECT SHA1(UPPER(CONCAT(
-TRIM(NVL(SRC.PLACE_ID::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.ORIGINAL_ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.FORMATTED_ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STREET_NUMBER::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STREET_NAME::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.CITY::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.STATE_CODE::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.ZIP::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.COUNTY::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.LONGITUDE::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.LATITUDE::STRING, 'UNKNOWN'))))) AS NEW_HASH_DIFF_KEY
-FROM STAGE.GOOGLE_CLEAN_ADDRESS AS SRC
-)
-OR (
-SRC.PLACE_ID IS NULL
-)
-)
-);
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS STAGE.VW_GOOGLE_CLEAN_ADDRESS
-;
+DROP VIEW IF EXISTS STAGE.VW_GOOGLE_CLEAN_ADDRESS;

@@ -1,13 +1,15 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW GOOGLE.VW_CLEAN_ADDRESS_INPUT 
+CREATE OR REPLACE VIEW google.vw_clean_address_input 
 AS
-SELECT UPPER(REPLACE(raw_address__c, ' ', '-')) AS address 
-FROM salesforce.lead 
-WHERE is_current = TRUE AND isdeleted = FALSE AND UPPER(status) = 'RE-PROCESS'
+SELECT DISTINCT 
+       UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS address
+  FROM salesforce.lead 
+ WHERE is_current = true 
+   AND isdeleted = false 
+   AND UPPER(status) = 'RE-PROCESS'
 ;
 
 /*ROLLBACK*/
-ALTER VIEW google.vw_clean_address_input AS
 -- SELECT DISTINCT fn_full_address(address  ,NULL,     city,state_code,zip) as address FROM one_off.deal_upload
 -- UNION
 -- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.bustoffer
@@ -54,6 +56,7 @@ ALTER VIEW google.vw_clean_address_input AS
 -- UNION
 -- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.wholesale
 -- UNION
+CREATE OR REPLACE VIEW google.vw_clean_address_input AS
 SELECT UPPER(REPLACE(raw_address__c, ' ', '-')) AS address 
   FROM salesforce.lead 
  WHERE is_current = true 

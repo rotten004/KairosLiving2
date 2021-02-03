@@ -45,7 +45,7 @@ stages:
         scriptSource: inline
         script: |
           import build.artifacts
-          build.artifacts.generate_artifacts('objects',$(envt))
+          build.artifacts.generate_artifacts('objects','$(envt)')
 
     # PUBLISH ARTIFACTS
     - task: CopyFiles@2

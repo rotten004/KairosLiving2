@@ -1,12 +1,11 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW STAGE.VW_HUB_LEAD
-AS 
-SELECT L.PROPERTY_KEY                                                   AS LEAD_KEY
-        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS ETL_INSERTED_DATE
-        ,CURRENT_USER()                                                 AS ETL_INSERTED_BY 
-FROM DV.SAT_LEAD_SALESFORCE AS L 
-LEFT JOIN DV.HUB_LEAD AS H ON H.LEAD_KEY = L.PROPERTY_KEY 
-WHERE L.IS_CURRENT = TRUE AND H.LEAD_KEY IS NULL 
+CREATE OR REPLACE VIEW stage.vw_hub_lead AS 
+SELECT l.property_key                                                   as lead_key
+        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS etl_inserted_date
+        ,CURRENT_USER()                                                 AS etl_inserted_by 
+FROM dv.sat_lead_salesforce as l 
+LEFT JOIN dv.hub_lead as h on h.lead_key = l.property_key 
+WHERE l.is_current = true and h.lead_key IS NULL 
 ;
 
 /*ROLLBACK*/
