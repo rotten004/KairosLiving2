@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE dv.hub_property (
-	 property_key       		VARCHAR(40)
-	,formatted_address_id		VARCHAR(255)
+	 property_key       		VARCHAR(40)		NOT NULL
+	,formatted_address_id		VARCHAR(255)	NOT NULL
 	,formatted_address			VARCHAR(255)
 	,street_number				VARCHAR(255)
 	,street_name				VARCHAR(255)
@@ -15,6 +15,9 @@ CREATE OR REPLACE TABLE dv.hub_property (
 	,etl_inserted_by    		VARCHAR(100)
 	,etl_task_key       		NUMBER(38,0)
 	,hash_diff_key				VARCHAR(40)
+
+	,CONSTRAINT pk_hub_property PRIMARY KEY (property_key)
+	,CONSTRAINT ak1_hub_property UNIQUE (formatted_address_id)
 );
 
 /*ROLLBACK*/

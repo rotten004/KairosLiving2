@@ -320,7 +320,7 @@ SELECT DISTINCT id,
                 CURRENT_USER()                         AS ETL_INSERTED_BY, 
                 TRUE                                   AS IS_CURRENT 
 FROM salesforce.lead 
-WHERE is_current = TRUE
+WHERE is_current = true
 ; 
 
 /*ROLLBACK*/

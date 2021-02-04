@@ -23,7 +23,7 @@ SELECT tgt.*
  WHERE src.property_key IS NULL                 --no new record to process
     OR src.hash_diff_key = tgt.hash_diff_key    --no changes
  
- UNION
+ UNION ALL
  
 --inserts/updates
 SELECT src.*
