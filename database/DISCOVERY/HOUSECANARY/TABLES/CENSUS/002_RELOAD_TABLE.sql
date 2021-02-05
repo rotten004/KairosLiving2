@@ -1,0 +1,31 @@
+/*CHANGE*/
+INSERT INTO HOUSECANARY.CENSUS 
+SELECT DISTINCT 
+        SHA1(CONCAT(ADDRESS_FULL, '|', ETL_INSERTED_DATE::STRING))  AS TABLE_KEY
+        ,ADDRESS_FULL
+        ,BLOCK_GROUP
+        ,BLOCK
+        ,COUNTY_NAME
+        ,FIPS
+        ,MSA_NAME
+        ,MSA
+        ,TRACT
+        ,TRIBAL_LAND
+        ,ETL_INSERTED_DATE
+        ,ETL_INSERTED_BY
+        ,IS_CURRENT 
+        ,ETL_TASK_KEY
+        ,SHA1(UPPER(CONCAT(
+                TRIM(NVL(BLOCK_GROUP::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(BLOCK::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(COUNTY_NAME::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(FIPS::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(MSA_NAME::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(MSA::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(TRACT::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(TRIBAL_LAND::STRING, 'UNKNOWN')))))               AS HASH_DIFF_KEY
+FROM HOUSECANARY.CENSUS_BKP 
+WHERE ADDRESS_FULL IS NOT NULL AND ADDRESS_FULL <> 'UNKNOWN'
+;
+
+/*ROLLBACK*/

@@ -1,5 +1,35 @@
 /*CHANGE*/
-CREATE TABLE HOUSECANARY.LTV_DETAILS (
+CREATE OR REPLACE TABLE HOUSECANARY.LTV_DETAILS (
+	TABLE_KEY                                           VARCHAR(40) NOT NULL 
+	,ADDRESS_FULL                                       VARCHAR(255) NOT NULL
+	,AS_OF_MONTH                                        VARCHAR(12)
+	,FSD                                                NUMBER(18,4)
+	,IN_DEFAULT                                         BOOLEAN
+	,LAST_DEFAULT_DATE                                  DATE
+	,LTV_LWR                                            NUMBER(18,4)
+	,LTV_MEAN                                           NUMBER(18,4)
+	,LTV_UPR                                            NUMBER(18,4)
+	,PROPERTY_VALUE_LWR                                 NUMBER(38,0)
+	,PROPERTY_VALUE_MEAN                                NUMBER(38,0)
+	,PROPERTY_VALUE_UPR                                 NUMBER(38,0)
+	,TOTAL_EQUITY_LWR                                   NUMBER(38,0)
+	,TOTAL_EQUITY_MEAN                                  NUMBER(38,0)
+	,TOTAL_EQUITY_UPR                                   NUMBER(38,0)
+	,TOTAL_LIEN                                         NUMBER(38,0)
+	,TOTAL_MONTHLY_PAYMENTS                             NUMBER(38,0)
+	,TOTAL_NOTICE_IDS                                   VARIANT 
+    ,CURRENT_LIENS_INFO                                 VARIANT 
+	,ETL_INSERTED_DATE                                  TIMESTAMP_NTZ(9) NOT NULL
+	,ETL_INSERTED_BY                                    VARCHAR(100) NOT NULL
+	,IS_CURRENT                                         BOOLEAN NOT NULL
+  	,ETL_TASK_KEY                                       NUMBER(38,0) NOT NULL
+	,HASH_DIFF_KEY                                      VARCHAR(40)
+    ,CONSTRAINT PK_LTV_DETAILS PRIMARY KEY(TABLE_KEY)
+    ,CONSTRAINT UK_LTV_DETAILS UNIQUE(ADDRESS_FULL, ETL_INSERTED_DATE)
+);
+
+/*ROLLBACK*/
+CREATE OR REPLACE TABLE HOUSECANARY.LTV_DETAILS (
 	TABLE_KEY                                           VARCHAR(40)
 	,ADDRESS_FULL                                       VARCHAR(255) NOT NULL
 	,AS_OF_MONTH                                        VARCHAR(12)
@@ -47,7 +77,3 @@ CREATE TABLE HOUSECANARY.LTV_DETAILS (
 	,IS_CURRENT                                         BOOLEAN NOT NULL
 	,HASH_DIFF_KEY                                      VARCHAR(40)
 );
-
-/*ROLLBACK*/
-DROP TABLE IF EXISTS HOUSECANARY.LTV_DETAILS
-;

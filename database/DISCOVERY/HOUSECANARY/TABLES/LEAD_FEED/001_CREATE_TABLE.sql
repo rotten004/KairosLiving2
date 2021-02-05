@@ -1,5 +1,90 @@
 /*CHANGE*/
-CREATE TABLE HOUSECANARY.LEAD_FEED (
+CREATE OR REPLACE TABLE HOUSECANARY.LEAD_FEED (
+	TABLE_KEY                           VARCHAR(40) NOT NULL 
+	,ID                                 VARCHAR(255) NOT NULL
+	,RECORDED_AT                        TIMESTAMP_NTZ(9) 
+	,MARKET                             VARCHAR(75)
+	,ADDRESS                            VARCHAR(255)
+	,SUBDIVISION                        VARCHAR(255)
+	,CITY                               VARCHAR(255)
+	,COUNTY                             VARCHAR(255)
+	,STATE                              VARCHAR(15)
+	,ZIP                                VARCHAR(15)
+	,APN                                VARCHAR(75)
+	,LAT                                NUMBER(12,9)
+	,LNG                                NUMBER(12,9)
+	,URL                                VARCHAR(500)
+	,BATHS                              NUMBER(4,1)
+	,BEDS                               NUMBER(38,0)
+	,GLA                                NUMBER(38,0)
+	,CONSTRUCTION_TYPE                  VARCHAR(50)
+	,FLOOD_ZONE                         VARCHAR(15)
+	,PARKING_GARAGE_COUNT               NUMBER(38,0)
+	,NO_OF_STORIES                      NUMBER(38,0)
+	,LOT_AREA                           NUMBER(38,0)
+	,POOL                               BOOLEAN
+	,YEAR_BUILT                         NUMBER(38,0)
+	,HIGH_SCHOOL_SCORE                  NUMBER(4,1)
+	,MIDDLE_SCHOOL_SCORE                NUMBER(4,1)
+	,ELEMENTARY_SCHOOL_SCORE            NUMBER(4,1)
+	,TAX_YEAR                           NUMBER(38,0)
+	,TAX_AMOUNT                         NUMBER(24,2)
+	,MLS                                VARCHAR(200)
+	,LISTING_ID                         VARCHAR(75)
+	,LIST_PRICE                         NUMBER(38,0)
+	,DAYS_ON_MARKET                     NUMBER(38,0)
+	,AVM                                NUMBER(38,0)
+	,FSD                                NUMBER(18,16)
+	,RENTAL_AVM                         NUMBER(38,0)
+	,RENTAL_FSD                         NUMBER(18,16)
+	,GROSS_YIELD                        NUMBER(10,8)
+	,LISTING_OFFICE_NAME                VARCHAR(150)
+	,LISTING_AGENT_NAME                 VARCHAR(100)
+	,LISTING_AGENT_PHONE                VARCHAR(25)
+	,LISTING_AGENT_EMAIL                VARCHAR(150)
+	,HOA_ASSOCIATION                    VARCHAR(150)
+	,HOA_FEE                            NUMBER(12,2)
+	,HOA_FREQUENCY                      VARCHAR(50)
+	,HOA_FEE_INCLUDES                   VARCHAR(8000)
+	,PUBLIC_REMARKS                     VARCHAR(8000)
+	,SEPTIC                             VARCHAR(150)
+	,LIST_BLIND_AVM                     NUMBER(38,0)
+	,PRIVATE_REMARKS                    VARCHAR(8000)
+	,LC_SCORE_NATIONAL                  NUMBER(38,0)
+	,LC_SCORE_LOCAL                     NUMBER(38,0)
+	,LC_SCORE_CONFIDENCE_SCORE          NUMBER(12,2)
+	,MOST_RECENT_TAX_YEAR_PUBLIC        NUMBER(38,0)
+	,MOST_RECENT_TAX_AMOUNT_PUBLIC      NUMBER(24,2)
+	,PRIOR_TAX_YEAR_PUBLIC              NUMBER(38,0)
+	,PRIOR_TAX_AMOUNT_PUBLIC            NUMBER(24,2)
+	,PRIOR_TAX_YEAR_2_PUBLIC            NUMBER(38,0)
+	,PRIOR_TAX_YEAR_2_AMOUNT_PUBLIC     NUMBER(24,2)
+	,IS_DISTRESSED                      BOOLEAN
+	,DISTRESSED_KEYWORDS                VARCHAR(500)
+	,SENIOR_COMMUNITY                   BOOLEAN
+	,TOTAL_LIEN                         NUMBER(24,2)
+	,LAST_SALE_AMOUNT                   NUMBER(24,2)
+	,OWNER                              VARCHAR(150)
+	,LAST_SALE_DATE                     DATE
+	,PROJECTED_ANNUAL_TAX               NUMBER(24,2)
+	,HOA_ASSOCIATION_2                  VARCHAR(150)
+	,HOA_FEE_2                          NUMBER(12,2)
+	,HOA_FREQUENCY_2                    VARCHAR(50)
+	,HOA_FEE_INCLUDES_2                 NUMBER(12,2)
+	,MLS_STATE                          VARCHAR(50)
+	,EVENT_TYPE                         VARCHAR(50)
+	,DIRTY_ADDRESS_FILENAME             VARCHAR(255)
+	,ETL_INSERTED_DATE                  TIMESTAMP_NTZ(9) NOT NULL
+	,ETL_INSERTED_BY                    VARCHAR(100) NOT NULL
+	,IS_CURRENT                         BOOLEAN NOT NULL
+	,ETL_TASK_KEY                       NUMBER(38,0) NOT NULL
+	,HASH_DIFF_KEY                      VARCHAR(40)
+    ,CONSTRAINT PK_LEAD_FEED PRIMARY KEY(TABLE_KEY)
+    ,CONSTRAINT UK_LEAD_FEED UNIQUE(ID, ETL_INSERTED_DATE)
+);
+
+/*ROLLBACK*/
+CREATE OR REPLACE TABLE HOUSECANARY.LEAD_FEED (
 	TABLE_KEY                           VARCHAR(40)
 	,ID                                 VARCHAR(150) NOT NULL
 	,RECORDED_AT                        TIMESTAMP_NTZ(9)
@@ -80,7 +165,3 @@ CREATE TABLE HOUSECANARY.LEAD_FEED (
 	,IS_CURRENT                         BOOLEAN NOT NULL
 	,HASH_DIFF_KEY                      VARCHAR(40)
 );
-
-/*ROLLBACK*/
-DROP TABLE IF EXISTS HOUSECANARY.LEAD_FEED
-;

@@ -6,10 +6,10 @@ AS
 'UPPER(
     REPLACE((
         CONCAT(
-            TRIM(ADDRESS_1) 
+            TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_1))
             , ''-'' 
-            , DECODE(NVL(TRIM(ADDRESS_2),''''),'''','''',CONCAT(TRIM(ADDRESS_2), ''-'')) 
-            , TRIM(CITY) 
+            , DECODE(NVL(TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_2)),''''),'''','''',CONCAT(TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_2)), ''-'')) 
+            , TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(CITY)) 
             , ''-'' 
             , TRIM(STATE_CODE) 
             , ''-'' 
