@@ -25,3 +25,7 @@ FROM @STAGE.AZSTAGE/HOUSECANARY/LTV_DETAILS(file_format => 'STAGE.JSON_FORMAT') 
 --lateral flatten(a.$1['property/ltv_details']['result']['current_liens']) b 
 WHERE ADDRESS_FULL <> 'null'
 ;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS STAGE.VW_HOUSECANARY_LTV_DETAILS__INSERT 
+;
