@@ -9,6 +9,8 @@
 #null-build
 #
 ###################################################
+database/DISCOVERY/STAGE/VIEWS/VW_HOUSECANARY_VALUE__INSERT.sql
+database/DISCOVERY/STAGE/VIEWS/VW_HOUSECANARY_RENTAL_VALUE__INSERT.sql
 
 database/DATAHUB/UTILITY/FUNCTIONS/FN_FORMAT_ADDRESS_PIECES.sql         
 database/DISCOVERY/UTILITY/FUNCTIONS/FN_FORMAT_ADDRESS_PIECES.sql       
