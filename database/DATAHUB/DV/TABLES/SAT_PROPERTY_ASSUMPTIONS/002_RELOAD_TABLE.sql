@@ -1,0 +1,213 @@
+/*CHANGE*/ 
+INSERT INTO DV.SAT_PROPERTY_ASSUMPTIONS 
+--WITH ROOT AS (
+   SELECT DISTINCT
+            SHA1(CONCAT(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS),'|',EFFECTIVE_TO_DATE::STRING))    AS TABLE_KEY            
+            ,SHA1(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS))                                         AS PROPERTY_KEY
+            ,EFFECTIVE_TO_DATE
+            ,UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS)                                               AS FORMATTED_ADDRESS_ID      
+            ,ADDRESS                                                                                        AS FORMATTED_ADDRESS 
+            ,ORIGINAL_ADDRESS                                                                               AS ORIGINAL_ADDRESS_ID 
+            ,STATE_TAX_RATE
+            ,STATE_INSURANCE_RATE 
+            ,STATE_GROSS_YIELD 
+            ,COUNTY
+            ,COUNTY_AVG    
+            ,AMI_MSA
+            ,AMI_GEOGRAPHY
+            ,AMI_GINI
+            ,AMI_MEDIAN_INCOME_HOUSEHOLDS
+            ,AMI_ZILLOW_RENT
+            ,AMI_INCLUDE_ZIP_IND
+            ,REHAB_MLS_PSF
+            ,REHAB_AUCTION_PSF
+            ,HOA_MULTIPLIER
+            ,FLOOD_INSURANCE_RATE
+            ,EST_TRACT_MEDIAN_FAMILY_INCOME
+            ,EST_TAX_RATE
+            ,MSA_RATE
+            ,REHAB_FEE
+            ,ANNUAL_VACANT_UTILITIES
+            ,INTEREST_EXPENSE_FLIP
+            ,INTEREST_EXPENSE_RENT
+            ,REQUIRED_ANN_FLIP_RETURN
+            ,REQUIRED_FLIP_PROFIT
+            ,MAX_OFFER_TO_LIST
+            ,EXPENSE_GROWTH
+            ,RENT_GROWTH
+            ,PROJECTED_HPA
+            ,INTEREST_RATE_SPREAD
+            ,VACANCY
+            ,BAD_DEBT
+            ,PROP_MGMT
+            ,LEASE_FEE
+            ,R_M
+            ,CAPEX
+            ,TURN
+            ,LTV_UNDERWRITING
+            ,INITIAL_VAC 
+            ,HOLD
+            ,EXIT_CAP
+            ,ZILLOW_PREMIUM
+            ,HC_Z_RENT_BASIS
+            ,REQ_CAP_RATE
+            ,REQ_DISCOUNT
+            ,M_T
+            ,EXIT_COSTS_FLIP
+            ,EXIT_COSTS_RENT
+            ,BD_RESERVE
+            ,AUCTION
+            ,TRADITIONAL
+            ,LTV_SECURITIZATION
+            ,INTEREST_RATE
+            ,LOAN_FEES
+            ,INITIAL_LOAN_DATE 
+            ,PRE_SECUR_PERIOD
+            ,I_O_PERIOD_MNTHS
+            ,AMORTIZATION_MTHS
+            ,YEAR_BUILT_AFTER_2000
+            ,YEAR_BUILT_BEFORE_2000
+            ,EXIT_VALUE
+            ,DOM_FLIP
+            ,DOM_RENT
+            ,FILT_MIN_PURCHASE_PRICE
+            ,FILT_MAX_PURCHASE_PRICE 
+            ,FILT_MIN_ZESTIMATE
+            ,FILT_MAX_ZESTIMATE
+            ,FILT_MIN_HC_Value
+            ,FILT_MAX_HC_Value
+            ,FILT_MIN_AVG_AVM
+            ,FILT_MAX_AVG_AVM
+            ,FILT_MIN_Z_RENT
+            ,FILT_MAX_Z_RENT
+            ,FILT_MIN_HC_RENT
+            ,FILT_MAX_HC_RENT
+            ,FILT_MIN_AVG_AVM_RENT
+            ,FILT_MAX_AVG_AVM_RENT
+            ,FILT_MIN_AMI
+            ,FILT_MAX_AMI
+            ,FILT_MIN_SQFT
+            ,FILT_MAX_SQFT
+            ,FILT_MIN_LOT_SIZE
+            ,FILT_MAX_LOT_SIZE
+            ,FILT_MIN_BEDS
+            ,FILT_MAX_BEDS
+            ,FILT_MIN_BATHS
+            ,FILT_MAX_BATHS
+            ,FILT_MIN_YEAR_BUILT
+            ,FILT_MAX_YEAR_BUILT
+            ,FILT_MIN_MAX_BID_LIST_PRICE
+            ,FILT_MAX_MAX_BID_LIST_PRICE
+            ,FILT_MIN_GARAGE_SPOTS
+            ,FILT_MAX_GARAGE_SPOTS
+            ,FILT_MIN_POOL
+            ,FILT_MAX_POOL       
+            ,SOURCE_NAME AS SOURCE_NAME
+            ,SHA1(UPPER(CONCAT(
+               TRIM(NVL(ADDRESS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(ORIGINAL_ADDRESS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(STATE_TAX_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(STATE_INSURANCE_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(STATE_GROSS_YIELD::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMI_MSA::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMI_GEOGRAPHY::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMI_GINI::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMI_MEDIAN_INCOME_HOUSEHOLDS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMI_ZILLOW_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMI_INCLUDE_ZIP_IND::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REHAB_MLS_PSF::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REHAB_AUCTION_PSF::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(HOA_MULTIPLIER::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FLOOD_INSURANCE_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EST_TRACT_MEDIAN_FAMILY_INCOME::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EST_TAX_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REHAB_FEE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(MSA_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(ANNUAL_VACANT_UTILITIES::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(INTEREST_EXPENSE_FLIP::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(INTEREST_EXPENSE_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REQUIRED_ANN_FLIP_RETURN::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REQUIRED_FLIP_PROFIT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(MAX_OFFER_TO_LIST::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EXPENSE_GROWTH::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(RENT_GROWTH::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(PROJECTED_HPA::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(INTEREST_RATE_SPREAD::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(VACANCY::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(BAD_DEBT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(PROP_MGMT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(LEASE_FEE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(R_M::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(CAPEX::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(TURN::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(LTV_UNDERWRITING::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(INITIAL_VAC::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(HOLD::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EXIT_CAP::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(ZILLOW_PREMIUM::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(HC_Z_RENT_BASIS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REQ_CAP_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(REQ_DISCOUNT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(M_T::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EXIT_COSTS_FLIP::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EXIT_COSTS_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(BD_RESERVE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AUCTION::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(TRADITIONAL::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(LTV_SECURITIZATION::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(INTEREST_RATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(LOAN_FEES::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(INITIAL_LOAN_DATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(PRE_SECUR_PERIOD::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(I_O_PERIOD_MNTHS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(AMORTIZATION_MTHS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(YEAR_BUILT_AFTER_2000::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(YEAR_BUILT_BEFORE_2000::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(EXIT_VALUE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(DOM_FLIP::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(DOM_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_PURCHASE_PRICE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_PURCHASE_PRICE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_ZESTIMATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_ZESTIMATE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_HC_Value::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_HC_Value::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_AVG_AVM::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_AVG_AVM::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_Z_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_Z_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_HC_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_HC_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_AVG_AVM_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_AVG_AVM_RENT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_AMI::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_AMI::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_SQFT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_SQFT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_LOT_SIZE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_LOT_SIZE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_BEDS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_BEDS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_BATHS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_BATHS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_YEAR_BUILT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_YEAR_BUILT::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_MAX_BID_LIST_PRICE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_MAX_BID_LIST_PRICE::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_GARAGE_SPOTS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_GARAGE_SPOTS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MIN_POOL::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(FILT_MAX_POOL::STRING,'UNKNOWN'))
+                                                                            ))) AS HASH_DIFF_KEY
+            ,ETL_INSERTED_DATE
+            ,ETL_INSERTED_BY
+            ,IFF(EFFECTIVE_TO_DATE = '9999-12-31'::TIMESTAMP_NTZ,TRUE,FALSE)    AS IS_CURRENT
+            ,ETL_TASK_KEY
+    FROM DV.SAT_PROPERTY_ASSUMPTIONS_BKP
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS), EFFECTIVE_TO_DATE ORDER BY ETL_INSERTED_DATE DESC) = 1
+--) 
+--SELECT FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE, COUNT(1) AS RECS FROM ROOT GROUP BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE HAVING COUNT(1) > 1
+--SELECT FORMATTED_ADDRESS_ID, COUNT(1) AS RECS FROM ROOT WHERE IS_CURRENT = TRUE GROUP BY FORMATTED_ADDRESS_ID HAVING COUNT(1) > 1
+;
+
+/*ROLLBACK*/

@@ -47,7 +47,8 @@ SELECT C.table_key,
 FROM   google.clean_address C
 WHERE  C.is_processed = false
        AND formatted_address IN (SELECT address FROM stage.google_unprocessed_lead)
-; 
+;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS google.vw_clean_address_post_process;
+DROP VIEW IF EXISTS GOOGLE.VW_CLEAN_ADDRESS_POST_PROCESS
+;

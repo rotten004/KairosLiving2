@@ -1,9 +1,9 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_property_zillow_details 
 AS
-SELECT COALESCE(c.formatted_address, z.address, 'UNKNOWN')                                                       AS address
-          ,c.original_address
-          ,UPPER(REPLACE(TRIM(REPLACE(COALESCE(c.formatted_address, z.address, 'UNKNOWN'), ',', '')), ' ', '-')) AS formatted_address
+SELECT nvl(c.formatted_address, 'UNKNOWN')                                                       AS address
+          ,nvl(c.original_address_ID, 'UNKNOWN')     AS ORIGINAL_ADDRESS
+          ,NVL(c.formatted_address_ID, UTILITY.FN_CONVERT_ADDRESS_ID(z.address)) AS formatted_address
           ,z.id
           ,z.zpid
           ,z.coordinates
@@ -22,8 +22,8 @@ SELECT COALESCE(c.formatted_address, z.address, 'UNKNOWN')                      
           ,CURRENT_USER()           AS etl_inserted_by 
           ,TRUE                     AS is_current 
 FROM zillow.zestimates                            AS z 
-LEFT JOIN google.clean_address                    AS c ON UPPER(c.original_address) = UPPER(REPLACE(TRIM(z.address), ' ', '-')) AND c.is_processed = TRUE AND c.is_current = TRUE 
-LEFT JOIN offmarket_zestimate.offmarket_zestimate AS o ON UPPER(REPLACE(TRIM(z.address), ' ', '-')) = REPLACE(REPLACE(UPPER(TRIM(o.address)), ',', ''), ' ', '-') AND o.is_current = TRUE
+LEFT JOIN google.clean_address                    AS c ON c.original_address_ID = UTILITY.FN_CONVERT_ADDRESS_ID(z.address) AND c.is_processed = TRUE
+LEFT JOIN offmarket_zestimate.offmarket_zestimate AS o ON UTILITY.FN_CONVERT_ADDRESS_ID(z.address) = REPLACE(REPLACE(UPPER(TRIM(o.address)), ',', ''), ' ', '-') AND o.is_current = TRUE
 WHERE z.is_current = TRUE 
 QUALIFY ROW_NUMBER() OVER(PARTITION BY COALESCE(c.formatted_address, z.address, 'UNKNOWN') ORDER BY id) = 1
 ;

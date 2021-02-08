@@ -13,6 +13,7 @@ SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(a.$1['address_info']['address_full']
         ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['property_value_mean'], '')),38,0)    AS property_value_mean
         ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['property_value_upr'], '')),38,0)     AS property_value_upr
         ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['total_equity_lwr'], '')),38,0)       AS total_equity_lwr
+        ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['total_equity_mean'], '')),38,0)      AS total_equity_mean
         ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['total_equity_upr'], '')),38,0)       AS total_equity_upr
         ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['total_lien'], '')),38,0)             AS total_lien
         ,TO_NUMBER((NULLIF(a.$1['property/ltv_details']['result']['total_monthly_payments'], '')),38,0) AS total_monthly_payments

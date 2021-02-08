@@ -4,12 +4,12 @@ AS
 SELECT DISTINCT 
         COALESCE(CONCAT(c.street_number, ' ', street_name), l.address_1) AS address_1
         ,nvl(l.address_2, '')                                            AS address_2
-        ,COALESCE(c.formatted_address, CONCAT(REPLACE(l.address_1, ' ', '-'), '-', IFNULL(l.address_2, ''), l.city, '-', l.state_code, '-', l.zip)) AS address_full 
-        ,UPPER(CONCAT(REPLACE(l.address_1, ' ', '-'), '-', IFNULL(l.address_2, ''), REPLACE(l.city, ' ', '-'), '-', l.state_code, '-', l.zip))      AS formatted_address
+        ,NVL(c.formatted_address_ID, UTILITY.FN_BUILD_ADDRESS_ID(l.address_1, l.address_2, l.city,l.state_code,l.zip)) AS address_full 
+        ,UTILITY.FN_BUILD_ADDRESS(l.address_1, l.address_2, l.city,l.state_code,l.zip)     AS formatted_address
         ,COALESCE(c.city, l.city)                                        AS city
         ,COALESCE(c.state_code, l.state_code)                            AS state_code
         ,COALESCE(c.zip, l.zip)                                          AS zip
-        ,UPPER(COALESCE(c.original_address,CONCAT(REPLACE(l.address_1, ' ', '-'), '-', IFNULL(l.address_2, ''), l.city, '-', l.state_code, '-', l.zip))) AS original_address
+        ,NVL(c.original_address_ID, UTILITY.FN_BUILD_ADDRESS_ID(l.address_1, l.address_2, l.city,l.state_code,l.zip)) AS original_address
         ,l.bedrooms
         ,l.bathrooms
         ,l.square_footage
@@ -55,7 +55,7 @@ SELECT DISTINCT
         ,CURRENT_USER()                                             AS etl_inserted_by
         ,TRUE                                                       AS is_current
 FROM DV_STAGE.vw_swift          AS l 
-LEFT JOIN google.clean_address  AS c ON UPPER(c.original_address) = UPPER(CONCAT(REPLACE(l.address_1, ' ', '-'), '-', ifnull(l.address_2, ''), REPLACE(l.city, ' ', '-'), '-', l.state_code, '-', l.zip)) AND c.is_processed = TRUE
+LEFT JOIN google.clean_address  AS c ON c.FORMATTED_ADDRESS_ID = UTILITY.FN_BUILD_ADDRESS_ID(l.address_1, l.address_2, l.city,l.state_code,l.zip) AND c.is_processed = TRUE
 WHERE l.is_current = TRUE 
 ;
 

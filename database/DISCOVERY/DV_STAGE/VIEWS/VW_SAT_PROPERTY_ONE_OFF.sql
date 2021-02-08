@@ -2,14 +2,14 @@
 CREATE OR REPLACE VIEW dv_stage.vw_sat_property_one_off 
 AS
 SELECT DISTINCT 
-       COALESCE(C.formatted_address, L.address, 'UNKNOWN')            AS ADDRESS
-       ,UPPER(IFNULL(C.original_address, 'UNKNOWN'))                  AS ORIGINAL_ADDRESS
-       ,UPPER(REPLACE(TRIM(REPLACE(COALESCE(C.formatted_address,CONCAT(L.address, '-',L.city,'-',L.state_code,'-', L.zip),'UNKNOWN'), ',', '')), ' ', '-')) AS FORMATTED_ADDRESS
+       nvl(C.formatted_address, 'UNKNOWN')            AS ADDRESS
+       ,nvl(C.original_address_id, 'UNKNOWN')                 AS ORIGINAL_ADDRESS
+       ,nvl(c.formatted_address_id, UTILITY.FN_BUILD_ADDRESS_ID(L.address, NULL, L.city, L.state_code, L.zip)) AS FORMATTED_ADDRESS
        ,C.street_number
        ,C.street_name
-       ,IFNULL(C.city, L.city)                                        AS CITY
-       ,IFNULL(C.state_code, L.state_code)                            AS STATE_CODE
-       ,IFNULL(C.zip, L.zip)                                          AS ZIP
+       ,L.city
+       ,L.state_code
+       ,L.zip
        ,C.county
        ,C.latitude                                                    AS LAT
        ,C.longitude                                                   AS LONG
@@ -40,7 +40,7 @@ SELECT DISTINCT
        ,CURRENT_USER                                                  AS ETL_INSERTED_BY
        ,TRUE                                                          AS IS_CURRENT 
 FROM one_off.deal_upload       AS L 
-LEFT JOIN google.clean_address AS C ON UPPER(C.original_address) = UPPER(CONCAT(REPLACE(L.address, ' ', '-'), '-', L.city, '-', L.state_code, '-', L.zip)) AND C.is_processed = TRUE 
+LEFT JOIN google.clean_address AS C ON C.FORMATTED_ADDRESS_ID = UTILITY.FN_BUILD_ADDRESS_ID(L.address, NULL, L.city, L.state_code, L.zip) AND C.is_processed = TRUE 
 WHERE L.is_current = TRUE 
 ;
 
