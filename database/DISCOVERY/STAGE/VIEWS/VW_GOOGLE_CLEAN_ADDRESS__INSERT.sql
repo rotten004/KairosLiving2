@@ -2,7 +2,7 @@
 CREATE OR REPLACE VIEW stage.vw_google_clean_address__insert AS
 WITH admin AS (
     SELECT NVL(TO_NUMBER(REPLACE(min,',',''),10,2),0)        AS min,
-           NVL(TO_NUMBER(REPLACE(min,',',''),10,2),99999999) AS max,
+           NVL(TO_NUMBER(REPLACE(max,',',''),10,2),99999999) AS max,
            metric
       FROM admin.filter_criteria
      WHERE is_current = true
@@ -98,7 +98,7 @@ SELECT DISTINCT
   LEFT JOIN admin pp ON pp.metric = 'Purchase Price'
   LEFT JOIN admin hcr ON hcr.metric = 'HC Rent'
   LEFT JOIN admin hcv ON hcv.metric = 'HC Val'
-  LEFT JOIN admin sf ON sf.metric = 'Sqft'
+  LEFT JOIN admin sf ON sf.metric = 'SqFt'
   LEFT JOIN admin ls ON ls.metric = 'Lot Size'
   LEFT JOIN admin beds ON beds.metric = 'Beds'
   LEFT JOIN admin baths ON baths.metric = 'Baths'
