@@ -1,4 +1,17 @@
 ## Deploy Snowflake code
+parameters:
+- name: clone
+  displayName: Clone First
+  type: boolean
+  default: false
+- name: deploy_type
+  displayName: Deployment Type
+  type: string
+  default: deploy_rollback_deploy
+  values:
+  - deploy
+  - rollback
+  - deploy_rollback_deploy
 
 trigger:
 - none
@@ -7,6 +20,14 @@ variables:
 - group: snowflake-vars-common
 - name: envt
   value: 'TEST'
+- name: temp-discovery-db
+  value: DISCOVERY_TEST
+- name: temp-datahub-db
+  value: DATAHUB_TEST
+- name: src-discovery-db
+  value: DISCOVERY_PROD
+- name: src-datahub-db
+  value: DATAHUB_PROD
 
 stages:
 ###############################################################################
@@ -107,18 +128,82 @@ stages:
             workingDirectory: ''
             displayName: Install Core Python Requirements
 
+          # CLONE DATABASE
+          - ${{ if eq(parameters.clone,true) }}:
+            - task: PythonScript@0
+              displayName: 'Clone Discovery Database'
+              inputs:
+                scriptSource: inline
+                script: |
+                  import build.snowflake
+                  kwargs = {'account':'$(SnowflakeAccount)'}
+                  kwargs['user'] = '$(SnowflakeDeployUser)'
+                  kwargs['password'] = '$(SnowflakeDeployPWD)'
+                  kwargs['role'] = '$(snowflake-role)'
+                  with build.snowflake.get_conn('$(snowflake-db-name)', **kwargs) as conn:
+                    build.snowflake.clone_db(conn, src_db='$(src-discovery-db)', new_db='$(temp-discovery-db)')
+
+            - task: PythonScript@0
+              displayName: 'Clone Datahub Database'
+              inputs:
+                scriptSource: inline
+                script: |
+                  import build.snowflake
+                  kwargs = {'account':'$(SnowflakeAccount)'}
+                  kwargs['user'] = '$(SnowflakeDeployUser)'
+                  kwargs['password'] = '$(SnowflakeDeployPWD)'
+                  kwargs['role'] = '$(snowflake-role)'
+                  with build.snowflake.get_conn('$(snowflake-db-name)', **kwargs) as conn:
+                    build.snowflake.clone_db(conn, src_db='$(src-discovery-db)', new_db='$(temp-discovery-db)')
+
           # DEPLOY CHANGES
-          - task: PythonScript@0
-            displayName: 'Deploy Changes'
-            inputs:
-              scriptSource: inline
-              script: |
-                import build.snowflake
-                db = '$(snowflake-db-name)'
-                kwargs = {'account':'$(SnowflakeAccount)'}
-                kwargs['user'] = '$(SnowflakeDeployUser)'
-                kwargs['password'] = '$(SnowflakeDeployPWD)'
-                kwargs['role'] = '$(snowflake-role)'
-                with build.snowflake.get_conn(db, **kwargs) as conn:
-                  build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(change-file)')
-              workingDirectory: ''
+          - ${{ if or(eq(parameters.deploy_type,'deploy'),eq(parameters.deploy_type,'deploy_rollback_deploy')) }}:
+            - task: PythonScript@0
+              displayName: 'Deploy Changes'
+              inputs:
+                scriptSource: inline
+                script: |
+                  import build.snowflake
+                  db = '$(snowflake-db-name)'
+                  kwargs = {'account':'$(SnowflakeAccount)'}
+                  kwargs['user'] = '$(SnowflakeDeployUser)'
+                  kwargs['password'] = '$(SnowflakeDeployPWD)'
+                  kwargs['role'] = '$(snowflake-role)'
+                  with build.snowflake.get_conn(db, **kwargs) as conn:
+                    build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(change-file)')
+                workingDirectory: ''
+
+
+          # ROLLBACK
+          - ${{ if or(eq(parameters.deploy_type,'rollback'),eq(parameters.deploy_type,'deploy_rollback_deploy')) }}:
+            - task: PythonScript@0
+              displayName: 'Rollback Changes'
+              inputs:
+                scriptSource: inline
+                script: |
+                  import build.snowflake
+                  db = '$(snowflake-db-name)'
+                  kwargs = {'account':'$(SnowflakeAccount)'}
+                  kwargs['user'] = '$(SnowflakeDeployUser)'
+                  kwargs['password'] = '$(SnowflakeDeployPWD)'
+                  kwargs['role'] = '$(snowflake-role)'
+                  with build.snowflake.get_conn(db, **kwargs) as conn:
+                    build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(rollback-file)')
+                workingDirectory: ''
+
+          # DEPLOY CHANGES AGAIN
+          - ${{ if eq(parameters.deploy_type,'deploy_rollback_deploy') }}:
+            - task: PythonScript@0
+              displayName: 'Deploy Changes Again'
+              inputs:
+                scriptSource: inline
+                script: |
+                  import build.snowflake
+                  db = '$(snowflake-db-name)'
+                  kwargs = {'account':'$(SnowflakeAccount)'}
+                  kwargs['user'] = '$(SnowflakeDeployUser)'
+                  kwargs['password'] = '$(SnowflakeDeployPWD)'
+                  kwargs['role'] = '$(snowflake-role)'
+                  with build.snowflake.get_conn(db, **kwargs) as conn:
+                    build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(change-file)')
+                workingDirectory: ''

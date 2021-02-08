@@ -64,7 +64,7 @@ SELECT DISTINCT
         ,CURRENT_USER                 								AS ETL_INSERTED_BY
         ,TRUE														AS IS_CURRENT 
 FROM HOUSECANARY.RENTAL_VALUE 		AS RV 
-JOIN VW_HUB_PROPERTY 		    	AS CL ON CL.FORMATTED_ADDRESS_ID = RV.ADDRESS_FULL 
+JOIN DV_STAGE.VW_HUB_PROPERTY 		    	AS CL ON CL.FORMATTED_ADDRESS_ID = RV.ADDRESS_FULL 
 JOIN housecanary.flood 				AS F  ON F.address_full = RV.address_full AND F.is_current = TRUE
 JOIN housecanary.census 			AS C  ON C.address_full = RV.address_full AND C.is_current = TRUE 
 JOIN housecanary.property_details   AS D  ON D.address_full = RV.address_full AND D.is_current = TRUE

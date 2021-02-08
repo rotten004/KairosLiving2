@@ -9,7 +9,8 @@ SELECT DISTINCT
         ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ      AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                                 AS ETL_INSERTED_BY
         ,TRUE                                                           AS IS_CURRENT 
-FROM HOUSECANARY.LEAD_FEED 
+FROM HOUSECANARY.LEAD_FEED L
+JOIN google.clean_address c ON c.original_address_id = l.id
 WHERE IS_CURRENT = TRUE
 ;
 

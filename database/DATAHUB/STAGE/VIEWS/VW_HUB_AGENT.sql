@@ -1,20 +1,30 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW STAGE.VW_HUB_AGENT
-AS 
-WITH cte AS (
-    SELECT AGENT_KEY FROM DV.SAT_AGENT_HC       WHERE IS_CURRENT = TRUE 
-    UNION
-    SELECT AGENT_KEY FROM DV.SAT_AGENT_ONE_OFF  WHERE IS_CURRENT = TRUE 
-    UNION
-    SELECT AGENT_KEY FROM DV.SAT_AGENT_SWIFT    WHERE IS_CURRENT = TRUE
+CREATE OR REPLACE VIEW stage.vw_hub_agent AS 
+WITH src AS (
+    SELECT *,
+          SHA1(UPPER(CONCAT(
+            TRIM(NVL(listing_office_name::STRING, 'UNKNOWN')), '|',
+            TRIM(NVL(listing_agent_name::STRING, 'UNKNOWN')), '|',
+            TRIM(NVL(listing_agent_phone::STRING, 'UNKNOWN')), '|',
+            TRIM(NVL(listing_agent_email::STRING, 'UNKNOWN'))
+        ))) AS hash_diff_key
+      FROM stage.hub_agent
 )
-SELECT DISTINCT 
-        cte.AGENT_KEY
-        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS ETL_INSERTED_DATE
-        ,CURRENT_USER()                                                 AS ETL_INSERTED_BY 
-FROM cte 
-LEFT JOIN DV.HUB_AGENT AS h ON h.AGENT_KEY = cte.AGENT_KEY 
-WHERE h.AGENT_KEY IS NULL
+--no changes
+SELECT tgt.*
+  FROM dv.hub_agent tgt
+  LEFT JOIN src ON tgt.agent_key = src.agent_key
+ WHERE src.agent_key IS NULL                                    --no new record to process
+    OR src.hash_diff_key = tgt.hash_diff_key                    --no changes
+
+UNION ALL
+
+--inserts/updates
+SELECT src.*
+  FROM src
+  LEFT JOIN dv.hub_agent tgt ON src.agent_key = tgt.agent_key
+ WHERE tgt.agent_key IS NULL                                    --inserts
+    OR tgt.hash_diff_key <> src.hash_diff_key                   --updates
 ;
 
 /*ROLLBACK*/

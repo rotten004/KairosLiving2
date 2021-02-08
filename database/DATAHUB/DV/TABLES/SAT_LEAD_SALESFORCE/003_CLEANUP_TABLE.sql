@@ -643,4 +643,13 @@ SELECT   SHA1(id) AS lead_key
      FROM dv.sat_lead_salesforce
 ;
 
+--fix no is_current
+UPDATE dv.sat_lead_salesforce tgt
+   SET is_current = TRUE
+  FROM (SELECT id, max(effective_to_date) as effective_to_date, count(*) FROM dv.sat_lead_salesforce GROUP BY id HAVING MAX(is_current) = FALSE) bad
+ WHERE tgt.id = bad.id
+  AND tgt.effective_to_date = bad.effective_to_date;
+
+
+
 /*ROLLBACK*/
