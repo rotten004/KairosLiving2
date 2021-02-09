@@ -1,6 +1,6 @@
 /*CHANGE*/
 -- fix columns
-INSERT INTO google.clean_address
+INSERT OVERWRITE INTO google.clean_address
 SELECT DISTINCT 
        SHA1(UTILITY.FN_CONVERT_ADDRESS_ID(original_address))  AS table_key
       ,place_id               
@@ -19,7 +19,7 @@ SELECT DISTINCT
       ,etl_inserted_by        
       ,is_processed           
       ,SHA1(UPPER(CONCAT(
-            TRIM(NVL(place_id::STRING, 'UNKNOWN')), '|',
+            -- TRIM(NVL(place_id::STRING, 'UNKNOWN')), '|',
             TRIM(NVL(original_address_id::STRING, 'UNKNOWN')), '|',
             TRIM(NVL(formatted_address_id::STRING, 'UNKNOWN')), '|',
             TRIM(NVL(formatted_address::STRING, 'UNKNOWN')), '|',
@@ -34,6 +34,7 @@ SELECT DISTINCT
       ,etl_task_key           
   FROM google.clean_address_old
 WHERE is_current = true
+QUALIFY ROW_NUMBER() OVER (PARTITION BY original_address_id ORDER BY place_id) = 1
 ;
 
 /*ROLLBACK*/

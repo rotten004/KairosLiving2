@@ -4,8 +4,8 @@ CREATE TABLE DV.SAT_PROPERTY_ZILLOW_DETAILS (
 	,EFFECTIVE_TO_DATE          TIMESTAMP_NTZ(9) NOT NULL
 	,ADDRESS                    VARCHAR(255)
 	,ORIGINAL_ADDRESS           VARCHAR(255)
-	,FORMATTED_ADDRESS          VARCHAR(255)
-	,ID                         VARCHAR(255) NOT NULL
+	,FORMATTED_ADDRESS          VARCHAR(255) 
+	,ID                         VARCHAR(255) 
 	,ZPID                       NUMBER(38,0)
 	,COORDINATES                VARIANT
 	,ZESTIMATE                  NUMBER(38,0)

@@ -91,7 +91,7 @@ SELECT DISTINCT
        l.county,
        l.lng,
        l.lat,
-       CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date,
+       l.etl_inserted_date,
        CURRENT_USER()                      AS etl_inserted_by,
        false                               AS is_processed
   FROM housecanary.lead_feed l

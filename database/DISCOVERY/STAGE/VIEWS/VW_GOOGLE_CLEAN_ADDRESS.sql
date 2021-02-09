@@ -4,7 +4,7 @@ WITH src AS (
     SELECT SHA1(original_address_id) AS table_key, 
            *,
            SHA1(UPPER(CONCAT(
-                  TRIM(NVL(place_id::STRING, 'UNKNOWN')), '|',
+                --   TRIM(NVL(place_id::STRING, 'UNKNOWN')), '|',
                   TRIM(NVL(original_address_id::STRING, 'UNKNOWN')), '|',
                   TRIM(NVL(formatted_address_id::STRING, 'UNKNOWN')), '|',
                   TRIM(NVL(formatted_address::STRING, 'UNKNOWN')), '|',
@@ -17,6 +17,7 @@ WITH src AS (
                   TRIM(NVL(longitude::STRING, 'UNKNOWN')), '|',
                   TRIM(NVL(latitude::STRING, 'UNKNOWN'))))) AS hash_diff_key
       FROM stage.google_clean_address
+      QUALIFY ROW_NUMBER() OVER (PARTITION BY original_address_id  ORDER BY place_id) = 1
 )
 -- reload unchanged records
 SELECT tgt.table_key

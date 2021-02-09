@@ -3,7 +3,7 @@ CREATE OR REPLACE TABLE STAGE.SAT_PROPERTY_ZILLOW_DETAILS (
 	ADDRESS                     VARCHAR(255)
 	,ORIGINAL_ADDRESS           VARCHAR(255)
 	,FORMATTED_ADDRESS          VARCHAR(255)
-	,ID                         VARCHAR(255) NOT NULL
+	,ID                         VARCHAR(255) 
 	,ZPID                       NUMBER(38,0)
 	,COORDINATES                VARIANT
 	,ZESTIMATE                  NUMBER(38,0)

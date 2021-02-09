@@ -9,4 +9,6 @@
 #null-build
 #
 ###################################################
+database/DISCOVERY/GOOGLE/TABLES/CLEAN_ADDRESS/002_RELOAD.sql
+database/DISCOVERY/STAGE/VIEWS/VW_GOOGLE_CLEAN_ADDRESS.sql
 database/DISCOVERY/STAGE/VIEWS/VW_GOOGLE_CLEAN_ADDRESS__INSERT.sql
