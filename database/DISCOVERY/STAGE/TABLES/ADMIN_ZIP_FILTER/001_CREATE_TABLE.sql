@@ -1,12 +1,12 @@
 /*CHANGE*/
-CREATE TABLE STAGE.ADMIN_ZIP_FILTER (
-	ZIP                     NUMBER(38,0) NOT NULL
-	,ETL_TASK_KEY           NUMBER(38,0) NOT NULL
-	,ETL_INSERTED_DATE      TIMESTAMP_NTZ(9) NOT NULL
-	,ETL_INSERTED_BY        VARCHAR(100) NOT NULL
-	,IS_CURRENT             BOOLEAN NOT NULL
+CREATE OR REPLACE TABLE stage.admin_zip_filter (
+	 zip                    VARCHAR(10) NOT NULL
+	,etl_task_key           NUMBER(38,0) NOT NULL
+	,etl_inserted_date      TIMESTAMP_NTZ(9) NOT NULL
+	,etl_inserted_by        VARCHAR(100) NOT NULL
+	,is_current             BOOLEAN NOT NULL
 );
 
 /*ROLLBACK*/
-DROP TABLE IF EXISTS STAGE.ADMIN_ZIP_FILTER
+DROP TABLE IF EXISTS stage.admin_zip_filter
 ;

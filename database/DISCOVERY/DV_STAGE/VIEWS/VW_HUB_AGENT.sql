@@ -7,7 +7,7 @@ WITH raw AS (
     UNION
     SELECT * FROM dv_stage.vw_sat_agent_swift
 )
-SELECT SHA1(TRIM(NVL(CONCAT(listing_office_name, ' ', listing_agent_name, ' ', listing_agent_phone, ' ', listing_agent_email)::STRING, 'UNKNOWN'))) as agent_key,
+SELECT DISTINCT SHA1(TRIM(NVL(CONCAT(listing_office_name, ' ', listing_agent_name, ' ', listing_agent_phone, ' ', listing_agent_email)::STRING, 'UNKNOWN'))) as agent_key,
        listing_office_name,
        listing_agent_name,
        listing_agent_phone,
