@@ -17,7 +17,7 @@ SELECT c.formatted_address      AS address
       ,z.foreclosurezestimate
       ,z.zillowurl
       ,o.offmarket_zestimate
-      ,CURRENT_TIMESTAMP        AS etl_inserted_date
+      ,z.etl_inserted_date
       ,CURRENT_USER()           AS etl_inserted_by 
       ,TRUE                     AS is_current
   FROM dv_stage.vw_hub_property c

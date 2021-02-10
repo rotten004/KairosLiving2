@@ -11,8 +11,8 @@ SELECT SHA1(formatted_address_id) AS property_key,
        county,
        longitude,
        latitude,
-       CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9)   AS etl_inserted_date,
-       CURRENT_USER()                                                 AS etl_inserted_by 
+       etl_inserted_date,
+       CURRENT_USER()           AS etl_inserted_by 
   FROM google.clean_address
  WHERE is_processed = true
  QUALIFY ROW_NUMBER() OVER (PARTITION BY formatted_address_id ORDER BY etl_inserted_date DESC) = 1

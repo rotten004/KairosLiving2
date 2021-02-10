@@ -58,7 +58,7 @@ SELECT DISTINCT
          ,M.estimatedvalue_confidancescore
          ,M.estimatedvalue_valuationdate
          ,M.introominfo_bathpartialcount::DECIMAL(4, 2)              AS INTROOMINFO_PARTIALBATHCOUNT
-         ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::timestamp_ntz  AS ETL_INSERTED_DATE
+         ,M.ETL_INSERTED_DATE
          ,CURRENT_USER                                               AS ETL_INSERTED_BY
          ,TRUE                                                       AS IS_CURRENT 
 FROM melissa.lookup_property   AS M 

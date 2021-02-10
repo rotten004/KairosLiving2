@@ -60,7 +60,7 @@ SELECT DISTINCT
         ,V.price_lwr						                        AS V_PRICE_LOWER
         ,V.price_upr						                        AS V_PRICE_UPPER
         ,V.price_mean						                        AS V_PRICE_MEAN 
-        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::timestamp_ntz	AS ETL_INSERTED_DATE
+        ,GREATEST(rv.etl_inserted_date, f.etl_inserted_date, c.etl_inserted_date, d.etl_inserted_date, v.etl_inserted_date) AS ETL_INSERTED_DATE
         ,CURRENT_USER                 								AS ETL_INSERTED_BY
         ,TRUE														AS IS_CURRENT 
 FROM HOUSECANARY.RENTAL_VALUE 		AS RV 

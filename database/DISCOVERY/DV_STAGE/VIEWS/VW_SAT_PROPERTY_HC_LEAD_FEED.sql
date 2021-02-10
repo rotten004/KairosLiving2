@@ -73,7 +73,7 @@ SELECT DISTINCT
         ,L.hoa_fee_includes_2
         ,L.mls_state
         ,L.event_type
-        ,CURRENT_TIMESTAMP      AS ETL_INSERTED_DATE
+        ,L.ETL_INSERTED_DATE
         ,CURRENT_USER()         AS ETL_INSERTED_BY
         ,L.IS_CURRENT 
 FROM HOUSECANARY.LEAD_FEED AS L 

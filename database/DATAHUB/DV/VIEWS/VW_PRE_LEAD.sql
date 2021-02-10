@@ -28,7 +28,7 @@ DATE             AUTHOR              DESCRIPTION
   -- in the inner select
   --**************** 
 SELECT 
-      LEAD.ID AS "Id",
+      LEAD.salesforce_lead_ID AS "Id",
       PRELEAD."MasterRecordId", 
       PRELEAD."LastName",
       PRELEAD."FirstName",
@@ -1908,12 +1908,17 @@ LEFT JOIN dv.sat_property_zillow_details    AS sat_zillow       ON sat_zillow.pr
       
     ) AS PRELEAD --end outer select
 
-   LEFT JOIN dv.SAT_LEAD_SALESFORCE LEAD 
-        ON LEAD.UNIQUE_ID_C = PRELEAD."Unique_ID__c"
-        AND LEAD.Lead_Source_c = PRELEAD."Lead_Source__c"
-        AND LEAD.IS_CURRENT = TRUE
-        AND LEAD.IS_DELETED = FALSE    
-   where 1 = 1
+   LEFT JOIN dv.hub_lead lead 
+        ON lead.property_key = PRELEAD."Unique_ID__c"
+        AND lead.lead_source = PRELEAD."Lead_Source__c"
+          
+  --  LEFT JOIN dv.SAT_LEAD_SALESFORCE LEAD 
+  --       ON LEAD.UNIQUE_ID_C = PRELEAD."Unique_ID__c"
+  --       AND LEAD.Lead_Source_c = PRELEAD."Lead_Source__c"
+  --       AND LEAD.IS_CURRENT = TRUE
+  --       AND LEAD.IS_DELETED = FALSE  
+
+   WHERE 1 = 1
    
    --******************************************
    -- Start Re-process Logic 
@@ -1922,19 +1927,24 @@ LEFT JOIN dv.sat_property_zillow_details    AS sat_zillow       ON sat_zillow.pr
    --2. STATUS = Rejected AND Rejected Reason not in ('HOA Restrictions', 'Proximity to Powerlines', 'Proximity to Heavily Trafficked Road', 'Proximity to Adverse Use', 'Undeveloped Roads or Entry', 'General Curb Appeal', 'Functional Obsolescence') 
    --   AND (Lead date is 3 months old OR list price has changed)
    --******************************************
-   AND 1 = (CASE WHEN NVL(LEAD.STATUS, 'New') = 'New' THEN
-                1
-            WHEN PRELEAD."Unique_ID__c" = '-1' THEN --ALWAYS INSERT THE DUMMY RECORD
-                1
-            WHEN LEAD.STATUS = 'Re-Process' THEN
-                1
-            --WHEN LEAD.STATUS = 'Rejected' 
-            --AND NVL(LEAD.reject_reason_c, 'N/A') NOT IN ('HOA Restrictions', 'Proximity to Powerlines', 'Proximity to Heavily Trafficked Road', 'Proximity to Adverse Use', 'Undeveloped Roads or Entry', 'General Curb Appeal', 'Functional Obsolescence') 
-            --AND (LEAD.LAST_MODIFIED_DATE > DATEADD(MONTH, -3, CURRENT_DATE) OR LEAD.List_Price_c > PRELEAD."List_Price__c") THEN
-            --    1            
-            ELSE 
-                0
-            END)
+     AND (lead.current_status IN ('New','Re-Process')   --new status or reprocess
+          OR lead.current_status IS NULL                --new records
+          OR prelead."Unique_ID__c" = '-1')             --dummy row
+     AND LEN(REPLACE(prelead."PostalCode",'.','')) = 5  --temporary due to issue where zip code is numeric
+
+  --  AND 1 = (CASE WHEN NVL(LEAD.STATUS, 'New') = 'New' THEN
+  --               1
+  --           WHEN PRELEAD."Unique_ID__c" = '-1' THEN --ALWAYS INSERT THE DUMMY RECORD
+  --               1
+  --           WHEN LEAD.STATUS = 'Re-Process' THEN
+  --               1
+  --           --WHEN LEAD.STATUS = 'Rejected' 
+  --           --AND NVL(LEAD.reject_reason_c, 'N/A') NOT IN ('HOA Restrictions', 'Proximity to Powerlines', 'Proximity to Heavily Trafficked Road', 'Proximity to Adverse Use', 'Undeveloped Roads or Entry', 'General Curb Appeal', 'Functional Obsolescence') 
+  --           --AND (LEAD.LAST_MODIFIED_DATE > DATEADD(MONTH, -3, CURRENT_DATE) OR LEAD.List_Price_c > PRELEAD."List_Price__c") THEN
+  --           --    1            
+  --           ELSE 
+  --               0
+  --           END)
   
    --*****************************************
    -- End Re-process Logic

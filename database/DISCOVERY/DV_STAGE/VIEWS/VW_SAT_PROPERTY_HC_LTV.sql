@@ -21,7 +21,7 @@ SELECT NVL(C.FORMATTED_ADDRESS_ID, L.ADDRESS_FULL)  AS FORMATTED_ADDRESS_ID
         ,l.total_monthly_payments
         ,l.total_notice_ids
         ,L.CURRENT_LIENS_INFO 
-        ,CURRENT_TIMESTAMP                          AS ETL_INSERTED_DATE
+        ,L.ETL_INSERTED_DATE
         ,CURRENT_USER()                             AS ETL_INSERTED_BY 
         ,L.IS_CURRENT
 FROM HOUSECANARY.LTV_DETAILS    AS L

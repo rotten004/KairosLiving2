@@ -49,7 +49,7 @@ SELECT   SHA1(id) AS lead_key
       ,  individual_id
       ,  type_c 
       ,  subtype_c 
-      ,  unique_id_c 
+      ,  SHA1(utility.fn_convert_address_id(company)) AS unique_id_c 
       ,  beds_c 
       ,  baths_c 
       ,  additional_seller_first_name_c 
@@ -366,7 +366,7 @@ SELECT   SHA1(id) AS lead_key
             TRIM(NVL(individual_id::STRING,'UNKNOWN')),'|',
             TRIM(NVL(type_c::STRING,'UNKNOWN')),'|',
             TRIM(NVL(subtype_c::STRING,'UNKNOWN')),'|',
-            TRIM(NVL(unique_id_c::STRING,'UNKNOWN')),'|',
+            TRIM(NVL(SHA1(utility.fn_convert_address_id(company))::STRING,'UNKNOWN')),'|',
             TRIM(NVL(beds_c::STRING,'UNKNOWN')),'|',
             TRIM(NVL(baths_c::STRING,'UNKNOWN')),'|',
             TRIM(NVL(additional_seller_first_name_c::STRING,'UNKNOWN')),'|',
