@@ -1,5 +1,9 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW google.vw_clean_address_post_process AS 
+/*** This is used to update the google.clean_address table after the API processes run.
+ *** It only adjusts the "is_processed" field. 
+ ***/
+
 -- No changes
 SELECT C.table_key,
        C.place_id,

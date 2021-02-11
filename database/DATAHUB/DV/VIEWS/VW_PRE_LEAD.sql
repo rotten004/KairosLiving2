@@ -347,7 +347,7 @@ FROM (
       --****************  
       -- house canary
       --****************  
-      SELECT DISTINCT
+  SELECT DISTINCT
         NULL AS "Id", --We will have two processes. This one will only insert so you do not pass the id.
         --false AS "IsDeleted", --DO NOT SEND COLUMN TO SF
         NULL AS "MasterRecordId", --NULL           
@@ -421,7 +421,7 @@ FROM (
         NVL(SUBSTRING(sat_agent.LISTING_AGENT_NAME, 1, CHARINDEX(' ', sat_agent.LISTING_AGENT_NAME) - 1), 'Unknown') AS "Additional_Broker_First_Name__c", 
         NVL(REVERSE(SUBSTRING(REVERSE(sat_agent.LISTING_AGENT_NAME), 1, CHARINDEX(' ', REVERSE(sat_agent.LISTING_AGENT_NAME)) - 1)), 'Unknown') AS "Additional_Broker_Last_Name__c",
         sat_hc_lead.source_name AS "Lead_Source__c", 
-		(NVL(sat_zillow.offmarket_zestimate, 0) + NVL(sat_hc_lead.LIST_BLIND_AVM, 0)) / CASE WHEN (NVL(sat_hc_lead.LIST_BLIND_AVM, 0) + NVL(sat_hc_lead.LIST_BLIND_AVM, 0) = 0) THEN 1 else (iff(sat_zillow.offmarket_zestimate > 0, 1, 0) + iff(sat_hc_lead.LIST_BLIND_AVM > 0, 1, 0)) END AS "Estimated_ARV__c",
+		    (NVL(sat_zillow.offmarket_zestimate, 0) + NVL(sat_hc_lead.LIST_BLIND_AVM, 0)) / CASE WHEN (NVL(sat_hc_lead.LIST_BLIND_AVM, 0) + NVL(sat_hc_lead.LIST_BLIND_AVM, 0) = 0) THEN 1 else (iff(sat_zillow.offmarket_zestimate > 0, 1, 0) + iff(sat_hc_lead.LIST_BLIND_AVM > 0, 1, 0)) END AS "Estimated_ARV__c",
         NULL AS "Estimated_As_Is_Value__c",
         NVL(sat_hc_lead.hoa_fee, 0) * NVL(sat_assumptions.HOA_MULTIPLIER, 0) AS "Estimated_HOA__c",
         NULL AS "Initial_Bid_Price__c",
@@ -480,15 +480,15 @@ FROM (
         NULL AS "Dual_Track__c",
         NULL AS "Restricted_Source__c",
         CASE WHEN (NVL(sat_zillow.rental_zestimate,0) = 0 AND (NVL(sat_hc_details.rv_price_mean,0) > 0)) THEN -- No Zillow, yes HC
-			CASE WHEN (NVL(sat_hc_details.rv_price_mean,0) / (sat_assumptions.EST_TRACT_MEDIAN_FAMILY_INCOME / 3)) <= 1 THEN sat_hc_details.rv_price_mean -- Compare HC Rent to AMI Rent. If less, use it.
-			ELSE sat_hc_details.rv_price_lwr END -- If HC Rent > AMI Rent, use HC Rent Lower.
-		WHEN (NVL(sat_zillow.rental_zestimate,0) > 0 AND (NVL(sat_hc_details.rv_price_mean,0) > 0)) -- Both populated
-			THEN (sat_zillow.rental_zestimate + sat_hc_details.rv_price_mean) / 2 -- The logic here is to try and compare the two numbers and see if they are within the HC Z Rent Basis number (15%). Because if not then it just goes to the 'Use Zillow'
-		WHEN (NVL(sat_zillow.rental_zestimate,0) > 0 AND (NVL(sat_hc_details.rv_price_mean,0) = 0)) THEN-- Yes Zillow, no HC
-			CASE WHEN ((sat_zillow.rental_zestimate * (1 + sat_assumptions.ZILLOW_PREMIUM)) > (sat_assumptions.EST_TRACT_MEDIAN_FAMILY_INCOME / 3)) THEN sat_zillow.rental_zestimate -- compare z rent with premium to census tract
-			ELSE (sat_zillow.rental_zestimate * (1 + sat_assumptions.ZILLOW_PREMIUM)) END
-		ELSE 950 -- default to 950
-		END AS "Estimated_Rent__c",
+			  CASE WHEN (NVL(sat_hc_details.rv_price_mean,0) / (sat_assumptions.EST_TRACT_MEDIAN_FAMILY_INCOME / 3)) <= 1 THEN sat_hc_details.rv_price_mean -- Compare HC Rent to AMI Rent. If less, use it.
+			  ELSE sat_hc_details.rv_price_lwr END -- If HC Rent > AMI Rent, use HC Rent Lower.
+		    WHEN (NVL(sat_zillow.rental_zestimate,0) > 0 AND (NVL(sat_hc_details.rv_price_mean,0) > 0)) -- Both populated
+			  THEN (sat_zillow.rental_zestimate + sat_hc_details.rv_price_mean) / 2 -- The logic here is to try and compare the two numbers and see if they are within the HC Z Rent Basis number (15%). Because if not then it just goes to the 'Use Zillow'
+        WHEN (NVL(sat_zillow.rental_zestimate,0) > 0 AND (NVL(sat_hc_details.rv_price_mean,0) = 0)) THEN-- Yes Zillow, no HC
+          CASE WHEN ((sat_zillow.rental_zestimate * (1 + sat_assumptions.ZILLOW_PREMIUM)) > (sat_assumptions.EST_TRACT_MEDIAN_FAMILY_INCOME / 3)) THEN sat_zillow.rental_zestimate -- compare z rent with premium to census tract
+          ELSE (sat_zillow.rental_zestimate * (1 + sat_assumptions.ZILLOW_PREMIUM)) END
+        ELSE 950 -- default to 950
+        END AS "Estimated_Rent__c",
         "Estimated_Rent__c" * 12 AS "Gross_Rent__c",
         "Gross_Rent__c" * (NVL(sat_assumptions.vacancy, .04) + nvl(sat_assumptions.bad_debt, .01)) AS "Bad_Debt_and_Vacancy__c",         
         "Gross_Rent__c" - "Bad_Debt_and_Vacancy__c" AS "Estimated_Gross_Income__c",
@@ -717,37 +717,37 @@ FROM (
         sat_assumptions.STATE_INSURANCE_RATE AS "State_Insurance_Rate__c",
         NVL(sat_assumptions.FLOOD_INSURANCE_RATE,0.0000) AS "Flood_Insurance_Rate__c",
         GREATEST(NVL(sat_hc_lead.ETL_INSERTED_DATE, '01/01/1900'),NVL(sat_agent.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_details.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_ltv.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_assumptions.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_melissa.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_zillow.ETL_INSERTED_DATE, '01/01/1900')) AS "ETL_INSERTED_DATE"            
-FROM dv.hub_property                        AS hub
-JOIN dv.sat_property_hc_lead_feed           AS sat_hc_lead      ON sat_hc_lead.property_key = hub.property_key AND sat_hc_lead.is_current = TRUE
-LEFT JOIN dv.link_agent_property            AS link             ON link.PROPERTY_KEY = sat_hc_lead.PROPERTY_KEY 
-LEFT JOIN dv.HUB_AGENT                      AS hub_agent        ON hub_agent.AGENT_KEY = link.AGENT_KEY      
-LEFT JOIN dv.SAT_AGENT_HC                   AS sat_agent        ON sat_agent.AGENT_KEY = hub_agent.AGENT_KEY AND sat_agent.is_current = TRUE 
-LEFT JOIN dv.sat_property_hc_details        AS sat_hc_details   ON sat_hc_details.property_key = hub.property_key AND sat_hc_details.is_current = TRUE 
-LEFT JOIN dv.sat_property_hc_ltv            AS sat_hc_ltv       ON sat_hc_ltv.property_key = hub.property_key AND sat_hc_ltv.is_current = TRUE 
-LEFT JOIN dv.sat_property_assumptions       AS sat_assumptions  ON sat_assumptions.property_key = hub.property_key AND sat_assumptions.is_current = TRUE 
-LEFT JOIN dv.sat_property_melissa_details   AS sat_melissa      ON sat_melissa.property_key = hub.property_key AND sat_melissa.is_current = TRUE 
-LEFT JOIN dv.sat_property_zillow_details    AS sat_zillow       ON sat_zillow.property_key = hub.property_key AND sat_zillow.is_current = TRUE 
+  FROM dv.hub_property                        AS hub
+    JOIN dv.sat_property_hc_lead_feed           AS sat_hc_lead      ON sat_hc_lead.property_key = hub.property_key AND sat_hc_lead.is_current = TRUE
+    LEFT JOIN dv.link_agent_property            AS link             ON link.PROPERTY_KEY = sat_hc_lead.PROPERTY_KEY 
+    LEFT JOIN dv.HUB_AGENT                      AS hub_agent        ON hub_agent.AGENT_KEY = link.AGENT_KEY      
+    LEFT JOIN dv.SAT_AGENT_HC                   AS sat_agent        ON sat_agent.AGENT_KEY = hub_agent.AGENT_KEY AND sat_agent.is_current = TRUE 
+    LEFT JOIN dv.sat_property_hc_details        AS sat_hc_details   ON sat_hc_details.property_key = hub.property_key AND sat_hc_details.is_current = TRUE 
+    LEFT JOIN dv.sat_property_hc_ltv            AS sat_hc_ltv       ON sat_hc_ltv.property_key = hub.property_key AND sat_hc_ltv.is_current = TRUE 
+    LEFT JOIN dv.sat_property_assumptions       AS sat_assumptions  ON sat_assumptions.property_key = hub.property_key AND sat_assumptions.is_current = TRUE 
+    LEFT JOIN dv.sat_property_melissa_details   AS sat_melissa      ON sat_melissa.property_key = hub.property_key AND sat_melissa.is_current = TRUE 
+    LEFT JOIN dv.sat_property_zillow_details    AS sat_zillow       ON sat_zillow.property_key = hub.property_key AND sat_zillow.is_current = TRUE 
 
-      --FILTER LOGIC - JM-9/25: Moved logic to filter at the HC level vs all properties.
-      --***************************************
-      -- Start Property Filter: These filters are applied to filter out properties that do not meet Kairos Living's criteria
-      --***************************************
-      WHERE 1 = 1
-        AND "List_Price__c" BETWEEN sat_assumptions.FILT_MIN_PURCHASE_PRICE AND sat_assumptions.FILT_MAX_PURCHASE_PRICE
-        AND "Zestimate__c" BETWEEN sat_assumptions.FILT_MIN_ZESTIMATE AND sat_assumptions.FILT_MAX_ZESTIMATE
-        AND "Estimated_ARV__c" BETWEEN sat_assumptions.FILT_MIN_AVG_AVM AND sat_assumptions.FILT_MAX_AVG_AVM
-        AND "Zillow_Rent__c" BETWEEN sat_assumptions.FILT_MIN_Z_RENT AND sat_assumptions.FILT_MAX_Z_RENT
-        AND "Estimated_Rent__c" BETWEEN sat_assumptions.FILT_MIN_AVG_AVM_RENT AND sat_assumptions.FILT_MAX_AVG_AVM_RENT
-        AND "Area_Median_Income__c" BETWEEN sat_assumptions.FILT_MIN_AMI AND sat_assumptions.FILT_MAX_AMI
-        --AND "Max_Bid_of_List_Price__c" BETWEEN sat_assumptions.FILT_MIN_MAX_BID_LIST_PRICE AND sat_assumptions.FILT_MAX_MAX_BID_LIST_PRICE
-        AND "House_Canary_Rent__c" BETWEEN sat_assumptions.FILT_MIN_HC_RENT AND sat_assumptions.FILT_MAX_HC_RENT
-        AND "House_Canary_Value__c" BETWEEN sat_assumptions.FILT_MIN_HC_VALUE AND sat_assumptions.FILT_MAX_HC_VALUE
-        AND "Square_Footage__c" BETWEEN sat_assumptions.FILT_MIN_SQFT AND sat_assumptions.FILT_MAX_SQFT
-        AND "Lot_Size__c" BETWEEN sat_assumptions.FILT_MIN_LOT_SIZE AND sat_assumptions.FILT_MAX_LOT_SIZE
-        AND "Beds__c" BETWEEN sat_assumptions.FILT_MIN_BEDS AND sat_assumptions.FILT_MAX_BEDS
-        AND "Baths__c" BETWEEN sat_assumptions.FILT_MIN_BATHS AND sat_assumptions.FILT_MAX_BATHS
-        AND "Year_Built__c" BETWEEN sat_assumptions.FILT_MIN_YEAR_BUILT AND sat_assumptions.FILT_MAX_YEAR_BUILT
-        AND "Deal_Color__c" NOT LIKE 'Red'
+  --FILTER LOGIC - JM-9/25: Moved logic to filter at the HC level vs all properties.
+  --***************************************
+  -- Start Property Filter: These filters are applied to filter out properties that do not meet Kairos Living's criteria
+  --***************************************
+  WHERE 1 = 1
+    AND "List_Price__c" BETWEEN sat_assumptions.FILT_MIN_PURCHASE_PRICE AND sat_assumptions.FILT_MAX_PURCHASE_PRICE
+    AND "Zestimate__c" BETWEEN sat_assumptions.FILT_MIN_ZESTIMATE AND sat_assumptions.FILT_MAX_ZESTIMATE
+    AND "Estimated_ARV__c" BETWEEN sat_assumptions.FILT_MIN_AVG_AVM AND sat_assumptions.FILT_MAX_AVG_AVM
+    AND "Zillow_Rent__c" BETWEEN sat_assumptions.FILT_MIN_Z_RENT AND sat_assumptions.FILT_MAX_Z_RENT
+    AND "Estimated_Rent__c" BETWEEN sat_assumptions.FILT_MIN_AVG_AVM_RENT AND sat_assumptions.FILT_MAX_AVG_AVM_RENT
+    AND "Area_Median_Income__c" BETWEEN sat_assumptions.FILT_MIN_AMI AND sat_assumptions.FILT_MAX_AMI
+    --AND "Max_Bid_of_List_Price__c" BETWEEN sat_assumptions.FILT_MIN_MAX_BID_LIST_PRICE AND sat_assumptions.FILT_MAX_MAX_BID_LIST_PRICE
+    AND "House_Canary_Rent__c" BETWEEN sat_assumptions.FILT_MIN_HC_RENT AND sat_assumptions.FILT_MAX_HC_RENT
+    AND "House_Canary_Value__c" BETWEEN sat_assumptions.FILT_MIN_HC_VALUE AND sat_assumptions.FILT_MAX_HC_VALUE
+    AND "Square_Footage__c" BETWEEN sat_assumptions.FILT_MIN_SQFT AND sat_assumptions.FILT_MAX_SQFT
+    AND "Lot_Size__c" BETWEEN sat_assumptions.FILT_MIN_LOT_SIZE AND sat_assumptions.FILT_MAX_LOT_SIZE
+    AND "Beds__c" BETWEEN sat_assumptions.FILT_MIN_BEDS AND sat_assumptions.FILT_MAX_BEDS
+    AND "Baths__c" BETWEEN sat_assumptions.FILT_MIN_BATHS AND sat_assumptions.FILT_MAX_BATHS
+    AND "Year_Built__c" BETWEEN sat_assumptions.FILT_MIN_YEAR_BUILT AND sat_assumptions.FILT_MAX_YEAR_BUILT
+    AND "Deal_Color__c" NOT LIKE 'Red'
         --AND "?Garage" BETWEEN sat_assumptions.FILT_MIN_GARAGE_SPOTS AND sat_assumptions.FILT_MAX_GARAGE_SPOTS
         --AND "?Pool" BETWEEN sat_assumptions.FILT_MIN_POOL AND sat_assumptions.FILT_MAX_POOL      
       --***************************************

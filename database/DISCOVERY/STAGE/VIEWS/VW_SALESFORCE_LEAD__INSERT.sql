@@ -318,7 +318,8 @@ SELECT NULLIF(t.$1, '')                    AS id,
        CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date,
        CURRENT_USER()                      AS etl_inserted_by,
        1                                   AS is_current
-FROM   @STAGE.azstage/salesforce/lead/lead.csv (file_format => 'STAGE.CSV_FORMAT') t;
+FROM   @STAGE.AZSTAGE/SALESFORCE/LEAD/LEAD.csv (file_format => 'STAGE.CSV_FORMAT') t;
+
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS stage.vw_salesforce_lead__insert;

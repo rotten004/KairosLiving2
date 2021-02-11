@@ -1,6 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW google.vw_clean_address_input 
-AS
+CREATE OR REPLACE VIEW google.vw_clean_address_input AS
+/*** This query identifies the records that will be sent to the Google API for validation. ***/
 SELECT DISTINCT 
        UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS address
   FROM salesforce.lead 

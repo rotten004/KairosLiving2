@@ -1,5 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW stage.vw_google_clean_address__insert AS
+/*** This selects records that have run through the Google API for insertion into the google.clean_address table */
 WITH admin AS (
     SELECT NVL(TO_NUMBER(REPLACE(min,',',''),10,2),0)        AS min,
            NVL(TO_NUMBER(REPLACE(max,',',''),10,2),99999999) AS max,
