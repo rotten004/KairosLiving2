@@ -1,0 +1,6 @@
+*manifest.txt   -text -merge diff
+#       binary = -diff -merge -text
+#       diff: how it generates diffs
+#       merge: unset to take version from new branch
+#       text: controls end of line normalization
+#       negative(-) unsets the value, otherwise sets it

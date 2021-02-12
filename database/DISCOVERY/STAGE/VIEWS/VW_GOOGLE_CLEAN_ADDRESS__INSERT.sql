@@ -114,6 +114,7 @@ SELECT DISTINCT
    AND l.beds BETWEEN beds.min AND beds.max
    AND l.baths BETWEEN baths.min AND baths.max
    AND l.year_built BETWEEN yrblt.min AND yrblt.max
+   AND l.zip IN (SELECT zip FROM admin.zip_filter WHERE is_current = true)
    
 UNION
 
