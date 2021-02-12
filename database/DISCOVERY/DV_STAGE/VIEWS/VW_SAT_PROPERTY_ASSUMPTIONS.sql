@@ -1,86 +1,80 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW DV_STAGE.VW_SAT_PROPERTY_ASSUMPTIONS 
-AS
-WITH ASSUMES AS (
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_assumptions AS
+WITH assumes AS (
     SELECT DISTINCT 
-            ASSUMPTION                                      AS CATG
-            ,USE_TYPE                                       AS UTYP
-            ,ASSUMPTION_VALUE                               AS RVAL
-            ,TRIM(ASSUMPTION_VALUE, '%')                    AS PVAL
-            ,REPLACE(LTRIM(ASSUMPTION_VALUE, '$'), ',', '') AS DVAL
-    FROM ADMIN.GLOBAL_ASSUMPTIONS 
-    WHERE IS_CURRENT = TRUE
+        assumption                                          AS catg
+        ,use_type                                           AS utyp
+        ,assumption_value                                   AS rval
+        ,trim(assumption_value, '%')                        AS pval
+        ,replace(ltrim(assumption_value, '$'), ',', '')     AS dval
+    FROM admin.global_assumptions 
+    WHERE is_current = true
+) 
+,leads AS (
+    SELECT --HOUSECANARY
+        c.formatted_address_id
+        ,c.formatted_address
+        ,l.hoa_frequency
+        ,c.zip 
+        ,l.year_built
+        ,c.state_code
+        ,TRIM(UPPER(CONCAT(l.county, ' ', l.state)))        AS county_code
+        ,l.flood_zone
+    FROM google.clean_address       AS c 
+    JOIN housecanary.lead_feed      AS l    ON l.id = c.original_address_id AND l.is_current = true
+
+    -- UNION ALL
+
+--     SELECT --DEAL UPLOAD
+--         c.formatted_address_id
+--         ,c.formatted_address
+--         ,l.hoa_frequency
+--         ,c.zip 
+--         ,l.year_built
+--         ,c.state
+--         ,TRIM(UPPER(CONCAT(REPLACE(C.county, 'County', c.state_code))))        AS county_code
+--            ,flood.zone as flood_zone
+--     FROM google.clean_address       AS c 
+--     JOIN one_off.deal_upload        AS l    ON l.id = c.original_address_id AND l.is_current = true
+--     LEFT JOIN HOUSECANARY.FLOOD 	    AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
+
+
+    -- UNION ALL
+
+    -- SELECT --SWIFT
+    --     c.formatted_address_id
+    --     ,c.formatted_address
+    --     ,l.hoa_frequency
+    --     ,c.zip 
+    --     ,l.year_built
+    --     ,c.state
+        -- ,,TRIM(UPPER(CONCAT(REPLACE(C.COUNTY, 'County', C.STATE_CODE))))		     AS county_code
+        --    ,flood.zone as flood_zone
+    -- FROM google.clean_address       AS c 
+    -- JOIN dv_stage.vw_swift          AS l    ON l.id = c.original_address_id AND l.is_current = true
+        -- LEFT JOIN HOUSECANARY.FLOOD 	    AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
+
 )
-, RD AS (
-	SELECT DISTINCT 
-            NVL(C.FORMATTED_ADDRESS_ID, L.ID)               AS FORMATTED_ADDRESS_ID
-			,NVL(C.FORMATTED_ADDRESS, 'UNKNOWN')            AS FORMATTED_ADDRESS 
-            ,NVL(C.FORMATTED_ADDRESS_ID, 'UNKNOWN')         AS ORIGINAL_ADDRESS_ID 
-			,L.HOA_FREQUENCY
-			,L.ZIP
-			,L.YEAR_BUILT
-			,UPPER(L.STATE)									AS STATE_CODE
-			,TRIM(UPPER(CONCAT(L.COUNTY, ' ', L.STATE)))    AS COUNTY_CODE
-			,FLOOD.FLOOD_INSURANCE_RATE
-			,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME        AS EST_TRACT_MEDIAN_FAMILY_INCOME
-			,'ASSUMPTIONS - LEAD FEED' 						AS SOURCE_NAME 
-	FROM HOUSECANARY.LEAD_FEED      AS L 
-	LEFT JOIN DV_STAGE.VW_HUB_PROPERTY       AS C     ON C.FORMATTED_ADDRESS_ID = L.ID 
-	LEFT JOIN ADMIN.FLOOD_INSURANCE AS FLOOD ON FLOOD.FLOOD_ZONE = L.FLOOD_ZONE 
-	LEFT JOIN HOUSECANARY.CENSUS  	AS CEN   ON CEN.ADDRESS_FULL = L.ID AND CEN.IS_CURRENT = TRUE 
-	LEFT JOIN ADMIN.CENSUS          AS CA    ON CA.FULL_TRACT = CEN.TRACT 
-	WHERE L.IS_CURRENT = TRUE 
-	QUALIFY ROW_NUMBER() OVER(PARTITION BY ORIGINAL_ADDRESS_ID ORDER BY EST_TRACT_MEDIAN_FAMILY_INCOME) = 1 
-		
-	UNION
-
-	SELECT DISTINCT 
-			NVL(C.FORMATTED_ADDRESS_ID,UTILITY.FN_BUILD_ADDRESS_ID(L.ADDRESS, NULL, L.CITY, L.STATE_CODE, L.ZIP))   AS FORMATTED_ADDRESS_ID
-			,NVL(C.FORMATTED_ADDRESS, 'UNKNOWN')                                                                    AS FORMATTED_ADDRESS
-            ,NVL(C.FORMATTED_ADDRESS_ID, 'UNKNOWN')                                                                 AS ORIGINAL_ADDRESS_ID 
-			,L.HOA_FREQUENCY
-			,L.ZIP
-			,L.YEAR_BUILT
-			,UPPER(L.STATE_CODE)													    AS STATE_CODE
-			,TRIM(UPPER(CONCAT(REPLACE(C.COUNTY, 'County', C.STATE_CODE))))			    AS COUNTY_CODE
-			,AF.FLOOD_INSURANCE_RATE
-			,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                    AS EST_TRACT_MEDIAN_FAMILY_INCOME
-			,'ASSUMPTIONS - ONE OFF' 												    AS SOURCE_NAME 
-	FROM ONE_OFF.DEAL_UPLOAD 		AS L 
-	LEFT JOIN DV_STAGE.VW_HUB_PROPERTY       AS C     ON C.FORMATTED_ADDRESS_ID = UTILITY.FN_BUILD_ADDRESS_ID(L.ADDRESS, NULL, L.CITY, L.STATE_CODE, L.ZIP)  
-	LEFT JOIN HOUSECANARY.FLOOD 	AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS AND FLOOD.IS_CURRENT = TRUE 
-	LEFT JOIN ADMIN.FLOOD_INSURANCE AS AF    ON FLOOD.ZONE = AF.FLOOD_ZONE 
-	LEFT JOIN HOUSECANARY.CENSUS 	AS CEN   ON CEN.ADDRESS_FULL = UTILITY.FN_BUILD_ADDRESS_ID(L.ADDRESS, NULL, L.CITY, L.STATE_CODE, L.ZIP) AND CEN.IS_CURRENT = TRUE 
-	LEFT JOIN ADMIN.CENSUS          AS CA    ON CA.FULL_TRACT = CEN.TRACT 
-	WHERE L.IS_CURRENT = TRUE 
-
-	UNION 
-
-	SELECT DISTINCT 
-            NVL(C.FORMATTED_ADDRESS_ID,UTILITY.FN_BUILD_ADDRESS_ID(L.ADDRESS_1, L.ADDRESS_2, L.CITY, L.STATE_CODE, L.ZIP))  AS FORMATTED_ADDRESS_ID 
-			,NVL(C.FORMATTED_ADDRESS, 'UNKNOWN')                                                                            AS FORMATTED_ADDRESS 
-			,NVL(C.FORMATTED_ADDRESS_ID, 'UNKNOWN')                                                                         AS ORIGINAL_ADDRESS_ID 
-			,L.HOA_FREQUENCY
-			,L.ZIP
-			,L.YEAR_BUILT
-			,UPPER(L.STATE_CODE)													            AS STATE_CODE
-			,TRIM(UPPER(CONCAT(REPLACE(C.COUNTY, 'County', C.STATE_CODE))))			            AS COUNTY_CODE
-			,AF.FLOOD_INSURANCE_RATE
-			,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                            AS EST_TRACT_MEDIAN_FAMILY_INCOME
-			,L.SOURCE_NAME 															            AS SOURCE_NAME
-	FROM DV_STAGE.VW_SWIFT 			AS L 
-	LEFT JOIN DV_STAGE.VW_HUB_PROPERTY       AS C     ON C.FORMATTED_ADDRESS_ID = UTILITY.FN_BUILD_ADDRESS_ID(L.ADDRESS_1, L.ADDRESS_2, L.CITY, L.STATE_CODE, L.ZIP)
-	LEFT JOIN HOUSECANARY.FLOOD 	AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS AND FLOOD.IS_CURRENT = TRUE 
-	LEFT JOIN ADMIN.FLOOD_INSURANCE AS AF 	 ON FLOOD.ZONE = AF.FLOOD_ZONE 
-	LEFT JOIN HOUSECANARY.CENSUS 	AS CEN 	 ON CEN.ADDRESS_FULL = UTILITY.FN_BUILD_ADDRESS_ID(L.ADDRESS_1, L.ADDRESS_2, L.CITY, L.STATE_CODE, L.ZIP) AND CEN.IS_CURRENT = TRUE 
-	LEFT JOIN ADMIN.CENSUS          AS CA    ON CA.FULL_TRACT = CEN.TRACT 
-	WHERE L.IS_CURRENT = TRUE 
-
+,rd AS (
+    SELECT  
+        l.formatted_address_id
+        ,l.formatted_address
+        ,l.hoa_frequency
+        ,l.zip 
+        ,l.year_built
+        ,l.state_code
+        ,l.county_code
+        ,af.flood_insurance_rate
+        ,ca._2019_est_tract_median_family_income    AS est_tract_median_family_income
+    FROM leads l
+    LEFT JOIN admin.flood_insurance     AS af    ON af.flood_zone = l.flood_zone 
+    LEFT JOIN housecanary.census  	    AS cen   ON cen.address_full = l.formatted_address_id AND cen.is_current = true 
+    LEFT JOIN admin.census              AS ca    ON ca.full_tract = cen.tract 
+    QUALIFY ROW_NUMBER() OVER(PARTITION BY formatted_address_id ORDER BY est_tract_median_family_income) = 1
 )
 SELECT DISTINCT
         RD.FORMATTED_ADDRESS_ID  
-	    ,RD.FORMATTED_ADDRESS 
-        ,RD.ORIGINAL_ADDRESS_ID 
+        ,RD.FORMATTED_ADDRESS 
         ,ST.TAX_RATE / 100                              AS STATE_TAX_RATE
         ,ST.INSURANCE_RATE                              AS STATE_INSURANCE_RATE 
         ,ST.GROSS_YIELD                                 AS STATE_GROSS_YIELD
@@ -169,19 +163,18 @@ SELECT DISTINCT
         ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Beds'), ',', ''), 10 , 2), 99999999)              AS FILT_MAX_BEDS
         ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Baths'), ',', ''), 10 , 2), 0)                    AS FILT_MIN_BATHS 
         ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Baths'), ',', ''), 10 , 2), 99999999) 			AS FILT_MAX_BATHS 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Yr Blt'), ',', ''), 4 , 0), 0) 					AS FILT_MIN_YEAR_BUILT 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Yr Blt'), ',', ''), 4 , 0), 9999) 				AS FILT_MAX_YEAR_BUILT 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Max Bid/List Price'), ',', ''), 10 , 2), 0) 		AS FILT_MIN_MAX_BID_LIST_PRICE 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Max Bid/List Price'), ',', ''), 10 , 2), 99999999) AS FILT_MIN_MIN_BID_LIST_PRICE 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Garage Spots'), ',', ''), 10 , 2), 0) 			AS FILT_MIN_GARAGE_SPOTS 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Garage Spots'), ',', ''), 10 , 2), 99999999) 		AS FILT_MAX_GARAGE_SPOTS
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Pool'), ',', ''), 10 , 2), 0) 					AS FILT_MIN_POOL 
-	 ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Pool'), ',', '') , 10 , 2), 99999999 )			AS FILT_MAX_POOL 
-		
-	 ,RD.SOURCE_NAME 
-	 ,GREATEST(hoa.etl_inserted_date, st.etl_inserted_date, rehab.etl_inserted_date, ct.etl_inserted_date, ami.etl_inserted_date, m.etl_inserted_date)              AS ETL_INSERTED_DATE 
-	 ,CURRENT_USER() 											AS ETL_INSERTED_BY 
-	 ,TRUE 														AS IS_CURRENT 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Yr Blt'), ',', ''), 4 , 0), 0) 					AS FILT_MIN_YEAR_BUILT 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Yr Blt'), ',', ''), 4 , 0), 9999) 				AS FILT_MAX_YEAR_BUILT 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Max Bid/List Price'), ',', ''), 10 , 2), 0) 		AS FILT_MIN_MAX_BID_LIST_PRICE 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Max Bid/List Price'), ',', ''), 10 , 2), 99999999) AS FILT_MIN_MIN_BID_LIST_PRICE 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Garage Spots'), ',', ''), 10 , 2), 0) 			AS FILT_MIN_GARAGE_SPOTS 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Garage Spots'), ',', ''), 10 , 2), 99999999) 		AS FILT_MAX_GARAGE_SPOTS
+        ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Pool'), ',', ''), 10 , 2), 0) 					AS FILT_MIN_POOL 
+        ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Pool'), ',', '') , 10 , 2), 99999999 )			AS FILT_MAX_POOL 
+              
+        ,GREATEST(hoa.etl_inserted_date, st.etl_inserted_date, rehab.etl_inserted_date, ct.etl_inserted_date, ami.etl_inserted_date, m.etl_inserted_date)              AS ETL_INSERTED_DATE 
+        ,CURRENT_USER() 											AS ETL_INSERTED_BY 
+        ,TRUE 														AS IS_CURRENT 
 FROM RD
 LEFT JOIN ADMIN.HOA             AS HOA   ON HOA.FREQUENCY = RD.HOA_FREQUENCY 
 LEFT JOIN ADMIN.STATE           AS ST    ON ST.STATE_CODE = RD.STATE_CODE
@@ -190,6 +183,9 @@ LEFT JOIN ADMIN.COUNTY_TAX      AS CT    ON TRIM(UPPER(CT.COUNTY)) = RD.COUNTY_C
 LEFT JOIN ADMIN.ZIP_CODE_AMI    AS AMI   ON AMI.ZIP_CODE = RD.ZIP 
 LEFT JOIN ADMIN.MSA             AS M     ON UPPER(M.MSA) = UPPER(AMI.MSA) 
 ;
+
+
+
 
 /*ROLLBACK*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_property_assumptions 

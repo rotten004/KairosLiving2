@@ -1930,7 +1930,7 @@ FROM (
      AND (lead.current_status IN ('New','Re-Process')   --new status or reprocess
           OR lead.current_status IS NULL                --new records
           OR prelead."Unique_ID__c" = '-1')             --dummy row
-     AND LEN(REPLACE(prelead."PostalCode",'.','')) = 5  --temporary due to issue where zip code is numeric
+     AND prelead."State" <> 'NJ'                        --temporary until we fix the zipcode buy box
 
   --  AND 1 = (CASE WHEN NVL(LEAD.STATUS, 'New') = 'New' THEN
   --               1
