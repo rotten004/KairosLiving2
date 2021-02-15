@@ -214,4 +214,6 @@ UPDATE dv.sat_property_assumptions t
  WHERE s.table_key = t.table_key
 ; 
 
+update dv.sat_property_assumptions SET property_key = SHA1(FORMATTED_ADDRESS_ID) WHERE property_key <> SHA1(FORMATTED_ADDRESS_ID);
+
 /*ROLLBACK*/

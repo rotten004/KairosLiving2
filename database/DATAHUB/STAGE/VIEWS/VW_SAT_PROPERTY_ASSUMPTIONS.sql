@@ -206,13 +206,13 @@ WITH A AS (
 ) 
 ,T AS (
     SELECT * 
-    FROM DV.SAT_PROPERTY_ASSUMPTIONS 
-    WHERE IS_CURRENT = TRUE 
+    FROM dv.sat_property_assumptions 
+    WHERE is_current = true 
 )
 -- ALL TARGET RECORDS THAT AREN'T CURRENT AND WON'T BE INCLUDED IN UPDATES
 SELECT * 
-FROM DV.SAT_PROPERTY_ASSUMPTIONS 
-WHERE IS_CURRENT = FALSE
+FROM dv.sat_property_assumptions 
+WHERE is_current = false
 
 UNION ALL 
 
@@ -322,8 +322,9 @@ SELECT A.TABLE_KEY
         ,A.IS_CURRENT
         ,A.ETL_TASK_KEY 
 FROM A
-LEFT JOIN T ON T.FORMATTED_ADDRESS_ID = A.FORMATTED_ADDRESS_ID 
-WHERE T.PROPERTY_KEY IS NULL OR A.HASH_DIFF_KEY <> T.HASH_DIFF_KEY 
+LEFT JOIN T ON t.formatted_address_id = a.formatted_address_id 
+WHERE t.property_key IS NULL                                    --new record
+   OR a.hash_diff_key <> t.hash_diff_key                        --insert part of type2 update
 
 UNION ALL
 
@@ -434,7 +435,7 @@ SELECT T.TABLE_KEY
         ,T.ETL_TASK_KEY 
 FROM T
 JOIN A ON A.FORMATTED_ADDRESS_ID = T.FORMATTED_ADDRESS_ID 
-WHERE A.HASH_DIFF_KEY <> T.HASH_DIFF_KEY 
+WHERE A.HASH_DIFF_KEY <> T.HASH_DIFF_KEY                    --expire old record of type2 update
 
 UNION ALL
 
@@ -442,7 +443,8 @@ UNION ALL
 SELECT T.*
 FROM T
 LEFT JOIN A ON A.FORMATTED_ADDRESS_ID = T.FORMATTED_ADDRESS_ID 
-WHERE A.FORMATTED_ADDRESS_ID IS NULL OR A.HASH_DIFF_KEY = T.HASH_DIFF_KEY 
+WHERE A.FORMATTED_ADDRESS_ID IS NULL                            --current records that have no update
+  OR A.HASH_DIFF_KEY = T.HASH_DIFF_KEY                          --current records that had no differences in the input
 ;
 
 
