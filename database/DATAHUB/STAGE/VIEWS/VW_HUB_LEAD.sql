@@ -1,8 +1,20 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW stage.vw_hub_lead AS 
 WITH src AS (
-    SELECT *,
-          SHA1(UPPER(CONCAT(
+    SELECT lead_key            	
+          ,salesforce_lead_id		
+          ,formatted_address_id	
+          ,formatted_address		
+          ,property_key			
+          ,current_status			
+          ,lead_type				
+          ,lead_subtype			
+          ,lead_source			
+          ,last_modified_date		
+          ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_date	
+          ,etl_inserted_by    	
+          ,etl_task_key       	
+          ,SHA1(UPPER(CONCAT(
                     TRIM(NVL(salesforce_lead_id::STRING, 'UNKNOWN')), '|',
                     TRIM(NVL(formatted_address_id::STRING, 'UNKNOWN')), '|',
                     TRIM(NVL(formatted_address::STRING, 'UNKNOWN')), '|',

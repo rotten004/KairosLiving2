@@ -316,7 +316,7 @@ SELECT DISTINCT id,
                 pre_secur_period__c                    AS PRE_SECUR_PERIOD_C, 
                 libor_rate__c                          AS LIBOR_RATE_C, 
                 reprocess_date__c                      AS REPROCESS_DATE_C, 
-                CURRENT_TIMESTAMP :: Timestamp_ntz(9)  AS ETL_INSERTED_DATE, 
+                etl_inserted_date                      AS ETL_INSERTED_DATE, 
                 CURRENT_USER()                         AS ETL_INSERTED_BY, 
                 TRUE                                   AS IS_CURRENT 
 FROM salesforce.lead 

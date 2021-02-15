@@ -1,8 +1,21 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW stage.vw_hub_property AS 
 WITH src AS (
-    SELECT *,
-           SHA1(UPPER(CONCAT(
+    SELECT  property_key       	
+            ,formatted_address_id	
+            ,formatted_address		
+            ,street_number			
+            ,street_name			
+            ,city					
+            ,state_code				
+            ,zip					
+            ,county					
+            ,longitude				
+            ,latitude				
+            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_date	  	
+            ,etl_inserted_by    	
+            ,etl_task_key       	
+            ,SHA1(UPPER(CONCAT(
                     TRIM(NVL(formatted_address_id::STRING, 'UNKNOWN')), '|',
                     TRIM(NVL(formatted_address::STRING, 'UNKNOWN')), '|',
                     TRIM(NVL(street_number::STRING, 'UNKNOWN')), '|',

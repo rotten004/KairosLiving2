@@ -10,7 +10,7 @@ SELECT SHA1(id)                                                     AS lead_key
       ,subtype__c                                                   AS lead_subtype
       ,lead_source__c                                               AS lead_source
       ,lastmodifieddate                                             AS last_modified_date
-      ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ(9) AS etl_inserted_date
+      ,etl_inserted_date                                            AS etl_inserted_date
       ,CURRENT_USER()                                               AS etl_inserted_by 
   FROM salesforce.lead
  WHERE is_current = true
