@@ -6,8 +6,8 @@ WITH src AS (
           listing_agent_name,
           listing_agent_phone,
           listing_agent_email,
-          etl_inserted_date,
-          CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_by,
+          CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_date,
+          etl_inserted_by,
           etl_task_key,
           SHA1(UPPER(CONCAT(
             TRIM(NVL(listing_office_name::STRING, 'UNKNOWN')), '|',

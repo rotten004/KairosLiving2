@@ -9,4 +9,4 @@
 #null-build
 #
 ###################################################
-database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_PROPERTY_ASSUMPTIONS.sql
+database/DATAHUB/STAGE/VIEWS/VW_HUB_AGENT.sql
