@@ -9,6 +9,4 @@
 #null-build
 #
 ###################################################
-database/DATAHUB/STAGE/VIEWS/VW_HUB_AGENT.sql
-database/DISCOVERY/STAGE/VIEWS/VW_GOOGLE_CLEAN_ADDRESS__INSERT.sql
-database/DISCOVERY/STAGE/VIEWS/VW_GOOGLE_CLEAN_ADDRESS.sql
+database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_PROPERTY_ASSUMPTIONS.sql

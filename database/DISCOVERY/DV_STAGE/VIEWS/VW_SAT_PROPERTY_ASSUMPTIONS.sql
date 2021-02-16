@@ -20,6 +20,7 @@ WITH assumes AS (
         ,c.state_code
         ,TRIM(UPPER(CONCAT(l.county, ' ', l.state)))        AS county_code
         ,l.flood_zone
+        ,l.etl_inserted_date
     FROM google.clean_address       AS c 
     JOIN housecanary.lead_feed      AS l    ON l.id = c.original_address_id AND l.is_current = true
 
@@ -34,6 +35,7 @@ WITH assumes AS (
         ,C.STATE_CODE
         ,TRIM(UPPER(CONCAT(REPLACE(C.county, 'County', c.state_code)))) AS COUNTY_CODE
         ,FLOOD.ZONE                                                     AS FLOOD_ZONE
+        ,L.ETL_INSERTED_DATE
     FROM GOOGLE.CLEAN_ADDRESS   AS C
     JOIN ONE_OFF.DEAL_UPLOAD    AS L     ON L.ADDRESS_FULL_ID = C.ORIGINAL_ADDRESS_ID AND L.IS_CURRENT = TRUE 
     LEFT JOIN HOUSECANARY.FLOOD AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
@@ -65,6 +67,7 @@ WITH assumes AS (
         ,l.county_code
         ,af.flood_insurance_rate
         ,ca._2019_est_tract_median_family_income    AS est_tract_median_family_income
+        ,l.etl_inserted_date
     FROM leads l
     LEFT JOIN admin.flood_insurance     AS af    ON af.flood_zone = l.flood_zone 
     LEFT JOIN housecanary.census  	    AS cen   ON cen.address_full = l.formatted_address_id AND cen.is_current = true 
@@ -171,7 +174,7 @@ SELECT DISTINCT
         ,NVL(TO_NUMBER(REPLACE((SELECT MIN FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Pool'), ',', ''), 10 , 2), 0) 				AS FILT_MIN_POOL 
         ,NVL(TO_NUMBER(REPLACE((SELECT MAX FROM ADMIN.FILTER_CRITERIA WHERE METRIC = 'Pool'), ',', '') , 10 , 2), 99999999 )			AS FILT_MAX_POOL 
               
-        ,GREATEST(NVL(hoa.etl_inserted_date,'1900-01-01'::timestamp_ntz), NVL(st.etl_inserted_date,'1900-01-01'::timestamp_ntz), 
+        ,GREATEST(rd.etl_inserted_date, NVL(hoa.etl_inserted_date,'1900-01-01'::timestamp_ntz), NVL(st.etl_inserted_date,'1900-01-01'::timestamp_ntz), 
                  NVL(rehab.etl_inserted_date,'1900-01-01'::timestamp_ntz), NVL(ct.etl_inserted_date,'1900-01-01'::timestamp_ntz), 
                  NVL(ami.etl_inserted_date,'1900-01-01'::timestamp_ntz), NVL(m.etl_inserted_date,'1900-01-01'::timestamp_ntz))              AS ETL_INSERTED_DATE 
         ,CURRENT_USER() 											                     AS ETL_INSERTED_BY 
