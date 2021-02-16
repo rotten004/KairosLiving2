@@ -2,7 +2,22 @@
 CREATE OR REPLACE VIEW stage.vw_google_clean_address AS 
 WITH src AS (
     SELECT SHA1(original_address_id) AS table_key, 
-           *,
+           place_id,
+           original_address_id,
+           formatted_address_id,
+           formatted_address,
+           street_number,
+           street_name,
+           city,
+           state_code,
+           zip,
+           county,
+           longitude,
+           latitude,
+           CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date,
+           etl_inserted_by,
+           is_processed,
+           etl_task_key,
            SHA1(UPPER(CONCAT(
                 --   TRIM(NVL(place_id::STRING, 'UNKNOWN')), '|',
                   TRIM(NVL(original_address_id::STRING, 'UNKNOWN')), '|',

@@ -12,6 +12,7 @@ WITH admin AS (
            NULLIF(t.VALUE:place_id, '')                                  AS place_id,
            split_part(split_part(metadata$filename, '/', 3), '_', 1)     AS original_address_id,
            NULLIF( replace(t.VALUE:formatted_address, ', USA', ''), '' ) AS formatted_address,
+           CURRENT_TIMESTAMP::timestamp_ntz(9)                           AS etl_inserted_date,
            t.value as value
       FROM @STAGE.azstage/GOOGLE/CLEAN_ADDRESS (file_format => 'STAGE.JSON_FORMAT') a,
            LATERAL FLATTEN(input => parse_json(a.$1:results)) t 
@@ -130,7 +131,7 @@ SELECT b.place_id,
        cty.county,
        ll.longitude,
        ll.latitude,
-       CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date,
+       b.etl_inserted_date,
        CURRENT_USER()                      AS etl_inserted_by,
        false                               AS is_processed       
   FROM base b
