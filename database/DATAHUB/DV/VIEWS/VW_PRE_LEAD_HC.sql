@@ -378,7 +378,7 @@ SELECT DISTINCT
     NVL(sat_assumptions.REHAB_AUCTION_PSF, 30) AS "Rehab_Auction_PSF__c",
     sat_assumptions.STATE_INSURANCE_RATE AS "State_Insurance_Rate__c",
     NVL(sat_assumptions.FLOOD_INSURANCE_RATE,0.0000) AS "Flood_Insurance_Rate__c",
-    GREATEST(NVL(sat_hc_lead.ETL_INSERTED_DATE, '01/01/1900'),NVL(sat_agent.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_details.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_ltv.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_assumptions.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_melissa.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_zillow.ETL_INSERTED_DATE, '01/01/1900')) AS ETL_INSERTED_DATE,
+    GREATEST(NVL(sat_hc_lead.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_details.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_ltv.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_assumptions.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_melissa.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_zillow.ETL_INSERTED_DATE, '01/01/1900')) AS ETL_INSERTED_DATE,
     sat_hc_lead.ETL_INSERTED_DATE               AS lead_inserted_date, 
     sat_agent.ETL_INSERTED_DATE                 AS agent_inserted_date,
     sat_hc_details.ETL_INSERTED_DATE            AS hc_details_inserted_date, 

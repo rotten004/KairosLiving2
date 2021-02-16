@@ -10,10 +10,4 @@
 #
 ###################################################
 
-# Update Effective Date Processing
-database/DISCOVERY/DV_STAGE/VIEWS/VW_HUB_LEAD.sql
-database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_LEAD_SALESFORCE.sql
-database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_PROPERTY_MELISSA_DETAILS.sql
-
-database/DATAHUB/STAGE/VIEWS/VW_HUB_LEAD.sql
-database/DATAHUB/STAGE/VIEWS/VW_HUB_PROPERTY.sql
+database/DATAHUB/DV/VIEWS/VW_PRE_LEAD_HC.sql
