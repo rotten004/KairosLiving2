@@ -400,6 +400,8 @@ FROM dv.hub_property                            AS hub
 
 WHERE 1 = 1
 
+    AND sat_hc_lead.mls_state IN ('ACTIVE','COMING SOON')   --added per David on 15-Feb-2021
+
     --***************************************
     -- Start Property Filter: These filters are applied to filter out properties that do not meet Kairos Living's criteria
     --***************************************
