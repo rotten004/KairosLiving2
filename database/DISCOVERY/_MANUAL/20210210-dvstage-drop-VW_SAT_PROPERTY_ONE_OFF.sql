@@ -1,4 +1,8 @@
 /*CHANGE*/
+DROP VIEW IF EXISTS dv_stage.vw_sat_property_one_off
+;
+
+/*ROLLBACK*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_property_one_off 
 AS
 SELECT DISTINCT 
@@ -43,5 +47,3 @@ FROM one_off.deal_upload       AS L
 LEFT JOIN google.clean_address AS C ON C.FORMATTED_ADDRESS_ID = UTILITY.FN_BUILD_ADDRESS_ID(L.address, NULL, L.city, L.state_code, L.zip) AND C.is_processed = TRUE 
 WHERE L.is_current = TRUE 
 ;
-
-/*ROLLBACK*/

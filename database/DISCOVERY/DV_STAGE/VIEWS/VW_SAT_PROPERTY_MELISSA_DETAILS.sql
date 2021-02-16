@@ -24,7 +24,7 @@ SELECT DISTINCT
          ,M.estimatedvalue_confidancescore
          ,M.estimatedvalue_valuationdate
          ,M.introominfo_bathpartialcount::DECIMAL(4, 2)             AS INTROOMINFO_PARTIALBATHCOUNT
-         ,M.etl_inserted_date
+         ,M.ETL_INSERTED_DATE
          ,CURRENT_USER                                              AS ETL_INSERTED_BY
          ,TRUE                                                      AS IS_CURRENT 
 FROM MELISSA.LOOKUP_PROPERTY    AS M 

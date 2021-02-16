@@ -1,0 +1,156 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW STAGE.VW_ONE_OFF_DEAL_UPLOAD 
+AS 
+WITH SRC AS (
+    SELECT SHA1(CONCAT(UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS, NULL, CITY, STATE_CODE, ZIP),'|',ETL_INSERTED_DATE::STRING))    AS TABLE_KEY
+            ,UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS, NULL, CITY, STATE_CODE, ZIP)                                              AS ADDRESS_FULL_ID 
+            ,*
+            ,SHA1(UPPER(CONCAT(
+                  TRIM(NVL(AGENT_COMPANY::STRING, 'UNKNOWN')), '|'  
+                  ,TRIM(NVL(AGENT_EMAIL::STRING, 'UNKNOWN')), '|'    
+                  ,TRIM(NVL(AGENT_NAME::STRING, 'UNKNOWN')), '|'      
+                  ,TRIM(NVL(AGENT_PHONE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(BATHROOMS::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(BEDROOMS::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(COMMUNITY_NAME::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(DEAL_SOURCE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(DEAL_TYPE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(EXTERNAL_ID::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(FLOORPLAN_MODEL::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_BACKYARD_PATIO::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_BASEMENT_FINISHED::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_BASEMENT_UNFINISHED::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_CARPET::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_CEILING_FANS::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_FENCED_IN_YARD::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_FIREPLACE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_GARBAGE_DISPOSAL::STRING, 'UNKNOWN')), '|'              
+                  ,TRIM(NVL(HAS_GRANITE_COUNTERTOPS::STRING, 'UNKNOWN')), '|'              
+                  ,TRIM(NVL(HAS_HARDWOOD_FLOORS::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_HIGH_CEILINGS::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_LARGE_BACKYARD::STRING, 'UNKNOWN')), '|'              
+                  ,TRIM(NVL(HAS_MASTER_SUITE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_OPEN_LAYOUT_FLOORPLAN::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_SCREENED_IN_PORCH::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_STAINLESS_STEEL_APPLIANCES::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_STORM_SHELTER::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HAS_WALK_IN_CLOSETS::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HOA_FEE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HOA_FREQUENCY::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HOME_WARRANTY_EXPIRATION_DATE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(HOME_WARRANTY_TYPE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(IBUYER_COMMENT::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(LEASE_END_DATE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(LIST_PRICE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(LOT_NUMBER::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(MSA::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(OCCUPANCY_V_O::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(OFFER::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(PIN::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(PORTFOLIO_TAG::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(PROPERTY_TYPE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(REJECT_REASON::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(RENT_MONTHLY_IN_PLACE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(RESULT::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(SOURCE_TYPE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(SQUARE_FOOTAGE::STRING, 'UNKNOWN')), '|'
+                  ,TRIM(NVL(YEAR_BUILT::STRING, 'UNKNOWN'))
+                                                                ))) AS HASH_DIFF_KEY
+    FROM STAGE.ONE_OFF_DEAL_UPLOAD  
+)
+,TGT AS (
+    SELECT *
+    FROM ONE_OFF.DEAL_UPLOAD  
+    WHERE IS_CURRENT = TRUE 
+)
+-- ALL TARGET RECORDS THAT AREN'T CURRENT AND WON'T BE INCLUDED IN UPDATES
+SELECT *
+FROM ONE_OFF.DEAL_UPLOAD  
+WHERE IS_CURRENT = FALSE
+
+UNION ALL
+
+--ALL SOURCE RECORDS NOT CURRENTLY FOUND IN TARGET OR WHOSE VALUES HAVE BEEN UPDATED
+SELECT SRC.*
+FROM SRC
+LEFT JOIN TGT ON SRC.ADDRESS_FULL_ID = TGT.ADDRESS_FULL_ID 
+WHERE TGT.TABLE_KEY IS NULL OR SRC.HASH_DIFF_KEY <> TGT.HASH_DIFF_KEY 
+
+UNION ALL
+
+--ALL TARGET RECORDS WITH CHANGES IN THE SOURCE, IS_CURRENT VALUE WILL BE UPDATED TO FALSE 
+SELECT TGT.TABLE_KEY
+        ,TGT.ADDRESS_FULL_ID 
+        ,TGT.ADDRESS 
+        ,TGT.CITY 
+        ,TGT.STATE_CODE 
+        ,TGT.ZIP    
+        ,TGT.AGENT_COMPANY  
+        ,TGT.AGENT_EMAIL     
+        ,TGT.AGENT_NAME      
+        ,TGT.AGENT_PHONE             
+        ,TGT.BATHROOMS          
+        ,TGT.BEDROOMS          
+        ,TGT.COMMUNITY_NAME  
+        ,TGT.DEAL_SOURCE     
+        ,TGT.DEAL_TYPE       
+        ,TGT.EXTERNAL_ID     
+        ,TGT.FLOORPLAN_MODEL    
+        ,TGT.HAS_BACKYARD_PATIO      
+        ,TGT.HAS_BASEMENT_FINISHED   
+        ,TGT.HAS_BASEMENT_UNFINISHED 
+        ,TGT.HAS_CARPET              
+        ,TGT.HAS_CEILING_FANS
+        ,TGT.HAS_FENCED_IN_YARD      
+        ,TGT.HAS_FIREPLACE           
+        ,TGT.HAS_GARBAGE_DISPOSAL    
+        ,TGT.HAS_GRANITE_COUNTERTOPS 
+        ,TGT.HAS_HARDWOOD_FLOORS     
+        ,TGT.HAS_HIGH_CEILINGS       
+        ,TGT.HAS_LARGE_BACKYARD      
+        ,TGT.HAS_MASTER_SUITE        
+        ,TGT.HAS_OPEN_LAYOUT_FLOORPLAN   
+        ,TGT.HAS_SCREENED_IN_PORCH   
+        ,TGT.HAS_STAINLESS_STEEL_APPLIANCES  
+        ,TGT.HAS_STORM_SHELTER        
+        ,TGT.HAS_WALK_IN_CLOSETS      
+        ,TGT.HOA_FEE        
+        ,TGT.HOA_FREQUENCY   
+        ,TGT.HOME_WARRANTY_EXPIRATION_DATE   
+        ,TGT.HOME_WARRANTY_TYPE      
+        ,TGT.IBUYER_COMMENT          
+        ,TGT.LEASE_END_DATE         
+        ,TGT.LIST_PRICE              
+        ,TGT.LOT_NUMBER      
+        ,TGT.MSA             
+        ,TGT.OCCUPANCY_V_O   
+        ,TGT.OFFER                      
+        ,TGT.PIN             
+        ,TGT.PORTFOLIO_TAG   
+        ,TGT.PROPERTY_TYPE   
+        ,TGT.REJECT_REASON            
+        ,TGT.RENT_MONTHLY_IN_PLACE    
+        ,TGT.RESULT          
+        ,TGT.SOURCE_TYPE     
+        ,TGT.SQUARE_FOOTAGE                 
+        ,TGT.YEAR_BUILT     
+        ,TGT.ETL_INSERTED_DATE
+        ,TGT.ETL_INSERTED_BY
+        ,FALSE                              AS IS_CURRENT
+        ,TGT.ETL_TASK_KEY
+        ,TGT.HASH_DIFF_KEY
+FROM TGT
+JOIN SRC ON SRC.ADDRESS_FULL_ID = TGT.ADDRESS_FULL_ID 
+WHERE TGT.HASH_DIFF_KEY <> SRC.HASH_DIFF_KEY
+
+UNION ALL
+
+--CURRENT TARGET RECORDS NOT FOUND IN SOURCE 
+SELECT TGT.*
+FROM TGT
+LEFT JOIN SRC ON SRC.ADDRESS_FULL_ID = TGT.ADDRESS_FULL_ID 
+WHERE SRC.TABLE_KEY IS NULL OR TGT.HASH_DIFF_KEY = SRC.HASH_DIFF_KEY
+;
+
+/*ROLLBACK*/
+SELECT 1;

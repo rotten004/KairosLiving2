@@ -7,11 +7,16 @@ SELECT DISTINCT
  WHERE is_current = true 
    AND isdeleted = false 
    AND UPPER(status) = 'RE-PROCESS'
+   
+UNION 
+   
+SELECT DISTINCT ADDRESS_FULL_ID   AS ADDRESS 
+FROM ONE_OFF.DEAL_UPLOAD 
+WHERE IS_CURRENT = TRUE
+
 ;
 
 /*ROLLBACK*/
--- SELECT DISTINCT fn_full_address(address  ,NULL,     city,state_code,zip) as address FROM one_off.deal_upload
--- UNION
 -- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.bustoffer
 -- UNION
 -- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.sold_com

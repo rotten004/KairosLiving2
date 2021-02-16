@@ -23,21 +23,20 @@ WITH assumes AS (
     FROM google.clean_address       AS c 
     JOIN housecanary.lead_feed      AS l    ON l.id = c.original_address_id AND l.is_current = true
 
-    -- UNION ALL
+    UNION ALL
 
---     SELECT --DEAL UPLOAD
---         c.formatted_address_id
---         ,c.formatted_address
---         ,l.hoa_frequency
---         ,c.zip 
---         ,l.year_built
---         ,c.state
---         ,TRIM(UPPER(CONCAT(REPLACE(C.county, 'County', c.state_code))))        AS county_code
---            ,flood.zone as flood_zone
---     FROM google.clean_address       AS c 
---     JOIN one_off.deal_upload        AS l    ON l.id = c.original_address_id AND l.is_current = true
---     LEFT JOIN HOUSECANARY.FLOOD 	    AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
-
+    SELECT --DEAL UPLOAD
+        C.FORMATTED_ADDRESS_ID 
+        ,C.FORMATTED_ADDRESS
+        ,L.HOA_FREQUENCY
+        ,C.ZIP
+        ,L.YEAR_BUILT
+        ,C.STATE_CODE
+        ,TRIM(UPPER(CONCAT(REPLACE(C.county, 'County', c.state_code)))) AS COUNTY_CODE
+        ,FLOOD.ZONE                                                     AS FLOOD_ZONE
+    FROM GOOGLE.CLEAN_ADDRESS   AS C
+    JOIN ONE_OFF.DEAL_UPLOAD    AS L     ON L.ADDRESS_FULL_ID = C.ORIGINAL_ADDRESS_ID AND L.IS_CURRENT = TRUE 
+    LEFT JOIN HOUSECANARY.FLOOD AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
 
     -- UNION ALL
 

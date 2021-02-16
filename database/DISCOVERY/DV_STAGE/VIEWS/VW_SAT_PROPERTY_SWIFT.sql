@@ -51,7 +51,7 @@ SELECT DISTINCT
         ,l.net_offer
         ,l.reject_reason
         ,l.etl_inserted_date                                        AS lead_date
-        ,convert_timezone('UTC', CURRENT_TIMESTAMP)::timestamp_ntz  AS etl_inserted_date
+        ,L.etl_inserted_date
         ,CURRENT_USER()                                             AS etl_inserted_by
         ,TRUE                                                       AS is_current
 FROM DV_STAGE.vw_swift          AS l 
