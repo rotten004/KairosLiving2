@@ -12,7 +12,7 @@ WITH src AS (
             ,county					
             ,longitude				
             ,latitude				
-            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_date	  	
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ AS etl_inserted_date	  	
             ,etl_inserted_by    	
             ,etl_task_key       	
             ,SHA1(UPPER(CONCAT(

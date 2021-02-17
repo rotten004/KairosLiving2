@@ -107,7 +107,7 @@ WITH A AS (
                 ,TRIM(NVL(SQUARE_FOOTAGE::STRING,'UNKNOWN')),'|'
                 ,TRIM(NVL(YEAR_BUILT::STRING,'UNKNOWN'))
                                                                     ))) AS HASH_DIFF_KEY
-            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ  AS ETL_INSERTED_DATE
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                           AS ETL_INSERTED_DATE
             ,CURRENT_USER()                                             AS ETL_INSERTED_BY
             ,IS_CURRENT
             ,ETL_TASK_KEY

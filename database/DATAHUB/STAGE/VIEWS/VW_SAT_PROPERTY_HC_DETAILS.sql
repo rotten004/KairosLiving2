@@ -123,7 +123,7 @@ WITH A AS (
                   TRIM(NVL(V_PRICE_UPPER::STRING,'UNKNOWN')),'|',
                   TRIM(NVL(V_PRICE_MEAN::STRING,'UNKNOWN'))
                                                                     ))) AS HASH_DIFF_KEY
-            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ  AS ETL_INSERTED_DATE
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                           AS ETL_INSERTED_DATE
             ,CURRENT_USER()                                             AS ETL_INSERTED_BY
             ,TRUE                                                       AS IS_CURRENT
             ,ETL_TASK_KEY

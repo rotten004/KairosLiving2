@@ -11,7 +11,7 @@ WITH src AS (
           ,lead_subtype			
           ,lead_source			
           ,last_modified_date		
-          ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_date	
+          ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ AS etl_inserted_date	
           ,etl_inserted_by    	
           ,etl_task_key       	
           ,SHA1(UPPER(CONCAT(

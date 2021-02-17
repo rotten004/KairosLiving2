@@ -46,8 +46,8 @@ WITH SRC AS (
                 TRIM(NVL(TOTAL_NOTICE_IDS::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(CURRENT_LIENS_INFO::STRING,'UNKNOWN'))
                                                                         ))) AS HASH_DIFF_KEY
-	        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP())::TIMESTAMP_NTZ    AS ETL_INSERTED_DATE
-	        ,CURRENT_USER                                                   AS ETL_INSERTED_BY
+	          ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                               AS ETL_INSERTED_DATE
+	          ,CURRENT_USER                                                   AS ETL_INSERTED_BY
             ,TRUE                                                           AS IS_CURRENT
             ,ETL_TASK_KEY
     FROM STAGE.SAT_PROPERTY_HC_LTV

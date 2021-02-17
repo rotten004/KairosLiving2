@@ -47,7 +47,7 @@ SELECT SHA1(CONCAT(FORMATTED_ADDRESS_ID, '|', ETL_INSERTED_DATE::STRING))   AS T
             TRIM(NVL(ESTIMATEDVALUE_VALUATIONDATE::STRING,'UNKNOWN')),'|',
             TRIM(NVL(INTROOMINFO_PARTIALBATHCOUNT::STRING,'UNKNOWN'))
                                                                         ))) AS HASH_DIFF_KEY
-        ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ          AS ETL_INSERTED_DATE
+        ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                                   AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                                     AS ETL_INSERTED_BY
         ,TRUE                                                               AS IS_CURRENT
         ,ETL_TASK_KEY

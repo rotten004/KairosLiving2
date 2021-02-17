@@ -148,7 +148,7 @@ WITH SRC AS (
                 TRIM(NVL(SOURCE_NAME::STRING,'UNKNOWN')), '|',
                 TRIM(NVL(SOURCE_TYPE::STRING,'UNKNOWN'))
                                                                     ))) AS HASH_DIFF_KEY
-            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ  AS ETL_INSERTED_DATE
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                           AS ETL_INSERTED_DATE
             ,CURRENT_USER()                                             AS ETL_INSERTED_BY
             ,TRUE                                                       AS IS_CURRENT
             ,ETL_TASK_KEY                                               AS ETL_TASK_KEY

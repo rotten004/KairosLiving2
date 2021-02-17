@@ -197,7 +197,7 @@ WITH A AS (
                 TRIM(NVL(FILT_MIN_POOL::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(FILT_MAX_POOL::STRING,'UNKNOWN'))
                                                                     ))) AS HASH_DIFF_KEY
-            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ  AS ETL_INSERTED_DATE
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                           AS ETL_INSERTED_DATE
             ,CURRENT_USER()                                             AS ETL_INSERTED_BY
             ,TRUE                                                       AS IS_CURRENT
             ,ETL_TASK_KEY
