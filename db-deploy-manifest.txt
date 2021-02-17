@@ -9,4 +9,4 @@
 #null-build
 #
 ###################################################
-database/DATAHUB/STAGE/VIEWS/VW_HUB_AGENT.sql
+database/DISCOVERY/_MANUAL/20210217-google-clean-address.sql
