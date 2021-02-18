@@ -1,3 +1,4 @@
+/*CHANGE*/
 CREATE OR REPLACE VIEW dv.vw_pre_lead_deal_upload AS 
 SELECT DISTINCT
     NULL AS "Id", --We will have two processes. This one will only insert so you do not pass the id.
@@ -11,12 +12,13 @@ SELECT DISTINCT
                 THEN sat_agent.LISTING_AGENT_NAME
                 ELSE REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME)))) - 1))
             END
-        ELSE COALESCE(one_off.source_name, 'UNKNOWN')
+        ELSE COALESCE(lead.source_name, 'UNKNOWN')
     END AS "LastName",
-    CASE WHEN NVL(sat_agent.LISTING_AGENT_NAME,'UNKNOWN') <> 'UNKNOWN' AND RTRIM(LTRIM(REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME)))) - 1)))) <> '' THEN
-        SUBSTRING(sat_agent.LISTING_AGENT_NAME, 1, CHARINDEX(' ', sat_agent.LISTING_AGENT_NAME) - 1)
-    ELSE
-        NULL
+    CASE 
+        WHEN NVL(sat_agent.LISTING_AGENT_NAME,'UNKNOWN') <> 'UNKNOWN' 
+         AND RTRIM(LTRIM(REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME)))) - 1)))) <> '' 
+        THEN SUBSTRING(sat_agent.LISTING_AGENT_NAME, 1, CHARINDEX(' ', sat_agent.LISTING_AGENT_NAME) - 1)
+        ELSE NULL
     END AS "FirstName",           
     NULL AS "Salutation", --null
     NULL AS "MiddleName", --null
@@ -24,18 +26,24 @@ SELECT DISTINCT
     --'ETL Process Test' AS "Name",
     '0123h000000roX2AAI' AS "RecordTypeId", --Record Type Id Standard for One Off and HC
     NULL AS "Title", --NULL
-    one_off.address || ' ' || one_off.city || ' ' || one_off.state_code || ' ' || CAST(one_off.zip AS STRING)  AS "Company",--concat with space the full address
-    one_off.address AS "Street", --address of lead
-    one_off.city AS "City", --city of lead
-    one_off.state_code AS "State", --state of lead
-    one_off.zip AS "PostalCode", -- zip of lead
+    hub.street_number ||' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || hub.zip  AS "Company",--concat with space the full address
+    hub.street_number ||' ' || hub.street_name AS "Street", --address of lead
+    hub.city AS "City", --city of lead
+    hub.state_code AS "State", --state of lead
+    hub.zip AS "PostalCode", -- zip of lead
     'USA' AS "Country", --Set to USA
-    one_off.lat AS "Latitude", --TODO need to coalesce this with the google lat 
-    one_off.long AS "Longitude",--TODO need to coalesce this with the google long 
+    hub.latitude AS "Latitude", --TODO need to coalesce this with the google lat 
+    hub.longitude AS "Longitude",--TODO need to coalesce this with the google long 
     NULL AS "GeocodeAccuracy", --NULL
     CASE WHEN UPPER(sat_agent.listing_agent_phone) = 'UNKNOWN' THEN NULL ELSE sat_agent.listing_agent_phone END AS "Phone", --NULL
     NULL AS "MobilePhone", --NULL
-    IFF(RLIKE(CASE WHEN UPPER(sat_agent.listing_agent_email) = 'UNKNOWN' THEN NULL ELSE sat_agent.listing_agent_email END, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), CASE WHEN UPPER(sat_agent.listing_agent_email) = 'UNKNOWN' THEN NULL ELSE sat_agent.listing_agent_email END, NULL) AS "Email",
+    IFF(RLIKE(CASE 
+                WHEN UPPER(sat_agent.listing_agent_email) = 'UNKNOWN' THEN NULL 
+                ELSE sat_agent.listing_agent_email 
+              END, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), 
+              CASE WHEN UPPER(sat_agent.listing_agent_email) = 'UNKNOWN' THEN NULL 
+                ELSE sat_agent.listing_agent_email END, 
+             NULL) AS "Email",
     NULL AS "Website", --NULL
     NULL AS "PhotoUrl", --NULL
     NULL AS "LeadSource", --NULL
@@ -62,29 +70,34 @@ SELECT DISTINCT
     NULL AS "JigsawContactId", --NULL
     NULL AS "EmailBouncedReason", --NULL
     NULL AS "EmailBouncedDate", --NULL
-    one_off.source_type AS "Type__c", --one_off.source_type AS "Type__c", 
-    one_off.deal_type AS "Subtype__c", 
+    lead.source_type AS "Type__c", --lead.source_type AS "Type__c", 
+    lead.deal_type AS "Subtype__c", 
     hub.property_key AS "Unique_ID__c",
-    one_off.bedrooms AS "Beds__c",
-    one_off.bathrooms AS "Baths__c",
+    lead.bedrooms AS "Beds__c",
+    lead.bathrooms AS "Baths__c",
     NULL AS "Additional_Seller_First_Name__c", --ONE OFF is null
     NULL AS "Additional_Seller_Last_Name__c",  
     NULL AS "Additional_Seller_First_Name_2__c",
     NULL AS "Additional_Seller_Last_Name_2__c",
     NVL(SUBSTRING(sat_agent.LISTING_AGENT_NAME, 1, CHARINDEX(' ', sat_agent.LISTING_AGENT_NAME) - 1), 'Unknown') AS "Additional_Broker_First_Name__c", 
     NVL(REVERSE(SUBSTRING(REVERSE(sat_agent.LISTING_AGENT_NAME), 1, CHARINDEX(' ', REVERSE(sat_agent.LISTING_AGENT_NAME)) - 1)), 'Unknown') AS "Additional_Broker_Last_Name__c",
-    one_off.kl_source AS "Lead_Source__c",
-    (NVL(sat_hc_details.V_PRICE_MEAN, 0) + NVL(sat_zillow.zestimate, 0) + NVL(sat_melissa.estimatedvalue_estimatedvalue,0)) / CASE WHEN (NVL(sat_hc_details.V_PRICE_MEAN, 0) + NVL(sat_zillow.zestimate, 0) + NVL(sat_melissa.estimatedvalue_estimatedvalue,0)) = 0 THEN 1 ELSE (iff(sat_melissa.estimatedvalue_estimatedvalue > 0, 1, 0) + iff(sat_hc_details.V_PRICE_MEAN > 0, 1, 0) + iff(sat_zillow.zestimate > 0, 1, 0)) END AS "Estimated_ARV__c",
+    lead.kl_source AS "Lead_Source__c",
+    (NVL(sat_hc_details.V_PRICE_MEAN, 0) + NVL(sat_zillow.zestimate, 0) + NVL(sat_melissa.estimatedvalue_estimatedvalue,0)) 
+      / CASE 
+            WHEN (NVL(sat_hc_details.V_PRICE_MEAN, 0) + NVL(sat_zillow.zestimate, 0) + NVL(sat_melissa.estimatedvalue_estimatedvalue,0)) = 0 
+            THEN 1 
+            ELSE (iff(sat_melissa.estimatedvalue_estimatedvalue > 0, 1, 0) + iff(sat_hc_details.V_PRICE_MEAN > 0, 1, 0) + iff(sat_zillow.zestimate > 0, 1, 0)) 
+        END AS "Estimated_ARV__c",
     NULL AS "Estimated_As_Is_Value__c",   
-    NVL(REPLACE(REPLACE(one_off.hoa_fee, '$', ''), ',', ''), 0) * NVL(sat_assumptions.HOA_MULTIPLIER, 0) AS "Estimated_HOA__c",
+    NVL(REPLACE(REPLACE(lead.hoa_fee, '$', ''), ',', ''), 0) * NVL(sat_assumptions.HOA_MULTIPLIER, 0) AS "Estimated_HOA__c",
     NULL AS "Initial_Bid_Price__c",
     NULL AS "Counter_Offer_Price__c",
     NULL AS "Best_and_Final_Price__c",
     NULL AS "Title_Company__c",
-    one_off.pin AS "Parcel_PIN__c",
-    one_off.year_built AS "Year_Built__c",
-    NVL(REPLACE(one_off.square_footage, ',', ''), 900) AS "Square_Footage__c",   
-    one_off.occupancy_v_o AS "Tenanted_Yes_No__c",
+    lead.pin AS "Parcel_PIN__c",
+    lead.year_built AS "Year_Built__c",
+    NVL(REPLACE(lead.square_footage, ',', ''), 900) AS "Square_Footage__c",   
+    lead.occupancy_v_o AS "Tenanted_Yes_No__c",
     'Vacant' AS "Owner_Occupied_Yes_No__c", --Assume Vacant
     0 AS "Earnest_Money__c",
     0 AS "Credit_at_Closing__c",
@@ -118,7 +131,7 @@ SELECT DISTINCT
     sat_zillow.rental_zestimate AS "Zillow_Rent__c",
     sat_hc_details.rv_price_mean AS "House_Canary_Rent__c",
     NULL AS "Construction_Estimate__c",
-    REPLACE(REPLACE(one_off.list_price, '$', ''), ',', '') AS "List_Price__c",
+    REPLACE(REPLACE(lead.list_price, '$', ''), ',', '') AS "List_Price__c",
     CASE WHEN NVL("List_Price__c", 0) * 0.9 > NVL("Melissa_Value__c", 0) then 
         NVL("List_Price__c", 0) * 0.9
     ELSE 
@@ -126,9 +139,9 @@ SELECT DISTINCT
     END * NVL(sat_assumptions.county_avg, sat_assumptions.state_tax_rate) AS "Estimated_Taxes__c",    
     NULL AS "Approval_Comments__c",
     NULL AS "Reject_Reason__c",
-    sat_zillow.zillowurl AS "Zillow_Link__c",
-    REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(CONCAT('https://pexp.housecanary.com/search?address_slug=', REPLACE(one_off.street_number || ' ' || one_off.street_name || ' ' || one_off.city || ' ' || one_off.state_code || ' ' || CAST(one_off.zip AS STRING), ' ', '-'), '&street_address=', REPLACE(one_off.street_number || ' ' || one_off.street_name, ' ', '%20'), '&zipcode=', CAST(one_off.zip AS STRING) ), 'Road', 'Rd'), 'Avenue', 'Ave'), 'Street', 'St'),'Lane', 'LN'), 'Trail', 'Trl'), 'Circle', 'Cir'), 'Place', 'PL'), 'Court', 'Ct'), 'Drive', 'Dr'), 'Northeast', 'NE'), 'Northwest', 'NW'), 'Southeast', 'SE'), 'southwest', 'southwest'), 'North', 'N'), 'South', 'S'), 'West', 'W'), 'East', 'E'), ',', '')  AS "House_Canary_Link__c", --235%20Krause%20Ave%20W/55328/Delano/MN/45.027752/-93.801094?listing_id=5620196&listing_source=385)
-    CONCAT('https://www.google.com/maps/place/', one_off.address || ' ' || one_off.city || ' ' || one_off.state_code || ' ' || CAST(one_off.zip AS STRING)) AS "Google_Search_Link__c",
+    sat_zillow.zillow_url AS "Zillow_Link__c",
+    REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(CONCAT('https://pexp.housecanary.com/search?address_slug=', REPLACE(hub.street_number || ' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || CAST(hub.zip AS STRING), ' ', '-'), '&street_address=', REPLACE(hub.street_number || ' ' || hub.street_name, ' ', '%20'), '&zipcode=', CAST(hub.zip AS STRING) ), 'Road', 'Rd'), 'Avenue', 'Ave'), 'Street', 'St'),'Lane', 'LN'), 'Trail', 'Trl'), 'Circle', 'Cir'), 'Place', 'PL'), 'Court', 'Ct'), 'Drive', 'Dr'), 'Northeast', 'NE'), 'Northwest', 'NW'), 'Southeast', 'SE'), 'southwest', 'southwest'), 'North', 'N'), 'South', 'S'), 'West', 'W'), 'East', 'E'), ',', '')  AS "House_Canary_Link__c", --235%20Krause%20Ave%20W/55328/Delano/MN/45.027752/-93.801094?listing_id=5620196&listing_source=385)
+    CONCAT('https://www.google.com/maps/place/', hub.street_number || ' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || CAST(hub.zip AS STRING)) AS "Google_Search_Link__c",
     NULL AS "Offer_ARV__c",
     NULL AS "Dual_Track__c",
     NULL AS "Restricted_Source__c",
@@ -160,7 +173,7 @@ SELECT DISTINCT
     NULL AS "Additional_Seller_Phone_2__c",
     CASE WHEN UPPER(sat_agent.listing_agent_phone) = 'UNKNOWN' THEN NULL ELSE sat_agent.listing_agent_phone END AS "Primary_Contact_Phone__c",
     NULL AS "Ready_for_Offer__c",
-    one_off.county AS "County__c",
+    hub.county AS "County__c",
     NULL AS "opportunityflag__c",
     NULL AS "State__c", --Set to null per Anand via 7/23
     NULL AS "Address__c", --Set to null per Anand via 7/23
@@ -169,14 +182,14 @@ SELECT DISTINCT
     NULL AS "stateformula__c",
     NULL AS "Zipformula__c",
     NULL AS "City_Formula__c",
-    NVL(one_off.msa, sat_hc_details.CENSUS_MSA_NAME) AS "MSA__c", ----one_off.msa is a string for one off. need to see if this is the right mapping
-    TRY_TO_DATE(one_off.lease_end_date) AS "In_Place_Lease_End_Date__c",
-    TRY_TO_NUMBER(REPLACE(REPLACE(one_off.rent_monthly_in_place, ',', ''), '$', '')) AS "In_Place_Rent__c",      
+    NVL(lead.msa, sat_hc_details.CENSUS_MSA_NAME) AS "MSA__c", ----lead.msa is a string for one off. need to see if this is the right mapping
+    TRY_TO_DATE(lead.lease_end_date) AS "In_Place_Lease_End_Date__c",
+    TRY_TO_NUMBER(REPLACE(REPLACE(lead.rent_monthly_in_place, ',', ''), '$', '')) AS "In_Place_Rent__c",      
     dateadd(day, 30, CURRENT_DATE) AS "Projected_Acquisition_Date__c", --30 days after the lead date
     sat_assumptions.dom_flip AS "Days_on_Market_Flip__c",
     sat_assumptions.dom_rent AS "Days_on_Market_Rent__c",
     sat_assumptions.m_t AS "Marketing_And_Tech__c",
-    CASE WHEN one_off.source_type like '%Auction%' THEN 
+    CASE WHEN lead.source_type like '%Auction%' THEN 
         sat_assumptions.Auction
     ELSE 
         sat_assumptions.Traditional      
@@ -191,8 +204,8 @@ SELECT DISTINCT
     sat_hc_details.assessment_tax_amount AS "House_Canary_Taxes__c",
     sat_zillow.offmarket_zestimate AS "Off_Market_Zestimate__c", 
     NULL AS "Blind_House_Canary_AVM__c",
-    sat_zillow.lower AS "Zestimate_Low__c",
-    sat_zillow.upper AS "Zestimate_High__c",
+    sat_zillow.zest_lower AS "Zestimate_Low__c",
+    sat_zillow.zest_upper AS "Zestimate_High__c",
     sat_hc_details.v_price_lower AS "House_Canary_Value_Low__c",
     sat_hc_details.v_price_upper AS "House_Canary_Value_High__c",
     sat_zillow.rental_lower AS "Zillow_Rent_Low__c",
@@ -209,7 +222,7 @@ SELECT DISTINCT
     sat_agent.listing_office_name AS "Broker_Company__c", --NULL
     sat_agent.listing_agent_phone AS "Broker_Phone__c",
     NULL AS "Seller_Phone__c", --null for one off
-    one_off.portfolio_tag AS "Deal_Name_Portfolio_Tag__c",
+    lead.portfolio_tag AS "Deal_Name_Portfolio_Tag__c",
     "Rehab_Budget__c" * sat_assumptions.rehab_fee AS "Rehab_Fee__c", 
     NULL AS "Projected_Sale_Date__c",
     NULL AS "Projected_Lease_Date__c",
@@ -310,7 +323,7 @@ SELECT DISTINCT
     NULL AS "External_ID_1__c",
     NULL AS "External_ID_2__c",
     NULL AS "External_ID_3__c",
-    REPLACE(one_off.original_address, '-', ' ') AS "Raw_Address__c",
+    REPLACE(lead.address, '-', ' ') AS "Raw_Address__c",
     sat_assumptions.rehab_fee AS "Rehab_Fee_Percent__c",
     sat_assumptions.annual_vacant_utilities AS "Annual_Vacant_Utilities__c",
     sat_assumptions.interest_expense_flip AS "Interest_Expense_Flip_Percent__c",
@@ -355,17 +368,15 @@ SELECT DISTINCT
     ("Estimated_ARV__c" * (1 - sat_assumptions.exit_costs_flip )) - ("Max_Flip_Bid_Model__c" + "Holding_Costs_Flip__c" + "Rehab_Budget__c" + "Acquisition_Fees__c") AS "Projected_Flip_Profit__c",                                            
     "Projected_Flip_Profit__c" / IFF(("Max_Flip_Bid_Model__c" + "Holding_Costs_Flip__c" + "Acquisition_Fees__c" + "Rehab_Budget__c") = 0, 1,("Max_Flip_Bid_Model__c" + "Holding_Costs_Flip__c" + "Acquisition_Fees__c" + "Rehab_Budget__c") ) AS "Flip_Project_Return__c",
     "Flip_Project_Return__c" / ((("Projected_List_Date__c" + "Days_on_Market_Flip__c") - "Projected_Acquisition_Date__c" ) / 365) AS "Annualized_Flip_Return__c", 
-    CASE WHEN "Max_Rental_Bid_Model__c" >= ("List_Price__c" * 0.90) THEN 
-        'Green' 
-    WHEN "Max_Rental_Bid_Model__c" >= ("List_Price__c" * 0.80) THEN 
-        'Yellow'
-    ELSE 
-        'Red'
+    CASE 
+        WHEN "Max_Rental_Bid_Model__c" >= ("List_Price__c" * 0.90) THEN 'Green' 
+        WHEN "Max_Rental_Bid_Model__c" >= ("List_Price__c" * 0.80) THEN 'Yellow'
+        ELSE 'Red'
     END AS "Deal_Color__c",  
-    CASE WHEN "Max_Flip_Bid_Model__c" > "Max_Rental_Bid_Model__c" THEN
-        "Max_Flip_Bid_Model__c"
-    ELSE
-        "Max_Rental_Bid_Model__c"
+    CASE 
+        WHEN "Max_Flip_Bid_Model__c" > "Max_Rental_Bid_Model__c" 
+        THEN "Max_Flip_Bid_Model__c"
+        ELSE "Max_Rental_Bid_Model__c"
     END AS "Max_Offer_Price__c",          
     NULL AS "Libor_Rate__c",
     NULL AS "Reprocess_Date__c",
@@ -373,13 +384,21 @@ SELECT DISTINCT
     NVL(sat_assumptions.REHAB_AUCTION_PSF, 30) AS "Rehab_Auction_PSF__c",
     sat_assumptions.STATE_INSURANCE_RATE AS "State_Insurance_Rate__c",
     NVL(sat_assumptions.FLOOD_INSURANCE_RATE,0.0000) AS "Flood_Insurance_Rate__c",
-    GREATEST(NVL(one_off.ETL_INSERTED_DATE, '01/01/1900'),NVL(sat_agent.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_details.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_ltv.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_assumptions.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_melissa.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_zillow.ETL_INSERTED_DATE, '01/01/1900')) AS "ETL_INSERTED_DATE"            
+    GREATEST(NVL(lead.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_details.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_hc_ltv.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_assumptions.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_melissa.ETL_INSERTED_DATE, '01/01/1900'), NVL(sat_zillow.ETL_INSERTED_DATE, '01/01/1900')) AS "ETL_INSERTED_DATE",
+    lead.ETL_INSERTED_DATE                      AS lead_inserted_date, 
+    sat_agent.ETL_INSERTED_DATE                 AS agent_inserted_date,
+    sat_hc_details.ETL_INSERTED_DATE            AS hc_details_inserted_date, 
+    sat_hc_ltv.ETL_INSERTED_DATE                AS ltv_inserted_date, 
+    sat_assumptions.ETL_INSERTED_DATE           AS assumptions_inserted_date,
+    sat_melissa.ETL_INSERTED_DATE               AS melissa_inserted_date, 
+    sat_zillow.ETL_INSERTED_DATE                AS zillow_inserted_date
+    
 FROM dv.hub_property hub
-JOIN dv.sat_property_one_off one_off 
-    ON hub.property_key = one_off.property_key
-    AND one_off.is_current = true
+JOIN dv.sat_property_deal_upload lead 
+    ON hub.property_key = lead.property_key
+    AND lead.is_current = true
 LEFT JOIN dv.link_agent_property link 
-    ON one_off.PROPERTY_KEY = link.PROPERTY_KEY
+    ON lead.PROPERTY_KEY = link.PROPERTY_KEY
 LEFT JOIN dv.HUB_AGENT hub_agent 
     ON hub_agent.AGENT_KEY = link.AGENT_KEY      
 LEFT JOIN dv.SAT_AGENT_ONE_OFF sat_agent 
@@ -399,4 +418,7 @@ LEFT JOIN dv.sat_property_melissa_details sat_melissa
     AND sat_melissa.is_current = true
 LEFT JOIN dv.sat_property_zillow_details sat_zillow 
     ON hub.property_key = sat_zillow.property_key
-    AND sat_zillow.is_current = true
+    AND sat_zillow.is_current = true;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS dv.vw_pre_lead_deal_upload;

@@ -127,7 +127,7 @@ SELECT DISTINCT
     END * NVL(sat_assumptions.county_avg, sat_assumptions.state_tax_rate) AS "Estimated_Taxes__c",          
     NULL AS "Approval_Comments__c",
     NULL AS "Reject_Reason__c",
-    sat_zillow.zillowurl AS "Zillow_Link__c",
+    sat_zillow.zillow_url AS "Zillow_Link__c",
     sat_hc_lead.URL AS "House_Canary_Link__c",
     CONCAT('https://www.google.com/maps/place/', sat_hc_lead.formatted_address || ' ' || sat_hc_lead.city || ' ' || sat_hc_lead.state || ' ' || CAST(sat_hc_lead.zip AS STRING)) AS "Google_Search_Link__c",
     NULL AS "Offer_ARV__c",
@@ -197,8 +197,8 @@ SELECT DISTINCT
     sat_hc_lead.tax_amount AS "House_Canary_Taxes__c",
     sat_zillow.offmarket_zestimate AS "Off_Market_Zestimate__c",
     sat_hc_lead.LIST_BLIND_AVM AS "Blind_House_Canary_AVM__c",
-    sat_zillow.lower AS "Zestimate_Low__c",
-    sat_zillow.upper AS "Zestimate_High__c",
+    sat_zillow.zest_lower AS "Zestimate_Low__c",
+    sat_zillow.zest_upper AS "Zestimate_High__c",
     sat_hc_details.v_price_lower AS "House_Canary_Value_Low__c",
     sat_hc_details.v_price_upper AS "House_Canary_Value_High__c",
     sat_zillow.rental_lower AS "Zillow_Rent_Low__c",
@@ -417,9 +417,9 @@ WHERE 1 = 1
     AND "House_Canary_Value__c" BETWEEN sat_assumptions.filt_min_hc_value AND sat_assumptions.filt_max_hc_value
 
     --Zillow
-    AND ("Zestimate__c" BETWEEN sat_assumptions.filt_min_zestimate AND sat_assumptions.filt_max_zestimate
+    AND (NVL("Zestimate__c",sat_assumptions.filt_min_zestimate) BETWEEN sat_assumptions.filt_min_zestimate AND sat_assumptions.filt_max_zestimate
          OR sat_zillow.property_key IS NULL)
-    AND ("Zillow_Rent__c" BETWEEN sat_assumptions.filt_min_z_rent AND sat_assumptions.filt_max_z_rent
+    AND (NVL("Zillow_Rent__c",sat_assumptions.filt_min_z_rent) BETWEEN sat_assumptions.filt_min_z_rent AND sat_assumptions.filt_max_z_rent
          OR sat_zillow.property_key IS NULL)
 
     --Complex     
