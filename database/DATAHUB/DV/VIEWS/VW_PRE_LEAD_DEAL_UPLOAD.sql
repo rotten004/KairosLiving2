@@ -394,7 +394,7 @@ SELECT DISTINCT
     sat_zillow.ETL_INSERTED_DATE                AS zillow_inserted_date
     
 FROM dv.hub_property hub
-JOIN dv.sat_property_deal_upload lead 
+JOIN dv.sat_property_lead_deal_upload lead 
     ON hub.property_key = lead.property_key
     AND lead.is_current = true
 LEFT JOIN dv.link_agent_property link 
@@ -421,4 +421,4 @@ LEFT JOIN dv.sat_property_zillow_details sat_zillow
     AND sat_zillow.is_current = true;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv.vw_pre_lead_deal_upload;
+SELECT 1;

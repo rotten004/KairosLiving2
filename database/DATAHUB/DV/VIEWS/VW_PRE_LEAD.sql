@@ -377,3 +377,4 @@ WHERE lead.current_status IN ('New','Re-Process')       --new status or reproces
 );
 
 /*ROLLBACK*/
+SELECT 1;
