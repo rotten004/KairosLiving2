@@ -83,29 +83,27 @@ TGT.TABLE_KEY IS NOT NULL
 AND NEW_HASH_DIFF_KEY <> TGT.HASH_DIFF_KEY
 AND TGT.IS_CURRENT <> FALSE
 )
+-- No Changes
+SELECT tgt.*
+  FROM offmarket_zestimate.offmarket_zestimate AS tgt
+  LEFT JOIN src 
+       ON tgt.address_full = src.address_full
+ WHERE tgt.is_current = false                   --old records that don't get compared
+    OR src.address_full IS NULL                 --no incoming records
+    OR src.hash_diff_key = tgt.hash_diff_key    --no differences
 
 UNION ALL
 
-SELECT TGT.TABLE_KEY
-,TGT.ADDRESS
-,TGT.OFFMARKET_ZESTIMATE
-,TGT.ETL_TASK_KEY
-,TGT.ETL_INSERTED_DATE
-,TGT.ETL_INSERTED_BY
-,FALSE AS IS_CURRENT
-,TGT.HASH_DIFF_KEY
-FROM OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE AS TGT
-JOIN STAGE.OFFMARKET_ZESTIMATE_OFFMARKET_ZESTIMATE AS SRC
-ON SRC.ADDRESS = TGT.ADDRESS
-WHERE TGT.IS_CURRENT = 1
-AND TGT.HASH_DIFF_KEY NOT IN (
-SELECT SHA1(UPPER(CONCAT(
-TRIM(NVL(SRC.ADDRESS::STRING, 'UNKNOWN')), '|',
-TRIM(NVL(SRC.OFFMARKET_ZESTIMATE::STRING, 'UNKNOWN'))))) AS NEW_HASH_DIFF_KEY
-FROM STAGE.OFFMARKET_ZESTIMATE_OFFMARKET_ZESTIMATE AS SRC
-)
+-- Inserts and Insert portion of Type2 Updates
+SELECT src.* 
+  FROM src
+  LEFT JOIN offmarket_zestimate.offmarket_zestimate AS tgt 
+         ON tgt.address_full = src.address_full 
+        AND tgt.is_current = true
+ WHERE tgt.address_full IS NULL                 --new record
+    OR src.hash_diff_key <> tgt.hash_diff_key   --Type2 Change (insert portion)
 
-UNION ALL
+UNION ALL 
 
 SELECT TGT.TABLE_KEY
 ,TGT.ADDRESS
