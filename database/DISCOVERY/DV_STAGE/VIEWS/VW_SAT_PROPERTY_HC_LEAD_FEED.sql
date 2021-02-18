@@ -73,9 +73,9 @@ SELECT DISTINCT
         ,L.hoa_fee_includes_2
         ,L.mls_state
         ,L.event_type
-        ,L.ETL_INSERTED_DATE
+        ,L.etl_inserted_date
         ,CURRENT_USER()         AS ETL_INSERTED_BY
-        ,L.IS_CURRENT 
+        ,L.is_current 
 FROM HOUSECANARY.LEAD_FEED AS L 
 JOIN GOOGLE.CLEAN_ADDRESS  AS C ON C.ORIGINAL_ADDRESS_ID = L.ID AND C.IS_PROCESSED = TRUE 
 WHERE L.ADDRESS NOT LIKE '%+-%' AND L.IS_CURRENT = TRUE 

@@ -1,6 +1,5 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_sat_property_swift 
-AS
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_swift AS
 SELECT DISTINCT 
         COALESCE(CONCAT(c.street_number, ' ', street_name), l.address_1) AS address_1
         ,nvl(l.address_2, '')                                            AS address_2
@@ -56,7 +55,7 @@ SELECT DISTINCT
         ,TRUE                                                       AS is_current
 FROM DV_STAGE.vw_swift          AS l 
 LEFT JOIN google.clean_address  AS c ON c.FORMATTED_ADDRESS_ID = UTILITY.FN_BUILD_ADDRESS_ID(l.address_1, l.address_2, l.city,l.state_code,l.zip) AND c.is_processed = TRUE
-WHERE l.is_current = TRUE 
-;
+WHERE l.is_current = TRUE;
 
 /*ROLLBACK*/
+SELECT 1;

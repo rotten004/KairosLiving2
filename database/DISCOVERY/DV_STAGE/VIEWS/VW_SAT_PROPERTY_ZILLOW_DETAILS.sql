@@ -1,30 +1,56 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_sat_property_zillow_details AS
-SELECT c.formatted_address      AS address
-      ,c.formatted_address_ID   AS ORIGINAL_ADDRESS
-      ,c.formatted_address_ID   AS formatted_address
-      ,z.id
-      ,z.zpid
-      ,z.coordinates
-      ,z.zestimate
-      ,z.upper
-      ,z.lower
-      ,z.date
-      ,z.rental_lower
-      ,z.rental_upper
-      ,z.rental_zestimate
-      ,z.rental_date
-      ,z.foreclosurezestimate
-      ,z.zillowurl
-      ,o.offmarket_zestimate
-      ,z.etl_inserted_date
-      ,CURRENT_USER()           AS etl_inserted_by 
-      ,TRUE                     AS is_current
-  FROM dv_stage.vw_hub_property c
-  LEFT JOIN zillow.zestimates z ON c.formatted_address_ID = UTILITY.FN_CONVERT_ADDRESS_ID(z.address) AND z.is_current = true
-  LEFT JOIN offmarket_zestimate.offmarket_zestimate AS o ON c.formatted_address_ID = UTILITY.FN_CONVERT_ADDRESS_ID(o.address) AND o.is_current = true
- WHERE z.address is not null
-   OR o.address is not null
-QUALIFY ROW_NUMBER() OVER(PARTITION BY c.formatted_address_id ORDER BY id) = 1
+CREATE OR REPLACE VIEW DV_STAGE.VW_SAT_PROPERTY_ZILLOW_DETAILS 
+AS
+WITH Z AS (
+    SELECT * 
+    FROM ZILLOW.ZESTIMATES 
+    WHERE IS_CURRENT = TRUE 
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY ADDRESS_FULL ORDER BY ETL_INSERTED_DATE DESC, ZPID DESC) = 1
+)
+, O AS (
+    SELECT *
+    FROM OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE 
+    WHERE IS_CURRENT = TRUE
+)
+,ZO AS (
+    SELECT NVL(Z.ADDRESS_FULL, O.ADDRESS_FULL) AS ADDRESS_FULL 
+            ,Z.ZPID 
+            ,Z.COORDINATES 
+            ,Z.ZESTIMATE 
+            ,Z.ZEST_LOWER
+            ,Z.ZEST_UPPER
+            ,Z.ZEST_DATE 
+            ,Z.RENTAL_ZESTIMATE 
+            ,Z.RENTAL_LOWER
+            ,Z.RENTAL_UPPER 
+            ,Z.RENTAL_DATE
+            ,Z.FORECLOSURE_ZESTIMATE
+            ,Z.ZILLOW_URL 
+            ,O.OFFMARKET_ZESTIMATE 
+            ,GREATEST(NVL(Z.ETL_INSERTED_DATE,'1900-01-01'::TIMESTAMP_NTZ), NVL(O.ETL_INSERTED_DATE,'1900-01-01'::TIMESTAMP_NTZ)) AS ETL_INSERTED_DATE 
+    FROM Z
+    FULL JOIN O ON O.ADDRESS_FULL = Z.ADDRESS_FULL 
+)
+SELECT C.FORMATTED_ADDRESS_ID 
+        ,ZO.ZPID 
+        ,ZO.COORDINATES
+        ,ZO.ZESTIMATE
+        ,ZO.ZEST_LOWER
+        ,ZO.ZEST_UPPER
+        ,ZO.ZEST_DATE
+        ,ZO.RENTAL_ZESTIMATE
+        ,ZO.RENTAL_LOWER
+        ,ZO.RENTAL_UPPER 
+        ,ZO.RENTAL_DATE 
+        ,ZO.FORECLOSURE_ZESTIMATE
+        ,ZO.ZILLOW_URL
+        ,ZO.OFFMARKET_ZESTIMATE
+        ,ZO.ETL_INSERTED_DATE
+        ,CURRENT_USER()             AS ETL_INSERTED_BY
+        ,TRUE                       AS IS_CURRENT
+FROM ZO 
+JOIN DV_STAGE.VW_HUB_PROPERTY AS C ON C.FORMATTED_ADDRESS_ID = ZO.ADDRESS_FULL 
 ;
+
 /*ROLLBACK*/
+SELECT 1;

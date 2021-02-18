@@ -1,5 +1,56 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW STAGE.VW_OFFMARKET_ZESTIMATE_OFFMARKET_ZESTIMATE AS (
+CREATE OR REPLACE VIEW stage.vw_offmarket_zestimate_offmarket_zestimate AS 
+WITH src AS (
+    SELECT SHA1(CONCAT(address_full, '|', etl_inserted_date)) AS table_key
+            ,address_full
+            ,offmarket_zestimate
+            ,CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP)::TIMESTAMP_NTZ AS etl_inserted_date
+            ,etl_inserted_by
+            ,true             as is_current 
+            ,etl_task_key
+            ,SHA1(UPPER(TRIM(NVL(offmarket_zestimate::STRING, 'UNKNOWN')))) AS hash_diff_key
+    FROM stage.offmarket_zestimate_offmarket_zestimate    
+)
+-- No Changes
+SELECT tgt.*
+  FROM offmarket_zestimate.offmarket_zestimate AS tgt
+  LEFT JOIN src 
+       ON tgt.address_full = src.address_full
+ WHERE tgt.is_current = false                   --old records that don't get compared
+    OR src.address_full IS NULL                 --no incoming records
+    OR src.hash_diff_key = tgt.hash_diff_key    --no differences
+
+UNION ALL
+
+-- Inserts and Insert portion of Type2 Updates
+SELECT src.* 
+  FROM src
+  LEFT JOIN offmarket_zestimate.offmarket_zestimate AS tgt 
+         ON tgt.address_full = src.address_full 
+        AND tgt.is_current = true
+ WHERE tgt.address_full IS NULL                 --new record
+    OR src.hash_diff_key <> tgt.hash_diff_key   --Type2 Change (insert portion)
+
+UNION ALL 
+
+-- Expire Old Record for Type2 Updates
+SELECT tgt.table_key
+       ,tgt.address_full
+       ,tgt.offmarket_zestimate
+       ,tgt.etl_inserted_date
+       ,tgt.etl_inserted_by
+       ,false                    AS is_current
+       ,tgt.etl_task_key
+       ,tgt.hash_diff_key
+  FROM src
+  JOIN offmarket_zestimate.offmarket_zestimate AS tgt 
+         ON tgt.address_full = src.address_full 
+        AND tgt.is_current = true
+ WHERE src.hash_diff_key <> tgt.hash_diff_key
+;
+
+/*ROLLBACK*/
+CREATE OR REPLACE VIEW DISCOVERY_PROD.STAGE.VW_OFFMARKET_ZESTIMATE_OFFMARKET_ZESTIMATE AS (
 SELECT TGT.TABLE_KEY
 ,TGT.ADDRESS
 ,TGT.OFFMARKET_ZESTIMATE
@@ -13,7 +64,7 @@ WHERE TGT.IS_CURRENT = 0
 
 UNION ALL
 
-SELECT SHA1(UPPER(CONCAT(NVL(SRC.ADDRESS::STRING, 'UNKNOWN'), '|', 'DISCOVERY_DEV'))) AS TABLE_KEY
+SELECT SHA1(UPPER(CONCAT(NVL(SRC.ADDRESS::STRING, 'UNKNOWN'), '|', 'DISCOVERY_PROD'))) AS TABLE_KEY
 ,SRC.ADDRESS
 ,SRC.OFFMARKET_ZESTIMATE
 ,SRC.ETL_TASK_KEY
@@ -80,7 +131,3 @@ SRC.ADDRESS IS NULL
 )
 )
 );
-
-/*ROLLBACK*/
-DROP VIEW IF EXISTS STAGE.VW_OFFMARKET_ZESTIMATE_OFFMARKET_ZESTIMATE
-;
