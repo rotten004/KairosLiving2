@@ -1,7 +1,8 @@
 /*CHANGE*/
 CREATE OR REPLACE PROCEDURE audit.proc_exec_tests (
     DISCOVERY_DB    VARCHAR,
-    DATAHUB_DB      VARCHAR
+    DATAHUB_DB      VARCHAR,
+    FILTERS         VARCHAR
 )
 RETURNS STRING
 LANGUAGE JAVASCRIPT
@@ -34,6 +35,34 @@ function get_tests() {
     var sql = 'SELECT test_case_key, db_name, schema_name, object_name, \
         test_name, test_sql, TO_CHAR(current_timestamp(0),\'YYYY-MM-DD HH:MM:SS\') as cdate \
         FROM audit.test_cases';
+
+    const filters = JSON.parse(FILTERS);
+    var db_filter = false;
+    var schema_filter = false;
+    var table_filter = false;
+    var where_clause = '';
+
+    if (filters.hasOwnProperty('DATABASE')) {
+        db_filter = true;
+    }
+
+    if (filters.hasOwnProperty('SCHEMA')) {
+        schema_filter = true;
+    }
+
+    if (filters.hasOwnProperty('TABLE')) {
+        table_filter = true;
+    }
+
+    if (db_filter || schema_filter || table_filter) {
+        where_clause = ' WHERE 1=1';
+
+        if (db_filter) { where_clause += ' AND db_name = \'' + filters.DATABASE + '\''} 
+        if (schema_filter) { where_clause += ' AND schema_name = \'' + filters.SCHEMA + '\'' } 
+        if (table_filter) { where_clause += ' AND object_name = \'' + filters.TABLE + '\'' } 
+    }
+
+    sql += where_clause
     
     // results = get_resultset(sql);
 
