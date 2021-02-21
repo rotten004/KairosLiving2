@@ -129,7 +129,7 @@ SELECT DISTINCT
     NULL AS "Reject_Reason__c",
     sat_zillow.zillow_url AS "Zillow_Link__c",
     sat_hc_lead.URL AS "House_Canary_Link__c",
-    CONCAT('https://www.google.com/maps/place/', sat_hc_lead.formatted_address || ' ' || sat_hc_lead.city || ' ' || sat_hc_lead.state || ' ' || CAST(sat_hc_lead.zip AS STRING)) AS "Google_Search_Link__c",
+    CONCAT('https://www.google.com/maps/place/', sat_hc_lead.street_number, ' ', sat_hc_lead.street_name, ' ', sat_hc_lead.city, ' ', sat_hc_lead.state, ' ', CAST(sat_hc_lead.zip AS STRING)) AS "Google_Search_Link__c",
     NULL AS "Offer_ARV__c",
     NULL AS "Dual_Track__c",
     NULL AS "Restricted_Source__c",
@@ -388,7 +388,7 @@ SELECT DISTINCT
     sat_zillow.ETL_INSERTED_DATE                AS zillow_inserted_date
 
 FROM dv.hub_property                            AS hub
-    JOIN dv.sat_property_hc_lead_feed           AS sat_hc_lead      ON sat_hc_lead.property_key = hub.property_key AND sat_hc_lead.is_current = true
+    JOIN dv.sat_property_lead_housecanary       AS sat_hc_lead      ON sat_hc_lead.property_key = hub.property_key AND sat_hc_lead.is_current = true
     LEFT JOIN dv.link_agent_property            AS link             ON link.property_key = sat_hc_lead.property_key 
     LEFT JOIN dv.hub_agent                      AS hub_agent        ON hub_agent.agent_key = link.agent_key      
     LEFT JOIN dv.sat_agent_hc                   AS sat_agent        ON sat_agent.agent_key = hub_agent.agent_key AND sat_agent.is_current = true 
@@ -433,4 +433,4 @@ WHERE 1 = 1
 ;
  
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv.vw_pre_lead_hc;
+SELECT 1;
