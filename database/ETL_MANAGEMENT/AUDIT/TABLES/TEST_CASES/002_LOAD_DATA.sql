@@ -93,13 +93,13 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 ,('DATAHUB','DV','SAT_PROPERTY_MELISSA_DETAILS','AK2 multiple is_current','SELECT formatted_address_id, count(*) FROM DATAHUB.dv.sat_property_melissa_details WHERE is_current = TRUE GROUP BY formatted_address_id HAVING COUNT(*) > 1')
 
 -- SAT_PROPERTY_ZILLOW_DETAILS
---,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY table_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY table_key HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK1 dupes','SELECT property_key, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 dupes','SELECT formatted_address, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY formatted_address, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 dupes','SELECT formatted_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY formatted_address_id, etl_inserted_date HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK1 no is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY property_key HAVING MAX(is_current) = FALSE')
 ,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK1 multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_zillow_details WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 no is_current','SELECT formatted_address, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY formatted_address HAVING MAX(is_current) = FALSE')
-,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 multiple is_current','SELECT formatted_address, count(*) FROM DATAHUB.dv.sat_property_zillow_details WHERE is_current = TRUE GROUP BY formatted_address HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 no is_current','SELECT formatted_address_id, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY formatted_address_id HAVING MAX(is_current) = FALSE')
+,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 multiple is_current','SELECT formatted_address_id, count(*) FROM DATAHUB.dv.sat_property_zillow_details WHERE is_current = TRUE GROUP BY formatted_address_id HAVING COUNT(*) > 1')
 
 -- DV.SAT_PROPERTY_DEAL_UPLOAD
 ,('DISCOVERY','DV','ZESTIMATES','PK dupes',           'SELECT TABLE_KEY, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY TABLE_KEY HAVING COUNT(1) > 1')
