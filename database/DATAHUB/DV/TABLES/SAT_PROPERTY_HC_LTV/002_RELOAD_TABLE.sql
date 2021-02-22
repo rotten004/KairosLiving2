@@ -1,12 +1,11 @@
 /*CHANGE*/ 
 INSERT INTO DV.SAT_PROPERTY_HC_LTV 
---WITH ROOT AS (
-    SELECT SHA1(CONCAT(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS),'|',ETL_INSERTED_DATE::STRING)) AS TABLE_KEY
-            ,SHA1(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS))                                     AS PROPERTY_KEY
+WITH ROOT AS (
+    SELECT SHA1(CONCAT(FORMATTED_ADDRESS_ID,'|',ETL_INSERTED_DATE::STRING)) AS TABLE_KEY
+            ,SHA1(FORMATTED_ADDRESS_ID)                                     AS PROPERTY_KEY
             ,EFFECTIVE_TO_DATE
-            ,UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS)                                           AS FORMATTED_ADDRESS_ID
-            ,ADDRESS                                                                                    AS FORMATTED_ADDRESS
-            ,ORIGINAL_ADDRESS                                                                           AS ORIGINAL_ADDRESS_ID
+            ,FORMATTED_ADDRESS_ID
+            ,ORIGINAL_ADDRESS_ID
             ,AS_OF_MONTH
             ,FSD 
             ,IN_DEFAULT 
@@ -23,11 +22,10 @@ INSERT INTO DV.SAT_PROPERTY_HC_LTV
             ,TOTAL_LIEN 
             ,TOTAL_MONTHLY_PAYMENTS 
             ,TOTAL_NOTICE_IDS
-            ,NULL                                                   AS CURRENT_LIENS_INFO 
-            ,'HC ANCILLARY LTV'                                     AS SOURCE_NAME
+            ,CURRENT_LIENS_INFO 
+            ,SOURCE_NAME
             ,SHA1(UPPER(CONCAT(
-                TRIM(NVL(ADDRESS::STRING,'UNKNOWN')),'|',
-                TRIM(NVL(ORIGINAL_ADDRESS::STRING,'UNKNOWN')),'|',
+                TRIM(NVL(ORIGINAL_ADDRESS_ID::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(AS_OF_MONTH::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(FSD::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(IN_DEFAULT::STRING,'UNKNOWN')),'|',
@@ -51,10 +49,17 @@ INSERT INTO DV.SAT_PROPERTY_HC_LTV
             ,IS_CURRENT
             ,ETL_TASK_KEY
     FROM DV.SAT_PROPERTY_HC_LTV_BKP 
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE ORDER BY ETL_INSERTED_DATE DESC) = 1
---) 
---SELECT FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE, COUNT(1) AS RECS FROM ROOT GROUP BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE HAVING COUNT(1) > 1
---SELECT FORMATTED_ADDRESS_ID, COUNT(1) AS RECS FROM ROOT WHERE IS_CURRENT = TRUE GROUP BY FORMATTED_ADDRESS_ID HAVING COUNT(1) > 1
+) 
+--SELECT table_key, count(*) FROM ROOT GROUP BY table_key HAVING COUNT(*) > 1;
+--SELECT property_key, etl_inserted_date, count(*) FROM ROOT GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT formatted_address_id, etl_inserted_date, count(*) FROM ROOT GROUP BY formatted_address_id, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT property_key, count(*) FROM ROOT GROUP BY property_key HAVING MAX(is_current) = FALSE;
+--SELECT property_key, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1;
+--SELECT formatted_address_id, count(*) FROM ROOT GROUP BY formatted_address_id HAVING MAX(is_current) = FALSE;
+--SELECT formatted_address_id, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY formatted_address_id HAVING COUNT(*) > 1;
+SELECT * 
+FROM ROOT 
 ;
 
 /*ROLLBACK*/
+SELECT 1;
