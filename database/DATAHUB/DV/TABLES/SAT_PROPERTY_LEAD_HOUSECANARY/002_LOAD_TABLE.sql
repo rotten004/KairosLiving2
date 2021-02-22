@@ -4,9 +4,9 @@ INSERT OVERWRITE INTO DV.SAT_PROPERTY_LEAD_HOUSECANARY (
             ,PROPERTY_KEY
             ,EFFECTIVE_TO_DATE
             ,ORIGINAL_ADDRESS_ID
+            ,FORMATTED_ADDRESS_ID
             ,LEAD_DATE
             ,MARKET
-            ,FORMATTED_ADDRESS_ID
             ,SUBDIVISION 
             ,STREET_NUMBER 
             ,STREET_NAME  
@@ -82,13 +82,13 @@ INSERT OVERWRITE INTO DV.SAT_PROPERTY_LEAD_HOUSECANARY (
             ,HASH_DIFF_KEY
 )
 WITH ROOT AS (
-    SELECT TABLE_KEY
-            ,PROPERTY_KEY
-            ,EFFECTIVE_TO_DATE
+    SELECT SHA1(CONCAT(ORIGINAL_ADDRESS_ID,'|',ETL_INSERTED_DATE::STRING))     AS TABLE_KEY
+            ,SHA1(FORMATTED_ADDRESS_ID)                                        AS PROPERTY_KEY
+            ,IFF(ROW_NUMBER() OVER(PARTITION BY ORIGINAL_ADDRESS_ID ORDER BY ETL_INSERTED_DATE DESC) = 1, '9999-12-31'::TIMESTAMP_NTZ(9), EFFECTIVE_TO_DATE) AS EFFECTIVE_TO_DATE
             ,ORIGINAL_ADDRESS_ID
+            ,FORMATTED_ADDRESS_ID
             ,LEAD_DATE
             ,MARKET
-            ,FORMATTED_ADDRESS_ID
             ,SUBDIVISION 
             ,STREET_NUMBER 
             ,STREET_NAME  
@@ -159,15 +159,21 @@ WITH ROOT AS (
             ,'UNKNOWN'                                 AS SOURCE_TYPE
             ,ETL_INSERTED_DATE
             ,ETL_INSERTED_BY
-            ,IS_CURRENT
+            ,IFF(ROW_NUMBER() OVER(PARTITION BY ORIGINAL_ADDRESS_ID ORDER BY ETL_INSERTED_DATE DESC) = 1, TRUE, FALSE) AS IS_CURRENT
             ,ETL_TASK_KEY
-    FROM DV.SAT_PROPERTY_HC_LEAD_FEED
+    FROM DV.SAT_PROPERTY_LEAD_HOUSECANARY_BKP
 )
+--SELECT table_key, count(*) FROM ROOT GROUP BY table_key HAVING COUNT(*) > 1;
+--SELECT property_key, original_address_id, etl_inserted_date, count(*) FROM ROOT GROUP BY property_key, original_address_id, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT original_address_id, etl_inserted_date, count(*) FROM ROOT GROUP BY original_address_id, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT property_key, original_address_id, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY property_key, original_address_id HAVING COUNT(*) > 1;
+--SELECT original_address_id, count(*) FROM ROOT GROUP BY original_address_id HAVING MAX(is_current) = FALSE;
+--SELECT original_address_id, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY original_address_id HAVING COUNT(*) > 1;
 SELECT *
             ,SHA1(UPPER(CONCAT(
-               NVL(TRIM(LEAD_DATE::STRING),'UNKNOWN'),'|',
-                NVL(TRIM(MARKET::STRING),'UNKNOWN'),'|',
                 NVL(TRIM(FORMATTED_ADDRESS_ID::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LEAD_DATE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MARKET::STRING),'UNKNOWN'),'|',
                 NVL(TRIM(SUBDIVISION::STRING),'UNKNOWN'),'|',
                 NVL(TRIM(STREET_NUMBER::STRING),'UNKNOWN'),'|',
                 NVL(TRIM(STREET_NAME::STRING),'UNKNOWN'),'|',

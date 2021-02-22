@@ -5,6 +5,356 @@ WITH SRC AS (
             ,SHA1(FORMATTED_ADDRESS_ID)                                         AS PROPERTY_KEY
             ,ETL_INSERTED_DATE                                                  AS EFFECTIVE_TO_DATE
             ,ORIGINAL_ADDRESS_ID
+            ,FORMATTED_ADDRESS_ID
+            ,LEAD_DATE
+            ,MARKET
+            ,SUBDIVISION 
+            ,STREET_NUMBER 
+            ,STREET_NAME  
+            ,CITY 
+            ,STATE 
+            ,ZIP 
+            ,COUNTY 
+            ,URL 
+            ,APN 
+            ,LAT 
+            ,LONG 
+            ,BATHS 
+            ,BEDS
+            ,GLA 
+            ,CONSTRUCTION_TYPE 
+            ,FLOOD_ZONE
+            ,PARKING_GARAGE_COUNT 
+            ,NO_OF_STORIES 
+            ,LOT_AREA
+            ,POOL 
+            ,YEAR_BUILT 
+            ,HIGH_SCHOOL_SCORE 
+            ,MIDDLE_SCHOOL_SCORE 
+            ,ELEMENTARY_SCHOOL_SCORE 
+            ,TAX_YEAR 
+            ,TAX_AMOUNT 
+            ,MLS
+            ,LISTING_ID 
+            ,DAYS_ON_MARKET 
+            ,AVM 
+            ,FSD 
+            ,RENTAL_AVM 
+            ,RENTAL_FSD 
+            ,GROSS_YIELD 
+            ,HOA_ASSOCIATION 
+            ,HOA_FEE
+            ,HOA_FREQUENCY 
+            ,HOA_FEE_INCLUDES 
+            ,REPLACE(NULLIF(TRIM(PUBLIC_REMARKS),''),'\\','\\\\')   AS PUBLIC_REMARKS
+            ,SEPTIC 
+            ,LIST_BLIND_AVM 
+            ,REPLACE(NULLIF(TRIM(PRIVATE_REMARKS),''),'\\','\\\\')  AS PRIVATE_REMARKS
+            ,LC_SCORE_NATIONAL 
+            ,LC_SCORE_LOCAL 
+            ,LC_SCORE_CONFIDENCE_SCORE 
+            ,LIST_PRICE 
+            ,MOST_RECENT_TAX_AMOUNT_PUBLIC 
+            ,MOST_RECENT_TAX_YEAR_PUBLIC
+            ,PRIOR_TAX_YEAR_PUBLIC 
+            ,PRIOR_TAX_AMOUNT_PUBLIC 
+            ,PRIOR_TAX_YEAR_2_PUBLIC 
+            ,PRIOR_TAX_YEAR_2_AMOUNT_PUBLIC 
+            ,IS_DISTRESSED
+            ,DISTRESSED_KEYWORDS 
+            ,SENIOR_COMMUNITY 
+            ,TOTAL_LIEN 
+            ,LAST_SALE_AMOUNT 
+            ,OWNER 
+            ,LAST_SALE_DATE 
+            ,PROJECTED_ANNUAL_TAX 
+            ,HOA_ASSOCIATION_2 
+            ,HOA_FEE_2 
+            ,HOA_FREQUENCY_2 
+            ,HOA_FEE_INCLUDES_2 
+            ,MLS_STATE 
+            ,EVENT_TYPE 
+            ,'HOUSE CANARY LEAD FEED'                  AS SOURCE_NAME
+            ,'UNKNOWN'                                 AS SOURCE_TYPE
+            ,SHA1(UPPER(CONCAT(
+                NVL(TRIM(FORMATTED_ADDRESS_ID::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LEAD_DATE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MARKET::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(SUBDIVISION::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(STREET_NUMBER::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(STREET_NAME::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(CITY::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(STATE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(ZIP::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(COUNTY::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(APN::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LAT::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LONG::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(URL::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(BATHS::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(BEDS::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(GLA::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(CONSTRUCTION_TYPE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(FLOOD_ZONE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(PARKING_GARAGE_COUNT::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(NO_OF_STORIES::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LOT_AREA::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(POOL::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(YEAR_BUILT::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(HIGH_SCHOOL_SCORE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MIDDLE_SCHOOL_SCORE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(ELEMENTARY_SCHOOL_SCORE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(TAX_YEAR::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(TAX_AMOUNT::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MLS::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LISTING_ID::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LIST_PRICE::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(DAYS_ON_MARKET::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(AVM::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(FSD::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(RENTAL_AVM::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(RENTAL_FSD::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(HOA_ASSOCIATION::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(HOA_FEE::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(HOA_FREQUENCY::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(PUBLIC_REMARKS::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(SEPTIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LIST_BLIND_AVM::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(PRIVATE_REMARKS::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(LC_SCORE_NATIONAL::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LC_SCORE_LOCAL::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LC_SCORE_CONFIDENCE_SCORE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MOST_RECENT_TAX_YEAR_PUBLIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MOST_RECENT_TAX_AMOUNT_PUBLIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(PRIOR_TAX_YEAR_PUBLIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(PRIOR_TAX_AMOUNT_PUBLIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(PRIOR_TAX_YEAR_2_PUBLIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(PRIOR_TAX_YEAR_2_AMOUNT_PUBLIC::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(IS_DISTRESSED::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(DISTRESSED_KEYWORDS::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(SENIOR_COMMUNITY::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(TOTAL_LIEN::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LAST_SALE_AMOUNT::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(OWNER::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(LAST_SALE_DATE::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(PROJECTED_ANNUAL_TAX::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(HOA_ASSOCIATION_2::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(HOA_FEE_2::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(HOA_FREQUENCY_2::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(HOA_FEE_INCLUDES_2::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(MLS_STATE::STRING),'UNKNOWN'),'|',
+                NVL(TRIM(SOURCE_NAME::STRING),'UNKNOWN'), '|',
+                NVL(TRIM(SOURCE_TYPE::STRING),'UNKNOWN')
+                                                                    ))) AS HASH_DIFF_KEY
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ                           AS ETL_INSERTED_DATE
+            ,CURRENT_USER()                                             AS ETL_INSERTED_BY
+            ,TRUE                                                       AS IS_CURRENT
+            ,ETL_TASK_KEY                                               AS ETL_TASK_KEY
+    FROM STAGE.SAT_PROPERTY_LEAD_HOUSECANARY 
+    WHERE IS_CURRENT = TRUE
+)
+,TGT AS (
+    SELECT * 
+    FROM DV.SAT_PROPERTY_LEAD_HOUSECANARY
+    WHERE IS_CURRENT = TRUE 
+)
+-- ALL TARGET RECORDS THAT AREN'T CURRENT AND WON'T BE INCLUDED IN UPDATES
+SELECT * 
+FROM DV.SAT_PROPERTY_LEAD_HOUSECANARY
+WHERE IS_CURRENT = FALSE
+
+UNION ALL
+  
+--ALL SOURCE RECORDS NOT CURRENTLY FOUND IN TARGET OR WHOSE VALUES HAVE BEEN UPDATED
+SELECT SRC.TABLE_KEY
+        ,SRC.PROPERTY_KEY
+        ,'9999-12-31'::DATETIME                     AS EFFECTIVE_TO_DATE        --CURRENT RECORD EFFECTIVE UNTIL INFINITY
+        ,SRC.ORIGINAL_ADDRESS_ID
+        ,SRC.FORMATTED_ADDRESS_ID
+        ,SRC.LEAD_DATE
+        ,SRC.MARKET
+        ,SRC.SUBDIVISION
+        ,SRC.STREET_NUMBER 
+        ,SRC.STREET_NAME
+        ,SRC.CITY
+        ,SRC.COUNTY
+        ,SRC.STATE
+        ,SRC.ZIP
+        ,SRC.APN
+        ,SRC.LAT
+        ,SRC.LONG
+        ,SRC.URL
+        ,SRC.BATHS
+        ,SRC.BEDS
+        ,SRC.GLA
+        ,SRC.CONSTRUCTION_TYPE
+        ,SRC.FLOOD_ZONE
+        ,SRC.PARKING_GARAGE_COUNT
+        ,SRC.NO_OF_STORIES
+        ,SRC.LOT_AREA
+        ,SRC.POOL
+        ,SRC.YEAR_BUILT
+        ,SRC.HIGH_SCHOOL_SCORE
+        ,SRC.MIDDLE_SCHOOL_SCORE
+        ,SRC.ELEMENTARY_SCHOOL_SCORE
+        ,SRC.TAX_YEAR
+        ,SRC.TAX_AMOUNT
+        ,SRC.MLS
+        ,SRC.LISTING_ID
+        ,SRC.LIST_PRICE
+        ,SRC.DAYS_ON_MARKET
+        ,SRC.AVM
+        ,SRC.FSD
+        ,SRC.RENTAL_AVM
+        ,SRC.RENTAL_FSD
+        ,SRC.GROSS_YIELD
+        ,SRC.HOA_ASSOCIATION
+        ,SRC.HOA_FEE
+        ,SRC.HOA_FREQUENCY
+        ,SRC.HOA_FEE_INCLUDES
+        ,SRC.PUBLIC_REMARKS
+        ,SRC.SEPTIC
+        ,SRC.LIST_BLIND_AVM
+        ,SRC.PRIVATE_REMARKS
+        ,SRC.LC_SCORE_NATIONAL
+        ,SRC.LC_SCORE_LOCAL
+        ,SRC.LC_SCORE_CONFIDENCE_SCORE
+        ,SRC.MOST_RECENT_TAX_YEAR_PUBLIC
+        ,SRC.MOST_RECENT_TAX_AMOUNT_PUBLIC
+        ,SRC.PRIOR_TAX_YEAR_PUBLIC
+        ,SRC.PRIOR_TAX_AMOUNT_PUBLIC
+        ,SRC.PRIOR_TAX_YEAR_2_PUBLIC
+        ,SRC.PRIOR_TAX_YEAR_2_AMOUNT_PUBLIC
+        ,SRC.IS_DISTRESSED
+        ,SRC.DISTRESSED_KEYWORDS
+        ,SRC.SENIOR_COMMUNITY
+        ,SRC.TOTAL_LIEN
+        ,SRC.LAST_SALE_AMOUNT
+        ,SRC.OWNER
+        ,SRC.LAST_SALE_DATE
+        ,SRC.PROJECTED_ANNUAL_TAX
+        ,SRC.HOA_ASSOCIATION_2
+        ,SRC.HOA_FEE_2
+        ,SRC.HOA_FREQUENCY_2
+        ,SRC.HOA_FEE_INCLUDES_2
+        ,SRC.MLS_STATE
+        ,SRC.EVENT_TYPE
+        ,SRC.SOURCE_NAME
+        ,SRC.SOURCE_TYPE
+        ,SRC.HASH_DIFF_KEY
+        ,SRC.ETL_INSERTED_DATE
+        ,SRC.ETL_INSERTED_BY
+        ,SRC.IS_CURRENT
+        ,SRC.ETL_TASK_KEY
+FROM SRC
+LEFT JOIN TGT ON TGT.ORIGINAL_ADDRESS_ID = SRC.ORIGINAL_ADDRESS_ID
+WHERE TGT.TABLE_KEY IS NULL OR TGT.HASH_DIFF_KEY <> SRC.HASH_DIFF_KEY
+  
+UNION ALL
+  
+--ALL TARGET RECORDS WITH CHANGES IN THE SOURCE, IS_CURRENT VALUE WILL BE UPDATED TO FALSE AND EFFECTIVE_TO_DATE UPDATED TO REFLECT RECORD REPLACING IT 
+SELECT TGT.TABLE_KEY 
+        ,TGT.PROPERTY_KEY
+        ,SRC.EFFECTIVE_TO_DATE                  -- USING NEW SOURCE DATE AS EXPIRATION FOR PREVIOUS      
+        ,TGT.ORIGINAL_ADDRESS_ID
+        ,TGT.FORMATTED_ADDRESS_ID
+        ,TGT.LEAD_DATE
+        ,TGT.MARKET
+        ,TGT.SUBDIVISION
+        ,TGT.STREET_NUMBER 
+        ,TGT.STREET_NAME
+        ,TGT.CITY
+        ,TGT.COUNTY
+        ,TGT.STATE
+        ,TGT.ZIP
+        ,TGT.APN
+        ,TGT.LAT
+        ,TGT.LONG
+        ,TGT.URL
+        ,TGT.BATHS
+        ,TGT.BEDS
+        ,TGT.GLA
+        ,TGT.CONSTRUCTION_TYPE
+        ,TGT.FLOOD_ZONE
+        ,TGT.PARKING_GARAGE_COUNT
+        ,TGT.NO_OF_STORIES
+        ,TGT.LOT_AREA
+        ,TGT.POOL
+        ,TGT.YEAR_BUILT
+        ,TGT.HIGH_SCHOOL_SCORE
+        ,TGT.MIDDLE_SCHOOL_SCORE
+        ,TGT.ELEMENTARY_SCHOOL_SCORE
+        ,TGT.TAX_YEAR
+        ,TGT.TAX_AMOUNT
+        ,TGT.MLS
+        ,TGT.LISTING_ID
+        ,TGT.LIST_PRICE
+        ,TGT.DAYS_ON_MARKET
+        ,TGT.AVM
+        ,TGT.FSD
+        ,TGT.RENTAL_AVM
+        ,TGT.RENTAL_FSD
+        ,TGT.GROSS_YIELD
+        ,TGT.HOA_ASSOCIATION
+        ,TGT.HOA_FEE
+        ,TGT.HOA_FREQUENCY
+        ,TGT.HOA_FEE_INCLUDES
+        ,TGT.PUBLIC_REMARKS
+        ,TGT.SEPTIC
+        ,TGT.LIST_BLIND_AVM
+        ,TGT.PRIVATE_REMARKS
+        ,TGT.LC_SCORE_NATIONAL
+        ,TGT.LC_SCORE_LOCAL
+        ,TGT.LC_SCORE_CONFIDENCE_SCORE
+        ,TGT.MOST_RECENT_TAX_YEAR_PUBLIC
+        ,TGT.MOST_RECENT_TAX_AMOUNT_PUBLIC
+        ,TGT.PRIOR_TAX_YEAR_PUBLIC
+        ,TGT.PRIOR_TAX_AMOUNT_PUBLIC
+        ,TGT.PRIOR_TAX_YEAR_2_PUBLIC
+        ,TGT.PRIOR_TAX_YEAR_2_AMOUNT_PUBLIC
+        ,TGT.IS_DISTRESSED
+        ,TGT.DISTRESSED_KEYWORDS
+        ,TGT.SENIOR_COMMUNITY
+        ,TGT.TOTAL_LIEN
+        ,TGT.LAST_SALE_AMOUNT
+        ,TGT.OWNER
+        ,TGT.LAST_SALE_DATE
+        ,TGT.PROJECTED_ANNUAL_TAX
+        ,TGT.HOA_ASSOCIATION_2
+        ,TGT.HOA_FEE_2
+        ,TGT.HOA_FREQUENCY_2
+        ,TGT.HOA_FEE_INCLUDES_2
+        ,TGT.MLS_STATE
+        ,TGT.EVENT_TYPE
+        ,TGT.SOURCE_NAME
+        ,TGT.SOURCE_TYPE
+        ,TGT.HASH_DIFF_KEY
+        ,TGT.ETL_INSERTED_DATE
+        ,TGT.ETL_INSERTED_BY
+        ,FALSE                                  AS IS_CURRENT
+        ,TGT.ETL_TASK_KEY
+FROM TGT
+JOIN SRC ON SRC.ORIGINAL_ADDRESS_ID = TGT.ORIGINAL_ADDRESS_ID 
+WHERE TGT.HASH_DIFF_KEY <> SRC.HASH_DIFF_KEY  
+ 
+UNION ALL
+
+--CURRENT TARGET RECORDS NOT FOUND IN SOURCE OR NOT UPDATED IN THIS RUN
+SELECT TGT.*
+FROM TGT
+LEFT JOIN SRC ON SRC.ORIGINAL_ADDRESS_ID = TGT.ORIGINAL_ADDRESS_ID  
+WHERE SRC.TABLE_KEY IS NULL OR TGT.HASH_DIFF_KEY = SRC.HASH_DIFF_KEY 
+;
+
+
+
+/*ROLLBACK*/
+CREATE OR REPLACE VIEW STAGE.VW_SAT_PROPERTY_LEAD_HOUSECANARY AS 
+WITH SRC AS (
+     SELECT SHA1(CONCAT(ORIGINAL_ADDRESS_ID,'|',ETL_INSERTED_DATE::STRING))     AS TABLE_KEY
+            ,SHA1(FORMATTED_ADDRESS_ID)                                         AS PROPERTY_KEY
+            ,ETL_INSERTED_DATE                                                  AS EFFECTIVE_TO_DATE
+            ,ORIGINAL_ADDRESS_ID
             ,LEAD_DATE
             ,MARKET
             ,FORMATTED_ADDRESS_ID
@@ -344,8 +694,4 @@ SELECT TGT.*
 FROM TGT
 LEFT JOIN SRC ON SRC.ORIGINAL_ADDRESS_ID = TGT.ORIGINAL_ADDRESS_ID  
 WHERE SRC.TABLE_KEY IS NULL OR TGT.HASH_DIFF_KEY = SRC.HASH_DIFF_KEY 
-;
-
-/*ROLLBACK*/
-DROP VIEW IF EXISTS STAGE.VW_SAT_PROPERTY_LEAD_HOUSECANARY
 ;
