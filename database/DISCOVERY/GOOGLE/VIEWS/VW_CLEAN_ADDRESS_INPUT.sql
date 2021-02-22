@@ -1,8 +1,30 @@
 /*CHANGE*/
+CREATE OR REPLACE VIEW GOOGLE.VW_CLEAN_ADDRESS_INPUT 
+AS
+/* 
+This query identifies the records that will be sent to the Google API for validation. 
+ETL_INSERTED_DATE is provided to allow the pipeline to pull only addresses inserted or modified since the last run
+*/
+SELECT DISTINCT 
+        UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS ADDRESS
+        ,ETL_INSERTED_DATE 
+FROM salesforce.lead 
+WHERE is_current = TRUE AND isdeleted = FALSE AND UPPER(status) = 'RE-PROCESS'
+   
+UNION 
+   
+SELECT DISTINCT 
+        ADDRESS_FULL_ID   AS ADDRESS
+        ,ETL_INSERTED_DATE 
+FROM ONE_OFF.DEAL_UPLOAD 
+WHERE IS_CURRENT = TRUE
+;
+
+/*ROLLBACK*/
 CREATE OR REPLACE VIEW google.vw_clean_address_input AS
 /*** This query identifies the records that will be sent to the Google API for validation. ***/
 SELECT DISTINCT 
-       UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS address
+       UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS address 
   FROM salesforce.lead 
  WHERE is_current = true 
    AND isdeleted = false 
@@ -13,292 +35,4 @@ UNION
 SELECT DISTINCT ADDRESS_FULL_ID   AS ADDRESS 
 FROM ONE_OFF.DEAL_UPLOAD 
 WHERE IS_CURRENT = TRUE
-
 ;
-
-/*ROLLBACK*/
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.bustoffer
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.sold_com
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.direct_mail
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.express_offers
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.facebook_acq
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.facebook_retargeting
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.fsbo
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.google_non_brand
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.google_retargeting
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.homelight
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.ibuyer
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.inbound_call
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.keller_offers
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.main_site
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.mark_spain
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.misc
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.opendoor
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.outbound_call
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.share_group
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.sold_com
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.we_buy_houses
--- UNION
--- SELECT DISTINCT fn_full_address(address_1,address_2,city,state_code,zip) AS address FROM one_off.wholesale
--- UNION
-CREATE OR REPLACE VIEW google.vw_clean_address_input AS
-SELECT UPPER(REPLACE(raw_address__c, ' ', '-')) AS address 
-  FROM salesforce.lead 
- WHERE is_current = true 
-   AND isdeleted = false 
-   AND status = 'Re-Process' ;
-
--- SELECT DISTINCT Replace(address, ' ', '-') 
---                 || '-' 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.deal_upload 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.sold_com 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.bustoffer 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.direct_mail 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.express_offers 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.facebook_acq 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.facebook_retargeting 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.fsbo 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.google_non_brand 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.google_retargeting 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.homelight 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.ibuyer 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.inbound_call 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.keller_offers 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.main_site 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.mark_spain 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.misc 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.opendoor 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.outbound_call 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.share_group 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.sold_com 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.we_buy_houses 
--- UNION 
--- SELECT DISTINCT Replace(address_1, ' ', '-') 
---                 || '-' 
---                 || Nvl(Replace(address_2, ' ', '-'), '') 
---                 || city 
---                 || '-' 
---                 || state_code 
---                 || '-' 
---                 || zip AS address 
--- FROM   one_off.wholesale 
--- UNION 
--- SELECT Replace(raw_address__c, ' ', '-') AS address 
--- FROM   salesforce.lead 
--- WHERE  is_current = true 
---        AND isdeleted = false 
---        AND status = 'Re-Process' 
