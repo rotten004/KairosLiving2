@@ -1,13 +1,11 @@
 /*CHANGE*/
 INSERT INTO DV.SAT_PROPERTY_HC_DETAILS 
---WITH ROOT AS (
-  SELECT DISTINCT 
-            SHA1(CONCAT(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS),'|',ETL_INSERTED_DATE::STRING))    AS TABLE_KEY
-            ,SHA1(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS))                                         AS PROPERTY_KEY
-            ,EFFECTIVE_TO_DATE
-            ,UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS)                                               AS FORMATTED_ADDRESS_ID
-            ,ADDRESS                                                                                        AS FORMATTED_ADDRESS
-            ,ORIGINAL_ADDRESS                                                                               AS ORIGINAL_ADDRESS_ID  
+WITH ROOT AS (
+    SELECT DISTINCT 
+            SHA1(CONCAT(FORMATTED_ADDRESS_ID,'|',ETL_INSERTED_DATE::STRING))    AS TABLE_KEY
+            ,SHA1(FORMATTED_ADDRESS_ID)                                         AS PROPERTY_KEY
+            ,IFF(ROW_NUMBER() OVER(PARTITION BY FORMATTED_ADDRESS_ID ORDER BY ETL_INSERTED_DATE DESC) = 1, '9999-12-31'::TIMESTAMP_NTZ(9), EFFECTIVE_TO_DATE) AS EFFECTIVE_TO_DATE 
+            ,FORMATTED_ADDRESS_ID
             ,RV_PRICE_UPR 
             ,RV_PRICE_LWR 
             ,RV_PRICE_MEAN 
@@ -65,8 +63,6 @@ INSERT INTO DV.SAT_PROPERTY_HC_DETAILS
             ,V_PRICE_MEAN 
             ,'HC ANCILLARY'                                     AS SOURCE_NAME
             ,SHA1(UPPER(CONCAT(
-                  TRIM(NVL(ADDRESS::STRING,'UNKNOWN')),'|',
-                  TRIM(NVL(ORIGINAL_ADDRESS::STRING,'UNKNOWN')),'|',
                   TRIM(NVL(RV_PRICE_UPR::STRING,'UNKNOWN')),'|',
                   TRIM(NVL(RV_PRICE_LWR::STRING,'UNKNOWN')),'|',
                   TRIM(NVL(RV_PRICE_MEAN::STRING,'UNKNOWN')),'|',
@@ -124,13 +120,19 @@ INSERT INTO DV.SAT_PROPERTY_HC_DETAILS
                                                                             ))) AS HASH_DIFF_KEY
             ,ETL_INSERTED_DATE
             ,ETL_INSERTED_BY
-            ,IFF(EFFECTIVE_TO_DATE = '9999-12-31'::TIMESTAMP_NTZ,TRUE,FALSE)    AS IS_CURRENT
+            ,IFF(ROW_NUMBER() OVER(PARTITION BY FORMATTED_ADDRESS_ID ORDER BY ETL_INSERTED_DATE DESC) = 1, TRUE, FALSE) AS IS_CURRENT
             ,ETL_TASK_KEY
     FROM DV.SAT_PROPERTY_HC_DETAILS_BKP 
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS), EFFECTIVE_TO_DATE ORDER BY ETL_INSERTED_DATE DESC) = 1
---)
---SELECT FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE, COUNT(1) AS RECS FROM ROOT GROUP BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE HAVING COUNT(1) > 1
---SELECT FORMATTED_ADDRESS_ID, COUNT(1) AS RECS FROM ROOT WHERE IS_CURRENT = TRUE GROUP BY FORMATTED_ADDRESS_ID HAVING COUNT(1) > 1
+)
+--SELECT table_key, count(*) FROM ROOT GROUP BY table_key HAVING COUNT(*) > 1;
+--SELECT property_key, etl_inserted_date, count(*) FROM ROOT GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT formatted_address_id, etl_inserted_date, count(*) FROM ROOT GROUP BY formatted_address_id, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT property_key, count(*) FROM ROOT GROUP BY property_key HAVING MAX(is_current) = FALSE;
+--SELECT property_key, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1;
+--SELECT formatted_address_id, count(*) FROM ROOT GROUP BY formatted_address_id HAVING MAX(is_current) = FALSE;
+--SELECT formatted_address_id, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY formatted_address_id HAVING COUNT(*) > 1;
+SELECT * FROM ROOT
 ;
 
 /*ROLLBACK*/
+SELECT 1;

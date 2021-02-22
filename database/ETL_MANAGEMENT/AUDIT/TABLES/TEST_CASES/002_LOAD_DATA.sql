@@ -59,11 +59,11 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 -- SAT_PROPERTY_HC_DETAILS
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY table_key HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK1 dupes','SELECT property_key, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 dupes','SELECT original_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY original_address_id, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 dupes','SELECT FORMATTED_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY FORMATTED_address_id, etl_inserted_date HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK1 no is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY property_key HAVING MAX(is_current) = FALSE')
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK1 multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_hc_details WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 no is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY original_address_id HAVING MAX(is_current) = FALSE')
-,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 multiple_is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.sat_property_hc_details WHERE is_current = TRUE GROUP BY original_address_id HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 no is_current','SELECT FORMATTED_address_id, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY FORMATTED_address_id HAVING MAX(is_current) = FALSE')
+,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 multiple_is_current','SELECT FORMATTED_address_id, count(*) FROM DATAHUB.dv.sat_property_hc_details WHERE is_current = TRUE GROUP BY FORMATTED_address_id HAVING COUNT(*) > 1')
 
 -- SAT_PROPERTY_LEAD_HOUSECANARY
 ,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY table_key HAVING COUNT(*) > 1')
