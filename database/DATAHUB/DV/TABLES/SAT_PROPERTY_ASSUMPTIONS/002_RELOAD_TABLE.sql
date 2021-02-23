@@ -1,13 +1,11 @@
 /*CHANGE*/ 
 INSERT INTO DV.SAT_PROPERTY_ASSUMPTIONS 
---WITH ROOT AS (
+WITH ROOT AS (
    SELECT DISTINCT
-            SHA1(CONCAT(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS),'|',EFFECTIVE_TO_DATE::STRING))    AS TABLE_KEY            
-            ,SHA1(UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS))                                         AS PROPERTY_KEY
-            ,EFFECTIVE_TO_DATE
-            ,UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS)                                               AS FORMATTED_ADDRESS_ID      
-            ,ADDRESS                                                                                        AS FORMATTED_ADDRESS 
-            ,ORIGINAL_ADDRESS                                                                               AS ORIGINAL_ADDRESS_ID 
+            SHA1(CONCAT(FORMATTED_ADDRESS_ID ,'|', EFFECTIVE_TO_DATE::STRING))  AS TABLE_KEY            
+            ,SHA1(FORMATTED_ADDRESS_ID)                                         AS PROPERTY_KEY
+            ,IFF(ROW_NUMBER() OVER (PARTITION BY FORMATTED_ADDRESS_ID ORDER BY ETL_INSERTED_DATE DESC) = 1, '9999-12-31'::TIMESTAMP_NTZ, EFFECTIVE_TO_DATE) AS EFFECTIVE_TO_DATE
+            ,FORMATTED_ADDRESS_ID      
             ,STATE_TAX_RATE
             ,STATE_INSURANCE_RATE 
             ,STATE_GROSS_YIELD 
@@ -102,10 +100,7 @@ INSERT INTO DV.SAT_PROPERTY_ASSUMPTIONS
             ,FILT_MAX_GARAGE_SPOTS
             ,FILT_MIN_POOL
             ,FILT_MAX_POOL       
-            ,SOURCE_NAME AS SOURCE_NAME
             ,SHA1(UPPER(CONCAT(
-               TRIM(NVL(ADDRESS::STRING,'UNKNOWN')),'|',
-                TRIM(NVL(ORIGINAL_ADDRESS::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(STATE_TAX_RATE::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(STATE_INSURANCE_RATE::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(STATE_GROSS_YIELD::STRING,'UNKNOWN')),'|',
@@ -198,16 +193,21 @@ INSERT INTO DV.SAT_PROPERTY_ASSUMPTIONS
                 TRIM(NVL(FILT_MAX_GARAGE_SPOTS::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(FILT_MIN_POOL::STRING,'UNKNOWN')),'|',
                 TRIM(NVL(FILT_MAX_POOL::STRING,'UNKNOWN'))
-                                                                            ))) AS HASH_DIFF_KEY
+                                                                                                                        ))) AS HASH_DIFF_KEY
             ,ETL_INSERTED_DATE
             ,ETL_INSERTED_BY
-            ,IFF(EFFECTIVE_TO_DATE = '9999-12-31'::TIMESTAMP_NTZ,TRUE,FALSE)    AS IS_CURRENT
+            ,IFF(ROW_NUMBER() OVER (PARTITION BY FORMATTED_ADDRESS_ID ORDER BY ETL_INSERTED_DATE DESC) = 1, TRUE, FALSE)    AS IS_CURRENT
             ,ETL_TASK_KEY
     FROM DV.SAT_PROPERTY_ASSUMPTIONS_BKP
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY UTILITY.FN_CONVERT_ADDRESS_ID(FORMATTED_ADDRESS), EFFECTIVE_TO_DATE ORDER BY ETL_INSERTED_DATE DESC) = 1
---) 
---SELECT FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE, COUNT(1) AS RECS FROM ROOT GROUP BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE HAVING COUNT(1) > 1
---SELECT FORMATTED_ADDRESS_ID, COUNT(1) AS RECS FROM ROOT WHERE IS_CURRENT = TRUE GROUP BY FORMATTED_ADDRESS_ID HAVING COUNT(1) > 1
+) 
+--SELECT table_key, count(*) FROM root GROUP BY table_key HAVING COUNT(*) > 1;
+--SELECT property_key, etl_inserted_date, count(*) FROM root GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT formatted_address_id, etl_inserted_date, count(*) FROM root GROUP BY formatted_address_id, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT property_key, count(*) FROM root GROUP BY property_key HAVING MAX(is_current) = FALSE;
+--SELECT property_key, count(*) FROM root WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1;
+--SELECT FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE, COUNT(1) FROM ROOT GROUP BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE HAVING COUNT(1) > 1;
+SELECT * FROM ROOT
 ;
 
 /*ROLLBACK*/
+SELECT 1;

@@ -70,8 +70,10 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 -- SAT_PROPERTY_ASSUMPTIONS
 ,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.sat_property_assumptions GROUP BY table_key HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','AK1 dupes','SELECT property_key, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_assumptions GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','AK2 dupes','SELECT formatted_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_property_assumptions GROUP BY formatted_address_id, etl_inserted_date HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','no is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_assumptions GROUP BY property_key HAVING MAX(is_current) = FALSE')
-,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','multipe is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_assumptions WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_assumptions WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_ASSUMPTIONS','multiple effective-to','SELECT FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE, count(*) FROM DATAHUB.dv.sat_property_assumptions GROUP BY FORMATTED_ADDRESS_ID, EFFECTIVE_TO_DATE HAVING COUNT(*) > 1')
 
 -- SAT_PROPERTY_HC_DETAILS
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY table_key HAVING COUNT(*) > 1')
