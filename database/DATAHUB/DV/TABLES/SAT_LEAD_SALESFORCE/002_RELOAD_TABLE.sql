@@ -1,8 +1,9 @@
 /*CHANGE*/
-
-INSERT OVERWRITE INTO dv.sat_lead_salesforce
-SELECT   SHA1(id) AS lead_key
-      ,  effective_to_date
+INSERT INTO dv.sat_lead_salesforce 
+WITH ROOT AS (
+SELECT SHA1(CONCAT(ID::STRING, '|', ETL_INSERTED_DATE::STRING))     AS TABLE_KEY
+      ,  SHA1(ID)                                                   AS LEAD_KEY 
+      ,  IFF(ROW_NUMBER() OVER (PARTITION BY ID ORDER BY ETL_INSERTED_DATE DESC) = 1, '9999-12-31'::TIMESTAMP_NTZ(9), effective_to_date) AS EFFECTIVE_TO_DATE 
       ,  id 
       ,  is_deleted
       ,  master_record_id
@@ -320,7 +321,6 @@ SELECT   SHA1(id) AS lead_key
       ,  reprocess_date_c   
       ,  source_name 
       , sha1(upper(concat(
-            TRIM(NVL(id::STRING,'UNKNOWN')),'|',
             TRIM(NVL(is_deleted::STRING,'UNKNOWN')),'|',
             TRIM(NVL(master_record_id::STRING,'UNKNOWN')),'|',
             TRIM(NVL(name::STRING,'UNKNOWN')),'|',
@@ -639,17 +639,16 @@ SELECT   SHA1(id) AS lead_key
         , etl_task_key AS etl_task_key
         , etl_inserted_date
         , etl_inserted_by
-        , is_current
-     FROM dv.sat_lead_salesforce
+        , IFF(ROW_NUMBER() OVER (PARTITION BY ID ORDER BY ETL_INSERTED_DATE DESC) = 1, TRUE, FALSE) AS is_current
+    FROM dv.sat_lead_salesforce_bkp 
+) 
+--SELECT TABLE_KEY, count(*) FROM ROOT GROUP BY TABLE_KEY HAVING COUNT(*) > 1;
+--SELECT lead_key, etl_inserted_date, count(*) FROM ROOT GROUP BY lead_key, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT id, etl_inserted_date, count(*) FROM ROOT GROUP BY id, etl_inserted_date HAVING COUNT(*) > 1;
+--SELECT id, max(effective_to_date) as effective_to_date, count(*) FROM ROOT GROUP BY id HAVING MAX(is_current) = FALSE;
+--SELECT id, count(*) FROM ROOT WHERE is_current = TRUE GROUP BY id HAVING COUNT(*) > 1;
+SELECT * FROM ROOT 
 ;
 
---fix no is_current
-UPDATE dv.sat_lead_salesforce tgt
-   SET is_current = TRUE
-  FROM (SELECT id, max(effective_to_date) as effective_to_date, count(*) FROM dv.sat_lead_salesforce GROUP BY id HAVING MAX(is_current) = FALSE) bad
- WHERE tgt.id = bad.id
-  AND tgt.effective_to_date = bad.effective_to_date;
-
-
-
 /*ROLLBACK*/
+SELECT 1;

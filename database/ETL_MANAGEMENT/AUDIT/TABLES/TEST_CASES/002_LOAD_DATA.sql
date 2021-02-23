@@ -1,9 +1,18 @@
 /*CHANGE*/
 INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_name, test_sql) VALUES 
+
+--DISCOVERY
+
 -- GOOGLE.CLEAN_ADDRESS
 
+-- SALESFORCE.LEAD
+ ('DISCOVERY','SALESFORCE','LEAD','PK dupes',           'SELECT TABLE_KEY, COUNT(1) FROM DISCOVERY.SALESFORCE.LEAD GROUP BY TABLE_KEY HAVING COUNT(1) > 1')
+,('DISCOVERY','SALESFORCE','LEAD','UK dupes',           'SELECT ID, ETL_INSERTED_DATE, COUNT(1) FROM DISCOVERY.SALESFORCE.LEAD GROUP BY ID, ETL_INSERTED_DATE HAVING COUNT(1) > 1') 
+,('DISCOVERY','SALESFORCE','LEAD','no is_current',      'SELECT ID, MAX(ETL_INSERTED_DATE) AS ETL_INSERTED_DATE, COUNT(1) FROM DISCOVERY.SALESFORCE.LEAD GROUP BY ID HAVING MAX(IS_CURRENT) = FALSE')
+,('DISCOVERY','SALESFORCE','LEAD','multiple is_current','SELECT ID, COUNT(1) FROM DISCOVERY.SALESFORCE.LEAD WHERE IS_CURRENT = TRUE GROUP BY ID HAVING COUNT(1) > 1')
+
 -- ZILLOW.ZESTIMATES
- ('DISCOVERY','ZILLOW','ZESTIMATES','PK dupes',           'SELECT TABLE_KEY, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY TABLE_KEY HAVING COUNT(1) > 1')
+,('DISCOVERY','ZILLOW','ZESTIMATES','PK dupes',           'SELECT TABLE_KEY, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY TABLE_KEY HAVING COUNT(1) > 1')
 ,('DISCOVERY','ZILLOW','ZESTIMATES','UK dupes',           'SELECT ZPID, ETL_INSERTED_DATE, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY ZPID, ETL_INSERTED_DATE HAVING COUNT(1) > 1') 
 ,('DISCOVERY','ZILLOW','ZESTIMATES','no is_current',      'SELECT ZPID, MAX(ETL_INSERTED_DATE) AS ETL_INSERTED_DATE, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY ZPID HAVING MAX(IS_CURRENT) = FALSE')
 ,('DISCOVERY','ZILLOW','ZESTIMATES','multiple is_current','SELECT ZPID, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES WHERE IS_CURRENT = TRUE GROUP BY ZPID HAVING COUNT(1) > 1')
@@ -26,6 +35,8 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 ,('DISCOVERY','HOUSECANARY','LEAD_FEED','AK1 no is_current','SELECT id, count(*) FROM DISCOVERY.housecanary.lead_feed GROUP BY id HAVING MAX(is_current) = FALSE')
 ,('DISCOVERY','HOUSECANARY','LEAD_FEED','AK1 multiple is_current','SELECT id, count(*) FROM DISCOVERY.housecanary.lead_feed WHERE is_current = TRUE GROUP BY id HAVING COUNT(*) > 1')
 
+--DATAHUB
+
 -- HUB_AGENT
 ,('DATAHUB','DV','HUB_AGENT','PK dupes','SELECT agent_key, count(*) FROM DATAHUB.dv.hub_agent GROUP BY agent_key HAVING COUNT(*) > 1')
 
@@ -44,7 +55,7 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 -- SAT_AGENT_HC
 
 -- SAT_LEAD_SALESFORCE
-    --need to add PK
+,('DATAHUB','DV','SAT_LEAD_SALESFORCE','PK dupes','SELECT TABLE_KEY, count(*) FROM DATAHUB.dv.sat_lead_salesforce GROUP BY TABLE_KEY HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_LEAD_SALESFORCE','AK1 dupes','SELECT lead_key, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_lead_salesforce GROUP BY lead_key, etl_inserted_date HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_LEAD_SALESFORCE','AK2 dupes','SELECT id, etl_inserted_date, count(*) FROM DATAHUB.dv.sat_lead_salesforce GROUP BY id, etl_inserted_date HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_LEAD_SALESFORCE','no is_current','SELECT id, max(effective_to_date) as effective_to_date, count(*) FROM DATAHUB.dv.sat_lead_salesforce GROUP BY id HAVING MAX(is_current) = FALSE')
@@ -64,15 +75,6 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK1 multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.sat_property_hc_details WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 no is_current','SELECT FORMATTED_address_id, count(*) FROM DATAHUB.dv.sat_property_hc_details GROUP BY FORMATTED_address_id HAVING MAX(is_current) = FALSE')
 ,('DATAHUB','DV','SAT_PROPERTY_HC_DETAILS','AK2 multiple_is_current','SELECT FORMATTED_address_id, count(*) FROM DATAHUB.dv.sat_property_hc_details WHERE is_current = TRUE GROUP BY FORMATTED_address_id HAVING COUNT(*) > 1')
-
--- SAT_PROPERTY_LEAD_HOUSECANARY
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY table_key HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK1 dupes','SELECT property_key, etl_inserted_date, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK2 dupes','SELECT original_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY original_address_id, etl_inserted_date HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK1 no is_current','SELECT property_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY property_key HAVING MAX(is_current) = FALSE')
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK1 multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK2 no is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY original_address_id HAVING MAX(is_current) = FALSE')
-,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK2 multiple_is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY WHERE is_current = TRUE GROUP BY original_address_id HAVING COUNT(*) > 1')
 
 -- SAT_PROPERTY_HC_LTV
 ,('DATAHUB','DV','SAT_PROPERTY_HC_LTV','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.sat_property_hc_ltv GROUP BY table_key HAVING COUNT(*) > 1')
@@ -101,11 +103,23 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 ,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 no is_current','SELECT formatted_address_id, count(*) FROM DATAHUB.dv.sat_property_zillow_details GROUP BY formatted_address_id HAVING MAX(is_current) = FALSE')
 ,('DATAHUB','DV','SAT_PROPERTY_ZILLOW_DETAILS','AK2 multiple is_current','SELECT formatted_address_id, count(*) FROM DATAHUB.dv.sat_property_zillow_details WHERE is_current = TRUE GROUP BY formatted_address_id HAVING COUNT(*) > 1')
 
--- DV.SAT_PROPERTY_DEAL_UPLOAD
-,('DISCOVERY','DV','ZESTIMATES','PK dupes',           'SELECT TABLE_KEY, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY TABLE_KEY HAVING COUNT(1) > 1')
-,('DISCOVERY','DV','ZESTIMATES','UK dupes',           'SELECT ZPID, ETL_INSERTED_DATE, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY ZPID, ETL_INSERTED_DATE HAVING COUNT(1) > 1') 
-,('DISCOVERY','DV','ZESTIMATES','no is_current',      'SELECT ZPID, MAX(ETL_INSERTED_DATE) AS ETL_INSERTED_DATE, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES GROUP BY ZPID HAVING MAX(IS_CURRENT) = FALSE')
-,('DISCOVERY','DV','ZESTIMATES','multiple is_current','SELECT ZPID, COUNT(1) FROM DISCOVERY.ZILLOW.ZESTIMATES WHERE IS_CURRENT = TRUE GROUP BY ZPID HAVING COUNT(1) > 1')
+-- SAT_PROPERTY_LEAD_HOUSECANARY
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY table_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK1 dupes','SELECT property_key, etl_inserted_date, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK2 dupes','SELECT original_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY original_address_id, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK1 no is_current','SELECT property_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY property_key HAVING MAX(is_current) = FALSE')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK1 multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK2 no is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY GROUP BY original_address_id HAVING MAX(is_current) = FALSE')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_HOUSECANARY','AK2 multiple_is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_HOUSECANARY WHERE is_current = TRUE GROUP BY original_address_id HAVING COUNT(*) > 1')
+
+-- SAT_PROPERTY_LEAD_DEAL_UPLOAD
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','PK dupes','SELECT table_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD GROUP BY table_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','AK1 dupes','SELECT property_key, etl_inserted_date, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD GROUP BY property_key, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','AK2 dupes','SELECT original_address_id, etl_inserted_date, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD GROUP BY original_address_id, etl_inserted_date HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','AK1 no is_current','SELECT property_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD GROUP BY property_key HAVING MAX(is_current) = FALSE')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','AK1 multiple is_current','SELECT property_key, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD WHERE is_current = TRUE GROUP BY property_key HAVING COUNT(*) > 1')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','AK2 no is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD GROUP BY original_address_id HAVING MAX(is_current) = FALSE')
+,('DATAHUB','DV','SAT_PROPERTY_LEAD_DEAL_UPLOAD','AK2 multiple_is_current','SELECT original_address_id, count(*) FROM DATAHUB.dv.SAT_PROPERTY_LEAD_DEAL_UPLOAD WHERE is_current = TRUE GROUP BY original_address_id HAVING COUNT(*) > 1')
 
 ;
 
