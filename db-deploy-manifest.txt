@@ -10,7 +10,4 @@
 #
 ###################################################
 
-database/DATAHUB/DV/VIEWS/VW_PRE_LEAD_HC.sql
-database/DATAHUB/DV/VIEWS/VW_PRE_LEAD_DEAL_UPLOAD.sql
-database/DATAHUB/DV/VIEWS/VW_PRE_LEAD.sql
-##database/ETL_MANAGEMENT/AUDIT/TABLES/TEST_CASES/002_LOAD_DATA.sql
+database/DISCOVERY/STAGE/VIEWS/VW_ONE_OFF_DEAL_UPLOAD__INSERT.sql

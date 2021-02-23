@@ -57,7 +57,7 @@ SELECT NULLIF(TRIM(VAL:address::STRING),'')                                     
         ,NULLIF(TO_NUMBER(REPLACE(TRIM(NULLIF(TRIM(VAL:rent_monthly_in_place::STRING),''), ' $'), ',', ''),38,0),0) AS RENT_MONTHLY_IN_PLACE
         ,NULLIF(TRIM(VAL:result::STRING),'')                                                                        AS RESULT
         ,NULLIF(TRIM(VAL:source_type::STRING),'')                                                                   AS SOURCE_TYPE
-        ,TO_NUMBER(NULLIF(TRIM(VAL:square_footage::STRING),''),38,0)                                                AS SQUARE_FOOTAGE
+        ,TO_NUMBER(REPLACE(NULLIF(TRIM(VAL:square_footage::STRING),''),',',''),38,0)                                AS SQUARE_FOOTAGE
         ,TO_NUMBER(NULLIF(TRIM(VAL:year_built::STRING),''),38,0)                                                    AS YEAR_BUILT
         ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                                                        AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                                                                             AS ETL_INSERTED_BY
