@@ -24,8 +24,8 @@ DATE             AUTHOR              DESCRIPTION
 
 WITH prelead AS (
     SELECT * FROM dv.vw_pre_lead_hc
-    -- UNION ALL
-    -- SELECT * FROM dv.vw_pre_lead_deal_upload
+    UNION ALL
+    SELECT * FROM dv.vw_pre_lead_deal_upload
     -- UNION ALL
     -- SELECT * FROM dv.vw_pre_lead_swift
     UNION ALL
