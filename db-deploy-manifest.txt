@@ -10,4 +10,4 @@
 #
 ###################################################
 
-database/DISCOVERY/STAGE/VIEWS/VW_ONE_OFF_DEAL_UPLOAD__INSERT.sql
+database/DATAHUB/DV/VIEWS/VW_PRE_LEAD_DEAL_UPLOAD.sql
