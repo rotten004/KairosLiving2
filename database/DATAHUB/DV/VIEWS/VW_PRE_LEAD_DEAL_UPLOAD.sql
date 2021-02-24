@@ -26,8 +26,7 @@ SELECT DISTINCT
     --'ETL Process Test' AS "Name",
     '0123h000000roX2AAI' AS "RecordTypeId", --Record Type Id Standard for One Off and HC
     NULL AS "Title", --NULL
-    --hub.street_number ||' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || hub.zip  AS "Company",--concat with space the full address
-    hub.street_number ||' ' || hub.street_name || ' ' || NVL(hub.city,lead.city) || ' ' || hub.state_code || ' ' || hub.zip  AS "Company",--concat with space the full address
+    hub.street_number ||' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || hub.zip  AS "Company",--concat with space the full address
     hub.street_number ||' ' || hub.street_name AS "Street", --address of lead
     hub.city AS "City", --city of lead
     hub.state_code AS "State", --state of lead
