@@ -9,7 +9,7 @@ WITH CTE AS (
 SELECT NULLIF(TRIM(VAL:address::STRING),'')                                                                         AS ADDRESS
         ,NULLIF(TRIM(VAL:city::STRING),'')                                                                          AS CITY
         ,NULLIF(TRIM(VAL:state_code::STRING),'')                                                                    AS STATE_CODE
-        ,NULLIF(TRIM(VAL:zip::STRING),'')                                                                           AS ZIP
+        ,UTILITY.FN_VALIDATE_ZIP_CODE(NULLIF(TRIM(VAL:zip::STRING),''))                                             AS ZIP
         ,NULLIF(TRIM(VAL:agent_company::STRING),'')                                                                 AS AGENT_COMPANY
         ,NULLIF(TRIM(VAL:agent_email::STRING),'')                                                                   AS AGENT_EMAIL
         ,NULLIF(TRIM(VAL:agent_name::STRING),'')                                                                    AS AGENT_NAME
