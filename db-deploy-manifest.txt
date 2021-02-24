@@ -10,6 +10,5 @@
 #
 ###################################################
 
-database/DISCOVERY/STAGE/VIEWS/VW_GOOGLE_CLEAN_ADDRESS__INSERT.sql
 database/DATAHUB/DV/VIEWS/VW_PRE_LEAD_DEAL_UPLOAD.sql
 database/DATAHUB/DV/VIEWS/VW_PRE_LEAD.sql
