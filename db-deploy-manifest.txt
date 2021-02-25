@@ -10,9 +10,7 @@
 #
 ###################################################
 
-database/DISCOVERY/DV_STAGE/VIEWS/VW_SWIFT.sql
-database/DISCOVERY/DV_STAGE/VIEWS/VW_HUB_AGENT.sql
-database/DISCOVERY/DV_STAGE/VIEWS/VW_LINK_AGENT_PROPERTY.sql
+database/DISCOVERY/GOOGLE/VIEWS/VW_CLEAN_ADDRESS_INPUT.sql
 
 ## SQL FILES TO CHANGE AS A RESULT
 ##
