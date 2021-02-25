@@ -40,7 +40,7 @@ WITH admin AS (
 )
 /*
 Google is not consistent with the labeling of the city in its API return data.
-Extract is pulled from one of four possible labels depending on which other labels are present 
+Value is pulled from one of four possible labels depending on which other labels are present 
 */
 , city_group_info AS (
     SELECT DISTINCT 
