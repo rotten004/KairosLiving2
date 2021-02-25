@@ -27,7 +27,7 @@ SELECT DISTINCT
     '0123h000000roX2AAI' AS "RecordTypeId", --Record Type Id Standard for One Off and HC
     NULL AS "Title", --NULL
     --hub.street_number ||' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || hub.zip  AS "Company",--concat with space the full address
-    nvl(hub.street_number,lead.address) || ' ' || nvl(hub.street_name,'') || ' ' || nvl(hub.city,lead.city) || ' ' || nvl(hub.state_code,lead.state_code) || ' ' || nvl(hub.zip,lead.zip)  AS "Company",--concat with space the full address
+    COALESCE(hub.street_number,lead.address,'UNKNOWN') || ' ' || COALESCE(hub.street_name,'') || ' ' || COALESCE(hub.city,lead.city,'UNKNOWN') || ' ' || COALESCE(hub.state_code,lead.state_code,'UNKNOWN') || ' ' || COALESCE(hub.zip,lead.zip,'UNKNOWN')  AS "Company",--concat with space the full address
     hub.street_number ||' ' || hub.street_name AS "Street", --address of lead
     hub.city AS "City", --city of lead
     hub.state_code AS "State", --state of lead
