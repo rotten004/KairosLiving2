@@ -18,4 +18,4 @@ SELECT SHA1(id)                                                     AS lead_key
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_hub_lead;
+SELECT 1;
