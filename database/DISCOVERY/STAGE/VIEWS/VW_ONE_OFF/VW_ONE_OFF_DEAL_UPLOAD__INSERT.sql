@@ -6,8 +6,8 @@ WITH CTE AS (
             ,PARSE_JSON($3) AS VAL
     FROM STAGE.ONE_OFF_DEAL_UPLOAD_JSON 
 )
-SELECT NULLIF(TRIM(VAL:address::STRING),'')                                                         AS ADDRESS
-        ,NULLIF(TRIM(VAL:city::STRING),'')                                                          AS CITY
+SELECT UTILITY.FN_FORMAT_ADDRESS_PIECES(NULLIF(TRIM(VAL:address::STRING),''))                       AS ADDRESS
+        ,UTILITY.FN_FORMAT_ADDRESS_PIECES(NULLIF(TRIM(VAL:city::STRING),''))                        AS CITY
         ,NULLIF(TRIM(VAL:state_code::STRING),'')                                                    AS STATE_CODE
         ,UTILITY.FN_VALIDATE_ZIP_CODE(NULLIF(TRIM(VAL:zip::STRING),''))                             AS ZIP
         ,NULLIF(TRIM(VAL:agent_company::STRING),'')                                                 AS AGENT_COMPANY
@@ -16,7 +16,7 @@ SELECT NULLIF(TRIM(VAL:address::STRING),'')                                     
         ,NULLIF(TRIM(VAL:agent_phone::STRING),'')                                                   AS AGENT_PHONE
         ,NULLIF(TRY_TO_NUMBER(UTILITY.FN_CLEAN_UP_NUMBER(VAL:bathrooms::STRING),4,1),0)             AS BATHROOMS
         ,NULLIF(TRY_TO_NUMBER(UTILITY.FN_CLEAN_UP_NUMBER(VAL:bedrooms::STRING),38,0),0)             AS BEDROOMS
-        ,NULLIF(TRIM(VAL:community_name::STRING),'')                                                AS COMMUNITY_NAME 
+        ,UTILITY.FN_FORMAT_ADDRESS_PIECES(NULLIF(TRIM(VAL:community_name::STRING),''))              AS COMMUNITY_NAME 
         ,NULLIF(TRIM(VAL:deal_source::STRING),'')                                                   AS DEAL_SOURCE
         ,NULLIF(TRIM(VAL:deal_type::STRING),'')                                                     AS DEAL_TYPE
         ,NULLIF(TRIM(VAL:external_id::STRING),'')                                                   AS EXTERNAL_ID
@@ -41,7 +41,7 @@ SELECT NULLIF(TRIM(VAL:address::STRING),'')                                     
         ,UTILITY.FN_YESNO_TF(NULLIF(TRIM(VAL:amen_walkinclosets::STRING),''))                       AS HAS_WALK_IN_CLOSETS 
         ,NULLIF(TRY_TO_NUMBER(UTILITY.FN_CLEAN_UP_NUMBER(VAL:hoa_fee::STRING),38,0),0)              AS HOA_FEE
         ,NULLIF(TRIM(VAL:hoa_frequency::STRING),'')                                                 AS HOA_FREQUENCY
-        ,TRY_TO_DATE(NULLIF(TRIM(VAL:homewarranty_expiration::STRING),''))                          AS HOME_WARRANTY_EXPIRATION_DATE
+        ,NULLIF(TRIM(VAL:homewarranty_expiration::STRING),'')                                       AS HOME_WARRANTY_EXPIRATION_DATE
         ,NULLIF(TRIM(VAL:homewarranty_type::STRING),'')                                             AS HOME_WARRANTY_TYPE
         ,NULLIF(TRIM(VAL:ibuyer_comment::STRING),'')                                                AS IBUYER_COMMENT
         ,TRY_TO_DATE(NULLIF(TRIM(VAL:lease_end_date::STRING),''))                                   AS LEASE_END_DATE
