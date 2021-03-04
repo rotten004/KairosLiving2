@@ -28,7 +28,7 @@ SELECT DISTINCT
     NULL AS "Title", --NULL
     --hub.street_number ||' ' || hub.street_name || ' ' || hub.city || ' ' || hub.state_code || ' ' || hub.zip  AS "Company",--concat with space the full address
     COALESCE(hub.street_number,lead.address,'UNKNOWN') || ' ' || COALESCE(hub.street_name,'') || ' ' || COALESCE(hub.city,lead.city,'UNKNOWN') || ' ' || COALESCE(hub.state_code,lead.state_code,'UNKNOWN') || ' ' || COALESCE(hub.zip,lead.zip,'UNKNOWN')  AS "Company",--concat with space the full address
-    hub.street_number ||' ' || hub.street_name AS "Street", --address of lead
+    hub.street_address AS "Street", --address of lead
     hub.city AS "City", --city of lead
     hub.state_code AS "State", --state of lead
     hub.zip AS "PostalCode", -- zip of lead
@@ -393,33 +393,17 @@ SELECT DISTINCT
     sat_assumptions.ETL_INSERTED_DATE           AS assumptions_inserted_date,
     sat_melissa.ETL_INSERTED_DATE               AS melissa_inserted_date, 
     sat_zillow.ETL_INSERTED_DATE                AS zillow_inserted_date
-    
 FROM dv.hub_property hub
-JOIN dv.sat_property_lead_deal_upload lead 
-    ON hub.property_key = lead.property_key
-    AND lead.is_current = true
-LEFT JOIN dv.link_agent_property link 
-    ON lead.PROPERTY_KEY = link.PROPERTY_KEY
-LEFT JOIN dv.HUB_AGENT hub_agent 
-    ON hub_agent.AGENT_KEY = link.AGENT_KEY      
-LEFT JOIN dv.SAT_AGENT_ONE_OFF sat_agent 
-    ON hub_agent.AGENT_KEY = sat_agent.AGENT_KEY      
-    AND sat_agent.is_current = true         
-LEFT JOIN dv.sat_property_hc_details sat_hc_details 
-    ON hub.property_key = sat_hc_details.property_key
-    AND sat_hc_details.is_current = true   
-LEFT JOIN dv.sat_property_hc_ltv sat_hc_ltv 
-    ON hub.property_key = sat_hc_ltv.property_key
-    AND sat_hc_ltv.is_current = true
-JOIN dv.sat_property_assumptions sat_assumptions 
-    ON hub.property_key = sat_assumptions.property_key
-    AND sat_assumptions.is_current = true
-LEFT JOIN dv.sat_property_melissa_details sat_melissa 
-    ON hub.property_key = sat_melissa.property_key
-    AND sat_melissa.is_current = true
-LEFT JOIN dv.sat_property_zillow_details sat_zillow 
-    ON hub.property_key = sat_zillow.property_key
-    AND sat_zillow.is_current = true;
+     JOIN dv.sat_property_lead_deal_upload  AS lead            ON hub.property_key = lead.property_key AND lead.is_current = TRUE
+LEFT JOIN dv.link_agent_property            AS link            ON lead.PROPERTY_KEY = link.PROPERTY_KEY
+LEFT JOIN dv.HUB_AGENT                      AS hub_agent       ON hub_agent.AGENT_KEY = link.AGENT_KEY      
+LEFT JOIN dv.SAT_AGENT_DEAL_UPLOAD          AS sat_agent       ON hub_agent.AGENT_KEY = sat_agent.AGENT_KEY AND sat_agent.is_current = TRUE         
+LEFT JOIN dv.sat_property_hc_details        AS sat_hc_details  ON hub.property_key = sat_hc_details.property_key AND sat_hc_details.is_current = TRUE 
+LEFT JOIN dv.sat_property_hc_ltv            AS sat_hc_ltv      ON hub.property_key = sat_hc_ltv.property_key AND sat_hc_ltv.is_current = TRUE
+     JOIN dv.sat_property_assumptions       AS sat_assumptions ON hub.property_key = sat_assumptions.property_key AND sat_assumptions.is_current = TRUE 
+LEFT JOIN dv.sat_property_melissa_details   AS sat_melissa     ON hub.property_key = sat_melissa.property_key AND sat_melissa.is_current = TRUE 
+LEFT JOIN dv.sat_property_zillow_details    AS sat_zillow      ON hub.property_key = sat_zillow.property_key AND sat_zillow.is_current = TRUE 
+;
 
 /*ROLLBACK*/
 SELECT 1;

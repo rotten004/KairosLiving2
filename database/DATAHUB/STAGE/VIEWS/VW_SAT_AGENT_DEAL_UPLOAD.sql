@@ -1,4 +1,38 @@
 /*CHANGE*/
+DROP VIEW IF EXISTS STAGE.VW_SAT_AGENT_ONE_OFF;
+CREATE OR REPLACE VIEW STAGE.VW_SAT_AGENT_DEAL_UPLOAD AS 
+WITH SRC AS (
+    SELECT DISTINCT 
+            SHA1(UPPER(CONCAT(LISTING_OFFICE_NAME, ' ', LISTING_AGENT_NAME, ' ',LISTING_AGENT_PHONE, ' ',LISTING_AGENT_EMAIL))) AS AGENT_KEY
+            ,ETL_INSERTED_DATE                                                                                                  AS EFFECTIVE_TO_DATE
+            ,LISTING_OFFICE_NAME
+            ,LISTING_AGENT_NAME
+            ,LISTING_AGENT_PHONE
+            ,LISTING_AGENT_EMAIL
+            ,'DEAL UPLOAD'                          AS SOURCE_NAME
+            ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ       AS ETL_INSERTED_DATE
+            ,CURRENT_USER                           AS ETL_INSERTED_BY
+            ,TRUE                                   AS IS_CURRENT
+            ,ETL_TASK_KEY                           AS ETL_TASK_KEY
+    FROM STAGE.SAT_AGENT_DEAL_UPLOAD
+)
+SELECT SRC.AGENT_KEY 
+        ,'9999-12-31'::TIMESTAMP_NTZ        AS EFFECTIVE_TO_DATE
+        ,SRC.LISTING_OFFICE_NAME
+        ,SRC.LISTING_AGENT_NAME
+        ,SRC.LISTING_AGENT_PHONE 
+        ,SRC.LISTING_AGENT_EMAIL 
+        ,SRC.SOURCE_NAME
+        ,SRC.ETL_INSERTED_DATE 
+        ,SRC.ETL_INSERTED_BY 
+        ,SRC.IS_CURRENT
+        ,SRC.ETL_TASK_KEY
+FROM SRC 
+LEFT JOIN DV.SAT_AGENT_DEAL_UPLOAD AS TGT ON TGT.AGENT_KEY = SRC.AGENT_KEY 
+WHERE TGT.EFFECTIVE_TO_DATE IS NULL 
+;
+
+/*ROLLBACK*/
 CREATE OR REPLACE VIEW STAGE.VW_SAT_AGENT_ONE_OFF AS (
 /***********************************************************************************************
 VIEW:            VW_SAT_AGENT_ONE_OFF
@@ -141,5 +175,3 @@ UNION
         ON A.AGENT_KEY = T.AGENT_KEY
     WHERE T.AGENT_KEY IS NULL
 );
-
-/*ROLLBACK*/

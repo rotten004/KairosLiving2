@@ -5,6 +5,7 @@ SELECT SHA1(formatted_address_id) AS property_key,
        formatted_address,
        street_number,
        street_name,
+       NULLIF(TRIM(CONCAT(NVL(street_number,''), ' ', NVL(street_name,''))),'') AS street_address, 
        city,
        state_code,
        zip,
@@ -19,4 +20,4 @@ SELECT SHA1(formatted_address_id) AS property_key,
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_hub_property;
+SELECT 1;

@@ -5,29 +5,30 @@ AS
 This query identifies the records that will be sent to the Google API for validation. 
 ETL_INSERTED_DATE is provided to allow the pipeline to pull only addresses inserted or modified since the last run
 */
-SELECT DISTINCT 
-        UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS ADDRESS
+WITH CTE AS (
+SELECT UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS ADDRESS
         ,ETL_INSERTED_DATE 
 FROM salesforce.lead 
 WHERE is_current = TRUE AND isdeleted = FALSE AND UPPER(status) = 'RE-PROCESS'
    
 UNION 
    
-SELECT DISTINCT 
-        ADDRESS_FULL_ID                 AS ADDRESS
+SELECT ADDRESS_FULL_ID                 AS ADDRESS
         ,ETL_INSERTED_DATE 
 FROM ONE_OFF.DEAL_UPLOAD 
 WHERE IS_CURRENT = TRUE
 
-/*
 UNION
 
-SELECT DISTINCT 
-        ORIGINAL_ADDRESS_ID             AS ADDRESS 
-        ,'9999-12-31'::TIMESTAMP_NTZ    AS ETL_INSERTED_DATE 
-FROM GOOGLE.CLEAN_ADDRESS 
-WHERE CITY IS NULL OR STATE_CODE IS NULL OR ZIP IS NULL
-*/
+SELECT ADDRESS_FULL_ID                 AS ADDRESS 
+        ,ETL_INSERTED_DATE 
+FROM ONE_OFF.VW_SWIFT  
+WHERE IS_CURRENT = TRUE 
+)
+SELECT ADDRESS 
+        ,ETL_INSERTED_DATE 
+FROM CTE 
+QUALIFY ROW_NUMBER() OVER(PARTITION BY ADDRESS ORDER BY ETL_INSERTED_DATE DESC) = 1
 ;
 
 /*ROLLBACK*/

@@ -1,0 +1,59 @@
+/*CHANGE*/
+DROP TABLE IF EXISTS STAGE.SAT_PROPERTY_SWIFT;
+CREATE OR REPLACE TABLE STAGE.SAT_PROPERTY_LEAD_SWIFT (
+	FORMATTED_ADDRESS_ID		VARCHAR(255) NOT NULL 
+	,ORIGINAL_ADDRESS_ID		VARCHAR(255) NOT NULL 
+	,KL_SOURCE_NAME             VARCHAR(255) NOT NULL 
+	,ADDRESS_1                  VARCHAR(255) NOT NULL
+	,ADDRESS_2                  VARCHAR(255)
+	,CITY                       VARCHAR(255)
+	,STATE_CODE                 VARCHAR(255)
+	,ZIP                        NUMBER(38,0)
+	,LEAD_DATE					TIMESTAMP_NTZ(9) NOT NULL 
+    ,ASKING_PRICE               NUMBER(38,0)
+	,BATHROOMS                  NUMBER(4,1) 
+    ,BEDROOMS                   NUMBER(38,0)
+	,BUYING_LOCATION            VARCHAR(255)
+	,BUYING_MORTGAGE            BOOLEAN
+	,COMMENTS                   VARCHAR(255)
+	,EXTERNAL_ID_1              VARCHAR(255)
+	,EXTERNAL_ID_2              VARCHAR(255)
+	,EXTERNAL_ID_3              VARCHAR(255)
+	,HAS_POOL                   BOOLEAN
+	,HOA_FEE                    NUMBER(38,0)
+	,HOA_FREQUENCY              VARCHAR(255)
+	,HOME_CONDITION             VARCHAR(255)
+	,HVAC_AGE                   NUMBER(38,0)
+	,LEASE_END_DATE             DATE 
+	,LOT_SIZE                   NUMBER(38,0)
+	,NET_OFFER                  NUMBER(38,0)
+	,OCCUPANCY_V_O              VARCHAR(255)
+	,PICTURES_LINK              VARCHAR(500)
+	,PROPERTY_TYPE              VARCHAR(255)
+	,REJECT_REASON              VARCHAR(255)
+	,RENT_MONTHLY_IN_PLACE      NUMBER(38,0)
+	,RESULT                     VARCHAR(255)
+	,ROOF_AGE                   NUMBER(38,0)
+	,SELLER_EMAIL_1             VARCHAR(255)
+	,SELLER_NAME_1              VARCHAR(255)
+	,SELLER_PHONE_1             VARCHAR(255)
+	,SELLER_EMAIL_2             VARCHAR(255)
+	,SELLER_NAME_2              VARCHAR(255)
+	,SELLER_PHONE_2             VARCHAR(255)
+	,SELLING_GOAL               VARCHAR(255)
+	,SELLING_OR_BUYING          VARCHAR(255)
+	,SELLING_REASON             VARCHAR(255)
+	,SEWAGE                     VARCHAR(255)
+  	,SQUARE_FOOTAGE             NUMBER(38,0)
+	,YEAR_BUILT                 NUMBER(38,0)
+	,FUTURE_USE_1               VARCHAR(255)
+	,FUTURE_USE_2               VARCHAR(255)
+	,FUTURE_USE_3               VARCHAR(255)
+	,ETL_INSERTED_DATE          TIMESTAMP_NTZ(9) NOT NULL
+	,ETL_INSERTED_BY            VARCHAR(100) NOT NULL
+	,IS_CURRENT                 BOOLEAN NOT NULL
+	,ETL_TASK_KEY               NUMBER(38,0) NOT NULL
+);
+
+/*ROLLBACK*/
+SELECT 1;

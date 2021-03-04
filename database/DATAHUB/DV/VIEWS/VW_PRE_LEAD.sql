@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW DV.VW_PRE_LEAD AS (
+CREATE OR REPLACE VIEW DV.VW_PRE_LEAD AS 
 /***********************************************************************************************
 VIEW:            VW_PRE_LEAD
 
@@ -26,8 +26,8 @@ WITH prelead AS (
     SELECT * FROM dv.vw_pre_lead_hc
     UNION ALL
     SELECT * FROM dv.vw_pre_lead_deal_upload
-    -- UNION ALL
-    -- SELECT * FROM dv.vw_pre_lead_swift
+    UNION ALL
+    SELECT * FROM dv.vw_pre_lead_swift
     UNION ALL
     SELECT * FROM dv.vw_pre_lead_dummy    
 )
@@ -374,7 +374,7 @@ WHERE lead.current_status IN ('New','Re-Process')       --new status or reproces
    --   AND (Lead date is 3 months old OR list price has changed)
    --******************************************
   
-);
+;
 
 /*ROLLBACK*/
 SELECT 1;

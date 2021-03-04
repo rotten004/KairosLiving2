@@ -5,7 +5,7 @@ LANGUAGE SQL
 AS 
 'TRIM(
     REGEXP_REPLACE(
-        REPLACE(REPLACE(REGEXP_REPLACE(ADDRESS_PIECE,''(\\\/|\\\'|\\\#|\\\\\(|\\\\\)|\\\\\.|\\\\\<|\\\\\>)'', ''''),''-'','' ''),''_'','' '')
+        REPLACE(REPLACE(REPLACE(REGEXP_REPLACE(ADDRESS_PIECE,''(\\\/|\\\'|\\\o0x27|\\\#|\\\\\(|\\\\\)|\\\\\.|\\\\\<|\\\\\>)'', ''''),''-'','' ''),''_'','' ''),''0x27'','''')
      ,'' \\+'','' '')
  )'
 ;

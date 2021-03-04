@@ -38,20 +38,20 @@ WITH assumes AS (
     JOIN ONE_OFF.DEAL_UPLOAD    AS L     ON L.ADDRESS_FULL_ID = C.ORIGINAL_ADDRESS_ID AND L.IS_CURRENT = TRUE 
     LEFT JOIN HOUSECANARY.FLOOD AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
 
-    -- UNION ALL
+    UNION ALL
 
-    -- SELECT --SWIFT
-    --     c.formatted_address_id
-    --     ,c.formatted_address
-    --     ,l.hoa_frequency
-    --     ,c.zip 
-    --     ,l.year_built
-    --     ,c.state
-        -- ,,TRIM(UPPER(CONCAT(REPLACE(C.COUNTY, 'County', C.STATE_CODE))))		     AS county_code
-        --    ,flood.zone as flood_zone
-    -- FROM google.clean_address       AS c 
-    -- JOIN dv_stage.vw_swift          AS l    ON l.id = c.original_address_id AND l.is_current = true
-        -- LEFT JOIN HOUSECANARY.FLOOD 	    AS FLOOD ON FLOOD.ADDRESS_FULL = FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
+    SELECT --SWIFT
+        C.FORMATTED_ADDRESS_ID
+        ,L.HOA_FREQUENCY
+        ,C.ZIP 
+        ,L.YEAR_BUILT
+        ,C.STATE_CODE
+        ,TRIM(UPPER(CONCAT(REPLACE(C.COUNTY, 'County', C.STATE_CODE)))) AS COUNTY_CODE 
+        ,FLOOD.ZONE                                                     AS FLOOD_ZONE 
+        ,L.ETL_INSERTED_DATE
+    FROM GOOGLE.CLEAN_ADDRESS   AS C
+    JOIN ONE_OFF.VW_SWIFT       AS L     ON L.ADDRESS_FULL_ID = C.ORIGINAL_ADDRESS_ID AND L.IS_CURRENT = TRUE
+    LEFT JOIN HOUSECANARY.FLOOD AS FLOOD ON FLOOD.ADDRESS_FULL = C.FORMATTED_ADDRESS_ID AND FLOOD.IS_CURRENT = TRUE 
 
 )
 ,rd AS (
