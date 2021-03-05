@@ -9,4 +9,7 @@
 #null-build
 #
 ##################################################
-null-build
+
+database/ETL_MANAGEMENT/AUDIT/TABLES/ETL_TASK/000_BACKUP_TABLE.sql
+database/ETL_MANAGEMENT/AUDIT/TABLES/ETL_TASK/001_CREATE_TABLE.sql
+database/ETL_MANAGEMENT/AUDIT/TABLES/ETL_TASK/002_REBUILD_TABLE.sql
