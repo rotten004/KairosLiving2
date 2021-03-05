@@ -1,0 +1,5 @@
+{
+	"SelectColumnSQL":"SELECT a.address_full, a.block_group, a.block, a.county_name, a.fips, a.msa_name, a.msa, a.tract, a.tribal_land FROM HOUSECANARY.CENSUS a",
+	"TargetSQL":"INSERT INTO STAGE.HOUSECANARY_CENSUS SELECT *, @TaskKey AS ETL_TASK_KEY FROM STAGE.VW_HOUSECANARY_CENSUS__INSERT;",
+	"ViewSQL":"INSERT OVERWRITE INTO HOUSECANARY.CENSUS SELECT * FROM STAGE.VW_HOUSECANARY_CENSUS;"
+}

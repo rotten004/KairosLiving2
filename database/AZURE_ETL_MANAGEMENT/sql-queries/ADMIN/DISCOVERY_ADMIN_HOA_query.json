@@ -1,0 +1,5 @@
+{
+	"SELECTCOLUMNSQL":"SELECT A.FREQUENCY, A.MULTIPLIER FROM ADMIN.HOA A",
+	"TargetSQL":"INSERT OVERWRITE INTO stage.admin_hoa SELECT NULLIF(a.$3:frequency, '') AS frequency, NULLIF(a.$3:multiplier, '') AS multiplier, @TaskKey AS etl_task_key, CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date, CURRENT_USER() AS etl_inserted_by, 1 AS is_current FROM STAGE.admin_hoa_json a;",
+	"ViewSQL":"INSERT OVERWRITE INTO ADMIN.HOA SELECT * FROM STAGE.VW_ADMIN_HOA"
+}

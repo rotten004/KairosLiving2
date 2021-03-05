@@ -1,0 +1,5 @@
+{
+	"SelectColumnSQL":"SELECT a.Id, a.MasterLabel, a.ApiName, a.SortOrder, a.IsDefault, a.IsClosed, a.CreatedById, a.CreatedDate, a.LastModifiedById, a.LastModifiedDate, a.SystemModstamp FROM TaskStatus a WHERE LastModifiedDate >= @CDCDATE",
+	"TargetSQL":"INSERT OVERWRITE INTO STAGE.SALESFORCE_TASKSTATUS SELECT NULLIF(t.$1, '') AS Id, NULLIF(t.$2, '') AS MasterLabel, NULLIF(t.$3, '') AS ApiName, NULLIF(t.$4, '') AS SortOrder, NULLIF(t.$5, '') AS IsDefault, NULLIF(t.$6, '') AS IsClosed, NULLIF(t.$7, '') AS CreatedById, NULLIF(t.$8, '') AS CreatedDate, NULLIF(t.$9, '') AS LastModifiedById, NULLIF(t.$10, '') AS LastModifiedDate, NULLIF(t.$11, '') AS SystemModstamp, @TaskKey AS ETL_TASK_KEY, current_timestamp::TIMESTAMP_NTZ(9) AS ETL_INSERTED_DATE, current_user() AS ETL_INSERTED_BY,1 AS IS_CURRENT FROM @STAGE.AZSTAGE/SALESFORCE/TASKSTATUS/TASKSTATUS.csv (file_format => 'STAGE.CSV_FORMAT') t;",
+	"ViewSQL":"INSERT OVERWRITE INTO SALESFORCE.TASKSTATUS SELECT * FROM STAGE.VW_SALESFORCE_TASKSTATUS"
+}
