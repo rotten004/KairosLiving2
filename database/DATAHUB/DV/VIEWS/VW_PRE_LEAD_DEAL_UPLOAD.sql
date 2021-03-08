@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv.vw_pre_lead_deal_upload AS 
+CREATE OR REPLACE VIEW DV.VW_PRE_LEAD_DEAL_UPLOAD AS 
 SELECT DISTINCT
     NULL AS "Id", --We will have two processes. This one will only insert so you do not pass the id.
     --false AS "IsDeleted", --DO NOT SEND COLUMN TO SF
@@ -321,7 +321,7 @@ SELECT DISTINCT
     NULL AS "End_of_Period_5__c",
     sat_melissa.TAX_ASSESSEDVALUETOTAL AS "Assessed_Value__c",
     NULL AS "AddressFormula__c",
-    NULL AS "External_ID_1__c",
+    lead.EXTERNAL_ID                    AS "External_ID_1__c",
     NULL AS "External_ID_2__c",
     NULL AS "External_ID_3__c",
     REPLACE(lead.address, '-', ' ') AS "Raw_Address__c",

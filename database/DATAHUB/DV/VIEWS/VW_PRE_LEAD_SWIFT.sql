@@ -10,19 +10,19 @@ SELECT DISTINCT
                         ,sat_agent.LISTING_AGENT_NAME 
                         ,REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME)))) - 1))
                     )
-              WHEN NVL(sat_swift.SELLER_NAME_1,'UNKNOWN') <> 'UNKNOWN' THEN
-                    IFF(REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_swift.SELLER_NAME_1))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_swift.SELLER_NAME_1)))) - 1)) = ''
-                        ,sat_swift.SELLER_NAME_1
-                        ,REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_swift.SELLER_NAME_1))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_swift.SELLER_NAME_1)))) - 1))
+              WHEN NVL(lead.SELLER_NAME_1,'UNKNOWN') <> 'UNKNOWN' THEN
+                    IFF(REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(lead.SELLER_NAME_1))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(lead.SELLER_NAME_1)))) - 1)) = ''
+                        ,lead.SELLER_NAME_1
+                        ,REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(lead.SELLER_NAME_1))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(lead.SELLER_NAME_1)))) - 1))
                     )
-              ELSE COALESCE(sat_swift.KL_SOURCE_NAME, 'UNKNOWN')
+              ELSE COALESCE(lead.KL_SOURCE_NAME, 'UNKNOWN')
          END                                                                            AS "LastName"
         ,CASE WHEN NVL(sat_agent.LISTING_AGENT_NAME,'UNKNOWN') <> 'UNKNOWN' 
                AND RTRIM(LTRIM(REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_agent.LISTING_AGENT_NAME)))) - 1)))) <> '' 
                    THEN SUBSTRING(sat_agent.LISTING_AGENT_NAME, 1, CHARINDEX(' ', sat_agent.LISTING_AGENT_NAME) - 1)
-              WHEN NVL(sat_swift.SELLER_NAME_1,'UNKNOWN') <> 'UNKNOWN' 
-               AND REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(sat_swift.SELLER_NAME_1))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(sat_swift.SELLER_NAME_1)))) - 1)) <> '' 
-                   THEN SUBSTRING(sat_swift.SELLER_NAME_1, 1, CHARINDEX(' ', sat_swift.SELLER_NAME_1) - 1)
+              WHEN NVL(lead.SELLER_NAME_1,'UNKNOWN') <> 'UNKNOWN' 
+               AND REVERSE(SUBSTRING(REVERSE(RTRIM(LTRIM(lead.SELLER_NAME_1))), 1, CHARINDEX(' ', REVERSE(RTRIM(LTRIM(lead.SELLER_NAME_1)))) - 1)) <> '' 
+                   THEN SUBSTRING(lead.SELLER_NAME_1, 1, CHARINDEX(' ', lead.SELLER_NAME_1) - 1)
               ELSE NULL 
          END                                                                            AS "FirstName"  
         ,NULL                                                                           AS "Salutation"     --null
@@ -30,7 +30,7 @@ SELECT DISTINCT
         ,NULL                                                                           AS "Suffix"         --null
         ,'0123h000000roXCAAY'                                                           AS "RecordTypeId"   --Swift 
         ,NULL                                                                           AS "Title"          --NULL
-        ,REPLACE(NVL(hub.FORMATTED_ADDRESS, UTILITY.FN_BUILD_ADDRESS(sat_swift.ADDRESS_1, sat_swift.ADDRESS_2, sat_swift.CITY, sat_swift.STATE_CODE, sat_swift.ZIP)), ',', '')  AS "Company"    --concat with space the full address
+        ,REPLACE(NVL(hub.FORMATTED_ADDRESS, UTILITY.FN_BUILD_ADDRESS(lead.ADDRESS_1, lead.ADDRESS_2, lead.CITY, lead.STATE_CODE, lead.ZIP)), ',', '')  AS "Company"    --concat with space the full address
         ,hub.STREET_ADDRESS                                                             AS "Street"         --address of lead
         ,hub.CITY                                                                       AS "City"           --city of lead
         ,hub.STATE_CODE                                                                 AS "State"          --state of lead
@@ -39,13 +39,13 @@ SELECT DISTINCT
         ,hub.latitude                                                                   AS "Latitude" 
         ,hub.longitude                                                                  AS "Longitude"
         ,NULL                                                                           AS "GeocodeAccuracy" --NULL
-        ,NVL(sat_agent.listing_agent_phone,sat_swift.seller_phone_1)                    AS "Phone" 
+        ,NVL(sat_agent.listing_agent_phone,lead.seller_phone_1)                         AS "Phone" 
         ,NULL                                                                           AS "MobilePhone"    --NULL
-        ,IFF(RLIKE(NVL(sat_agent.listing_agent_email,sat_swift.seller_email_1),'[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}')
-             ,NVL(sat_agent.listing_agent_email,sat_swift.seller_email_1)
+        ,IFF(RLIKE(NVL(sat_agent.listing_agent_email,lead.seller_email_1),'[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}')
+             ,NVL(sat_agent.listing_agent_email,lead.seller_email_1)
              ,NULL)                                                                     AS "Email" 
         ,NULL                                                                           AS "Website"        --NULL
-        ,sat_swift.pictures_link                                                        AS "PhotoUrl"       --NULL
+        ,lead.pictures_link                                                             AS "PhotoUrl"       --NULL
         ,NULL                                                                           AS "LeadSource"     --NULL
         ,'Underwriting'                                                                 AS "Status"         -- Status should be set to Underwriting
         ,NULL                                                                           AS "Industry"       --NULL
@@ -73,15 +73,15 @@ SELECT DISTINCT
         ,'Swift'                                                                        AS "Type__c"                    --TODO MLS OR SWIFT DEPENDING ON HUB SOURCE
         ,'Single Property'                                                              AS "Subtype__c" --???
         ,hub.property_key                                                               AS "Unique_ID__c"
-        ,sat_swift.bedrooms                                                             AS "Beds__c"
-        ,sat_swift.bathrooms                                                            AS "Baths__c"
-        ,SUBSTRING(sat_swift.SELLER_NAME_1, 1, CHARINDEX(' ', sat_swift.SELLER_NAME_1) - 1)                             AS "Additional_Seller_First_Name__c"
-        ,REVERSE(SUBSTRING(REVERSE(sat_swift.SELLER_NAME_1), 1, CHARINDEX(' ', REVERSE(sat_swift.SELLER_NAME_1)) - 1))  AS "Additional_Seller_Last_Name__c"
-        ,SUBSTRING(sat_swift.SELLER_NAME_2, 1, CHARINDEX(' ', sat_swift.SELLER_NAME_2) - 1)                             AS "Additional_Seller_First_Name_2__c"
-        ,REVERSE(SUBSTRING(REVERSE(sat_swift.SELLER_NAME_2), 1, CHARINDEX(' ', REVERSE(sat_swift.SELLER_NAME_2)) - 1))  AS "Additional_Seller_Last_Name_2__c"
+        ,lead.bedrooms                                                                  AS "Beds__c"
+        ,lead.bathrooms                                                                 AS "Baths__c"
+        ,SUBSTRING(lead.SELLER_NAME_1, 1, CHARINDEX(' ', lead.SELLER_NAME_1) - 1)                             AS "Additional_Seller_First_Name__c"
+        ,REVERSE(SUBSTRING(REVERSE(lead.SELLER_NAME_1), 1, CHARINDEX(' ', REVERSE(lead.SELLER_NAME_1)) - 1))  AS "Additional_Seller_Last_Name__c"
+        ,SUBSTRING(lead.SELLER_NAME_2, 1, CHARINDEX(' ', lead.SELLER_NAME_2) - 1)                             AS "Additional_Seller_First_Name_2__c"
+        ,REVERSE(SUBSTRING(REVERSE(lead.SELLER_NAME_2), 1, CHARINDEX(' ', REVERSE(lead.SELLER_NAME_2)) - 1))  AS "Additional_Seller_Last_Name_2__c"
         ,NVL(SUBSTRING(sat_agent.LISTING_AGENT_NAME, 1, CHARINDEX(' ', sat_agent.LISTING_AGENT_NAME) - 1), 'Unknown')                            AS "Additional_Broker_First_Name__c" 
         ,NVL(REVERSE(SUBSTRING(REVERSE(sat_agent.LISTING_AGENT_NAME), 1, CHARINDEX(' ', REVERSE(sat_agent.LISTING_AGENT_NAME)) - 1)), 'Unknown') AS "Additional_Broker_Last_Name__c"
-        ,sat_swift.kl_source_name                                                                                                                AS "Lead_Source__c"
+        ,lead.kl_source_name                                                                                                                     AS "Lead_Source__c"
         ,(NVL(sat_hc_details.V_PRICE_MEAN, 0) + NVL(sat_zillow.zestimate, 0) + NVL(sat_melissa.estimatedvalue_estimatedvalue,0)) 
             / 
          (IFF((NVL(sat_hc_details.V_PRICE_MEAN, 0) + NVL(sat_zillow.zestimate, 0) + NVL(sat_melissa.estimatedvalue_estimatedvalue,0)) = 0
@@ -89,15 +89,15 @@ SELECT DISTINCT
                 ,(IFF(sat_melissa.estimatedvalue_estimatedvalue > 0, 1, 0) + IFF(sat_hc_details.V_PRICE_MEAN > 0, 1, 0) + IFF(sat_zillow.zestimate > 0, 1, 0)))
          )                                                                              AS "Estimated_ARV__c"
         ,NULL                                                                           AS "Estimated_As_Is_Value__c"
-        ,NVL(sat_swift.hoa_fee, 0) * NVL(sat_assumptions.HOA_MULTIPLIER, 0)             AS "Estimated_HOA__c"
+        ,NVL(lead.hoa_fee, 0) * NVL(sat_assumptions.HOA_MULTIPLIER, 0)                  AS "Estimated_HOA__c"
         ,NULL                                                                           AS "Initial_Bid_Price__c"
         ,NULL                                                                           AS "Counter_Offer_Price__c"
         ,NULL                                                                           AS "Best_and_Final_Price__c"
         ,NULL                                                                           AS "Title_Company__c"
         ,NULL                                                                           AS "Parcel_PIN__c"
-        ,sat_swift.year_built                                                           AS "Year_Built__c"
-        ,NVL(sat_swift.square_footage, 900)                                             AS "Square_Footage__c"
-        ,sat_swift.occupancy_v_o                                                        AS "Tenanted_Yes_No__c"
+        ,lead.year_built                                                                AS "Year_Built__c"
+        ,NVL(lead.square_footage, 900)                                                  AS "Square_Footage__c"
+        ,lead.occupancy_v_o                                                             AS "Tenanted_Yes_No__c"
         ,'Vacant'                                                                       AS "Owner_Occupied_Yes_No__c" --Assume Vacant
         ,0                                                                              AS "Earnest_Money__c"
         ,0                                                                              AS "Credit_at_Closing__c"
@@ -131,15 +131,15 @@ SELECT DISTINCT
         ,sat_zillow.rental_zestimate                                                    AS "Zillow_Rent__c"
         ,sat_hc_details.rv_price_mean                                                   AS "House_Canary_Rent__c"
         ,NULL                                                                           AS "Construction_Estimate__c"
-        ,sat_swift.asking_price                                                         AS "List_Price__c"
+        ,lead.asking_price                                                         AS "List_Price__c"
         ,IFF(NVL("List_Price__c", 0) > NVL("Melissa_Value__c", 0), NVL("List_Price__c", 0) * 0.9, NVL("Melissa_Value__c", 0) * 0.9) 
             * NVL(sat_assumptions.county_avg, sat_assumptions.state_tax_rate)           AS "Estimated_Taxes__c"             
         ,NULL                                                                           AS "Approval_Comments__c"
         ,NULL                                                                           AS "Reject_Reason__c"
         ,sat_zillow.zillow_url                                                          AS "Zillow_Link__c"
-        ,REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(CONCAT('https://pexp.housecanary.com/search?address_slug=', REPLACE(trim(sat_swift.address_1 || ' ' || NVL(sat_swift.address_2, '')) || ' ' || sat_swift.city || ' ' || sat_swift.state_code || ' ' || CAST(sat_swift.zip AS STRING), ' ', '-'), '&street_address=', REPLACE(trim(sat_swift.address_1 || ' ' || NVL(sat_swift.address_2, '')), ' ', '%20'), '&zipcode=', CAST(sat_swift.zip AS STRING) ), 'Road', 'Rd'), 'Avenue', 'Ave'), 'Street', 'St'), 'Lane', 'LN'), 'Trail', 'Trl'), 'Circle', 'Cir'), 'Place', 'PL'), 'Court', 'Ct'), 'Drive', 'Dr'),'Northeast', 'NE'), 'Northwest', 'NW'), 'Southeast', 'SE'), 'southwest', 'southwest'), 'North', 'N'), 'South', 'S'), 'West', 'W'), 'East', 'E')  AS "House_Canary_Link__c" --235%20Krause%20Ave%20W/55328/Delano/MN/45.027752/-93.801094?listing_id=5620196&listing_source=385)
+        ,REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(CONCAT('https://pexp.housecanary.com/search?address_slug=', REPLACE(trim(lead.address_1 || ' ' || NVL(lead.address_2, '')) || ' ' || lead.city || ' ' || lead.state_code || ' ' || CAST(lead.zip AS STRING), ' ', '-'), '&street_address=', REPLACE(trim(lead.address_1 || ' ' || NVL(lead.address_2, '')), ' ', '%20'), '&zipcode=', CAST(lead.zip AS STRING) ), 'Road', 'Rd'), 'Avenue', 'Ave'), 'Street', 'St'), 'Lane', 'LN'), 'Trail', 'Trl'), 'Circle', 'Cir'), 'Place', 'PL'), 'Court', 'Ct'), 'Drive', 'Dr'),'Northeast', 'NE'), 'Northwest', 'NW'), 'Southeast', 'SE'), 'southwest', 'southwest'), 'North', 'N'), 'South', 'S'), 'West', 'W'), 'East', 'E')  AS "House_Canary_Link__c" --235%20Krause%20Ave%20W/55328/Delano/MN/45.027752/-93.801094?listing_id=5620196&listing_source=385)
         ,CONCAT('https://www.google.com/maps/place/'
-                ,REPLACE(NVL(hub.FORMATTED_ADDRESS, UTILITY.FN_BUILD_ADDRESS(sat_swift.ADDRESS_1, sat_swift.ADDRESS_2, sat_swift.CITY, sat_swift.STATE_CODE, sat_swift.ZIP)), ',', '')
+                ,REPLACE(NVL(hub.FORMATTED_ADDRESS, UTILITY.FN_BUILD_ADDRESS(lead.ADDRESS_1, lead.ADDRESS_2, lead.CITY, lead.STATE_CODE, lead.ZIP)), ',', '')
                )                                                                        AS "Google_Search_Link__c"
         ,NULL                                                                           AS "Offer_ARV__c"
         ,NULL                                                                           AS "Dual_Track__c"
@@ -168,14 +168,14 @@ SELECT DISTINCT
         ,NULL                                                                                           AS "Cap_Rate__c"     
         ,NULL                                                                                           AS "Portfolio__c"
         ,IFF(RLIKE(CASE WHEN UPPER(sat_agent.listing_agent_email) = 'UNKNOWN' THEN NULL ELSE sat_agent.listing_agent_email END, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), CASE WHEN UPPER(sat_agent.listing_agent_email) = 'UNKNOWN' THEN NULL ELSE sat_agent.listing_agent_email END, NULL) AS "Additional_Broker_Email__c"
-        ,IFF(RLIKE(sat_swift.seller_email_1, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), sat_swift.seller_email_1, NULL) AS "Additional_Seller_Email__c"
-        ,IFF(RLIKE(sat_swift.seller_email_2, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), sat_swift.seller_email_2, NULL) AS "Additional_Seller_Email_2__c"
-        ,IFF(RLIKE(CASE WHEN NVL(sat_agent.listing_agent_email,'UNKNOWN') <> 'UNKNOWN' THEN sat_agent.listing_agent_email WHEN NVL(sat_swift.seller_email_1,'UNKNOWN') <> 'UNKNOWN' THEN sat_swift.seller_email_1 ELSE NULL END, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), CASE WHEN NVL(sat_agent.listing_agent_email,'UNKNOWN') <> 'UNKNOWN' THEN sat_agent.listing_agent_email WHEN NVL(sat_swift.seller_email_1,'UNKNOWN') <> 'UNKNOWN' THEN sat_swift.seller_email_1 ELSE NULL END, NULL) AS "Primary_Contact_Email__c"      
+        ,IFF(RLIKE(lead.seller_email_1, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), lead.seller_email_1, NULL) AS "Additional_Seller_Email__c"
+        ,IFF(RLIKE(lead.seller_email_2, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), lead.seller_email_2, NULL) AS "Additional_Seller_Email_2__c"
+        ,IFF(RLIKE(CASE WHEN NVL(sat_agent.listing_agent_email,'UNKNOWN') <> 'UNKNOWN' THEN sat_agent.listing_agent_email WHEN NVL(lead.seller_email_1,'UNKNOWN') <> 'UNKNOWN' THEN lead.seller_email_1 ELSE NULL END, '[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}'), CASE WHEN NVL(sat_agent.listing_agent_email,'UNKNOWN') <> 'UNKNOWN' THEN sat_agent.listing_agent_email WHEN NVL(lead.seller_email_1,'UNKNOWN') <> 'UNKNOWN' THEN lead.seller_email_1 ELSE NULL END, NULL) AS "Primary_Contact_Email__c"      
         ,NULL                                                                           AS "Title_Email__c"
         ,sat_agent.listing_agent_phone                                                  AS "Additional_Broker_Phone__c"
-        ,sat_swift.seller_phone_1                                                       AS "Additional_Seller_Phone__c"
-        ,sat_swift.seller_phone_2                                                       AS "Additional_Seller_Phone_2__c"
-        ,NVL(sat_agent.listing_agent_phone,sat_swift.seller_phone_1)                    AS "Primary_Contact_Phone__c"      
+        ,lead.seller_phone_1                                                            AS "Additional_Seller_Phone__c"
+        ,lead.seller_phone_2                                                            AS "Additional_Seller_Phone_2__c"
+        ,NVL(sat_agent.listing_agent_phone,lead.seller_phone_1)                         AS "Primary_Contact_Phone__c"      
         ,NULL                                                                           AS "Ready_for_Offer__c"
         ,NULL                                                                           AS "County__c"
         ,NULL                                                                           AS "opportunityflag__c"
@@ -187,8 +187,8 @@ SELECT DISTINCT
         ,NULL                                                                           AS "Zipformula__c"
         ,NULL                                                                           AS "City_Formula__c"
         ,sat_hc_details.CENSUS_MSA_NAME                                                 AS "MSA__c"
-        ,sat_swift.lease_end_date                                                       AS "In_Place_Lease_End_Date__c"
-        ,sat_swift.rent_monthly_in_place                                                AS "In_Place_Rent__c"
+        ,lead.lease_end_date                                                            AS "In_Place_Lease_End_Date__c"
+        ,lead.rent_monthly_in_place                                                     AS "In_Place_Rent__c"
         ,dateadd(day, 30, CURRENT_DATE)                                                 AS "Projected_Acquisition_Date__c" --30 days after the lead date
         ,sat_assumptions.dom_flip                                                       AS "Days_on_Market_Flip__c"
         ,sat_assumptions.dom_rent                                                       AS "Days_on_Market_Rent__c"
@@ -214,10 +214,10 @@ SELECT DISTINCT
         ,NULL                                                                           AS "Tax_Input__c"
         ,NULL                                                                           AS "HOA_Input_Annual__c"
         ,NULL                                                                           AS "Public_Remarks__c"
-        ,NULL                                                                           AS "Private_Remarks__c"
+        ,LEFT(lead.COMMENTS,5000)                                                       AS "Private_Remarks__c"
         ,NULL                                                                           AS "Broker_Company__c"--NULL for Swift
         ,sat_agent.listing_agent_phone                                                  AS "Broker_Phone__c"
-        ,sat_swift.seller_phone_1                                                       AS "Seller_Phone__c"
+        ,lead.seller_phone_1                                                            AS "Seller_Phone__c"
         ,NULL                                                                           AS "Deal_Name_Portfolio_Tag__c"
         ,"Rehab_Budget__c" * sat_assumptions.rehab_fee                                  AS "Rehab_Fee__c" 
         ,NULL                                                                           AS "Projected_Sale_Date__c"
@@ -254,7 +254,7 @@ SELECT DISTINCT
         ,SUBSTR(sat_hc_details.census_tract, 3, 3)                                      AS "County_Code__c"
         ,SUBSTR(sat_hc_details.census_tract, 6)                                         AS "Census_Tract_Code__c"
         ,sat_hc_ltv.total_lien                                                          AS "House_Canary_Debt__c"
-        ,sat_swift.lot_size                                                             AS "Lot_Size__c"
+        ,lead.lot_size                                                                  AS "Lot_Size__c"
         ,NULL                                                                           AS "Equity_Contribution__c"
         ,NULL                                                                           AS "Loan_Amount_Warehouse__c"
         ,NULL                                                                           AS "Loan_Amount_Securitization__c"
@@ -316,10 +316,10 @@ SELECT DISTINCT
         ,NULL                                                                           AS "End_of_Period_5__c"
         ,sat_melissa.TAX_ASSESSEDVALUETOTAL                                             AS "Assessed_Value__c" 
         ,NULL                                                                           AS "AddressFormula__c"
-        ,NULL                                                                           AS "External_ID_1__c"
-        ,NULL                                                                           AS "External_ID_2__c"
-        ,NULL                                                                           AS "External_ID_3__c"
-        ,REPLACE(UTILITY.FN_BUILD_ADDRESS(sat_swift.ADDRESS_1, sat_swift.ADDRESS_2, sat_swift.CITY, sat_swift.STATE_CODE, sat_swift.ZIP), ',', '') AS "Raw_Address__c"
+        ,lead.EXTERNAL_ID_1                                                             AS "External_ID_1__c"
+        ,lead.EXTERNAL_ID_2                                                             AS "External_ID_2__c"
+        ,lead.EXTERNAL_ID_3                                                             AS "External_ID_3__c"
+        ,REPLACE(UTILITY.FN_BUILD_ADDRESS(lead.ADDRESS_1, lead.ADDRESS_2, lead.CITY, lead.STATE_CODE, lead.ZIP), ',', '') AS "Raw_Address__c"
         ,sat_assumptions.rehab_fee                                                      AS "Rehab_Fee_Percent__c"
         ,sat_assumptions.annual_vacant_utilities                                        AS "Annual_Vacant_Utilities__c"
         ,sat_assumptions.interest_expense_flip                                          AS "Interest_Expense_Flip_Percent__c"
@@ -381,14 +381,14 @@ SELECT DISTINCT
         ,sat_assumptions.STATE_INSURANCE_RATE                                                                           AS "State_Insurance_Rate__c"
         ,NVL(sat_assumptions.FLOOD_INSURANCE_RATE,0.0000)                                                               AS "Flood_Insurance_Rate__c"
         ,GREATEST(
-             NVL(sat_swift.ETL_INSERTED_DATE, '01/01/1900')
+             NVL(lead.ETL_INSERTED_DATE, '01/01/1900')
             ,NVL(sat_agent.ETL_INSERTED_DATE, '01/01/1900')
             ,NVL(sat_hc_details.ETL_INSERTED_DATE, '01/01/1900')
             ,NVL(sat_hc_ltv.ETL_INSERTED_DATE, '01/01/1900')
             ,NVL(sat_assumptions.ETL_INSERTED_DATE, '01/01/1900')
             ,NVL(sat_melissa.ETL_INSERTED_DATE, '01/01/1900')
             ,NVL(sat_zillow.ETL_INSERTED_DATE, '01/01/1900'))           AS "ETL_INSERTED_DATE"   
-        ,sat_swift.ETL_INSERTED_DATE                                    AS lead_inserted_date
+        ,lead.ETL_INSERTED_DATE                                         AS lead_inserted_date
         ,sat_agent.ETL_INSERTED_DATE                                    AS agent_inserted_date
         ,sat_hc_details.ETL_INSERTED_DATE                               AS hc_details_inserted_date
         ,sat_hc_ltv.ETL_INSERTED_DATE                                   AS ltv_inserted_date
@@ -396,8 +396,8 @@ SELECT DISTINCT
         ,sat_melissa.ETL_INSERTED_DATE                                  AS melissa_inserted_date
         ,sat_zillow.ETL_INSERTED_DATE                                   AS zillow_inserted_date
 FROM dv.hub_property                      AS hub
-     JOIN dv.sat_property_lead_swift      AS sat_swift       ON sat_swift.property_key = hub.property_key AND sat_swift.is_current = TRUE
-LEFT JOIN dv.link_agent_property          AS link            ON link.PROPERTY_KEY = sat_swift.PROPERTY_KEY
+     JOIN dv.sat_property_lead_swift      AS lead            ON lead.property_key = hub.property_key AND lead.is_current = TRUE
+LEFT JOIN dv.link_agent_property          AS link            ON link.PROPERTY_KEY = lead.PROPERTY_KEY
 LEFT JOIN dv.HUB_AGENT                    AS hub_agent       ON hub_agent.AGENT_KEY = link.AGENT_KEY      
 LEFT JOIN dv.SAT_AGENT_SWIFT              AS sat_agent       ON sat_agent.AGENT_KEY = hub_agent.AGENT_KEY AND sat_agent.is_current = TRUE        
      JOIN dv.sat_property_assumptions     AS sat_assumptions ON sat_assumptions.property_key = hub.property_key AND sat_assumptions.is_current = TRUE 

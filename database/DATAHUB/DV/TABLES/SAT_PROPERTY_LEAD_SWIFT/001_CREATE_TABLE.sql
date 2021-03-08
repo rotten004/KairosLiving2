@@ -11,47 +11,47 @@ CREATE OR REPLACE TABLE DV.SAT_PROPERTY_LEAD_SWIFT (
 	,ADDRESS_2                  VARCHAR(255)
 	,CITY                       VARCHAR(255)
 	,STATE_CODE                 VARCHAR(255)
-	,ZIP                        NUMBER(38,0)
+	,ZIP                        VARCHAR(15)
 	,LEAD_DATE					TIMESTAMP_NTZ(9) NOT NULL 
     ,ASKING_PRICE               NUMBER(38,0)
 	,BATHROOMS                  NUMBER(4,1) 
     ,BEDROOMS                   NUMBER(38,0)
-	,BUYING_LOCATION            VARCHAR(255)
+	,BUYING_LOCATION            VARCHAR
 	,BUYING_MORTGAGE            BOOLEAN
-	,COMMENTS                   VARCHAR(255)
-	,EXTERNAL_ID_1              VARCHAR(255)
-	,EXTERNAL_ID_2              VARCHAR(255)
-	,EXTERNAL_ID_3              VARCHAR(255)
+	,COMMENTS                   VARCHAR
+	,EXTERNAL_ID_1              VARCHAR
+	,EXTERNAL_ID_2              VARCHAR
+	,EXTERNAL_ID_3              VARCHAR
 	,HAS_POOL                   BOOLEAN
 	,HOA_FEE                    NUMBER(38,0)
-	,HOA_FREQUENCY              VARCHAR(255)
-	,HOME_CONDITION             VARCHAR(255)
+	,HOA_FREQUENCY              VARCHAR
+	,HOME_CONDITION             VARCHAR
 	,HVAC_AGE                   NUMBER(38,0)
 	,LEASE_END_DATE             DATE 
 	,LOT_SIZE                   NUMBER(38,0)
 	,NET_OFFER                  NUMBER(38,0)
-	,OCCUPANCY_V_O              VARCHAR(255)
-	,PICTURES_LINK              VARCHAR(500)
-	,PROPERTY_TYPE              VARCHAR(255)
-	,REJECT_REASON              VARCHAR(255)
+	,OCCUPANCY_V_O              VARCHAR
+	,PICTURES_LINK              VARCHAR
+	,PROPERTY_TYPE              VARCHAR
+	,REJECT_REASON              VARCHAR
 	,RENT_MONTHLY_IN_PLACE      NUMBER(38,0)
-	,RESULT                     VARCHAR(255)
+	,RESULT                     VARCHAR
 	,ROOF_AGE                   NUMBER(38,0)
-	,SELLER_EMAIL_1             VARCHAR(255)
-	,SELLER_NAME_1              VARCHAR(255)
-	,SELLER_PHONE_1             VARCHAR(255)
-	,SELLER_EMAIL_2             VARCHAR(255)
-	,SELLER_NAME_2              VARCHAR(255)
-	,SELLER_PHONE_2             VARCHAR(255)
-	,SELLING_GOAL               VARCHAR(255)
-	,SELLING_OR_BUYING          VARCHAR(255)
-	,SELLING_REASON             VARCHAR(255)
-	,SEWAGE                     VARCHAR(255)
+	,SELLER_EMAIL_1             VARCHAR
+	,SELLER_NAME_1              VARCHAR
+	,SELLER_PHONE_1             VARCHAR
+	,SELLER_EMAIL_2             VARCHAR
+	,SELLER_NAME_2              VARCHAR
+	,SELLER_PHONE_2             VARCHAR
+	,SELLING_GOAL               VARCHAR
+	,SELLING_OR_BUYING          VARCHAR
+	,SELLING_REASON             VARCHAR
+	,SEWAGE                     VARCHAR
   	,SQUARE_FOOTAGE             NUMBER(38,0)
 	,YEAR_BUILT                 NUMBER(38,0)
-	,FUTURE_USE_1               VARCHAR(255)
-	,FUTURE_USE_2               VARCHAR(255)
-	,FUTURE_USE_3               VARCHAR(255)
+	,FUTURE_USE_1               VARCHAR
+	,FUTURE_USE_2               VARCHAR
+	,FUTURE_USE_3               VARCHAR
 	,HASH_DIFF_KEY				VARCHAR(40) NOT NULL 
 	,ETL_INSERTED_DATE          TIMESTAMP_NTZ(9) NOT NULL
 	,ETL_INSERTED_BY            VARCHAR(100) NOT NULL
