@@ -403,6 +403,36 @@ LEFT JOIN dv.sat_property_hc_ltv            AS sat_hc_ltv      ON hub.property_k
      JOIN dv.sat_property_assumptions       AS sat_assumptions ON hub.property_key = sat_assumptions.property_key AND sat_assumptions.is_current = TRUE 
 LEFT JOIN dv.sat_property_melissa_details   AS sat_melissa     ON hub.property_key = sat_melissa.property_key AND sat_melissa.is_current = TRUE 
 LEFT JOIN dv.sat_property_zillow_details    AS sat_zillow      ON hub.property_key = sat_zillow.property_key AND sat_zillow.is_current = TRUE 
+
+WHERE (UPPER(lead.source_type) <> 'AUCTION') 
+   OR (
+
+    --***************************************
+    -- Start Property Filter: These filters are applied to filter out properties that do not meet Kairos Living's criteria
+    --***************************************
+  
+    UPPER("Deal_Color__c") <> 'RED'
+    AND "List_Price__c"         BETWEEN sat_assumptions.filt_min_purchase_price AND sat_assumptions.filt_max_purchase_price
+    AND "Square_Footage__c"     BETWEEN sat_assumptions.filt_min_sqft           AND sat_assumptions.filt_max_sqft
+    AND "Lot_Size__c"           BETWEEN sat_assumptions.filt_min_lot_size       AND sat_assumptions.filt_max_lot_size
+    AND "Beds__c"               BETWEEN sat_assumptions.filt_min_beds           AND sat_assumptions.filt_max_beds
+    AND "Baths__c"              BETWEEN sat_assumptions.filt_min_baths          AND sat_assumptions.filt_max_baths
+    AND "Year_Built__c"         BETWEEN sat_assumptions.filt_min_year_built     AND sat_assumptions.filt_max_year_built
+    AND "Area_Median_Income__c" BETWEEN sat_assumptions.filt_min_ami            AND sat_assumptions.filt_max_ami
+
+    --House Canary
+    AND ((NVL("House_Canary_Rent__c", sat_assumptions.filt_min_hc_rent)  BETWEEN sat_assumptions.filt_min_hc_rent  AND sat_assumptions.filt_max_hc_rent)  OR (sat_hc_details.property_key IS NULL))
+    AND ((NVL("House_Canary_Value__c",sat_assumptions.filt_min_hc_value) BETWEEN sat_assumptions.filt_min_hc_value AND sat_assumptions.filt_max_hc_value) OR (sat_hc_details.property_key IS NULL))
+
+    --Zillow
+    AND ((NVL("Zestimate__c",  sat_assumptions.filt_min_zestimate) BETWEEN sat_assumptions.filt_min_zestimate AND sat_assumptions.filt_max_zestimate) OR (sat_zillow.property_key IS NULL))
+    AND ((NVL("Zillow_Rent__c",sat_assumptions.filt_min_z_rent)    BETWEEN sat_assumptions.filt_min_z_rent    AND sat_assumptions.filt_max_z_rent)    OR (sat_zillow.property_key IS NULL))
+
+    --Complex   -- REMOVED PER DAVID  
+    --AND "Estimated_ARV__c"      BETWEEN sat_assumptions.filt_min_avg_avm      AND sat_assumptions.filt_max_avg_avm
+    --AND "Estimated_Rent__c"     BETWEEN sat_assumptions.filt_min_avg_avm_rent AND sat_assumptions.filt_max_avg_avm_rent
+
+    )
 ;
 
 /*ROLLBACK*/
