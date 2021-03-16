@@ -1,5 +1,0 @@
-{
-	"SELECTCOLUMNSQL":"SELECT A.STATE_CODE, A.TAX_RATE, A.INSURANCE_RATE, A.GROSS_YIELD FROM ADMIN.STATE A",
-	"TargetSQL":"INSERT OVERWRITE  INTO stage.admin_state SELECT a.$3:state_code AS state_code, a.$3:tax_rate AS tax_rate, a.$3:insurance_rate AS insurance_rate, case when a.$3:gross_yield = '' then 0 else a.$3:gross_yield end AS gross_yield, @TaskKey AS etl_task_key, CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date, CURRENT_USER() AS etl_inserted_by, 1 AS is_current FROM Stage.admin_state_json a;",
-	"ViewSQL":"INSERT OVERWRITE INTO ADMIN.STATE SELECT * FROM STAGE.VW_ADMIN_STATE"
-}

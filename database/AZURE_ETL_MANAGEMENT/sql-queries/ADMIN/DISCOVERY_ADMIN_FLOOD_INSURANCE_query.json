@@ -1,5 +1,0 @@
-{
-	"SelectColumnSQL":"SELECT a.FLOOD_ZONE, a.FLOOD_INSURANCE_RATE, a.FLOOD_ZONE, a.FLOOD_INSURANCE_RATE FROM ADMIN.FLOOD_INSURANCE a",
-	"TargetSQL":"INSERT OVERWRITE  INTO stage.admin_flood_insurance SELECT NULLIF((t.$3):flood_zone, '') AS flood_zone, NULLIF((t.$3):flood_insurance_rate, '') AS flood_insurance_rate, @TaskKey AS etl_task_key, CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date, CURRENT_USER() AS etl_inserted_by, 1 AS is_current FROM stage.admin_flood_insurance_json t;",
-	"ViewSQL":"INSERT OVERWRITE INTO ADMIN.FLOOD_INSURANCE SELECT * FROM STAGE.VW_ADMIN_FLOOD_INSURANCE"
-}

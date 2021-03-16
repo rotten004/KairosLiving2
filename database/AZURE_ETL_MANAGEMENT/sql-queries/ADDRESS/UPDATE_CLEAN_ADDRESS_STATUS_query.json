@@ -1,3 +1,0 @@
-{
-	"SelectColumnSQL":"INSERT OVERWRITE INTO google.clean_address SELECT * FROM google.vw_clean_address_post_process"
-}

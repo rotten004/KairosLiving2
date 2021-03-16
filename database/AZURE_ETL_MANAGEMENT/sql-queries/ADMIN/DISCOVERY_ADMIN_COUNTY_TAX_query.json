@@ -1,5 +1,0 @@
-{
-	"SelectColumnSQL":"SELECT a.County, a.Avg FROM ADMIN.COUNTY_TAX a",
-	"TargetSQL":"INSERT OVERWRITE INTO stage.admin_county_tax SELECT NULLIF((t.$3):county, '') AS county, NULLIF((t.$3):avg_rate, '')    AS AVG_RATE,  @TaskKey AS etl_task_key, CURRENT_TIMESTAMP::timestamp_ntz(9) AS etl_inserted_date, current_user()    AS etl_inserted_by, 1  AS is_current FROM   stage.admin_county_tax_json t;",
-	"ViewSQL":"INSERT OVERWRITE INTO ADMIN.COUNTY_TAX SELECT * FROM STAGE.VW_ADMIN_COUNTY_TAX"
-}

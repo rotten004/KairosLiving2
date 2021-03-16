@@ -12,10 +12,10 @@ INSERT OVERWRITE INTO audit.test_cases (db_name, schema_name, object_name, test_
 -- GOOGLE.CLEAN_ADDRESS
 
 -- OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE
-,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','PK dupes',               'SELECT table_key, count(*) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate GROUP BY table_key HAVING COUNT(*) > 1')
-,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','AK1 dupes',              'SELECT address_full, etl_inserted_date, count(*) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate GROUP BY address_full, etl_inserted_date HAVING COUNT(*) > 1')
-,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','AK1 no is_current',      'SELECT address_full, count(*) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate GROUP BY address_full HAVING MAX(is_current) = FALSE')
-,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','AK1 multiple is_current','SELECT address_full, count(*) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate WHERE is_current = true GROUP BY address_full HAVING COUNT(*) > 1')
+,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','PK dupes',               'SELECT table_key, count(1) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate GROUP BY table_key HAVING COUNT(1) > 1')
+,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','AK1 dupes',              'SELECT address_full_id, etl_inserted_date, count(*) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate GROUP BY address_full_id, etl_inserted_date HAVING COUNT(1) > 1')
+,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','AK1 no is_current',      'SELECT address_full_id, count(1) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate GROUP BY address_full_id HAVING MAX(is_current) = FALSE')
+,('DISCOVERY','OFFMARKET_ZESTIMATE','OFFMARKET_ZESTIMATE','AK1 multiple is_current','SELECT address_full_id, count(1) FROM DISCOVERY.offmarket_zestimate.offmarket_zestimate WHERE is_current = true GROUP BY address_full_id HAVING COUNT(1) > 1')
 
 -- HOUSECANARY.LEAD_FEED
 ,('DISCOVERY','HOUSECANARY','LEAD_FEED','PK dupes',                 'SELECT table_key, count(*) FROM DISCOVERY.housecanary.lead_feed GROUP BY table_key HAVING COUNT(*) > 1')

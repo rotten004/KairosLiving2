@@ -1,6 +1,0 @@
-{
-	"SelectColumnSQL":"SELECT address FROM google.vw_address_to_process",
-	"TargetSQL":"INSERT INTO stage.google_clean_address SELECT *, @TaskKey AS TaskKey FROM stage.vw_google_clean_address__insert WHERE etl_inserted_date >= to_date('@CDCMinDate')",
-	"ViewSQL":"INSERT OVERWRITE INTO google.clean_address SELECT * FROM stage.vw_google_clean_address",
-	"LeadSQL":"INSERT INTO stage.google_unprocessed_lead SELECT address FROM google.vw_address_to_process"
-}

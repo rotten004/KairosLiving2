@@ -1,12 +1,11 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW STAGE.VW_MELISSA_LOOKUP_PROPERTY__INSERT 
-AS 
-SELECT NULLIF(t.value['PropertyAddress']['MAK'], '')                    AS PropertyAddress_MAK
-        , NULLIF(t.value['PropertyAddress']['Address'], '')             AS PropertyAddress_Address
-        , NULLIF(t.value['PropertyAddress']['City'], '')                AS PropertyAddress_City
-        , NULLIF(t.value['PropertyAddress']['State'], '')               AS PropertyAddress_State
-        , NULLIF(t.value['PropertyAddress']['Zip'], '')                 AS PropertyAddress_Zip
-        , NULLIF(t.value['Results'], '') AS Results
+CREATE OR REPLACE VIEW STAGE.VW_MELISSA_LOOKUP_PROPERTY__INSERT AS 
+SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(SPLIT_PART(SPLIT_PART(metadata$filename, '/', 3), '_', 1), '')) AS FORMATTED_ADDRESS_ID  
+        , NULLIF(t.value['PropertyAddress']['Address'], '')                                                 AS PropertyAddress_Address
+        , NULLIF(t.value['PropertyAddress']['City'], '')                                                    AS PropertyAddress_City
+        , NULLIF(t.value['PropertyAddress']['State'], '')                                                   AS PropertyAddress_State
+        , NULLIF(t.value['PropertyAddress']['Zip'], '')                                                     AS PropertyAddress_Zip
+        , NULLIF(t.value['Results'], '')                                                                    AS Results
         , NULLIF(t.value['Parcel']['FIPSCode'], '') AS Parcel_FIPSCode
         , NULLIF(t.value['Parcel']['County'], '') AS Parcel_County
         , NULLIF(t.value['Parcel']['UnformattedAPN'], '') AS Parcel_UnformattedAPN
@@ -306,16 +305,13 @@ SELECT NULLIF(t.value['PropertyAddress']['MAK'], '')                    AS Prope
         , TRUE                                                              AS IS_CURRENT 
 FROM @STAGE.AZSTAGE/MELISSA (file_format => 'STAGE.JSON_FORMAT') AS a
     ,lateral flatten(input=> parse_json(a.$1:Records)) AS t 
-WHERE PropertyAddress_MAK IS NOT NULL
+WHERE NULLIF(t.value['PropertyAddress']['MAK'], '') IS NOT NULL
 ;
 
 /*ROLLBACK*/
 CREATE OR REPLACE VIEW STAGE.VW_MELISSA_LOOKUP_PROPERTY__INSERT 
 AS 
 SELECT NULLIF(t.value['PropertyAddress']['MAK'], '')                    AS PropertyAddress_MAK
-        , NULLIF(t.value['Tax']['TaxFiscalYear'], '')                   AS Tax_TaxFiscalYear
-        , NULLIF(t.value['Tax']['AssessedValueTotal'], '')              AS Tax_AssessedValueTotal
-        , NULLIF(t.value['Tax']['MarketValueTotal'], '')                AS Tax_MarketValueTotal
         , NULLIF(t.value['PropertyAddress']['Address'], '')             AS PropertyAddress_Address
         , NULLIF(t.value['PropertyAddress']['City'], '')                AS PropertyAddress_City
         , NULLIF(t.value['PropertyAddress']['State'], '')               AS PropertyAddress_State
@@ -421,14 +417,17 @@ SELECT NULLIF(t.value['PropertyAddress']['MAK'], '')                    AS Prope
         , NULLIF(t.value['CurrentDeed']['SecondMorgageAmount'], '') AS CurrentDeed_SecondMorgageAmount
         , NULLIF(t.value['CurrentDeed']['SecondMorgageLoanTypeCode'], '') AS CurrentDeed_SecondMorgageLoanTypeCode
         , NULLIF(t.value['Tax']['YearAssesed'], '') AS Tax_YearAssesed
+        , NULLIF(t.value['Tax']['AssessedValueTotal'], '') AS Tax_AssessedValueTotal
         , NULLIF(t.value['Tax']['AssessedValueImprovements'], '') AS Tax_AssessedValueImprovements
         , NULLIF(t.value['Tax']['AssessedValueLand'], '') AS Tax_AssessedValueLand
         , NULLIF(t.value['Tax']['AssessedImprovementsPerc'], '') AS Tax_AssessedImprovementsPerc
         , NULLIF(t.value['Tax']['PreviousAssesedValue'], '') AS Tax_PreviousAssesedValue
-        , NULLIF(t.value['Tax']['MarketalueYear'], '') AS Tax_MarketalueYear
+        , NULLIF(t.value['Tax']['MarketValueYear'], '') AS Tax_MarketValueYear
+        , NULLIF(t.value['Tax']['MarketValueTotal'], '') AS Tax_MarketValueTotal
         , NULLIF(t.value['Tax']['MarketValueImprovements'], '') AS Tax_MarketValueImprovements
         , NULLIF(t.value['Tax']['MarketValueLand'], '') AS Tax_MarketValueLand
         , NULLIF(t.value['Tax']['MarketImprovementsPerc'], '') AS Tax_MarketImprovementsPerc
+        , NULLIF(t.value['Tax']['TaxFiscalYear'], '') AS Tax_TaxFiscalYear
         , NULLIF(t.value['Tax']['TaxRateArea'], '') AS Tax_TaxRateArea
         , NULLIF(t.value['Tax']['TaxBilledAmount'], '') AS Tax_TaxBilledAmount
         , NULLIF(t.value['Tax']['TaxDelinquentYear'], '') AS Tax_TaxDelinquentYear
