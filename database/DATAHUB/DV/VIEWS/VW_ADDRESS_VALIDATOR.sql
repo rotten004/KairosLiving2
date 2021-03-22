@@ -1,16 +1,68 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW DV.VW_ADDRESS_VALIDATOR AS    
-SELECT av.address                               AS "Original Address"
-        ,av.city                                AS "Original City"
-        ,av.state_code                          AS "Original State Code" 
-        ,av.zip                                 AS "Original Zip"
-        ,NVL(h.formatted_address, 'NOT FOUND')  AS "Formatted Address"
-        ,NVL(h.street_address, 'NOT FOUND')     AS "Formatted Street Address"
-        ,NVL(h.city, 'NOT FOUND')               AS "Formatted City"
-        ,NVL(h.state_code, 'XX')                AS "Formatted State Code"
-        ,NVL(h.zip, 'XXXXX')                    AS "Formatted Zip"
-FROM DV.SAT_ADDRESS_VALIDATOR AS av 
-LEFT JOIN DV.HUB_PROPERTY     AS h ON h.FORMATTED_ADDRESS_ID = av.FORMATTED_ADDRESS_ID 
+SELECT AV.address                                                           AS "Original Address"
+        ,AV.city                                                            AS "Original City"
+        ,AV.state_code                                                      AS "Original State Code" 
+        ,AV.zip                                                             AS "Original Zip"
+        ,PH.formatted_address                                               AS "Formatted Address"
+        ,PH.street_address                                                  AS "Formatted Street Address"
+        ,PH.city                                                            AS "Formatted City"
+        ,PH.state_code                                                      AS "Formatted State Code"
+        ,PH.zip                                                             AS "Formatted Zip"
+        ,ZD.ZESTIMATE	                                                    AS "Zestimate__c"
+        ,HD.V_PRICE_MEAN	                                            AS "House_Canary_Value__c"
+        ,MD.ESTIMATEDVALUE_ESTIMATEDVALUE	                            AS "Melissa_Value__c"
+        ,ZD.RENTAL_ZESTIMATE	                                            AS "Zillow_Rent__c"
+        ,HD.RV_PRICE_MEAN	                                            AS "House_Canary_Rent__c"
+        ,ZD.ZILLOW_URL	                                                    AS "Zillow_Link__c"
+        ,HL.URL	                                                            AS "House_Canary_Link__c"
+        ,ZD.ZPID	                                                    AS "Zillow_ID__c"
+        ,HL.TAX_AMOUNT	                                                    AS "House_Canary_Taxes__c"
+        ,ZD.OFFMARKET_ZESTIMATE	                                            AS "Off_Market_Zestimate__c"
+        ,ZD.ZEST_LOWER	                                                    AS "Zestimate_Low__c"
+        ,ZD.ZEST_UPPER	                                                    AS "Zestimate_High__c"
+        ,HD.V_PRICE_LOWER	                                            AS "House_Canary_Value_Low__c"
+        ,HD.V_PRICE_UPPER	                                            AS "House_Canary_Value_High__c"
+        ,ZD.RENTAL_LOWER	                                            AS "Zillow_Rent_Low__c"
+        ,ZD.RENTAL_UPPER	                                            AS "Zillow_Rent_High__c"
+        ,HD.RV_PRICE_LWR	                                            AS "House_Canary_Rent_Low__c"
+        ,HD.RV_PRICE_UPR	                                            AS "House_Canary_Rent_High__c"
+        ,HD.FLOOD_ZONE	                                                    AS "Flood_Zone__c"
+        ,HD.PROPERTY_NUMBER_OF_BEDROOMS	                                    AS "House_Canary_Beds__c"
+        ,HD.PROPERTY_TOTAL_BATH_COUNT	                                    AS "House_Canary_Baths__c"
+        ,HD.PROPERTY_SQFT	                                            AS "House_Canary_Square_Feet__c"
+        ,HD.PROPERTY_YEAR_BUILT	                                            AS "House_Canary_Year_Built__c"
+        ,MD.INTROOMINFO_BEDROOMSCOUNT	                                    AS "Assessment_Beds__c"
+        ,MD.INTROOMINFO_BATHCOUNT + (MD.INTROOMINFO_PARTIALBATHCOUNT * .5)  AS "Assessment_Baths__c"
+        ,MD.PROPERTYSIZE_AREABUILDING	                                    AS "Assessment_Square_Feet__c"
+        ,MD.PROPERTYUSEINFO_YEARBUILT	                                    AS "Assessment_Year_Built__c"
+        ,HD.CENSUS_TRACT	                                            AS "House_Canary_Census_Tract__c"
+        ,HV.TOTAL_LIEN	                                                    AS "House_Canary_Debt__c"
+        ,HL.LOT_AREA	                                                    AS "Lot_Size__c"
+        ,MD.TAX_ASSESSEDVALUETOTAL	                                    AS "Assessed_Value__c"
+        ,GREATEST(NVL(AV.ETL_INSERTED_DATE, '01/01/1900')
+                 ,NVL(PH.ETL_INSERTED_DATE, '01/01/1900')
+                 ,NVL(ZD.ETL_INSERTED_DATE, '01/01/1900')
+                 ,NVL(HD.ETL_INSERTED_DATE, '01/01/1900')
+                 ,NVL(MD.ETL_INSERTED_DATE, '01/01/1900')
+                 ,NVL(HL.ETL_INSERTED_DATE, '01/01/1900')
+                 ,NVL(HV.ETL_INSERTED_DATE, '01/01/1900')
+                                                                          ) AS ETL_INSERTED_DATE
+        ,AV.ETL_INSERTED_DATE                                               AS VALIDATOR_INSERTED_DATE
+        ,PH.ETL_INSERTED_DATE                                               AS PROPERTY_HUB_INSERTED_DATE
+        ,ZD.ETL_INSERTED_DATE                                               AS ZILLOW_INSERTED_DATE
+        ,HD.ETL_INSERTED_DATE                                               AS HC_DETAILS_INSERTED_DATE
+        ,MD.ETL_INSERTED_DATE                                               AS MELISSA_INSERTED_DATE
+        ,HL.ETL_INSERTED_DATE                                               AS HC_LEAD_INSERTED_DATE
+        ,HV.ETL_INSERTED_DATE                                               AS HC_LTV_INSERTED_DATE
+FROM DV.SAT_ADDRESS_VALIDATOR               AS AV 
+LEFT JOIN DV.HUB_PROPERTY                   AS PH ON PH.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID 
+LEFT JOIN DV.SAT_PROPERTY_ZILLOW_DETAILS    AS ZD ON ZD.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND ZD.IS_CURRENT = TRUE 
+LEFT JOIN DV.SAT_PROPERTY_HC_DETAILS	    AS HD ON HD.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND HD.IS_CURRENT = TRUE 
+LEFT JOIN DV.SAT_PROPERTY_MELISSA_DETAILS   AS MD ON MD.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND MD.IS_CURRENT = TRUE 
+LEFT JOIN DV.SAT_PROPERTY_LEAD_HOUSECANARY  AS HL ON HL.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND HL.IS_CURRENT = TRUE 
+LEFT JOIN DV.SAT_PROPERTY_HC_LTV	    AS HV ON HV.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND HV.IS_CURRENT = TRUE 
+WHERE AV.IS_CURRENT = TRUE 
 ;
 
 /*ROLLBACK*/
