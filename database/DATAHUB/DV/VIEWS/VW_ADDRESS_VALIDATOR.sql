@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW DV.VW_ADDRESS_VALIDATOR AS    
+CREATE OR REPLACE VIEW DV.VW_ADDRESS_VALIDATOR AS  
+WITH CTE AS (
 SELECT AV.address                                                           AS "Original Address"
         ,AV.city                                                            AS "Original City"
         ,AV.state_code                                                      AS "Original State Code" 
@@ -61,7 +62,7 @@ SELECT AV.address                                                           AS "
                  ,NVL(MD.ETL_INSERTED_DATE, '01/01/1900')
                  ,NVL(HL.ETL_INSERTED_DATE, '01/01/1900')
                  ,NVL(HV.ETL_INSERTED_DATE, '01/01/1900')
-                                                                          ) AS ETL_INSERTED_DATE
+                                )::TIMESTAMP_NTZ                            AS ETL_INSERTED_DATE
         ,AV.ETL_INSERTED_DATE                                               AS VALIDATOR_INSERTED_DATE
         ,PH.ETL_INSERTED_DATE                                               AS PROPERTY_HUB_INSERTED_DATE
         ,ZD.ETL_INSERTED_DATE                                               AS ZILLOW_INSERTED_DATE
@@ -77,6 +78,75 @@ LEFT JOIN DV.SAT_PROPERTY_MELISSA_DETAILS   AS MD ON MD.FORMATTED_ADDRESS_ID = A
 LEFT JOIN DV.SAT_PROPERTY_LEAD_HOUSECANARY  AS HL ON HL.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND HL.IS_CURRENT = TRUE 
 LEFT JOIN DV.SAT_PROPERTY_HC_LTV            AS HV ON HV.FORMATTED_ADDRESS_ID = AV.FORMATTED_ADDRESS_ID AND HV.IS_CURRENT = TRUE 
 WHERE AV.IS_CURRENT = TRUE 
+
+UNION ALL 
+
+SELECT '===END OF FILE==='                          AS "Original Address"
+        ,NULL                                       AS "Original City"
+        ,NULL                                       AS "Original State Code" 
+        ,NULL                                       AS "Original Zip"
+        ,NULL                                       AS "Formatted Address"
+        ,NULL                                       AS "Formatted Street Address"
+        ,NULL                                       AS "Formatted City"
+        ,NULL                                       AS "Formatted State Code"
+        ,NULL                                       AS "Formatted Zip"
+        ,NULL	                                    AS "Zestimate__c"
+        ,NULL                                       AS "House_Canary_Value__c"
+        ,NULL                                       AS "Melissa_Value__c"
+        ,NULL	                                    AS "Zillow_Rent__c"
+        ,NULL                                       AS "House_Canary_Rent__c"
+        ,NULL	                                    AS "Zillow_Link__c"
+        ,NULL	                                    AS "House_Canary_Link__c"
+        ,NULL                                       AS "Zillow_ID__c"
+        ,NULL	                                    AS "House_Canary_Taxes__c"
+        ,NULL	                                    AS "Off_Market_Zestimate__c"
+        ,NULL	                                    AS "Zestimate_Low__c"
+        ,NULL	                                    AS "Zestimate_High__c"
+        ,NULL                                       AS "House_Canary_Value_Low__c"
+        ,NULL                                       AS "House_Canary_Value_High__c"
+        ,NULL                                       AS "Zillow_Rent_Low__c"
+        ,NULL                                       AS "Zillow_Rent_High__c"
+        ,NULL                                       AS "House_Canary_Rent_Low__c"
+        ,NULL                                       AS "House_Canary_Rent_High__c"
+        ,NULL	                                    AS "Flood_Zone__c"
+        ,NULL	                                    AS "House_Canary_Beds__c"
+        ,NULL	                                    AS "House_Canary_Baths__c"
+        ,NULL                                       AS "House_Canary_Square_Feet__c"
+        ,NULL	                                    AS "House_Canary_Year_Built__c"
+        ,NULL	                                    AS "Assessment_Beds__c"
+        ,NULL                                       AS "Assessment_Baths__c"
+        ,NULL                                       AS "Assessment_Square_Feet__c"
+        ,NULL	                                    AS "Assessment_Year_Built__c"
+        ,NULL                                       AS "House_Canary_Census_Tract__c"
+        ,NULL                                       AS "House_Canary_Debt__c"
+        ,NULL                                       AS "Lot_Size__c"
+        ,NULL                                       AS "Assessed_Value__c"
+        ,NULL                                       AS "Airport_Noise__c"
+        ,NULL                                       AS "Collateral_Analytics__c"
+        ,NULL                                       AS "Core_Logic__c"
+        ,NULL                                       AS "FEMA_Zone__c"
+        ,NULL                                       AS "Flood_Factor_Score__c"       
+        ,NULL                                       AS "Local_Noise__c"
+        ,NULL                                       AS "OffMarket_Zestimate__c"
+        ,NULL                                       AS "Quantarium__c"
+        ,NULL                                       AS "Realtor_URL__c"
+        ,NULL                                       AS "Score_Text__c"
+        ,NULL                                       AS "Total_Score__c"
+        ,NULL                                       AS "Traffic_Noise__c"
+        ,NULL                                       AS "Transit_Score__c"
+        ,NULL                                       AS "Walk_Score__c"
+        ,TO_DATE('9999-12-31')::TIMESTAMP_NTZ(9)    AS ETL_INSERTED_DATE
+        ,NULL                                       AS VALIDATOR_INSERTED_DATE
+        ,NULL                                       AS PROPERTY_HUB_INSERTED_DATE
+        ,NULL                                       AS ZILLOW_INSERTED_DATE
+        ,NULL                                       AS HC_DETAILS_INSERTED_DATE
+        ,NULL                                       AS MELISSA_INSERTED_DATE
+        ,NULL                                       AS HC_LEAD_INSERTED_DATE
+        ,NULL                                       AS HC_LTV_INSERTED_DATE
+)
+SELECT * 
+FROM CTE 
+ORDER BY ETL_INSERTED_DATE 
 ;
 
 /*ROLLBACK*/
