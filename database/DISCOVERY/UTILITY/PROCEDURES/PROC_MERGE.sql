@@ -27,6 +27,7 @@ Format of possible keys in P_OPTIONS (all are optional and default values are sh
  "USE_HASH_FROM_SOURCE": false,             // Leverages an existing hash_diff_key on the source rather than calculating
  "FORCE_BUILD": false,                      // Forces the SQL to be regenerated than using what is in the MERGE_CONTROL table
  "VERBOSE": false,                          // Shows additional details in the output for debugging
+ "DRY_RUN": false,                          // Skips execution of merge SQL if true
  "USE_INSERTED_DATE_FROM_SRC": false,       // Uses the ETL_INSERTED_DATE on the source table rather than recalculating with current_date
  "INSERTED_BY_NAME": "ETL_PROCESS",         // Sets the default username for the INSERTED_BY_NAME
  "ADF_EXEC_ID": "N/A",                      // For writing the ADF_EXEC_ID to the target
@@ -102,7 +103,7 @@ function update_join_fields(control) {
 //-------------------------------------------------------------------
 function insert_control_record(control) {
     const sql = "INSERT INTO utility.merge_control (source_table, target_table, join_fields, primary_key, merge_type) VALUES (:1, :2, :3, :4, :5)";
-    const binds = [control.src_table, control.tgt_table, control.join_fields.join(','), control.primary_key, MERGE_TYPE];
+    const binds = [control.src_table, control.tgt_table, control.join_fields.join(','), control.primary_key, P_TYPE];
     csr = exec_statement(sql, binds);
     csr.next();
 }
@@ -140,7 +141,7 @@ function get_control_data() {
     }
     
     assert((csr.getColumnValue('MERGE_TYPE') == 'TYPE1') || (csr.getColumnValue('MERGE_TYPE') == 'TYPE2'), 'Invalid Merge type in Table')
-    assert((csr.getColumnValue('MERGE_TYPE') == MERGE_TYPE), 'This table is already setup as a '+csr.getColumnValue('MERGE_TYPE')+' Merge');
+    assert((csr.getColumnValue('MERGE_TYPE') == P_TYPE), 'This table is already setup as a '+csr.getColumnValue('MERGE_TYPE')+' Merge');
 
     if ((csr.getColumnValue('JOIN_FIELDS') == null) ||  (csr.getColumnValue('PRIMARY_KEY') == null)) {
         control = get_join_fields(control);
@@ -218,15 +219,25 @@ function get_attributes(control) {
     ) 
     SELECT LISTAGG(column_name, ', ') WITHIN GROUP (ORDER BY ordinal_position) as attribute_cols,
             LISTAGG(set_value_part, ', ') WITHIN GROUP (ORDER BY ordinal_position) as attribute_joins,
-            'SHA1(UPPER(CONCAT_WS(''|'','||LISTAGG(hash_key_part, ', ') WITHIN GROUP (ORDER BY ordinal_position)||')))' as hash_key
+            'SHA1(UPPER(CONCAT_WS(''|'','||LISTAGG(hash_key_part, ', ') WITHIN GROUP (ORDER BY ordinal_position)||')))' as hash_key,
+            COUNT(*) AS rowcount
         FROM dtls`;
 
     csr = exec_statement(sql, [control.src_table, control.tgt_table]);
 
     csr.next();
-    control.attribute_fields = csr.getColumnValue('ATTRIBUTE_COLS');
-    control.attribute_joins = csr.getColumnValue('ATTRIBUTE_JOINS');
-    control.hash_key = csr.getColumnValue('HASH_KEY');
+    control.attribute_fields = csr.getColumnValue('ATTRIBUTE_COLS'); // colA, colB, ...
+    control.attribute_joins = csr.getColumnValue('ATTRIBUTE_JOINS'); // tgt.colA = src.colA, tgt.colB = src.colB, ...
+
+    control.has_attributes = true;
+    if (USE_HASH_FROM_SOURCE) {
+        control.hash_key = 'src.has_diff_key';
+    } else if (csr.getColumnValue('ROWCOUNT') == 0) {
+        control.has_attributes = false;
+        control.hash_key = "SHA1(UPPER('UNKNOWN'))";
+    } else {
+        control.hash_key = csr.getColumnValue('HASH_KEY');  //SHA1(UPPER(CONCAT_WS('|',colA,colB,...)))
+    }
    
     return control;
 }
@@ -240,6 +251,19 @@ function get_join_field_equal_list(control) {
     }
 
     return lst.join(' AND ');
+}
+
+//-------------------------------------------------------------------
+function get_primary_key_value(control) {
+    var primary_key = '';
+
+    if (control.join_fields.length == 1) {
+        primary_key = " SHA1(" + control.join_fields.join(' ') + ")";
+    } else {
+        primary_key = " SHA1(CONCAT_WS(' '," + control.join_fields.join(',') + "))";
+    }
+
+    return primary_key;
 }
 
 //-------------------------------------------------------------------
@@ -259,10 +283,14 @@ function generate_type1_sql(control) {
         hash_key = control.hash_key;
     }
     
-    const primary_key = " SHA1(" + control.join_fields + ")";
+    const primary_key = get_primary_key_value(control);
     const bi_fields = 'etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key';
-    const src_fields = control.join_fields + ", " + control.attribute_fields;
-    const bi_updated = ', hash_diff_key = src.generated_hash_key, etl_task_key = ' + TASK_KEY;
+    // const src_fields = control.join_fields + ", " + control.attribute_fields;
+    if (control.has_attributes) {
+        src_fields = control.join_fields + ", " + control.attribute_fields;
+    } else {
+        src_fields = control.join_fields + "";
+    }
     const insert_fields = control.primary_key + ", " + src_fields + ", " + bi_fields;
     const bi_values = ", " + etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", src.generated_hash_key";
     const values_fields = primary_key + ", src." + src_fields.replace(/, /g,", src.") + bi_values;
@@ -270,11 +298,16 @@ function generate_type1_sql(control) {
     const src_select = "SELECT *, " + hash_key + " AS generated_hash_key"
             + " FROM " + control.src_table;
 
-    const sql_text = "MERGE INTO " + control.tgt_table + " AS tgt"
+    if (control.has_attributes) {
+        when_matched = " WHEN MATCHED AND src.generated_hash_key <> tgt.HASH_DIFF_KEY "  
+                + " THEN UPDATE SET " + control.attribute_joins + ', hash_diff_key = src.generated_hash_key';
+    } else when_matched = '';      
+
+    //build main statement
+    var sql_text = "MERGE INTO " + control.tgt_table + " AS tgt"
             + " USING (" + src_select + ") AS src "  
-            + " ON " + get_join_field_equal_list(control) 
-            + " WHEN MATCHED AND src.generated_hash_key <> tgt.HASH_DIFF_KEY "  
-            + " THEN UPDATE SET " + control.attribute_joins + ', hash_diff_key = src.generated_hash_key'
+            + " ON " + get_join_field_equal_list(control)
+            + when_matched
             + " WHEN NOT MATCHED "
             + " THEN INSERT (" + insert_fields + ") "
             + " VALUES (" + values_fields + ")";
@@ -288,7 +321,6 @@ function generate_type1_sql(control) {
     csr = exec_statement(sql, binds);
 
     return control;
-
 }
 
 //-------------------------------------------------------------------
@@ -347,12 +379,14 @@ function exec_merge_sql(control) {
     control.output = {};
     control.output.target = control.tgt_table;
 
-    if (MERGE_TYPE == 'TYPE1') {
+    if (P_TYPE == 'TYPE1') {
         csr = exec_statement(control.merge_sql[0]);
         csr.next();
     
         control.output.inserted = csr.getColumnValue(1);
-        control.output.updated = csr.getColumnValue(2);
+
+        if (control.has_attributes) control.output.updated = csr.getColumnValue(2)
+        else control.output.updated = 0;
     
     } else { //TYPE2
         snowflake.execute({sqlText:"BEGIN TRANSACTION"});
@@ -381,31 +415,28 @@ function exec_merge_sql(control) {
 
 // Load options or set to defaults
 assert((P_TYPE == 'TYPE1') || (P_TYPE == 'TYPE2'), "Invalid Type.  Must be TYPE1 or TYPE2");
-const MERGE_TYPE = P_TYPE;
 
-if (P_OPTIONS == null) {
-    OPTIONS = JSON.parse('{}');
-} else {
-    OPTIONS = JSON.parse(P_OPTIONS);
-}
+if (P_OPTIONS == null) OPTIONS = JSON.parse('{}')
+else OPTIONS = JSON.parse(P_OPTIONS);
 
-// Get Options
 const USE_HASH_FROM_SOURCE = OPTIONS.USE_HASH_FROM_SOURCE || false;
 const FORCE_BUILD = OPTIONS.FORCE_BUILD || false;
 const VERBOSE = OPTIONS.VERBOSE || false;
+const DRY_RUN = OPTIONS.DRY_RUN || false;
 const USE_INSERTED_DATE_FROM_SRC = OPTIONS.USE_INSERTED_DATE_FROM_SRC || false;
 const INSERTED_BY = OPTIONS.INSERTED_BY_NAME || 'ETL_PROCESS';
 const ADF_EXEC_ID = OPTIONS.ADF_EXEC_ID || 'N/A';
 const TASK_KEY = OPTIONS.TASK_KEY || -1;
 
-// Get Control Data
+// Get Control Data from utility.merge_control table (or generate if it doesnt exist)
 control = get_control_data();
 
+// Stop if there is no data to process
 if (control.src_row_count == 0) return "no records to process";
 
-// Build Merge if necessary
+// (Re)build Merge SQL if necessary
 if (needs_to_gen_merge(control)) {
-    if (MERGE_TYPE == 'TYPE1') {
+    if (P_TYPE == 'TYPE1') {
         control = generate_type1_sql(control);
     } else {
         control = generate_type2_sql(control);
@@ -414,15 +445,13 @@ if (needs_to_gen_merge(control)) {
 }
 
 // Execute Merge
-control = exec_merge_sql(control);
+if (! DRY_RUN) control = exec_merge_sql(control);
 
 // Format Output
 var output = '';
-if (VERBOSE) {
-    output = JSON.stringify(control);
-} else {
-    output = JSON.stringify({"output":control.output});
-}
+if (VERBOSE) output = JSON.stringify(control)
+else output = JSON.stringify({"output":control.output});
+
 return output;
 $$;
 
