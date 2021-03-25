@@ -4,6 +4,43 @@ DELETE FROM etl_mgmt.etl_config WHERE area = 'DATAHUB';
 INSERT INTO etl_mgmt.etl_config (area,config_order,configuration) 
 SELECT Column1 AS area, Column2 AS config_order, PARSE_JSON(Column3) AS configuration
 FROM VALUES ('DATAHUB',1,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.HUB_PROPERTY",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_PROPERTY",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"HUB_PROPERTY",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_HUB_PROPERTY_query.json",
+   "BlobContainer":"source",
+   "MergeType": "TYPE1"
+}'),
+('DATAHUB',2,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.HUB_CONTACT",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"HUB_CONTACT",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"HUB_CONTACT",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_HUB_CONTACT_query.json",
+   "BlobContainer":"source",
+   "MergeType": "TYPE1"
+}')
 -- '{
 --    "SourceType":"Snowflake",
 --    "TaskName":"Load DV.SAT_ADDRESS_VALIDATOR",
@@ -112,24 +149,7 @@ FROM VALUES ('DATAHUB',1,
 --    "BlobContainer":"source"
 -- }'),
 -- ('DATAHUB',7,
-'{
-   "SourceType":"Snowflake",
-   "TaskName":"Load DV.HUB_PROPERTY",
-   "TaskGroup":"Load Datahub",
-   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
-   "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_PROPERTY",
-   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
-   "SYS_CHANGE_VERSION_START":"-1",
-   "DESTINATION_SCHEMA_NAME":"DV",
-   "DESTINATION_TABLE_NAME":"HUB_PROPERTY",
-   "DESTINATION_VIEW_NAME":"Not Applicable",
-   "CDCType":"-1",
-   "SQLContainer":"etl-management",
-   "SQLDirectory":"sql-queries",
-   "SQLInsertFileName":"DATAHUB_HUB_PROPERTY_query.json",
-   "BlobContainer":"source",
-   "MergeType": "TYPE1"
-}')
+
 -- ,
 -- ('DATAHUB',8,
 -- '{
@@ -203,24 +223,7 @@ FROM VALUES ('DATAHUB',1,
 --    "SQLInsertFileName":"DATAHUB_SAT_AGENT_SWIFT_query.json",
 --    "BlobContainer":"source"
 -- }'),
--- ('DATAHUB',12,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.HUB_AGENT",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_AGENT",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"HUB_AGENT",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_HUB_AGENT_query.json",
---    "BlobContainer":"source"
--- }'),
+
 -- ('DATAHUB',13,
 -- '{
 --    "SourceType":"Snowflake",
@@ -295,6 +298,5 @@ FROM VALUES ('DATAHUB',1,
 --    "BlobContainer":"source"
 -- })'
 ;
-
 /*ROLLBACK*/
 DELETE FROM etl_mgmt.etl_config WHERE area = 'DATAHUB';
