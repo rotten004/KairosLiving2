@@ -10,12 +10,14 @@ WITH A AS (
             ,CITY
             ,STATE_CODE 
             ,ZIP 
+            ,PORTFOLIO_TAG 
             ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)    AS ETL_INSERTED_DATE
             ,CURRENT_USER()                         AS ETL_INSERTED_BY
             ,TRUE                                   AS IS_CURRENT
             ,ETL_TASK_KEY
             ,SHA1(UPPER(CONCAT(
-                TRIM(NVL(FORMATTED_ADDRESS_ID::STRING, 'UNKNOWN'))  
+                 TRIM(NVL(FORMATTED_ADDRESS_ID::STRING, 'UNKNOWN')), '|'
+                ,TRIM(NVL(PORTFOLIO_TAG::STRING, 'UNKNOWN'))  
                                                 ))) AS HASH_DIFF_KEY
     FROM STAGE.SAT_ADDRESS_VALIDATOR
 )
@@ -48,6 +50,7 @@ SELECT A.TABLE_KEY
         ,A.CITY
         ,A.STATE_CODE 
         ,A.ZIP 
+        ,A.PORTFOLIO_TAG 
         ,A.ETL_INSERTED_DATE
         ,A.ETL_INSERTED_BY
         ,A.IS_CURRENT
@@ -68,6 +71,7 @@ SELECT T.TABLE_KEY
         ,T.CITY
         ,T.STATE_CODE 
         ,T.ZIP 
+        ,T.PORTFOLIO_TAG 
         ,T.ETL_INSERTED_DATE
         ,T.ETL_INSERTED_BY
         ,FALSE                  AS IS_CURRENT

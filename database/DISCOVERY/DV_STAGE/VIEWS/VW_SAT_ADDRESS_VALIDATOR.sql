@@ -7,6 +7,7 @@ SELECT DISTINCT
         ,A.CITY
         ,A.STATE_CODE 
         ,A.ZIP
+        ,A.PORTFOLIO_TAG 
         ,A.ETL_INSERTED_DATE
         ,CURRENT_USER                           AS ETL_INSERTED_BY
         ,TRUE                                   AS IS_CURRENT 
