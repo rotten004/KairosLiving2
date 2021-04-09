@@ -59,6 +59,25 @@ FROM VALUES ('DATAHUB',1,
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_CONTACT_query.json",
    "MergeType":"TYPE1"
+}'),
+('DATAHUB',4,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_PROPERTY_SOURCE",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_SOURCE",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_PROPERTY_SOURCE",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_SOURCE_query.json",
+   "MergeType":"TYPE2"
 }')
 
 -- '{
@@ -76,42 +95,6 @@ FROM VALUES ('DATAHUB',1,
 --    "SQLContainer":"etl-management",
 --    "SQLDirectory":"sql-queries",
 --    "SQLInsertFileName":"DATAHUB_SAT_ADDRESS_VALIDATOR_query.json",
---    "BlobContainer":"source"
--- }'),
--- ('DATAHUB',2,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.SAT_PROPERTY_LEAD_HOUSECANARY",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_LEAD_HOUSECANARY",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"SAT_PROPERTY_LEAD_HOUSECANARY",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_LEAD_HOUSECANARY_query.json",
---    "BlobContainer":"source"
--- }'),
--- ('DATAHUB',3,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.SAT_PROPERTY_LEAD_SWIFT",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_LEAD_SWIFT",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"SAT_PROPERTY_LEAD_SWIFT",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_LEAD_SWIFT_query.json",
 --    "BlobContainer":"source"
 -- }'),
 -- ('DATAHUB',4,
@@ -150,27 +133,6 @@ FROM VALUES ('DATAHUB',1,
 --    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_ZILLOW_DETAILS_query.json",
 --    "BlobContainer":"source"
 -- }'),
--- ('DATAHUB',6,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.SAT_PROPERTY_LEAD_DEAL_UPLOAD",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_LEAD_DEAL_UPLOAD",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"SAT_PROPERTY_LEAD_DEAL_UPLOAD",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_LEAD_DEAL_UPLOAD_query.json",
---    "BlobContainer":"source"
--- }'),
--- ('DATAHUB',7,
-
--- ,
 -- ('DATAHUB',8,
 -- '{
 --    "SourceType":"Snowflake",
@@ -282,5 +244,6 @@ FROM VALUES ('DATAHUB',1,
 --    "BlobContainer":"source"
 -- })'
 ;
+
 /*ROLLBACK*/
 DELETE FROM etl_mgmt.etl_config WHERE area = 'DATAHUB';
