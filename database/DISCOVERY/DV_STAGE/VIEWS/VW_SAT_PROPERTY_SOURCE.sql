@@ -1,0 +1,321 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW dv_stage.vw_sat_property_source AS
+SELECT DISTINCT --DEAL UPLOAD
+         SHA1(c.formatted_address_id)       AS property_key
+        ,c.formatted_address_id             AS formatted_address_id
+        ,l.address_full_id                  AS original_address_id 
+        ,l.source_type                      AS type
+        ,l.deal_type                        AS subtype
+        ,'Deal Upload'                      AS channel
+        ,'Deal Upload'                      AS lead_source 
+        ,'Deal Upload'                      AS deal_source
+        ,l.portfolio_tag                    AS portfolio_tag
+        ,l.address                          AS address_1
+        ,NULL                               AS street_number        --TODO: break out
+        ,NULL                               AS street_name          --TODO: break out
+        ,NULL                               AS address_2
+        ,l.city                             AS city
+        ,l.state_code                       AS state_code
+        ,l.zip                              AS zip
+        ,l.msa                              AS market
+        ,NULL                               AS subdivision
+        ,l.community_name                   AS community_name
+        ,l.pin                              AS pin
+        ,l.bathrooms                        AS baths
+        ,l.bedrooms                         AS beds
+        ,l.square_footage                   AS square_footage
+        ,l.year_built                       AS year_built
+        ,l.hoa_fee                          AS hoa_fee  
+        ,l.hoa_frequency                    AS hoa_frequency
+        ,NULL                               AS public_remarks
+        ,NULL                               AS private_remarks
+        ,l.lease_end_date                   AS lease_end_date
+        ,l.list_price                       AS list_price
+        ,NULL                               AS list_blind_avm
+        ,l.occupancy_v_o                    AS tenanted_code
+        ,l.rent_monthly_in_place            AS in_place_rent
+        ,nvl(l.external_id, 'unknown')      AS external_id_1   
+        ,NULL                               AS external_id_2
+        ,NULL                               AS external_id_3
+        ,NULL                               AS pool_ind
+        ,NULL                               AS septic_ind
+        ,NULL                               AS sewage_ind
+        ,l.floorplan_model                  AS floorplan_model
+        ,l.lot_number                       AS lot_number
+        ,NVL(l.ibuyer_comment, 'unknown')   AS ibuyer_comment
+        ,l.property_type                    AS property_type
+        ,l.result                           AS result
+        ,l.has_backyard_patio               AS backyard_patio_ind
+        ,l.has_basement_finished            AS basement_finished_ind
+        ,l.has_basement_unfinished          AS basement_unfinished_ind
+        ,l.has_carpet                       AS carpet_ind
+        ,l.has_ceiling_fans                 AS ceiling_fans_ind
+        ,l.has_fenced_in_yard               AS fenced_in_yard_ind
+        ,l.has_fireplace                    AS fireplace_ind
+        ,l.has_garbage_disposal             AS garbage_disposal_ind
+        ,l.has_granite_countertops          AS granite_countertops_ind
+        ,l.has_hardwood_floors              AS hardwood_floors_ind
+        ,l.has_high_ceilings                AS high_ceilings_ind
+        ,l.has_large_backyard               AS large_backyard_ind
+        ,l.has_master_suite                 AS master_suite_ind
+        ,l.has_open_layout_floorplan        AS open_layout_floorplan_ind
+        ,l.has_screened_in_porch            AS screened_in_porch_ind
+        ,l.has_stainless_steel_appliances   AS stainless_steel_appliances_ind
+        ,l.has_storm_shelter                AS storm_shelter_ind
+        ,l.has_walk_in_closets              AS walk_in_closets_ind
+        ,l.home_warranty_expiration_date    AS home_warranty_duration
+        ,l.home_warranty_type               AS home_warranty_type
+        ,NULL                               AS distressed_ind
+        ,NULL                               AS distressed_keywords
+        ,'TBD'                              AS house_canary_URL         --TODO
+        ,NULL                               AS pictures_url
+        ,l.etl_inserted_date                AS etl_inserted_date
+        ,l.etl_inserted_by                  AS etl_inserted_by
+        ,l.is_current::BOOLEAN              AS is_current 
+  FROM one_off.deal_upload  AS l 
+  JOIN google.clean_address AS c 
+       ON c.original_address_id = l.address_full_id 
+       AND c.is_processed = true 
+
+UNION ALL
+
+SELECT DISTINCT     --HOUSE CANARY
+         SHA1(c.formatted_address_id)       AS property_key
+        ,c.formatted_address_id             AS formatted_address_id
+        ,l.id                               AS original_address_id 
+        ,'MLS'                              AS type
+        ,'Single Property'                  AS subtype
+        ,'House Canary'                     AS channel
+        ,l.mls                              AS lead_source 
+        ,'House Canary'                     AS deal_source
+        ,NULL                               AS portfolio_tag
+        ,l.address                          AS address_1
+        ,NULL                               AS street_number        --TODO: break out
+        ,NULL                               AS street_name          --TODO: break out
+        ,NULL                               AS address_2
+        ,l.city                             AS city
+        ,l.state                            AS state_code
+        ,l.zip                              AS zip
+        ,l.market                           AS market
+        ,NULL                               AS subdivision
+        ,NULL                               AS community_name
+        ,l.apn                              AS pin
+        ,l.baths                            AS baths
+        ,l.beds                             AS beds
+        ,l.gla                              AS square_footage
+        ,l.year_built                       AS year_built
+        ,l.hoa_fee                          AS hoa_fee  
+        ,l.hoa_frequency                    AS hoa_frequency
+        ,l.public_remarks                   AS public_remarks
+        ,l.private_remarks                  AS private_remarks
+        ,NULL                               AS lease_end_date
+        ,l.list_price                       AS list_price
+        ,l.list_blind_avm                   AS list_blind_avm
+        ,NULL                               AS tenanted_code
+        ,NULL                               AS in_place_rent
+        ,NULL                               AS external_id_1   
+        ,NULL                               AS external_id_2
+        ,NULL                               AS external_id_3
+        ,l.pool::BOOLEAN                    AS pool_ind
+        ,l.septic::BOOLEAN                  AS septic_ind
+        ,NULL                               AS sewage_ind
+        ,NULL                               AS floorplan_model
+        ,NULL                               AS lot_number
+        ,NULL                               AS ibuyer_comment
+        ,NULL                               AS property_type
+        ,NULL                               AS result
+        ,NULL                               AS backyard_patio_ind
+        ,NULL                               AS basement_finished_ind
+        ,NULL                               AS basement_unfinished_ind
+        ,NULL                               AS carpet_ind
+        ,NULL                               AS ceiling_fans_ind
+        ,NULL                               AS fenced_in_yard_ind
+        ,NULL                               AS fireplace_ind
+        ,NULL                               AS garbage_disposal_ind
+        ,NULL                               AS granite_countertops_ind
+        ,NULL                               AS hardwood_floors_ind
+        ,NULL                               AS high_ceilings_ind
+        ,NULL                               AS large_backyard_ind
+        ,NULL                               AS master_suite_ind
+        ,NULL                               AS open_layout_floorplan_ind
+        ,NULL                               AS screened_in_porch_ind
+        ,NULL                               AS stainless_steel_appliances_ind
+        ,NULL                               AS storm_shelter_ind
+        ,NULL                               AS walk_in_closets_ind
+        ,NULL                               AS home_warranty_duration
+        ,NULL                               AS home_warranty_type
+        ,l.is_distressed::BOOLEAN           AS distressed_ind
+        ,l.distressed_keywords              AS distressed_keywords
+        ,l.url                              AS house_canary_URL
+        ,NULL                               AS pictures_url
+        ,l.etl_inserted_date                AS etl_inserted_date
+        ,l.etl_inserted_by                  AS etl_inserted_by
+        ,l.is_current::BOOLEAN              AS is_current 
+  FROM housecanary.lead_feed AS l 
+  JOIN google.clean_address  AS c 
+       ON c.original_address_id = l.id
+       AND c.is_processed = true 
+ WHERE l.address not like '%+-%' 
+
+
+UNION ALL
+
+SELECT DISTINCT -- SWIFT
+         SHA1(c.formatted_address_id)       AS property_key
+        ,c.formatted_address_id             AS formatted_address_id
+        ,l.address_full_id                  AS original_address_id 
+        ,'Swift'                            AS type
+        ,'Single Property'                  AS subtype
+        ,'Swift'                            AS channel
+        ,'Swift'                            AS lead_source     
+        ,l.source_name                      AS deal_source
+        ,NULL                               AS portfolio_tag
+        ,l.address_1                        AS address_1
+        ,NULL                               AS street_number        --TODO: break out
+        ,NULL                               AS street_name          --TODO: break out
+        ,l.address_2                        AS address_2
+        ,l.city                             AS city
+        ,l.state_code                       AS state_code
+        ,l.zip                              AS zip
+        ,NULL                               AS market
+        ,NULL                               AS subdivision
+        ,NULL                               AS community_name
+        ,NULL                               AS pin
+        ,l.bathrooms                        AS baths
+        ,l.bedrooms                         AS beds
+        ,l.square_footage                   AS square_footage
+        ,l.year_built                       AS year_built
+        ,l.hoa_fee                          AS hoa_fee  
+        ,l.hoa_frequency                    AS hoa_frequency
+        ,NULL                               AS public_remarks
+        ,l.comments                         AS private_remarks
+        ,l.lease_end_date                   AS lease_end_date
+        ,l.asking_price                     AS list_price
+        ,NULL                               AS list_blind_avm
+        ,l.occupancy_v_o                    AS tenanted_code
+        ,l.rent_monthly_in_place            AS in_place_rent
+        ,l.external_id_1                    AS external_id_1   
+        ,l.external_id_2                    AS external_id_2
+        ,l.external_id_3                    AS external_id_3
+        ,l.has_pool                         AS pool_ind
+        ,NULL                               AS septic_ind
+        ,l.sewage                           AS sewage_ind
+        ,NULL                               AS floorplan_model
+        ,NULL                               AS lot_number
+        ,NULL                               AS ibuyer_comment
+        ,l.property_type                    AS property_type
+        ,NULL                               AS result
+        ,NULL                               AS backyard_patio_ind
+        ,NULL                               AS basement_finished_ind
+        ,NULL                               AS basement_unfinished_ind
+        ,NULL                               AS carpet_ind
+        ,NULL                               AS ceiling_fans_ind
+        ,NULL                               AS fenced_in_yard_ind
+        ,NULL                               AS fireplace_ind
+        ,NULL                               AS garbage_disposal_ind
+        ,NULL                               AS granite_countertops_ind
+        ,NULL                               AS hardwood_floors_ind
+        ,NULL                               AS high_ceilings_ind
+        ,NULL                               AS large_backyard_ind
+        ,NULL                               AS master_suite_ind
+        ,NULL                               AS open_layout_floorplan_ind
+        ,NULL                               AS screened_in_porch_ind
+        ,NULL                               AS stainless_steel_appliances_ind
+        ,NULL                               AS storm_shelter_ind
+        ,NULL                               AS walk_in_closets_ind
+        ,NULL                               AS home_warranty_duration
+        ,NULL                               AS home_warranty_type
+        ,NULL                               AS distressed_ind
+        ,NULL                               AS distressed_keywords
+        ,'TBD'                              AS house_canary_URL                  --TODO
+        ,NULL                               AS pictures_url
+        ,l.etl_inserted_date                AS etl_inserted_date
+        ,l.etl_inserted_by                  AS etl_inserted_by
+        ,l.is_current                       AS is_current 
+  FROM one_off.vw_swift    AS l 
+  JOIN google.clean_address AS c 
+       ON c.original_address_id = l.address_full_id 
+       AND c.is_processed = true 
+
+UNION ALL
+
+SELECT  -- Address validator
+         SHA1(c.formatted_address_id)       AS property_key
+        ,c.formatted_address_id             AS formatted_address_id
+        ,l.address_full_id                  AS original_address_id 
+        ,'Address Validator'                AS type
+        ,'Single Property'                  AS subtype
+        ,'Address Validator'                AS channel
+        ,'Address Validator'                AS lead_source     
+        ,'Address Validator'                AS deal_source
+        ,l.portfolio_tag                    AS portfolio_tag
+        ,l.address                          AS address_1
+        ,NULL                               AS street_number        --TODO: break out
+        ,NULL                               AS street_name          --TODO: break out
+        ,NULL                               AS address_2
+        ,l.city                             AS city
+        ,l.state_code                       AS state_code
+        ,l.zip                              AS zip
+        ,NULL                               AS market
+        ,NULL                               AS subdivision
+        ,NULL                               AS community_name
+        ,NULL                               AS pin
+        ,NULL                               AS baths
+        ,NULL                               AS beds
+        ,NULL                               AS square_footage
+        ,NULL                               AS year_built
+        ,NULL                               AS hoa_fee  
+        ,NULL                               AS hoa_frequency
+        ,NULL                               AS public_remarks
+        ,NULL                               AS private_remarks
+        ,NULL                               AS lease_end_date
+        ,NULL                               AS list_price
+        ,NULL                               AS list_blind_avm
+        ,NULL                               AS tenanted_code
+        ,NULL                               AS in_place_rent
+        ,NULL                               AS external_id_1   
+        ,NULL                               AS external_id_2
+        ,NULL                               AS external_id_3
+        ,NULL                               AS pool_ind
+        ,NULL                               AS septic_ind
+        ,NULL                               AS sewage_ind
+        ,NULL                               AS floorplan_model
+        ,NULL                               AS lot_number
+        ,NULL                               AS ibuyer_comment
+        ,NULL                               AS property_type
+        ,NULL                               AS result
+        ,NULL                               AS backyard_patio_ind
+        ,NULL                               AS basement_finished_ind
+        ,NULL                               AS basement_unfinished_ind
+        ,NULL                               AS carpet_ind
+        ,NULL                               AS ceiling_fans_ind
+        ,NULL                               AS fenced_in_yard_ind
+        ,NULL                               AS fireplace_ind
+        ,NULL                               AS garbage_disposal_ind
+        ,NULL                               AS granite_countertops_ind
+        ,NULL                               AS hardwood_floors_ind
+        ,NULL                               AS high_ceilings_ind
+        ,NULL                               AS large_backyard_ind
+        ,NULL                               AS master_suite_ind
+        ,NULL                               AS open_layout_floorplan_ind
+        ,NULL                               AS screened_in_porch_ind
+        ,NULL                               AS stainless_steel_appliances_ind
+        ,NULL                               AS storm_shelter_ind
+        ,NULL                               AS walk_in_closets_ind
+        ,NULL                               AS home_warranty_duration
+        ,NULL                               AS home_warranty_type
+        ,NULL                               AS distressed_ind
+        ,NULL                               AS distressed_keywords
+        ,NULL                               AS house_canary_URL                  --TODO
+        ,NULL                               AS pictures_url
+        ,l.etl_inserted_date                AS etl_inserted_date
+        ,l.etl_inserted_by                  AS etl_inserted_by
+        ,l.is_current                       AS is_current 
+  FROM one_off.address_validator AS l 
+  JOIN google.clean_address AS c 
+       ON c.original_address_id = l.address_full_id 
+       AND c.is_processed = true 
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS dv_stage.vw_sat_property_lead;

@@ -19,7 +19,7 @@ AS $$
  Required parameters:
 	P_SOURCE_TABLE 	        Source of the merge in the format of 'SCHEMA.TABLE'
     P_TARGET_TABLE          Target of the merge in the format of 'SCHEMA.TABLE'
-    P_TYPE                  Must be TYPE1 or TYPE2
+    P_TYPE                  Must be TYPE1 (insert/update) or TYPE2 (updates track history)
     P_OPTIONS               String representation of a JSON blob that can be used to set specific options (see below)
 
 Format of possible keys in P_OPTIONS (all are optional and default values are shown):
@@ -32,18 +32,21 @@ Format of possible keys in P_OPTIONS (all are optional and default values are sh
  "INSERTED_BY_NAME": "ETL_PROCESS",         // Sets the default username for the INSERTED_BY_NAME
  "ADF_EXEC_ID": "N/A",                      // For writing the ADF_EXEC_ID to the target
  "TASK_KEY": -1                             // For writing the TASK_KEY to the target
+ "FULL_RELOAD":false                        // Does a full reload of type 2 tables (including where current_ind = false).  Causes FORCE_BUILD = true
  }
 
  TODO: Update TYPE2  BI FIELDS
 
 */
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function assert(condition, message) {
+    /* This tests if the assertion is true and throws the given error if not */
     if (!condition) { throw(message); }
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function exec_statement(sql, binds = null) {
+    /* This executes a given prepared statement in Snowflake */
     if (binds == null) {
         stmt = snowflake.createStatement({sqlText: sql});
     } else {
@@ -62,8 +65,9 @@ function exec_statement(sql, binds = null) {
     return csr;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function get_join_fields(control) {
+    /* This gets the list of join keys (natural keys) and the primary (surrogate) key */
     //find join fields based on unique key on target table
     snowflake.execute({sqlText:"DESC TABLE " + control.tgt_table});
 
@@ -91,8 +95,9 @@ function get_join_fields(control) {
     return control;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function update_join_fields(control) {
+    /* This updates UTILITY.MERGE_CONTROL by populating the join_fields and primary_key fields */
     var sql = `UPDATE utility.merge_control 
     SET join_fields = :1, primary_key = :2 bi_updated_datetime = CURRENT_TIMESTAMP() WHERE source_table = :3 AND target_table = :4`;
     var binds = [control.src_table, control.primary_key, control.tgt_table, control.join_fields];
@@ -100,16 +105,19 @@ function update_join_fields(control) {
     csr.next();
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function insert_control_record(control) {
+    /* This inserts a record into UTILITY.MERGE_CONTROL */
     const sql = "INSERT INTO utility.merge_control (source_table, target_table, join_fields, primary_key, merge_type) VALUES (:1, :2, :3, :4, :5)";
     const binds = [control.src_table, control.tgt_table, control.join_fields.join(','), control.primary_key, P_TYPE];
     csr = exec_statement(sql, binds);
     csr.next();
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function get_control_data() {
+    /* This loads the data from UTILITY.MERGE_CONTROL and also gets rowcounts for the source and target tables.  If
+       This data doesn't exist it inserts a record into UTILITY.MERGE_CONTROL.  */
     var control = {};
     control.src_table = P_SOURCE_TABLE;
     control.tgt_table = P_TARGET_TABLE;
@@ -162,8 +170,14 @@ function get_control_data() {
     return control;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function needs_to_gen_merge(control) {
+    /* This checks if we need to rebuild the merge statement or use the one we have.  If the user set FORCE_BUILD to true then 
+       it gets reubuilt as well as if isn't already stored.  
+       
+       TODO: still want this to work if the DDL has changed since the last merge statement was created but this is not yet working.
+        */
+
     if ( //(control.merge_last_altered > control.ddl_last_altered) &&
          (control.merge_sql != null)
         && FORCE_BUILD == false) {
@@ -173,61 +187,54 @@ function needs_to_gen_merge(control) {
     }
 }
 
-//-------------------------------------------------------------------
-function populate_sync_fields(control) {
-    //TODO: (low) do we really need to load this and re-query or can we just work from result set
-    const sql = `
-    CREATE OR REPLACE TEMPORARY TABLE utility.merge_sync_fields AS
-    SELECT CONCAT_WS('*',mc.source_table,target_table) AS sync_key, 
-        LOWER(tgt.column_name) AS column_name, 
-        tgt.ordinal_position, 
-        tgt.data_type,
-        CASE WHEN tgt.is_nullable = 'YES' THEN true ELSE false END AS is_nullable, 
-        ARRAY_CONTAINS(tgt.column_name::VARIANT,SPLIT(UPPER(mc.join_fields),',')) AS is_join,
-        CASE WHEN tgt.is_identity = 'YES' THEN true ELSE false END AS is_identity,
-        CASE WHEN tgt.column_name = UPPER(mc.primary_key) THEN true ELSE false END AS is_primary_key
-        FROM utility.merge_control mc
-        JOIN information_schema.columns src
-            ON CONCAT_WS('.',src.table_schema,src.table_name) = mc.source_table
-        JOIN information_schema.columns tgt
-            ON CONCAT_WS('.',tgt.table_schema,tgt.table_name) = mc.target_table
-            AND tgt.column_name = src.column_name
-        WHERE mc.source_table = :1
-        AND mc.target_table = :2
-    ORDER BY ordinal_position`;
-    csr = exec_statement(sql, [control.src_table,control.tgt_table]);
-}
-
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function get_attributes(control) {
+    /*  This populates a few key variables used in building the merge statements.  This includes an attribute list, an attribute
+        set of joins, and the hash_key formula. */
+
     const sql = `
-    WITH dtls AS (
-        SELECT column_name,
+    WITH base as (
+        SELECT 
+               LOWER(tgt.column_name) AS column_name, 
+               tgt.ordinal_position, 
+               tgt.data_type,
+               CASE WHEN tgt.is_nullable = 'YES' THEN true ELSE false END AS is_nullable
+          FROM utility.merge_control mc
+          JOIN information_schema.columns src
+               ON CONCAT_WS('.',src.table_schema,src.table_name) = mc.source_table
+          JOIN information_schema.columns tgt
+               ON CONCAT_WS('.',tgt.table_schema,tgt.table_name) = mc.target_table
+               AND tgt.column_name = src.column_name
+         WHERE mc.source_table = :1
+           AND mc.target_table = :2
+           AND ARRAY_CONTAINS(tgt.column_name::VARIANT,SPLIT(UPPER(mc.join_fields),',')) = false --exclude natural key
+           AND tgt.is_identity <> 'YES' --exclude identity column
+           AND tgt.column_name <> UPPER(mc.primary_key) --exclude primary key
+           AND UPPER(tgt.column_name) NOT LIKE 'ETL_%'
+           AND UPPER(tgt.column_name) NOT IN ('HASH_DIFF_KEY','EFFECTIVE_FROM_DATE','EFFECTIVE_TO_DATE')
+           AND UPPER(tgt.column_name) <> 'IS_CURRENT' 
+    ),
+    dtls AS (
+         SELECT column_name,
                 ordinal_position,
                 'tgt.' || column_name || ' = src.' || column_name AS set_value_part, 
                 CASE WHEN is_nullable THEN 'TRIM(NVL(' ELSE 'TRIM(' END
-                || sf.column_name
-                || CASE WHEN data_type NOT IN ('STRING','TEXT') THEN '::STRING' ELSE '' END
-                || CASE WHEN is_nullable THEN ',''UNKNOWN''))' ELSE ')' END AS hash_key_part
-            FROM utility.merge_sync_fields sf
-            WHERE is_join = false
-            AND is_identity = false
-            AND is_primary_key = false
-            AND UPPER(column_name) NOT LIKE 'ETL_%'
-            AND UPPER(column_name) NOT LIKE 'HASH_DIFF_KEY'
-            AND UPPER(column_name) <> 'IS_CURRENT' 
+                    || column_name
+                    || CASE WHEN data_type NOT IN ('STRING','TEXT') THEN '::STRING' ELSE '' END
+                    || CASE WHEN is_nullable THEN ',''UNKNOWN''))' ELSE ')' END AS hash_key_part
+           FROM base
     ) 
     SELECT LISTAGG(column_name, ', ') WITHIN GROUP (ORDER BY ordinal_position) as attribute_cols,
-            LISTAGG(set_value_part, ', ') WITHIN GROUP (ORDER BY ordinal_position) as attribute_joins,
-            'SHA1(UPPER(CONCAT_WS(''|'','||LISTAGG(hash_key_part, ', ') WITHIN GROUP (ORDER BY ordinal_position)||')))' as hash_key,
-            COUNT(*) AS rowcount
-        FROM dtls`;
+           LISTAGG(set_value_part, ', ') WITHIN GROUP (ORDER BY ordinal_position) as attribute_set_cols,
+           'SHA1(UPPER(CONCAT_WS(''|'','||LISTAGG(hash_key_part, ', ') WITHIN GROUP (ORDER BY ordinal_position)||')))' as hash_key,
+           COUNT(*) AS rowcount
+      FROM dtls`;
 
     csr = exec_statement(sql, [control.src_table, control.tgt_table]);
 
     csr.next();
     control.attribute_fields = csr.getColumnValue('ATTRIBUTE_COLS'); // colA, colB, ...
-    control.attribute_joins = csr.getColumnValue('ATTRIBUTE_JOINS'); // tgt.colA = src.colA, tgt.colB = src.colB, ...
+    control.attribute_set_cols = csr.getColumnValue('ATTRIBUTE_SET_COLS'); // tgt.colA = src.colA, tgt.colB = src.colB, ...
 
     control.has_attributes = true;
     if (USE_HASH_FROM_SOURCE) {
@@ -242,19 +249,23 @@ function get_attributes(control) {
     return control;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function get_join_field_equal_list(control) {
+    /* This builds the join part of the merge statements */
     var lst = [];
 
     for (field of control.join_fields) {
-        lst.push('src.' + field + ' = tgt.' + field);
+        if (field != 'effective_to_date') {
+            lst.push('src.' + field + ' = tgt.' + field);
+        }
     }
 
     return lst.join(' AND ');
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function get_primary_key_value(control) {
+    /* This builds the primary key function */
     var primary_key = '';
 
     if (control.join_fields.length == 1) {
@@ -266,9 +277,10 @@ function get_primary_key_value(control) {
     return primary_key;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function generate_type1_sql(control) {
-    populate_sync_fields(control);
+    /*This generates a MERGE statement that is used for Type 1 (Insert/Update)  changes */
+
     control = get_attributes(control);
 
     if (USE_INSERTED_DATE_FROM_SRC) {
@@ -300,7 +312,7 @@ function generate_type1_sql(control) {
 
     if (control.has_attributes) {
         when_matched = " WHEN MATCHED AND src.generated_hash_key <> tgt.HASH_DIFF_KEY "  
-                + " THEN UPDATE SET " + control.attribute_joins + ', hash_diff_key = src.generated_hash_key';
+                + " THEN UPDATE SET " + control.attribute_set_cols + ', hash_diff_key = src.generated_hash_key';
     } else when_matched = '';      
 
     //build main statement
@@ -323,43 +335,79 @@ function generate_type1_sql(control) {
     return control;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function generate_type2_sql(control) {
-    populate_sync_fields(control);
+    /* Snowflake cannot hand Type2 directly with merge because it doesn't support WHEN MATCHED THEN INSERT.  Instead we have to 
+       do two operations.  First, an INSERT ALL that lets us insert into the target table.  For updates it also inserts into a temp
+       table that stores the keys.  We then use that temp table to UPDATE the table and expire the old records.
+    */
     control = get_attributes(control);
 
-    const hash_key = control.hash_key;
-    const primary_key = " SHA1(" + control.join_fields + ")";
-    const bi_fields = 'etl_inserted_date, etl_inserted_by, is_current, hash_diff_key';
+    if (USE_INSERTED_DATE_FROM_SRC) {
+        etl_inserted_date = "etl_inserted_date";
+    } else {
+        etl_inserted_date = "'" + control.current_timestamp + "'::TIMESTAMP_NTZ";
+    }
 
-    const into_clause = " INTO " + control.tgt_table 
+    if (USE_HASH_FROM_SOURCE) {
+        hash_key = 'src.has_diff_key';
+    } else {
+        hash_key = control.hash_key;
+    }
+
+    //const primary_key = " SHA1(" + control.join_fields + ")";
+    const bi_fields = 'effective_from_date, etl_inserted_date, etl_inserted_by, is_current, etl_task_key, hash_diff_key';
+    const bi_field_values = 'effective_from_date, new_etl_inserted_date, new_etl_inserted_by, is_current, new_etl_task_key, hash_diff_key';
+
+    const into_target_clause = " INTO " + control.tgt_table 
             + " (" + control.primary_key + ", " + control.join_fields + ", " + control.attribute_fields + ", " + bi_fields + ") "
-            + " VALUES (" + primary_key + ", " +  control.join_fields + "," + control.attribute_fields + "," + bi_fields + ") ";
+            + " VALUES ( table_key, " +  control.join_fields + "," + control.attribute_fields + "," + bi_field_values + ") ";
+    if (FULL_RELOAD) {
+        var into_tmp_clause = " INTO utility.merge_tmp (table_key, effective_to_date) VALUES (old_table_key, effective_to_date)";
+    } else {
+        var into_tmp_clause = ""
+    }
 
-    const src_select = 'SELECT *, true AS is_current, ' 
-            + "'" + control.current_timestamp + "'::TIMESTAMP_NTZ as etl_inserted_date, "
-            + "'ETL_PROCESS' AS etl_inserted_by, "
+    var src_subquery = 'SELECT *, '
+            + "etl_inserted_date AS effective_from_date, "
+            + "NVL(LAG(etl_inserted_date,1) OVER (PARTITION BY formatted_address_id ORDER BY etl_inserted_date DESC),'9999-12-31') AS effective_to_date, " 
+            + etl_inserted_date + " AS new_etl_inserted_date, "
+            + "'" + INSERTED_BY + "' AS new_etl_inserted_by, "
+            + TASK_KEY + " AS new_etl_task_key,"
             + " SHA1(CONCAT_WS('|'," + control.join_fields + ",etl_inserted_date)) AS table_key, "
             + hash_key + ' AS hash_diff_key FROM '+ control.src_table;
+    
+    if (!FULL_RELOAD) {
+        src_subquery += " WHERE is_current = true";
+    }
 
-    const select_clause = ' WITH src AS (' + src_select + ')'
+    const select_clause = ' WITH src AS (' + src_subquery + ')'
             + ' SELECT src.*,'
             + "tgt."+ control.primary_key +" AS old_table_key,"
             + "CASE WHEN tgt."+control.primary_key+" IS NULL THEN 'INSERT NEW' " 
             +     "WHEN src.hash_diff_key <> tgt.hash_diff_key THEN 'INSERT TYPE2' "
-            +     "ELSE 'NO CHANGE' END AS type "
+            +     "ELSE 'NO CHANGE' END AS merge_type "
             + "FROM src LEFT JOIN " + control.tgt_table + " tgt ON tgt.is_current = true AND "
-            + get_join_field_equal_list(control); 
+            + get_join_field_equal_list(control)
+            + " WHERE merge_type <> 'NO CHANGE'"
+            + " AND src.effective_from_date > NVL(tgt.effective_from_date,'1900-01-01')"; 
 
     // main statements
-    const insert_sql = "INSERT ALL "
-            + " WHEN type = 'INSERT NEW' THEN" + into_clause 
-            + " WHEN type = 'INSERT TYPE2' THEN " + into_clause
-            + " INTO utility.merge_tmp (table_key) VALUES (old_table_key)" //save keys for update processing
-            + select_clause;
+    var insert_sql = "INSERT ALL "
+            + " WHEN merge_type = 'INSERT NEW' THEN" 
+            + into_target_clause;        // write to target
+
+    if (!FULL_RELOAD) {
+        insert_sql += " WHEN merge_type = 'INSERT TYPE2' THEN " 
+            + into_target_clause         // write to target and...
+            + into_tmp_clause;           // save keys for update processing
+    }            
+    
+    insert_sql += select_clause;
 
     var update_sql = 'UPDATE '+ control.tgt_table + ' AS tgt'
-            + ' SET is_current = false FROM utility.merge_tmp AS src'
+            + ' SET is_current = false, effective_to_date = effective_from_date '
+            + ' FROM utility.merge_tmp AS src'
             + ' WHERE tgt.'+control.primary_key+' = src.table_key';    //TODO: (LOW) make tgt.table_key dynamic based on PK column
 
     control.merge_sql = [insert_sql, update_sql];
@@ -373,8 +421,9 @@ function generate_type2_sql(control) {
     return control;
 }
 
-//-------------------------------------------------------------------
+/*------------------------------------------------------------------*/
 function exec_merge_sql(control) {
+    /* This executes the statement(s) necessary to update the table */
 
     control.output = {};
     control.output.target = control.tgt_table;
@@ -390,8 +439,13 @@ function exec_merge_sql(control) {
     
     } else { //TYPE2
         snowflake.execute({sqlText:"BEGIN TRANSACTION"});
-        snowflake.execute({sqlText:"CREATE OR REPLACE TEMPORARY TABLE utility.merge_tmp (table_key VARCHAR)"});  
-    
+
+        snowflake.execute({sqlText:"CREATE OR REPLACE TEMPORARY TABLE utility.merge_tmp (table_key VARCHAR, effective_to_date TIMESTAMP_NTZ)"}); 
+        if (FULL_RELOAD) {
+            snowflake.execute({sqlText:"TRUNCATE TABLE " + control.tgt_table}); 
+            control.full_reload = true;
+        }
+        
         results = [];
         for (let sql of control.merge_sql) {
             csr = exec_statement(sql);
@@ -410,23 +464,27 @@ function exec_merge_sql(control) {
     return control;
 }
 
-//-------------------------------------------------------------------
-// MAIN PROCESSING
+/*------------------------------------------------------------------*/
+/* MAIN PROCESSING */
 
-// Load options or set to defaults
 assert((P_TYPE == 'TYPE1') || (P_TYPE == 'TYPE2'), "Invalid Type.  Must be TYPE1 or TYPE2");
 
+// Load options or set to defaults
 if (P_OPTIONS == null) OPTIONS = JSON.parse('{}')
 else OPTIONS = JSON.parse(P_OPTIONS);
 
-const USE_HASH_FROM_SOURCE = OPTIONS.USE_HASH_FROM_SOURCE || false;
-const FORCE_BUILD = OPTIONS.FORCE_BUILD || false;
-const VERBOSE = OPTIONS.VERBOSE || false;
-const DRY_RUN = OPTIONS.DRY_RUN || false;
-const USE_INSERTED_DATE_FROM_SRC = OPTIONS.USE_INSERTED_DATE_FROM_SRC || false;
 const INSERTED_BY = OPTIONS.INSERTED_BY_NAME || 'ETL_PROCESS';
 const ADF_EXEC_ID = OPTIONS.ADF_EXEC_ID || 'N/A';
 const TASK_KEY = OPTIONS.TASK_KEY || -1;
+const USE_HASH_FROM_SOURCE = OPTIONS.USE_HASH_FROM_SOURCE || false;
+const USE_INSERTED_DATE_FROM_SRC = OPTIONS.USE_INSERTED_DATE_FROM_SRC || false;
+const FULL_RELOAD = OPTIONS.FULL_RELOAD || false;
+
+if (FULL_RELOAD) var FORCE_BUILD = true;
+else var FORCE_BUILD = OPTIONS.FORCE_BUILD || false;
+
+const VERBOSE = OPTIONS.VERBOSE || false;
+const DRY_RUN = OPTIONS.DRY_RUN || false;
 
 // Get Control Data from utility.merge_control table (or generate if it doesnt exist)
 control = get_control_data();
