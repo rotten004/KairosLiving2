@@ -11,8 +11,6 @@ SELECT DISTINCT --DEAL UPLOAD
         ,'Deal Upload'                      AS deal_source
         ,l.portfolio_tag                    AS portfolio_tag
         ,l.address                          AS address_1
-        ,NULL                               AS street_number        --TODO: break out
-        ,NULL                               AS street_name          --TODO: break out
         ,NULL                               AS address_2
         ,l.city                             AS city
         ,l.state_code                       AS state_code
@@ -90,8 +88,6 @@ SELECT DISTINCT     --HOUSE CANARY
         ,'House Canary'                     AS deal_source
         ,NULL                               AS portfolio_tag
         ,l.address                          AS address_1
-        ,NULL                               AS street_number        --TODO: break out
-        ,NULL                               AS street_name          --TODO: break out
         ,NULL                               AS address_2
         ,l.city                             AS city
         ,l.state                            AS state_code
@@ -171,8 +167,6 @@ SELECT DISTINCT -- SWIFT
         ,l.source_name                      AS deal_source
         ,NULL                               AS portfolio_tag
         ,l.address_1                        AS address_1
-        ,NULL                               AS street_number        --TODO: break out
-        ,NULL                               AS street_name          --TODO: break out
         ,l.address_2                        AS address_2
         ,l.city                             AS city
         ,l.state_code                       AS state_code
@@ -250,8 +244,6 @@ SELECT  -- Address validator
         ,'Address Validator'                AS deal_source
         ,l.portfolio_tag                    AS portfolio_tag
         ,l.address                          AS address_1
-        ,NULL                               AS street_number        --TODO: break out
-        ,NULL                               AS street_name          --TODO: break out
         ,NULL                               AS address_2
         ,l.city                             AS city
         ,l.state_code                       AS state_code

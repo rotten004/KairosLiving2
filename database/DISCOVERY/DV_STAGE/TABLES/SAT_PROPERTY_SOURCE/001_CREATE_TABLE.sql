@@ -10,8 +10,6 @@ CREATE OR REPLACE TABLE dv_stage.sat_property_source (
     deal_source                     STRING,
     portfolio_tag                   STRING,
     address_1                       STRING(255),
-    street_number                   STRING,
-    street_name                     STRING,
     address_2                       STRING(255),
     city                            STRING(255),
     state_code                      STRING(50),

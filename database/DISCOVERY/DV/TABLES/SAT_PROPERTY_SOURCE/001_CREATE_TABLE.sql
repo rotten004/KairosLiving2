@@ -12,8 +12,6 @@ CREATE OR REPLACE TABLE dv.sat_property_source (
     lead_source                     STRING,
     deal_source                     STRING,
     address_1                       STRING(255),
-    street_number                   STRING,
-    street_name                     STRING,
     address_2                       STRING(255),
     city                            STRING(255),
     state_code                      STRING(50),
