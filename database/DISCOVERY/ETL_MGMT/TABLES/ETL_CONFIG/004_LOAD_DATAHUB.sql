@@ -78,6 +78,25 @@ FROM VALUES ('DATAHUB',1,
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_SOURCE_query.json",
    "MergeType":"TYPE2"
+}'),
+('DATAHUB',5,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.LINK_LEAD",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_LINK_LEAD",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"LINK_LEAD",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_LINK_LEAD_query.json",
+   "MergeType":"TYPE1"
 }')
 
 -- '{
