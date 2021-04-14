@@ -3,7 +3,8 @@ DELETE FROM etl_mgmt.etl_config WHERE area = 'DATAHUB';
 
 INSERT INTO etl_mgmt.etl_config (area,config_order,configuration) 
 SELECT Column1 AS area, Column2 AS config_order, PARSE_JSON(Column3) AS configuration
-FROM VALUES ('DATAHUB',1,
+FROM VALUES 
+('DATAHUB',1,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.HUB_PROPERTY",
@@ -82,21 +83,40 @@ FROM VALUES ('DATAHUB',1,
 ('DATAHUB',5,
 '{
    "SourceType":"Snowflake",
-   "TaskName":"Load DV.LINK_LEAD",
+   "TaskName":"Load DV.SAT_PROPERTY_DETAILS",
    "TaskGroup":"Load Datahub",
    "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
-   "PRIMARY_SOURCE_TABLE_NAME":"VW_LINK_LEAD",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_DETAILS",
    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
    "SYS_CHANGE_VERSION_START":"-1",
    "DESTINATION_SCHEMA_NAME":"DV",
-   "DESTINATION_TABLE_NAME":"LINK_LEAD",
+   "DESTINATION_TABLE_NAME":"SAT_PROPERTY_DETAILS",
    "DESTINATION_VIEW_NAME":"Not Applicable",
    "CDCType":"-1",
    "BlobContainer":"source",
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
-   "SQLInsertFileName":"DATAHUB_LINK_LEAD_query.json",
-   "MergeType":"TYPE1"
+   "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_DETAILS_query.json",
+   "MergeType":"TYPE2"
+}'),
+('DATAHUB',6,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_PROPERTY_METRICS",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_METRICS",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_PROPERTY_METRICS",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_METRICS_query.json",
+   "MergeType":"TYPE2"
 }')
 
 -- '{
