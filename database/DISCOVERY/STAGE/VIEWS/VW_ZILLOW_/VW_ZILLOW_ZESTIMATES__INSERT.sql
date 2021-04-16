@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_ZILLOW_ZESTIMATES__INSERT AS 
-SELECT TO_NUMBER(NULLIF(TRIM(t.value:zpid::STRING),''),38,0)                                                    AS ZPID
-        ,UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(SPLIT_PART(SPLIT_PART(metadata$filename, '/', 3), '_', 1), ''))   AS ADDRESS_FULL
+SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(SPLIT_PART(SPLIT_PART(metadata$filename, '/', 3), '_', 1), ''))     AS ADDRESS_FULL
+        ,TO_NUMBER(NULLIF(TRIM(t.value:zpid::STRING),''),38,0)                                                  AS ZPID
         ,PARSE_JSON(NULLIF(t.value:coordinates::STRING,''))                                                     AS COORDINATES 
         ,NULLIF(TO_NUMBER(NULLIF(TRIM(t.value:zestimate::STRING),''),38,0),0)                                   AS ZESTIMATE
         ,NULLIF(TO_NUMBER(NULLIF(TRIM(t.value:lower::STRING),''),38,0),0)                                       AS ZEST_LOWER
@@ -19,6 +19,7 @@ SELECT TO_NUMBER(NULLIF(TRIM(t.value:zpid::STRING),''),38,0)                    
 FROM @STAGE.AZSTAGE/ZILLOW/ZESTIMATES (file_format => 'STAGE.JSON_FORMAT') AS a
     ,lateral flatten(input=> parse_json(a.$1:bundle)) AS t 
 WHERE ZPID IS NOT NULL AND ADDRESS_FULL IS NOT NULL 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY ADDRESS_FULL ORDER BY ETL_INSERTED_DATE DESC, ZPID DESC) = 1
 ;
 
 /*ROLLBACK*/

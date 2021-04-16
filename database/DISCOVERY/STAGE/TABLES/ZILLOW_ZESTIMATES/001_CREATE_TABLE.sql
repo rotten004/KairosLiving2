@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE STAGE.ZILLOW_ZESTIMATES (
-    ZPID                        NUMBER(38,0) NOT NULL
-	,ADDRESS_FULL               VARCHAR(255) NOT NULL 
+    ADDRESS_FULL               	VARCHAR(255) NOT NULL 
+	,ZPID                       NUMBER(38,0) NOT NULL
 	,COORDINATES                VARIANT
 	,ZESTIMATE                  NUMBER(38,0)
 	,ZEST_LOWER                 NUMBER(38,0)

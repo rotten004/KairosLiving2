@@ -11,6 +11,7 @@ WITH Z AS (
     SELECT *
     FROM OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE 
     WHERE IS_CURRENT = TRUE
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY ADDRESS_FULL_ID ORDER BY ETL_INSERTED_DATE DESC) = 1
 )
 ,ZO AS (
     SELECT NVL(Z.ADDRESS_FULL, O.ADDRESS_FULL_ID) AS ADDRESS_FULL 
@@ -174,6 +175,7 @@ SELECT DISTINCT
         ,NVL(ML.etl_inserted_date,'1900-01-01 00:00:00')            AS ETL_INSERTED_DATE_ML
         ,NVL(ZO.etl_inserted_date,'1900-01-01 00:00:00')            AS ETL_INSERTED_DATE_ZO 
         ,P.etl_inserted_date                                        AS ETL_INSERTED_DATE_P
+        ,TRUE                                                       AS IS_CURRENT 
 FROM DV_STAGE.VW_HUB_PROPERTY           AS P
 LEFT JOIN                                  ZO ON ZO.address_full = P.FORMATTED_ADDRESS_ID 
 LEFT JOIN HOUSECANARY.RENTAL_VALUE      AS HR ON HR.address_full = P.FORMATTED_ADDRESS_ID AND HR.is_current = TRUE  

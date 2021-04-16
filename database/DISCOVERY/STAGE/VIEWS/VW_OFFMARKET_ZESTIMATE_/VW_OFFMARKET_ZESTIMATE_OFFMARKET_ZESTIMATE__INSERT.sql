@@ -23,7 +23,8 @@ SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(SPLIT_PART(SPLIT_PART(FILEDATA, '/',
         ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                                                                AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                                                                                     AS ETL_INSERTED_BY
         ,TRUE                                                                                                               AS IS_CURRENT 
-FROM CTE
+FROM CTE 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY ADDRESS_FULL_ID ORDER BY ETL_INSERTED_DATE DESC) = 1
 ;
 
 /*ROLLBACK*/

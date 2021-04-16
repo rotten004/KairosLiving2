@@ -68,7 +68,7 @@ SELECT PROPERTY_KEY
         ,GREATEST(ETL_INSERTED_DATE_HR, ETL_INSERTED_DATE_HD, ETL_INSERTED_DATE_HV, ETL_INSERTED_DATE_HL, ETL_INSERTED_DATE_ML, ETL_INSERTED_DATE_ZO, ETL_INSERTED_DATE_P)
                                                                     AS ETL_INSERTED_DATE 
         ,CURRENT_USER                                               AS ETL_INSERTED_BY
-        ,TRUE                                                       AS IS_CURRENT 
+        ,IS_CURRENT 
 FROM DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES 
 ;
 
