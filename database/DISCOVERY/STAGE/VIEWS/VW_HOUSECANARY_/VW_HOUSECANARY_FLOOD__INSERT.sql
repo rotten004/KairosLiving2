@@ -10,7 +10,8 @@ SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(SPLIT_PART(SPLIT_PART(metadata$filen
         ,CURRENT_USER()                                                                                     AS ETL_INSERTED_BY
         ,TRUE                                                                                               AS IS_CURRENT 
 FROM @STAGE.AZSTAGE/HOUSECANARY/FLOOD (file_format => 'STAGE.JSON_FORMAT')
-WHERE NULLIF($1['address_info']['address_full'], '') IS NOT NULL 
+WHERE address_full IS NOT NULL 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY address_full ORDER BY ETL_INSERTED_DATE) = 1
 ;
 
 /*ROLLBACK*/
