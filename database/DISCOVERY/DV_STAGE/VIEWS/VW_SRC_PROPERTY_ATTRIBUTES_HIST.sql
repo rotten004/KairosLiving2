@@ -1,5 +1,5 @@
 /*CHANGE*/
---CREATE OR REPLACE VIEW DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES_HIST AS
+CREATE OR REPLACE VIEW DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES_HIST AS
 WITH ZI AS (
     SELECT ADDRESS_FULL                                                                                                 AS FORMATTED_ADDRESS_ID 
             ,ZPID                                                                                                       AS ZILLOW_ID 
