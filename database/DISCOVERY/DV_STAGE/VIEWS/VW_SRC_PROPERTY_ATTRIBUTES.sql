@@ -1,50 +1,5 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES 
-AS
-WITH Z AS (
-    SELECT * 
-    FROM ZILLOW.ZESTIMATES 
-    WHERE IS_CURRENT = TRUE 
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ADDRESS_FULL ORDER BY ETL_INSERTED_DATE DESC, ZPID DESC) = 1
-)
-, O AS (
-    SELECT *
-    FROM OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE 
-    WHERE IS_CURRENT = TRUE
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ADDRESS_FULL_ID ORDER BY ETL_INSERTED_DATE DESC) = 1
-)
-,ZO AS (
-    SELECT NVL(Z.ADDRESS_FULL, O.ADDRESS_FULL_ID) AS ADDRESS_FULL 
-            ,Z.ZPID
-            ,Z.COORDINATES
-            ,Z.ZESTIMATE 
-            ,Z.ZEST_LOWER
-            ,Z.ZEST_UPPER
-            ,Z.ZEST_DATE 
-            ,Z.RENTAL_ZESTIMATE 
-            ,Z.RENTAL_LOWER
-            ,Z.RENTAL_UPPER 
-            ,Z.RENTAL_DATE
-            ,Z.FORECLOSURE_ZESTIMATE
-            ,Z.ZILLOW_URL 
-            ,O.AIRPORT_NOISE
-            ,O.COLLATERAL_ANALYTICS
-            ,O.CORE_LOGIC
-            ,O.FEMA_ZONE
-            ,O.FLOOD_FACTOR_SCORE
-            ,O.LOCAL_NOISE 
-            ,O.OFFMARKET_ZESTIMATE
-            ,O.QUANTARIUM
-            ,O.REALTOR_URL
-            ,O.SCORE_TEXT
-            ,O.TOTAL_SCORE
-            ,O.TRAFFIC_NOISE
-            ,O.TRANSIT_SCORE
-            ,O.WALK_SCORE
-            ,GREATEST(NVL(Z.ETL_INSERTED_DATE,'1900-01-01'::TIMESTAMP_NTZ), NVL(O.ETL_INSERTED_DATE,'1900-01-01'::TIMESTAMP_NTZ)) AS ETL_INSERTED_DATE 
-    FROM Z
-    FULL JOIN O ON O.ADDRESS_FULL_ID = Z.ADDRESS_FULL 
-)
+CREATE OR REPLACE VIEW DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES AS
 SELECT DISTINCT 
         SHA1(P.FORMATTED_ADDRESS_ID)                                AS PROPERTY_KEY 
         ,P.FORMATTED_ADDRESS_ID
@@ -139,19 +94,20 @@ SELECT DISTINCT
         ,ML.estimatedvalue_confidancescore                          AS ML_CONFIDENCE_SCORE
         ,ML.estimatedvalue_valuationdate                            AS ML_VALUATION_DATE
         ,ML.introominfo_bathpartialcount::DECIMAL(4, 2)             AS BATH_PARTIAL_COUNT_ML
-        --Zillow & Offmarket
-        ,ZO.ZPID                                                    AS ZILLOW_ID 
-        ,ZO.COORDINATES                                             AS ZILLOW_COORDINATES
-        ,ZO.ZESTIMATE                                               AS ZESTIMATE_AMT
-        ,ZO.ZEST_LOWER                                              AS ZESTIMATE_LOWER_AMT
-        ,ZO.ZEST_UPPER                                              AS ZESTIMATE_UPPER_AMT
-        ,ZO.ZEST_DATE                                               AS ZESTIMATE_DATE
-        ,ZO.RENTAL_ZESTIMATE                                        AS ZESTIMATE_RENTAL_AMT
-        ,ZO.RENTAL_LOWER                                            AS ZESTIMATE_RENTAL_LOWER_AMT
-        ,ZO.RENTAL_UPPER                                            AS ZESTIMATE_RENTAL_UPPER_AMT
-        ,ZO.RENTAL_DATE                                             AS ZESTIMATE_RENTAL_DATE
-        ,ZO.FORECLOSURE_ZESTIMATE                                   AS ZESTIMATE_FORECLOSURE_AMT
-        ,ZO.ZILLOW_URL
+        --Zillow
+        ,ZI.ZPID                                                    AS ZILLOW_ID 
+        ,ZI.COORDINATES                                             AS ZILLOW_COORDINATES
+        ,ZI.ZESTIMATE                                               AS ZESTIMATE_AMT
+        ,ZI.ZEST_LOWER                                              AS ZESTIMATE_LOWER_AMT
+        ,ZI.ZEST_UPPER                                              AS ZESTIMATE_UPPER_AMT
+        ,ZI.ZEST_DATE                                               AS ZESTIMATE_DATE
+        ,ZI.RENTAL_ZESTIMATE                                        AS ZESTIMATE_RENTAL_AMT
+        ,ZI.RENTAL_LOWER                                            AS ZESTIMATE_RENTAL_LOWER_AMT
+        ,ZI.RENTAL_UPPER                                            AS ZESTIMATE_RENTAL_UPPER_AMT
+        ,ZI.RENTAL_DATE                                             AS ZESTIMATE_RENTAL_DATE
+        ,ZI.FORECLOSURE_ZESTIMATE                                   AS ZESTIMATE_FORECLOSURE_AMT
+        ,ZI.ZILLOW_URL
+        --Offmarket
         ,ZO.AIRPORT_NOISE                                           AS ZILLOW_OFFMARKET_AIRPORT_NOISE_CODE
         ,ZO.COLLATERAL_ANALYTICS                                    AS ZILLOW_OFFMARKET_COLLATERAL_ANALYTICS
         ,ZO.CORE_LOGIC                                              AS ZILLOW_OFFMARKET_CORE_LOGIC
@@ -176,15 +132,16 @@ SELECT DISTINCT
         ,NVL(ZO.etl_inserted_date,'1900-01-01 00:00:00')            AS ETL_INSERTED_DATE_ZO 
         ,P.etl_inserted_date                                        AS ETL_INSERTED_DATE_P
         ,TRUE                                                       AS IS_CURRENT 
-FROM DV_STAGE.VW_HUB_PROPERTY           AS P
-LEFT JOIN                                  ZO ON ZO.address_full = P.FORMATTED_ADDRESS_ID 
-LEFT JOIN HOUSECANARY.RENTAL_VALUE      AS HR ON HR.address_full = P.FORMATTED_ADDRESS_ID AND HR.is_current = TRUE  
-LEFT JOIN HOUSECANARY.FLOOD             AS HF ON HF.address_full = P.FORMATTED_ADDRESS_ID AND Hf.is_current = TRUE
-LEFT JOIN HOUSECANARY.CENSUS            AS HC ON HC.address_full = P.FORMATTED_ADDRESS_ID AND HC.is_current = TRUE 
-LEFT JOIN HOUSECANARY.PROPERTY_DETAILS  AS HD ON HD.address_full = P.FORMATTED_ADDRESS_ID AND HD.is_current = TRUE
-LEFT JOIN HOUSECANARY.VALUE             AS HV ON HV.address_full = P.FORMATTED_ADDRESS_ID AND HV.is_current = TRUE 
-LEFT JOIN HOUSECANARY.LTV_DETAILS       AS HL ON HL.address_full = P.FORMATTED_ADDRESS_ID AND HL.is_current = TRUE
-LEFT JOIN MELISSA.LOOKUP_PROPERTY       AS ML ON ML.formatted_address_id = P.FORMATTED_ADDRESS_ID AND ML.IS_CURRENT = TRUE AND ML.INTROOMINFO_BATHPARTIALCOUNT < 10.0
+FROM DV_STAGE.VW_HUB_PROPERTY                       AS P
+LEFT JOIN HOUSECANARY.RENTAL_VALUE                  AS HR ON HR.address_full = P.FORMATTED_ADDRESS_ID         AND HR.is_current = TRUE  
+LEFT JOIN HOUSECANARY.FLOOD                         AS HF ON HF.address_full = P.FORMATTED_ADDRESS_ID         AND Hf.is_current = TRUE
+LEFT JOIN HOUSECANARY.CENSUS                        AS HC ON HC.address_full = P.FORMATTED_ADDRESS_ID         AND HC.is_current = TRUE 
+LEFT JOIN HOUSECANARY.PROPERTY_DETAILS              AS HD ON HD.address_full = P.FORMATTED_ADDRESS_ID         AND HD.is_current = TRUE
+LEFT JOIN HOUSECANARY.VALUE                         AS HV ON HV.address_full = P.FORMATTED_ADDRESS_ID         AND HV.is_current = TRUE 
+LEFT JOIN HOUSECANARY.LTV_DETAILS                   AS HL ON HL.address_full = P.FORMATTED_ADDRESS_ID         AND HL.is_current = TRUE
+LEFT JOIN ZILLOW.ZESTIMATES                         AS ZI ON ZI.address_full = P.FORMATTED_ADDRESS_ID         AND ZI.is_current = TRUE 
+LEFT JOIN OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE   AS ZO ON ZO.address_full_id = P.FORMATTED_ADDRESS_ID      AND ZO.is_current = TRUE
+LEFT JOIN MELISSA.LOOKUP_PROPERTY                   AS ML ON ML.formatted_address_id = P.FORMATTED_ADDRESS_ID AND ML.IS_CURRENT = TRUE AND ML.INTROOMINFO_BATHPARTIALCOUNT < 10.0
 ;
 
 /*ROLLBACK*/
