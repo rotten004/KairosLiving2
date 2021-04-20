@@ -1,5 +1,5 @@
 /*CHANGE*/ 
-CREATE OR REPLACE VIEW dv_stage.vw_link_lead AS
+CREATE OR REPLACE VIEW dv_stage.vw_link_lead AS 
 WITH dtls AS (
     SELECT -- HOUSE CANARY
            c.formatted_address_id,
@@ -40,20 +40,33 @@ WITH dtls AS (
            l.etl_inserted_by
       FROM one_off.vw_swift AS l
       JOIN google.clean_address AS c   ON c.original_address_id = l.address_full_id
+), sf AS (
+    SELECT unique_id__c,
+           id,
+           utility.fn_convert_address_id(company) as formatted_address_id,
+           status,
+           etl_inserted_date
+      FROM salesforce.lead
+     WHERE is_current = true
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY etl_inserted_date DESC) = 1
 )
 SELECT DISTINCT 
-       SHA1(formatted_address_id)   AS property_key,
-       SHA1(TRIM(CONCAT_WS(' ',listing_office_name, contact_name, contact_phone, contact_email)::STRING)) AS agent_key,
-       formatted_address_id,
-       listing_office_name,
-       contact_name,
-       contact_phone,
-       contact_email,
-       etl_inserted_date,
-       etl_inserted_by
-  FROM dtls
- WHERE is_current = true
-QUALIFY ROW_NUMBER() OVER(PARTITION BY property_key, agent_key ORDER BY etl_inserted_date DESC) = 1
+       SHA1(l.formatted_address_id)   AS property_key,
+       SHA1(TRIM(CONCAT_WS(' ',l.listing_office_name, l.contact_name, l.contact_phone, l.contact_email)::STRING)) AS agent_key,
+       l.formatted_address_id,
+       l.listing_office_name,
+       l.contact_name,
+       l.contact_phone,
+       l.contact_email,
+       sf.id,
+       sf.status,
+       l.etl_inserted_date,
+       l.etl_inserted_by
+  FROM dtls l
+  LEFT JOIN sf 
+       ON sf.unique_id__c = SHA1(l.formatted_address_id)
+ WHERE l.is_current = true
+QUALIFY ROW_NUMBER() OVER(PARTITION BY property_key, agent_key ORDER BY l.etl_inserted_date DESC) = 1
 ;
 
 /*ROLLBACK*/
