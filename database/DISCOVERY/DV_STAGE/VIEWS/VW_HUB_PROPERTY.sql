@@ -12,6 +12,7 @@ SELECT SHA1(formatted_address_id) AS property_key,
        county,
        longitude,
        latitude,
+       true AS is_current,
        etl_inserted_date,
        CURRENT_USER()           AS etl_inserted_by 
   FROM google.clean_address

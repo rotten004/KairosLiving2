@@ -77,7 +77,7 @@ CREATE OR REPLACE TABLE dv.sat_property_source (
     etl_task_key                    NUMBER(38,0),
 
     CONSTRAINT pk_sat_property_source PRIMARY KEY (table_key),
-    CONSTRAINT ak_sat_property_source UNIQUE (formatted_address_id, original_address_id, deal_source, effective_to_date)
+    CONSTRAINT ak_sat_property_source UNIQUE (formatted_address_id, original_address_id, deal_source, effective_from_date)
 );
 
 /*ROLLBACK*/

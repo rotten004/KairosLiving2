@@ -1,5 +1,6 @@
 /*CHANGE*/ 
 CREATE OR REPLACE VIEW dv_stage.vw_link_lead AS 
+/* Note that we don't pull the address validator records into this, they only exist in the property tables */
 WITH dtls AS (
     SELECT -- HOUSE CANARY
            c.formatted_address_id,
@@ -60,6 +61,7 @@ SELECT DISTINCT
        l.contact_email,
        sf.id,
        sf.status,
+       l.is_current,
        l.etl_inserted_date,
        l.etl_inserted_by
   FROM dtls l

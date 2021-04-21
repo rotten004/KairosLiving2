@@ -12,6 +12,7 @@ CREATE OR REPLACE TABLE dv_stage.hub_property (
 	,county						VARCHAR(255)
 	,longitude					VARCHAR(255)
 	,latitude					VARCHAR(255)
+	,is_current					BOOLEAN
 	,etl_inserted_date  		TIMESTAMP_NTZ(9)
 	,etl_inserted_by    		VARCHAR(100)
 	,etl_task_key       		NUMBER(38,0)

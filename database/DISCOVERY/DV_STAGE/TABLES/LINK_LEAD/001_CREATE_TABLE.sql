@@ -9,6 +9,7 @@ CREATE OR REPLACE TABLE dv_stage.link_lead (
 	listing_agent_email    	VARCHAR(255) 	NOT NULL,
 	salesforce_lead_id		VARCHAR,
 	salesforce_status		VARCHAR,	
+	is_current				BOOLEAN,
 	etl_inserted_date      	TIMESTAMP_NTZ(9) NOT NULL,
 	etl_inserted_by        	VARCHAR(100) 	NOT NULL,
 	etl_task_key           	NUMBER(38,0) 	NOT NULL

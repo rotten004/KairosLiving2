@@ -359,7 +359,7 @@ function generate_type2_sql(control) {
     if (FULL_RELOAD) {
         var into_tmp_clause = ""
     } else {
-        var into_tmp_clause = " INTO utility.merge_tmp (table_key, effective_to_date) VALUES (old_table_key, effective_to_date)";
+        var into_tmp_clause = " INTO utility.merge_tmp (table_key, effective_to_date) VALUES (old_table_key, effective_from_date)";
     }
 
     //-- BUILD UNDERLYING SELECT STATEMENT
@@ -402,7 +402,7 @@ function generate_type2_sql(control) {
 
     //-- BUILD MAIN UPDATE STATEMENT
     var update_sql = 'UPDATE '+ control.tgt_table + ' AS tgt'
-            + ' SET is_current = false, effective_to_date = effective_from_date '
+            + ' SET tgt.is_current = false, tgt.effective_to_date = src.effective_to_date '
             + ' FROM utility.merge_tmp AS src'
             + ' WHERE tgt.'+control.primary_key+' = src.table_key';    //TODO: (LOW) make tgt.table_key dynamic based on PK column
 
