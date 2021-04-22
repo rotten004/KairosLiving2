@@ -154,7 +154,7 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_LEAD_query.json",
-   "MergeType": "TYPE1"
+   "MergeType": "TYPE2"
 }')
 -- '{
 --    "SourceType":"Snowflake",

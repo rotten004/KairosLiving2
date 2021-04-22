@@ -3,7 +3,7 @@ parameters:
 - name: deploy_type
   displayName: Deployment Type
   type: string
-  default: deploy_rollback_deploy
+  default: deploy
   values:
   - deploy
   - rollback
