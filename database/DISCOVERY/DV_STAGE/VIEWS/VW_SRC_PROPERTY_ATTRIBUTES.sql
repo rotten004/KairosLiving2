@@ -1,5 +1,15 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES AS
+WITH ASSUMES AS (
+    SELECT DISTINCT 
+        assumption                                          AS catg
+        ,use_type                                           AS utyp
+        ,assumption_value                                   AS rval
+        ,trim(assumption_value, '%')                        AS pval
+        ,replace(ltrim(assumption_value, '$'), ',', '')     AS dval
+    FROM admin.global_assumptions 
+    WHERE is_current = true
+) 
 SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY 
         ,P.FORMATTED_ADDRESS_ID
         --Housecanary Detail
@@ -134,11 +144,12 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,NVL(COUNTY_AVG, STATE_TAX_RATE)                    AS EST_TAX_RATE
         ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME            AS EST_TRACT_MEDIAN_FAMILY_INCOME 
         ,AF.FLOOD_INSURANCE_RATE
-        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)              AS MSA_RATE
-        ,RHB.AUCTION_PSF                                    AS REHAB_AUCTION_PSF
-        ,RHB.MLS_PSF                                        AS REHAB_MLS_PSF
-        ,ST.GROSS_YIELD                                     AS STATE_GROSS_YIELD
-        ,NVL(ST.INSURANCE_RATE,0.3)                         AS STATE_INSURANCE_RATE
+        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                          AS MSA_RATE
+        ,RHB.AUCTION_PSF                                                                AS REHAB_AUCTION_PSF
+        ,RHB.MLS_PSF                                                                    AS REHAB_MLS_PSF
+        ,ST.GROSS_YIELD                                                                 AS STATE_GROSS_YIELD
+        ,NVL(ST.INSURANCE_RATE,0.3)                                                     AS STATE_INSURANCE_RATE
+        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)  AS TRADITIONAL 
         --Audit
         ,NVL(HR.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HR
         ,NVL(HF.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HF

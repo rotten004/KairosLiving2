@@ -1,6 +1,16 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES_HIST AS
-WITH ZI AS (
+WITH ASSUMES AS (
+    SELECT DISTINCT 
+        assumption                                          AS catg
+        ,use_type                                           AS utyp
+        ,assumption_value                                   AS rval
+        ,trim(assumption_value, '%')                        AS pval
+        ,replace(ltrim(assumption_value, '$'), ',', '')     AS dval
+    FROM admin.global_assumptions 
+    WHERE is_current = true
+)
+,ZI AS (
     SELECT ADDRESS_FULL                                                                                                 AS FORMATTED_ADDRESS_ID 
             ,ZPID                                                                                                       AS ZILLOW_ID 
             ,COORDINATES                                                                                                AS ZILLOW_COORDINATES
@@ -838,25 +848,26 @@ WITH ZI AS (
             AND (ML.EFFECTIVE_FROM_DATE BETWEEN P8.EFFECTIVE_FROM_DATE AND P8.EFFECTIVE_TO_DATE OR ML.EFFECTIVE_TO_DATE BETWEEN P8.EFFECTIVE_FROM_DATE AND P8.EFFECTIVE_TO_DATE)
 )
 SELECT P9.*
-        ,AMI.GEOGRAPHY                                                      AS AMI_GEOGRAPHY
-        ,AMI.GINI                                                           AS AMI_GINI
-        ,AMI.INCLUDE_ZIP                                                    AS AMI_INCLUDE_ZIP_IND
-        ,AMI.MEDIAN_INCOME_HOUSEHOLDS                                       AS AMI_MEDIAN_INCOME_HOUSEHOLDS
-        ,AMI.MSA                                                            AS AMI_MSA
-        ,AMI.ZILLOW_RENT                                                    AS AMI_ZILLOW_RENT
+        ,AMI.GEOGRAPHY                                                                  AS AMI_GEOGRAPHY
+        ,AMI.GINI                                                                       AS AMI_GINI
+        ,AMI.INCLUDE_ZIP                                                                AS AMI_INCLUDE_ZIP_IND
+        ,AMI.MEDIAN_INCOME_HOUSEHOLDS                                                   AS AMI_MEDIAN_INCOME_HOUSEHOLDS
+        ,AMI.MSA                                                                        AS AMI_MSA
+        ,AMI.ZILLOW_RENT                                                                AS AMI_ZILLOW_RENT
         ,CT.COUNTY
-        ,TO_NUMBER(TRIM(CT.AVG_RATE, '%') / 100, 18, 4)                     AS COUNTY_AVG
-        ,NVL(ST.TAX_RATE,1.5) / 100                                         AS STATE_TAX_RATE
-        ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                    AS EST_TAX_RATE
-        ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                            AS EST_TRACT_MEDIAN_FAMILY_INCOME 
+        ,TO_NUMBER(TRIM(CT.AVG_RATE, '%') / 100, 18, 4)                                 AS COUNTY_AVG
+        ,NVL(ST.TAX_RATE,1.5) / 100                                                     AS STATE_TAX_RATE
+        ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                                AS EST_TAX_RATE
+        ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                        AS EST_TRACT_MEDIAN_FAMILY_INCOME 
         ,AF.FLOOD_INSURANCE_RATE
-        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                              AS MSA_RATE
-        ,RHB.AUCTION_PSF                                                    AS REHAB_AUCTION_PSF
-        ,RHB.MLS_PSF                                                        AS REHAB_MLS_PSF
-        ,ST.GROSS_YIELD                                                     AS STATE_GROSS_YIELD
-        ,NVL(ST.INSURANCE_RATE,0.3)                                         AS STATE_INSURANCE_RATE
-        ,P9.EFFECTIVE_FROM_DATE                                             AS ETL_INSERTED_DATE 
-        ,IFF(P9.EFFECTIVE_TO_DATE = '9999-12-31 23:59:59.999', TRUE, FALSE) AS IS_CURRENT 
+        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                          AS MSA_RATE
+        ,RHB.AUCTION_PSF                                                                AS REHAB_AUCTION_PSF
+        ,RHB.MLS_PSF                                                                    AS REHAB_MLS_PSF
+        ,ST.GROSS_YIELD                                                                 AS STATE_GROSS_YIELD
+        ,NVL(ST.INSURANCE_RATE,0.3)                                                     AS STATE_INSURANCE_RATE
+        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)  AS TRADITIONAL 
+        ,P9.EFFECTIVE_FROM_DATE                                                         AS ETL_INSERTED_DATE 
+        ,IFF(P9.EFFECTIVE_TO_DATE = '9999-12-31 23:59:59.999', TRUE, FALSE)             AS IS_CURRENT 
 FROM P9
 LEFT JOIN ADMIN.ZIP_CODE_AMI    AS AMI ON AMI.ZIP_CODE = P9.ZIP
 LEFT JOIN ADMIN.MSA             AS MSA ON UPPER(MSA.MSA) = UPPER(AMI.MSA) 
