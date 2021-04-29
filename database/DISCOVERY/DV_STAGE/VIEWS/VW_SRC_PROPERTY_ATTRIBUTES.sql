@@ -132,24 +132,28 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,ZO.TRANSIT_SCORE                                   AS ZILLOW_OFFMARKET_TRANSIT_SCORE
         ,ZO.WALK_SCORE                                      AS ZILLOW_OFFMARKET_WALK_SCORE
         --Assumptions
-        ,AMI.GEOGRAPHY                                      AS AMI_GEOGRAPHY
-        ,AMI.GINI                                           AS AMI_GINI
-        ,AMI.INCLUDE_ZIP                                    AS AMI_INCLUDE_ZIP_IND
-        ,AMI.MEDIAN_INCOME_HOUSEHOLDS                       AS AMI_MEDIAN_INCOME_HOUSEHOLDS
-        ,AMI.MSA                                            AS AMI_MSA
-        ,AMI.ZILLOW_RENT                                    AS AMI_ZILLOW_RENT
-        ,CT.COUNTY
-        ,TO_NUMBER(TRIM(CT.AVG_RATE, '%') / 100, 18, 4)     AS COUNTY_AVG
-        ,NVL(ST.TAX_RATE,1.5) / 100                         AS STATE_TAX_RATE
-        ,NVL(COUNTY_AVG, STATE_TAX_RATE)                    AS EST_TAX_RATE
-        ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME            AS EST_TRACT_MEDIAN_FAMILY_INCOME 
-        ,AF.FLOOD_INSURANCE_RATE
-        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                          AS MSA_RATE
-        ,RHB.AUCTION_PSF                                                                AS REHAB_AUCTION_PSF
-        ,RHB.MLS_PSF                                                                    AS REHAB_MLS_PSF
-        ,ST.GROSS_YIELD                                                                 AS STATE_GROSS_YIELD
-        ,NVL(ST.INSURANCE_RATE,0.3)                                                     AS STATE_INSURANCE_RATE
-        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)  AS TRADITIONAL 
+        ,AMI.GEOGRAPHY                                                                          AS AMI_GEOGRAPHY
+        ,AMI.GINI                                                                               AS AMI_GINI
+        ,AMI.INCLUDE_ZIP                                                                        AS AMI_INCLUDE_ZIP_IND
+        ,AMI.MEDIAN_INCOME_HOUSEHOLDS                                                           AS AMI_MEDIAN_INCOME_HOUSEHOLDS
+        ,AMI.MSA                                                                                AS AMI_MSA
+        ,AMI.ZILLOW_RENT                                                                        AS AMI_ZILLOW_RENT
+        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE CATG = 'Annual Vacanct Utilities'), 8, 2)    AS ANNUAL_VACANT_UTILITIES
+        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE CATG = 'Auction'), 8, 2)                     AS AUCTION 
+        ,CT.COUNTY                                                                              AS COUNTY
+        ,TO_NUMBER(TRIM(CT.AVG_RATE, '%') / 100, 18, 4)                                         AS COUNTY_AVG
+        ,NVL(ST.TAX_RATE,1.5) / 100                                                             AS STATE_TAX_RATE   --NEEDED FOR EST_TAX_RATE
+        ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                                        AS EST_TAX_RATE
+        ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                                AS EST_TRACT_MEDIAN_FAMILY_INCOME 
+        ,AF.FLOOD_INSURANCE_RATE                                                                AS FLOOD_INSURANCE_RATE
+        ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'HC:Z Rent Basis') / 100, 8, 4)       AS HC_Z_RENT_BASIS 
+        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                                  AS MSA_RATE
+        ,RHB.AUCTION_PSF                                                                        AS REHAB_AUCTION_PSF
+        ,RHB.MLS_PSF                                                                            AS REHAB_MLS_PSF
+        ,ST.GROSS_YIELD                                                                         AS STATE_GROSS_YIELD
+        ,NVL(ST.INSURANCE_RATE,0.3)                                                             AS STATE_INSURANCE_RATE
+        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)          AS TRADITIONAL 
+        ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'Zillow Premium') / 100, 8, 4)        AS ZILLOW_PREMIUM
         --Audit
         ,NVL(HR.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HR
         ,NVL(HF.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HF

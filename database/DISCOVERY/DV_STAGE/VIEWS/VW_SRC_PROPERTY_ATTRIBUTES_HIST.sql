@@ -847,35 +847,43 @@ WITH ASSUMES AS (
     LEFT JOIN ML ON ML.FORMATTED_ADDRESS_ID = P8.FORMATTED_ADDRESS_ID 
             AND (ML.EFFECTIVE_FROM_DATE BETWEEN P8.EFFECTIVE_FROM_DATE AND P8.EFFECTIVE_TO_DATE OR ML.EFFECTIVE_TO_DATE BETWEEN P8.EFFECTIVE_FROM_DATE AND P8.EFFECTIVE_TO_DATE)
 )
-SELECT P9.*
-        ,AMI.GEOGRAPHY                                                                  AS AMI_GEOGRAPHY
-        ,AMI.GINI                                                                       AS AMI_GINI
-        ,AMI.INCLUDE_ZIP                                                                AS AMI_INCLUDE_ZIP_IND
-        ,AMI.MEDIAN_INCOME_HOUSEHOLDS                                                   AS AMI_MEDIAN_INCOME_HOUSEHOLDS
-        ,AMI.MSA                                                                        AS AMI_MSA
-        ,AMI.ZILLOW_RENT                                                                AS AMI_ZILLOW_RENT
-        ,CT.COUNTY
-        ,TO_NUMBER(TRIM(CT.AVG_RATE, '%') / 100, 18, 4)                                 AS COUNTY_AVG
-        ,NVL(ST.TAX_RATE,1.5) / 100                                                     AS STATE_TAX_RATE
-        ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                                AS EST_TAX_RATE
-        ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                        AS EST_TRACT_MEDIAN_FAMILY_INCOME 
-        ,AF.FLOOD_INSURANCE_RATE
-        ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                          AS MSA_RATE
-        ,RHB.AUCTION_PSF                                                                AS REHAB_AUCTION_PSF
-        ,RHB.MLS_PSF                                                                    AS REHAB_MLS_PSF
-        ,ST.GROSS_YIELD                                                                 AS STATE_GROSS_YIELD
-        ,NVL(ST.INSURANCE_RATE,0.3)                                                     AS STATE_INSURANCE_RATE
-        ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)  AS TRADITIONAL 
-        ,P9.EFFECTIVE_FROM_DATE                                                         AS ETL_INSERTED_DATE 
-        ,IFF(P9.EFFECTIVE_TO_DATE = '9999-12-31 23:59:59.999', TRUE, FALSE)             AS IS_CURRENT 
-FROM P9
-LEFT JOIN ADMIN.ZIP_CODE_AMI    AS AMI ON AMI.ZIP_CODE = P9.ZIP
-LEFT JOIN ADMIN.MSA             AS MSA ON UPPER(MSA.MSA) = UPPER(AMI.MSA) 
-LEFT JOIN ADMIN.COUNTY_TAX      AS CT  ON TRIM(UPPER(CT.COUNTY)) = P9.COUNTY_STATE
-LEFT JOIN ADMIN.STATE           AS ST  ON ST.STATE_CODE = P9.STATE_CODE
-LEFT JOIN ADMIN.CENSUS          AS CA  ON CA.FULL_TRACT = P9.CENSUS_TRACT 
-LEFT JOIN ADMIN.FLOOD_INSURANCE AS AF  ON AF.FLOOD_ZONE = P9.FLOOD_ZONE_CODE          
-LEFT JOIN ADMIN.REHAB_MATRIX    AS RHB ON RHB.YEAR_BUILT = NVL(P9.YEAR_BUILT_HC,P9.YEAR_BUILT_ML)
+,P10 AS (
+    SELECT P9.*
+            ,AMI.GEOGRAPHY                                                                          AS AMI_GEOGRAPHY
+            ,AMI.GINI                                                                               AS AMI_GINI
+            ,AMI.INCLUDE_ZIP                                                                        AS AMI_INCLUDE_ZIP_IND
+            ,AMI.MEDIAN_INCOME_HOUSEHOLDS                                                           AS AMI_MEDIAN_INCOME_HOUSEHOLDS
+            ,AMI.MSA                                                                                AS AMI_MSA
+            ,AMI.ZILLOW_RENT                                                                        AS AMI_ZILLOW_RENT
+            ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE CATG = 'Annual Vacanct Utilities'), 8, 2)    AS ANNUAL_VACANT_UTILITIES 
+            ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE CATG = 'Auction'), 8, 2)                     AS AUCTION 
+            ,CT.COUNTY                                                                              AS COUNTY
+            ,TO_NUMBER(TRIM(CT.AVG_RATE, '%') / 100, 18, 4)                                         AS COUNTY_AVG
+            ,NVL(ST.TAX_RATE,1.5) / 100                                                             AS STATE_TAX_RATE
+            ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                                        AS EST_TAX_RATE
+            ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                                AS EST_TRACT_MEDIAN_FAMILY_INCOME 
+            ,AF.FLOOD_INSURANCE_RATE                                                                AS FLOOD_INSURANCE_RATE
+            ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'HC:Z Rent Basis') / 100, 8, 4)  	    AS HC_Z_RENT_BASIS 
+            ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                                  AS MSA_RATE
+            ,RHB.AUCTION_PSF                                                                        AS REHAB_AUCTION_PSF
+            ,RHB.MLS_PSF                                                                            AS REHAB_MLS_PSF
+            ,ST.GROSS_YIELD                                                                         AS STATE_GROSS_YIELD
+            ,NVL(ST.INSURANCE_RATE,0.3)                                                             AS STATE_INSURANCE_RATE
+            ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)          AS TRADITIONAL 
+            ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'Zillow Premium') / 100, 8, 4)        AS ZILLOW_PREMIUM
+    FROM P9
+    LEFT JOIN ADMIN.ZIP_CODE_AMI    AS AMI ON AMI.ZIP_CODE = P9.ZIP
+    LEFT JOIN ADMIN.MSA             AS MSA ON UPPER(MSA.MSA) = UPPER(AMI.MSA) 
+    LEFT JOIN ADMIN.COUNTY_TAX      AS CT  ON TRIM(UPPER(CT.COUNTY)) = P9.COUNTY_STATE
+    LEFT JOIN ADMIN.STATE           AS ST  ON ST.STATE_CODE = P9.STATE_CODE
+    LEFT JOIN ADMIN.CENSUS          AS CA  ON CA.FULL_TRACT = P9.CENSUS_TRACT 
+    LEFT JOIN ADMIN.FLOOD_INSURANCE AS AF  ON AF.FLOOD_ZONE = P9.FLOOD_ZONE_CODE          
+    LEFT JOIN ADMIN.REHAB_MATRIX    AS RHB ON RHB.YEAR_BUILT = NVL(P9.YEAR_BUILT_HC,P9.YEAR_BUILT_ML)
+)
+SELECT *
+        ,EFFECTIVE_FROM_DATE                                                        AS ETL_INSERTED_DATE 
+        ,IFF(EFFECTIVE_TO_DATE = '9999-12-31 23:59:59.999', TRUE, FALSE)            AS IS_CURRENT 
+FROM P10
 ;
 
 /*ROLLBACK*/
