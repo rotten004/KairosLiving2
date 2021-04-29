@@ -2,7 +2,7 @@
 CREATE OR REPLACE TABLE dv.link_lead (
 	lead_key				VARCHAR(40)			NOT NULL,
 	property_key			VARCHAR(40)	 		NOT NULL,
-	agent_key				VARCHAR(40)  		NOT NULL,
+	contact_key				VARCHAR(40)  		NOT NULL,
 	formatted_address_id	VARCHAR(255),
 	salesforce_lead_id		VARCHAR,
 	salesforce_lead_status	VARCHAR,
@@ -12,7 +12,7 @@ CREATE OR REPLACE TABLE dv.link_lead (
 	hash_diff_key			VARCHAR(40)			NOT NULL,
 
 	CONSTRAINT pk_link_lead PRIMARY KEY (lead_key),
-	CONSTRAINT ak_link_lead UNIQUE (property_key, agent_key)
+	CONSTRAINT ak_link_lead UNIQUE (property_key, contact_key)
 );
 
 /*ROLLBACK*/

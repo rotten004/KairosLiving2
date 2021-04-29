@@ -4,6 +4,9 @@
 TRUNCATE TABLE dv.hub_contact;
 DELETE FROM utility.merge_control WHERE target_table = 'DV.HUB_CONTACT';
 
+INSERT OVERWRITE INTO dv_stage.hub_contact
+SELECT *, -1 AS etl_task_key FROM dv_stage.vw_hub_contact;
+
 CALL UTILITY.PROC_MERGE('DV_STAGE.HUB_CONTACT','DV.HUB_CONTACT','TYPE1', '{"FORCE_BUILD":true,"USE_INSERTED_DATE_FROM_SRC":true}');
 
 --ONGOING LOAD (use from ADF)

@@ -16,7 +16,7 @@ CREATE OR REPLACE TABLE dv_stage.sat_property_source (
     zip                             STRING(15),
     market                          STRING,
     subdivision                     STRING,
-    cummunity_name                  STRING,
+    community_name                  STRING,
     pin                             STRING,
     baths                           NUMBER(4,1),
     beds                            NUMBER(5),

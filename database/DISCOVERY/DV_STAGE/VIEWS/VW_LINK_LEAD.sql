@@ -53,7 +53,7 @@ WITH dtls AS (
 )
 SELECT DISTINCT 
        SHA1(l.formatted_address_id)   AS property_key,
-       SHA1(TRIM(CONCAT_WS(' ',l.listing_office_name, l.contact_name, l.contact_phone, l.contact_email)::STRING)) AS agent_key,
+       SHA1(TRIM(CONCAT_WS(' ',l.listing_office_name, l.contact_name, l.contact_phone, l.contact_email)::STRING)) AS contact_key,
        l.formatted_address_id,
        l.listing_office_name,
        l.contact_name,
@@ -68,7 +68,7 @@ SELECT DISTINCT
   LEFT JOIN sf 
        ON sf.unique_id__c = SHA1(l.formatted_address_id)
  WHERE l.is_current = true
-QUALIFY ROW_NUMBER() OVER(PARTITION BY property_key, agent_key ORDER BY l.etl_inserted_date DESC) = 1
+QUALIFY ROW_NUMBER() OVER(PARTITION BY property_key, contact_key ORDER BY l.etl_inserted_date DESC) = 1
 ;
 
 /*ROLLBACK*/
