@@ -25,6 +25,7 @@ SELECT DISTINCT --DEAL UPLOAD
         ,l.year_built                       AS year_built
         ,l.hoa_fee                          AS hoa_fee  
         ,l.hoa_frequency                    AS hoa_frequency
+        ,NVL(l.hoa_fee,0) * NVL(h.multiplier,0) AS estimated_hoa_fee
         ,NULL                               AS public_remarks
         ,NULL                               AS private_remarks
         ,l.lease_end_date                   AS lease_end_date
@@ -65,8 +66,14 @@ SELECT DISTINCT --DEAL UPLOAD
         ,l.home_warranty_type               AS home_warranty_type
         ,NULL                               AS distressed_ind
         ,NULL                               AS distressed_keywords
-        ,'TBD'                              AS house_canary_URL         --TODO
+        ,utility.fn_housecanary_url(l.address,NULL,l.zip) AS house_canary_URL         
         ,NULL                               AS pictures_url
+        ,NULL                               AS seller_1_name
+        ,NULL                               AS seller_1_phone
+        ,NULL                               AS seller_1_email
+        ,NULL                               AS seller_2_name
+        ,NULL                               AS seller_2_phone
+        ,NULL                               AS seller_2_email
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current::BOOLEAN              AS is_current 
@@ -74,6 +81,9 @@ SELECT DISTINCT --DEAL UPLOAD
   JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 
+  LEFT JOIN admin.hoa h
+       ON h.frequency = REPLACE(l.hoa_frequency,'Annual','Annually')
+       AND h.is_current = true
 
 UNION ALL
 
@@ -102,6 +112,7 @@ SELECT DISTINCT     --HOUSE CANARY
         ,l.year_built                       AS year_built
         ,l.hoa_fee                          AS hoa_fee  
         ,l.hoa_frequency                    AS hoa_frequency
+        ,NVL(l.hoa_fee,0) * NVL(h.multiplier,0) AS estimated_hoa_fee
         ,l.public_remarks                   AS public_remarks
         ,l.private_remarks                  AS private_remarks
         ,NULL                               AS lease_end_date
@@ -144,6 +155,12 @@ SELECT DISTINCT     --HOUSE CANARY
         ,l.distressed_keywords              AS distressed_keywords
         ,l.url                              AS house_canary_URL
         ,NULL                               AS pictures_url
+        ,owner                              AS seller_1_name
+        ,NULL                               AS seller_1_phone
+        ,NULL                               AS seller_1_email
+        ,NULL                               AS seller_2_name
+        ,NULL                               AS seller_2_phone
+        ,NULL                               AS seller_2_email
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current::BOOLEAN              AS is_current 
@@ -151,6 +168,9 @@ SELECT DISTINCT     --HOUSE CANARY
   JOIN google.clean_address  AS c 
        ON c.original_address_id = l.id
        AND c.is_processed = true 
+  LEFT JOIN admin.hoa h
+       ON h.frequency = l.hoa_frequency
+       AND h.is_current = true
  WHERE l.address not like '%+-%' 
 
 
@@ -181,6 +201,7 @@ SELECT DISTINCT -- SWIFT
         ,l.year_built                       AS year_built
         ,l.hoa_fee                          AS hoa_fee  
         ,l.hoa_frequency                    AS hoa_frequency
+        ,NVL(l.hoa_fee,0) * NVL(h.multiplier,0) AS estimated_hoa_fee
         ,NULL                               AS public_remarks
         ,l.comments                         AS private_remarks
         ,l.lease_end_date                   AS lease_end_date
@@ -221,8 +242,14 @@ SELECT DISTINCT -- SWIFT
         ,NULL                               AS home_warranty_type
         ,NULL                               AS distressed_ind
         ,NULL                               AS distressed_keywords
-        ,'TBD'                              AS house_canary_URL                  --TODO
+        ,utility.fn_housecanary_url(l.address_1,l.address_2,l.zip) AS house_canary_URL 
         ,NULL                               AS pictures_url
+        ,seller_name_1                      AS seller_1_name
+        ,seller_phone_1                     AS seller_1_phone
+        ,seller_email_1                     AS seller_1_email
+        ,seller_name_2                      AS seller_2_name
+        ,seller_phone_2                     AS seller_2_phone
+        ,seller_email_2                     AS seller_2_email
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current                       AS is_current 
@@ -230,6 +257,9 @@ SELECT DISTINCT -- SWIFT
   JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 
+  LEFT JOIN admin.hoa h
+       ON h.frequency = l.hoa_frequency
+       AND h.is_current = true
 
 UNION ALL
 
@@ -258,6 +288,7 @@ SELECT  -- Address validator
         ,NULL                               AS year_built
         ,NULL                               AS hoa_fee  
         ,NULL                               AS hoa_frequency
+        ,NULL                               AS estimated_hoa_fee
         ,NULL                               AS public_remarks
         ,NULL                               AS private_remarks
         ,NULL                               AS lease_end_date
@@ -298,16 +329,22 @@ SELECT  -- Address validator
         ,NULL                               AS home_warranty_type
         ,NULL                               AS distressed_ind
         ,NULL                               AS distressed_keywords
-        ,NULL                               AS house_canary_URL                  --TODO
+        ,NULL                               AS house_canary_URL 
         ,NULL                               AS pictures_url
+        ,NULL                               AS seller_1_name
+        ,NULL                               AS seller_1_phone
+        ,NULL                               AS seller_1_email
+        ,NULL                               AS seller_2_name
+        ,NULL                               AS seller_2_phone
+        ,NULL                               AS seller_2_email
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current                       AS is_current 
   FROM one_off.address_validator AS l 
   JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
-       AND c.is_processed = true 
-;
+       AND c.is_processed = true;
+
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS dv_stage.vw_sat_property_lead;

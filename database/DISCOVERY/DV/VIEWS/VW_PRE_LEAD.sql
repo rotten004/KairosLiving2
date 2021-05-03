@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv.vw_pre_lead AS
-SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have when we initially send so don't need in this view
-       l.lead_key                                   AS "external_lead_id__c",--TBD
+SELECT l.salesforce_lead_id                         AS "Id", 
+       l.lead_key                                   AS "external_lead_id__c",
        p.property_key                               AS "Unique_ID__c",
        p.formatted_address                          AS "Company",
        c.listing_office_name                        AS "Broker_Company__c",
@@ -9,22 +9,22 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        utility.fn_first_name(c.contact_name)        AS "FirstName",
        utility.fn_last_name(c.contact_name)         AS "LastName",
        c.contact_phone                              AS "Phone",
-       utility.fn_valid_email(c.contact_email)      AS "Email",                         --TBD add backup of lead.seller_email_1
-       utility.fn_valid_email(c.contact_email)      AS "Primary_Contact_Email__c",      --TBD add backup of lead.seller_email_1
+       utility.fn_valid_email(c.contact_email)      AS "Email",                         
+       utility.fn_valid_email(c.contact_email)      AS "Primary_Contact_Email__c",      
        c.contact_phone                              AS "Primary_Contact_Phone__c",
        utility.fn_first_name(c.contact_name)        AS "Additional_Broker_First_Name__c",
        utility.fn_last_name(c.contact_name)         AS "Additional_Broker_Last_Name__c",
        c.contact_phone                              AS "Additional_Broker_Phone__c",
-       utility.fn_valid_email(c.contact_email)      AS "Additional_Broker_Email__c",    --TBD add backup of lead.seller_email_1
-       NULL                                         AS "Additional_Seller_First_Name__c",    --TBD
-       NULL                                         AS "Additional_Seller_Last_Name__c",    --TBD
-       NULL                                         AS "Additional_Seller_Email__c",    --TBD utility.fn_valid_email(lead.seller_email_1) 
-       NULL                                         AS "Additional_Seller_First_Name_2__c",    --TBD
-       NULL                                         AS "Additional_Seller_Last_Name_2__c",    --TBD
-       NULL                                         AS "Additional_Seller_Email_2__c",  --TBD utility.fn_valid_email(lead.seller_email_2) 
-       NULL                                         AS "Seller_Phone__c",                   --TBD
-//       p.street_number                              ,       --didn't they want to add these?
-//       p.street_name                                ,       --didn't they want to add these?
+       utility.fn_valid_email(c.contact_email)      AS "Additional_Broker_Email__c",      
+       utility.fn_first_name(ps.seller_1_name)      AS "Additional_Seller_First_Name__c",    
+       utility.fn_last_name(ps.seller_1_name)       AS "Additional_Seller_Last_Name__c",    
+       utility.fn_valid_email(ps.seller_1_email)    AS "Additional_Seller_Email__c",    
+       utility.fn_first_name(ps.seller_2_name)      AS "Additional_Seller_First_Name_2__c",    
+       utility.fn_last_name(ps.seller_2_name)       AS "Additional_Seller_Last_Name_2__c",    
+       utility.fn_valid_email(ps.seller_2_email)    AS "Additional_Seller_Email_2__c",  
+       ps.seller_1_phone                            AS "Seller_Phone__c",                   
+       p.street_number                              AS "Street_Number__c",       
+       p.street_name                                AS "Street_Name__c",       
        p.street_address                             AS "Street",
        p.city                                       AS "City",
        p.state_code                                 AS "State",
@@ -33,6 +33,8 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        'USA'                                        AS "Country",
        p.latitude                                   AS "Latitude",
        p.longitude                                  AS "Longitude",
+
+     /*** SAT_PROPERTY_SOURCE ***/
        ps.type                                      AS "Type__c",
        ps.subtype                                   AS "Subtype__c",
        ps.lead_source                               AS "Lead_Source__c",
@@ -49,7 +51,7 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        ps.private_remarks                           AS "Private_Remarks__c", 
        ps.lease_end_date                            AS "In_Place_Lease_End_Date__c", 
        ps.list_price                                AS "List_Price__c", 
-       ps.tenanted_code                             AS "Tenanted_Yes_No__c",               --check 
+       ps.tenanted_code                             AS "Tenanted_Yes_No__c",                
        ps.portfolio_tag                             AS "Deal_Name_Portfolio_Tag__c", 
        ps.in_place_rent                             AS "In_Place_Rent__c", 
        ps.external_id_1                             AS "External_ID_1__c", 
@@ -77,14 +79,16 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        ps.stainless_steel_appliances_ind            AS "has_stainless_steel_appliances__c", --new 
        ps.storm_shelter_ind                         AS "has_storm_shelter__c",         --new
        ps.walk_in_closets_ind                       AS "has_walk_in_closets__c",       --new
-        ps.hoa_fee                                  AS "House_Canary_HOA_Fee__c",       
-        ps.hoa_frequency                            AS "House_Canary_HOA_Frequency__c", 
-       --ps.home_warranty_duration                    AS "Home_Warranty_Duration__c",               --they still need to rename                         
+       ps.hoa_fee                                   AS "House_Canary_HOA_Fee__c",       
+       ps.hoa_frequency                             AS "House_Canary_HOA_Frequency__c", 
+       ps.home_warranty_duration                    AS "Home_Warranty_Duration__c",                                        
        ps.home_warranty_type                        AS "Home_Warranty_Type__c",        --new 
-//       ps.distressed_ind                            ,             --didn't they want to add this? 
-//       ps.distressed_keywords                       ,             --didn't they want to add this?
-       --ps.pictures_url                              AS "PhotoURL",                                    --temporary
        ps.house_canary_url                          AS "House_Canary_Link__c", 
+       ps.etl_inserted_date                         AS "Lead_Date__c",                      
+       ps.list_blind_avm                            AS "Blind_House_Canary_AVM__c",
+       ps.estimated_hoa_fee                         AS "Estimated_HOA__c", 
+
+     /*** SAT_PROPERTY_METRICS ***/
        pm.assessment_tax_amt_hc                     AS "House_Canary_Taxes__c", 
        pm.assessment_total_value_ml                 AS "Assessed_Value__c", 
        pm.estimated_value                           AS "Melissa_Value__c", 
@@ -106,7 +110,6 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        pm.zillow_offmarket_airport_noise_code       AS "Airport_Noise__c",            --new 
        pm.zillow_offmarket_collateral_analytics     AS "collateral_analytics__c",     --new 
        pm.zillow_offmarket_core_logic               AS "core_logic__c",               --new 
-       --pm.fema zone?
        pm.zillow_offmarket_flood_factor_score       AS "Flood_Factor_Score__c",       --new 
        pm.zillow_offmarket_local_noise_code         AS "Local_Noise_Score__c",        --new 
        pm.zillow_offmarket_quantarium               AS "quantarium__c",               --new 
@@ -115,10 +118,10 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        pm.zillow_offmarket_traffic_noise_code       AS "Traffic_Noise__c",            --new 
        pm.zillow_offmarket_transit_score            AS "Transit_Score__c",            --new 
        pm.zillow_offmarket_walk_score               AS "Walk_Score__c",               --new 
-
+       pm.assessment_year_hc                        AS "House_Canary_Tax_Year__c",          
+       pm.estimated_arv                             AS "Estimated_ARV__c",
        
      /*** SAT_PROPERTY_DETAILS ***/
-//      sat_melissa.INTROOMINFO_BATHCOUNT + (sat_melissa.INTROOMINFO_PARTIALBATHCOUNT * .5), --"Assessment_Baths__c"  --data issues
        pd.bath_total_count_hc                       AS "House_Canary_Baths__c",
        pd.bath_total_count_ml + (0.5 * pd.bath_partial_count_ml) AS "Assessment_Baths__c", 
        pd.bedroom_count_hc                          AS "House_Canary_Beds__c",
@@ -133,174 +136,37 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        pd.fema_zone_code                            AS "Fema_Zone__c",
        pd.flood_zone_code                           AS "Flood_Zone__c",
        pd.state_insurance_rate                      AS "State_Insurance_Rate__c",
-      
        pd.year_built_hc                             AS "House_Canary_Year_Built__c",
        pd.year_built_ml                             AS "Assessment_Year_Built__c",
        pd.zillow_id                                 AS "Zillow_ID__c",
        pd.zillow_url                                AS "Zillow_Link__c",
        pd.realtor_url                               AS "realtor_url__c",
+       pd.property_site_acres_count                 AS "Lot_Size__c", 
+       pd.ami_median_income_households              AS "Area_Median_Income__c",
+       pd.area_median_income_rent                   AS "Area_Median_Income_Rent__c",            
+       pd.census_tract_income                       AS "Census_Tract_Income__c",
+       pd.census_tract_rent                         AS "Census_Tract_Rent__c",     
+       pd.estimated_rent                            AS "Estimated_Rent__c",
+       pd.flood_insurance_rate                      AS "Flood_Insurance_Rate__c",
+       pd.google_search_link                        AS "Google_Search_Link__c",
 
      /*** FUNCTIONS ***/
-       pd.ami_median_income_households              AS "Area_Median_Income__c",
-       pd.ami_median_income_households::NUMBER(36,2)/36 AS "Area_Median_Income_Rent__c",            --should we round?
        ps.square_footage * (IFF(ps.type = 'Auction',NVL(pd.rehab_auction_psf,30), NVL(pd.rehab_mls_psf,20))) AS "Rehab_Budget__c",
-
-       pd.est_tract_median_family_income            AS "Census_Tract_Income__c",
-       pd.est_tract_median_family_income/36.        AS "Census_Tract_Rent__c",                      --should we round?
-
-       ps.list_blind_avm                            AS "Blind_House_Canary_AVM__c",
-       CASE WHEN NVL(pm.zestimate_rental_amt,0) = 0 AND NVL(pm.rental_mean_amt,0) > 0
-            THEN IFF(DIV0(NVL(pm.rental_mean_amt,0),(pd.est_tract_median_family_income/3)) <=1,
-                     pm.rental_mean_amt,
-                     pm.rental_lower_amt)
-            WHEN NVL(pm.zestimate_rental_amt,0) > 0 AND NVL(pm.rental_mean_amt,0) > 0
-            THEN NVL(pm.zestimate_rental_amt,0) + NVL(pm.rental_mean_amt,0)
-//            WHEN NVL(pm.zestimate_rental_amt,0) > 0 AND NVL(pm.rental_mean_amt,0) = 0
-//            THEN IIF(NVL(pm.zestimate_rental_amt,0) * (1 + ZILLOW_PREMIUM)) > pd.est_tract_median_family_income, --???
-//                     NVL(pm.zestimate_rental_amt,0),
-//                     NVL(pm.zestimate_rental_amt,0) * (1 + ZILLOW_PREMIUM)) --???
-            ELSE 950 
-       END AS "Estimated_Rent__c",
        IFF(NVL(ps.list_price,0) > NVL(pm.estimated_value,0),
 	       NVL(ps.list_price,0) * 0.9,
 	       NVL(pm.estimated_value,0) * 0.9) * NVL(pd.county_avg,pd.state_tax_rate)	AS "Estimated_Taxes__c",
-       NVL(pd.flood_insurance_rate,0.0000) AS "Flood_Insurance_Rate__c",
-       CONCAT('https://www.google.com/maps/place/',CONCAT_WS('%20',p.street_address, p.city, p.state_code, CAST(p.zip AS STRING))) AS "Google_Search_Link__c",
-
-       --NVL(ps.hoa_fee,0)  * NVL(HOA_MULTIPLIER,0)                                 AS "Estimated_HOA__c"  --depends on assumptions.HOA_MULTIPLIER which depends on a sat_prop_source field.  we're going to move there.
-       
-//      ((IFF(NVL(ps.square_footage,0) < 900), 900, ps.square_footage) + "Estimated_Gross_Income__c") 
-//       * COALESCE(pd.msa_rate, pd.state_insurance_rate, 0) + NVL(pd.flood_insurance_rate,0) / 100
-//       + 125                                                                      AS "Insurance__c"   --Estimated_Gross_Income__c is for Offer
-        (NVL(pm.property_value_mean_amt, 0) + NVL(pm.zestimate_amt, 0) + NVL(pm.estimated_value,0)) 
-        / IFF(NVL(pm.property_value_mean_amt, 0) + NVL(pm.zestimate_amt, 0) + NVL(pm.estimated_value,0) = 0,
-     	      1,
-     	      (IFF(pm.zestimate_amt > 0, 1, 0) 
-               + IFF(pm.property_value_mean_amt > 0, 1, 0) 
-               + IFF(pm.estimated_value > 0, 1, 0)))                                AS "Estimated_ARV__c",
-
-   
-      /*** PLACEHOLDERS ***/
-        0   AS "Estimated_HOA__c",                  --depends on assumptions.HOA_MULTIPLIER which depends on a sat_prop_source field.  we're going to move there.
-        ''  AS "House_Canary_Rent_CMA_Link__c",     --new??
-        0   AS "House_Canary_Tax_Year__c",          --new??
-        0   AS "Insurance__c",                      --depends on Estimated_Gross_Income__c which is on Offer
-        ''  AS "Lead_Date__c",                      --new??
-        0   AS "Lot_Size__c",                       --should be on lead??
-  
 
      /*** FIXED VALUES ***/
-        0                                           AS "Credit_At_Closing__c",
-        true                                        AS "IsUnreadByOwner",
+       0                                           AS "Credit_At_Closing__c",
+       true                                        AS "IsUnreadByOwner",
        'Vacant'                                     AS "Owner_Occupied_Yes_No__c",
        '0053h000001nRi9AAE'                         AS "OwnerId",
        IFF(ps.channel='Swift','0123h000000roXCAAY','0123h000000roX2AAI') AS "RecordTypeId",
        'Underwriting'                               AS "Status"
 
-        
-        
-
-//       l.salesforce_lead_status,                             --doesn't have when we initially send so don't need in this view
-//       p.formatted_address_id,        
-//       ps.market                                  , 
-//       ps.subdivision                             , 
-//       ps.hoa_fee                                 , 
-//       ps.pool_ind                                , 
-//       ps.septic_ind                              , 
-//       ps.sewage_ind                              , 
-//       ps.channel,        
-//       ps.table_key                               AS "",
-//       ps.property_key                            AS "", 
-//       ps.formatted_address_id                    AS "", 
-//       ps.effective_from_date                     AS "", 
-//       ps.effective_to_date                       AS "", 
-//       ps.address_1                               AS "", 
-//       ps.address_2                               AS "", 
-//       ps.city                                    AS "", 
-//       ps.state_code                              AS "", 
-//       ps.zip                                     AS "", 
-//       ps.list_blind_avm                            , 
-//       ps.result                                    , 
-//       ps.source_name                               , 
-
-//       pm.assessment_apn                            , 
-//       pm.assessment_improvements_pct               , 
-//       pm.assessment_improvements_value             , 
-//       pm.assessment_land_value                     , 
-//       pm.assessment_previous_value                 , 
-//       pm.assessment_tax_year_hc                    , 
-//       pm.assessment_tax_year_ml                    , --? 
-//       pm.assessment_total_value_hc                 , 
-//       pm.assessment_year_hc                        , 
-//       pm.current_liens_info                        , 
-//       pm.estimated_value_minimum                   , 
-//       pm.estimated_value_maximum                   , 
-//       pm.in_default_ind                            , 
-//       pm.last_default_date                         , 
-//       pm.ltv_as_of_month                           , 
-//       pm.ltv_fsd                                   ,
-//       pm.ltv_pct_lower_amt                         , 
-//       pm.ltv_pct_mean_amt                          , 
-//       pm.ltv_pct_upper_amt                         , 
-//       pm.ml_confidence_score                       , 
-//       pm.ml_valuation_date                         , 
-//       pm.property_value_lower_amt                  , 
-//       pm.property_value_upper_amt                  , 
-//       pm.property_value_mean_amt                   , 
-//       pm.rental_fsd                                ,
-//       pm.total_equity_lower_amt                    , 
-//       pm.total_equity_mean_amt                     , 
-//       pm.total_equity_upper_amt                    , 
-//       pm.total_monthly_payments                    , 
-//       pm.total_notice_ids                          , 
-//       pm.zestimate_date                            , 
-//       pm.zestimate_foreclosure_amt                 , 
-//       pm.zestimate_rental_date                     , 
-//       pm.realtor_url                               ,
-
-//       pd.air_conditioning_type                     ,
-//       pd.attic_ind                                 ,
-//       pd.basement_type                             ,
-//       pd.bath_full_count_hc                        ,
-//       pd.bath_partial_count_hc                     ,
-//       pd.building_count                            ,
-//       pd.building_condition_score                  ,
-//       pd.building_quality_score                    ,
-//       pd.census_block                              ,
-//       pd.census_block_group                        ,
-//       pd.census_county_name                        ,
-//       pd.census_fips                               ,
-//       pd.census_msa                                ,
-//       pd.census_tribal_land_name                   ,
-//       pd.construction_type                         ,
-//       pd.exterior_walls_type                       ,
-//       pd.fireplace_ind                             ,
-//       pd.flood_risk_code                           ,
-//       pd.flood_panel_number                        ,
-//       pd.garage_car_count                          ,
-//       pd.garage_type                               ,
-//       pd.heating_fuel_type                         ,
-//       pd.heating_system_type                       ,
-//       pd.pool_ind                                  ,
-//       pd.property_site_acres_count                 ,
-//       pd.property_style_type                       ,
-//       pd.property_type_code                        ,
-//       pd.realtor_url                               ,
-//       pd.roof_cover_type                           ,
-//       pd.roof_type                                 ,
-//       pd.room_count                                ,
-//       pd.sewer_type                                ,
-//       pd.stories_count                             ,
-//       pd.subdivision_name                          ,
-//       pd.unit_count                                ,
-//       pd.water_delivery_type                       ,
-//       pd.zillow_coordinates                        ,
-//       pd.zoning_type,                      
-
-
   FROM dv.link_lead l
   
-  JOIN dv.hub_property p --211,593
+  JOIN dv.hub_property p 
        ON p.property_key = l.property_key
   JOIN dv.sat_property_metrics pm
        ON p.property_key = pm.property_key
@@ -316,15 +182,7 @@ SELECT l.salesforce_lead_id                         AS "Id",  --doesn't have whe
        ON l.contact_key = c.contact_key      
        
  WHERE ps.type NOT IN ('Address Validator')
-   AND l.lead_key IN ('7478b7c65b86139368061626b048c5140a16a838',   --MLS
-                      '705ec37c4b222c9581f35a2ac69d4a75df10eba4',   --Auction
-                      --'7e4ac9d915a5799affe1ee884c3f89a9de824dcc',   --MLS Existing
-                      --'42e4545459f7b1e393c3046ddc8caac61ea4767a',   --Auction Existing
-                      --'db7f55ac1c6eb04984b569a9374f229f1f70f8f3',   --Swift Existing
-                      'd6038c32dbfd5e9df663d6652554aa39277fa790'    --New Construction
-                     )
  QUALIFY ROW_NUMBER() OVER (PARTITION BY l.lead_key ORDER BY ps.etl_inserted_date) = 1
---   AND l.salesforce_lead_id IS NULL
 ;
 
 /*ROLLBACK*/
