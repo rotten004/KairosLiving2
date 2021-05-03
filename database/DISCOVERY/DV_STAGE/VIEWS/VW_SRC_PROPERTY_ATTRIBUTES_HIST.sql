@@ -212,6 +212,12 @@ WITH ASSUMES AS (
             ,ZIP
             ,STATE_CODE
             ,CONCAT(TRIM(REPLACE(UPPER(COUNTY),'COUNTY','')), ' ', STATE_CODE)  AS COUNTY_STATE
+            ,CONCAT('https://www.google.com/maps/place/'
+                    ,CONCAT_WS('%20'
+                                ,STREET_ADDRESS
+                                ,CITY
+                                ,STATE_CODE
+                                ,CAST(ZIP AS STRING)))                          AS GOOGLE_SEARCH_LINK
             ,ETL_INSERTED_BY
             ,TO_TIMESTAMP_NTZ('2000-01-01 00:00:00.000')                        AS EFFECTIVE_FROM_DATE 
             ,TO_TIMESTAMP_NTZ('9999-12-31 23:59:59.999')                        AS EFFECTIVE_TO_DATE
@@ -223,6 +229,7 @@ WITH ASSUMES AS (
             ,P0.ZIP
             ,P0.STATE_CODE
             ,P0.COUNTY_STATE
+            ,P0.GOOGLE_SEARCH_LINK
             ,ZI.ZILLOW_ID
             ,ZI.ZILLOW_COORDINATES
             ,ZI.ZESTIMATE_AMT 
@@ -248,6 +255,7 @@ WITH ASSUMES AS (
             ,P1.ZIP
             ,P1.STATE_CODE
             ,P1.COUNTY_STATE
+            ,P1.GOOGLE_SEARCH_LINK
             ,P1.ZILLOW_ID
             ,P1.ZILLOW_COORDINATES
             ,P1.ZESTIMATE_AMT 
@@ -287,6 +295,7 @@ WITH ASSUMES AS (
             ,P2.ZIP
             ,P2.STATE_CODE
             ,P2.COUNTY_STATE
+            ,P2.GOOGLE_SEARCH_LINK
             ,P2.ZILLOW_ID
             ,P2.ZILLOW_COORDINATES
             ,P2.ZESTIMATE_AMT 
@@ -330,6 +339,7 @@ WITH ASSUMES AS (
             ,P3.ZIP
             ,P3.STATE_CODE
             ,P3.COUNTY_STATE
+            ,P3.GOOGLE_SEARCH_LINK
             ,P3.ZILLOW_ID
             ,P3.ZILLOW_COORDINATES
             ,P3.ZESTIMATE_AMT 
@@ -376,6 +386,7 @@ WITH ASSUMES AS (
             ,P4.ZIP
             ,P4.STATE_CODE
             ,P4.COUNTY_STATE
+            ,P4.GOOGLE_SEARCH_LINK
             ,P4.ZILLOW_ID
             ,P4.ZILLOW_COORDINATES
             ,P4.ZESTIMATE_AMT 
@@ -430,6 +441,7 @@ WITH ASSUMES AS (
             ,P5.ZIP
             ,P5.STATE_CODE
             ,P5.COUNTY_STATE
+            ,P5.GOOGLE_SEARCH_LINK
             ,P5.ZILLOW_ID
             ,P5.ZILLOW_COORDINATES
             ,P5.ZESTIMATE_AMT 
@@ -521,6 +533,7 @@ WITH ASSUMES AS (
             ,P6.ZIP
             ,P6.STATE_CODE
             ,P6.COUNTY_STATE
+            ,P6.GOOGLE_SEARCH_LINK
             ,P6.ZILLOW_ID
             ,P6.ZILLOW_COORDINATES
             ,P6.ZESTIMATE_AMT 
@@ -615,6 +628,7 @@ WITH ASSUMES AS (
             ,P7.ZIP
             ,P7.STATE_CODE
             ,P7.COUNTY_STATE
+            ,P7.GOOGLE_SEARCH_LINK
             ,P7.ZILLOW_ID
             ,P7.ZILLOW_COORDINATES
             ,P7.ZESTIMATE_AMT 
@@ -726,6 +740,7 @@ WITH ASSUMES AS (
             ,P8.ZIP
             ,P8.STATE_CODE
             ,P8.COUNTY_STATE
+            ,P8.GOOGLE_SEARCH_LINK
             ,P8.ZILLOW_ID
             ,P8.ZILLOW_COORDINATES
             ,P8.ZESTIMATE_AMT 
@@ -862,7 +877,7 @@ WITH ASSUMES AS (
             ,NVL(ST.TAX_RATE,1.5) / 100                                                             AS STATE_TAX_RATE
             ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                                        AS EST_TAX_RATE
             ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                                AS EST_TRACT_MEDIAN_FAMILY_INCOME 
-            ,AF.FLOOD_INSURANCE_RATE                                                                AS FLOOD_INSURANCE_RATE
+            ,NVL(AF.FLOOD_INSURANCE_RATE,0.0000)                                                    AS FLOOD_INSURANCE_RATE
             ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'HC:Z Rent Basis') / 100, 8, 4)  	    AS HC_Z_RENT_BASIS 
             ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                                  AS MSA_RATE
             ,RHB.AUCTION_PSF                                                                        AS REHAB_AUCTION_PSF

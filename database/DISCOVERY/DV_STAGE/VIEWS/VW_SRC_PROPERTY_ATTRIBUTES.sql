@@ -145,7 +145,7 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,NVL(ST.TAX_RATE,1.5) / 100                                                             AS STATE_TAX_RATE   --NEEDED FOR EST_TAX_RATE
         ,NVL(COUNTY_AVG, STATE_TAX_RATE)                                                        AS EST_TAX_RATE
         ,CA._2019_EST_TRACT_MEDIAN_FAMILY_INCOME                                                AS EST_TRACT_MEDIAN_FAMILY_INCOME 
-        ,AF.FLOOD_INSURANCE_RATE                                                                AS FLOOD_INSURANCE_RATE
+        ,NVL(AF.FLOOD_INSURANCE_RATE,0.0000)                                                    AS FLOOD_INSURANCE_RATE
         ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'HC:Z Rent Basis') / 100, 8, 4)       AS HC_Z_RENT_BASIS 
         ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                                  AS MSA_RATE
         ,RHB.AUCTION_PSF                                                                        AS REHAB_AUCTION_PSF
@@ -154,6 +154,8 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,NVL(ST.INSURANCE_RATE,0.3)                                                             AS STATE_INSURANCE_RATE
         ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)          AS TRADITIONAL 
         ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'Zillow Premium') / 100, 8, 4)        AS ZILLOW_PREMIUM
+        --Calculations
+        ,CONCAT('https://www.google.com/maps/place/',CONCAT_WS('%20',p.street_address, p.city, p.state_code, CAST(p.zip AS STRING))) AS GOOGLE_SEARCH_LINK
         --Audit
         ,NVL(HR.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HR
         ,NVL(HF.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HF
