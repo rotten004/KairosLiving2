@@ -21,7 +21,9 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_HUB_PROPERTY_query.json",
-   "MergeType": "TYPE1"
+   "MergeType": "TYPE1",
+   "StageFilter": ""
+
 }'),
 ('DATAHUB',2,
 '{
@@ -40,7 +42,8 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_HUB_CONTACT_query.json",
-   "MergeType": "TYPE1"
+   "MergeType": "TYPE1",
+   "StageFilter": "WHERE is_current = true"
 }'),
 ('DATAHUB',3,
 '{
@@ -59,7 +62,8 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_CONTACT_query.json",
-   "MergeType":"TYPE1"
+   "MergeType":"TYPE1",
+   "StageFilter": "WHERE is_current = true"
 }'),
 ('DATAHUB',4,
 '{
@@ -78,7 +82,8 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_SOURCE_query.json",
-   "MergeType":"TYPE2"
+   "MergeType":"TYPE2",
+   "StageFilter": "WHERE is_current = true"
 }'),
 ('DATAHUB',5,
 '{
@@ -97,7 +102,8 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_DETAILS_query.json",
-   "MergeType":"TYPE2"
+   "MergeType":"TYPE2",
+   "StageFilter": "WHERE is_current = true"
 }'),
 ('DATAHUB',6,
 '{
@@ -116,7 +122,8 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_METRICS_query.json",
-   "MergeType":"TYPE2"
+   "MergeType":"TYPE2",
+   "StageFilter": "WHERE is_current = true"
 }'),
 ('DATAHUB',7,
 '{
@@ -135,7 +142,8 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_LINK_LEAD_query.json",
-   "MergeType": "TYPE1"
+   "MergeType": "TYPE1",
+   "StageFilter": "WHERE is_current = true"
 }'),
 ('DATAHUB',8,
 '{
@@ -154,7 +162,48 @@ FROM VALUES
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_LEAD_query.json",
-   "MergeType": "TYPE2"
+   "MergeType": "TYPE2",
+   "StageFilter": "WHERE is_current = true"
+}'),
+-- ('DATAHUB',9,
+-- '{
+--    "SourceType":"Snowflake",
+--    "TaskName":"Load DV.HUB_BUYER",
+--    "TaskGroup":"Load Datahub",
+--    "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+--    "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_BUYER",
+--    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+--    "SYS_CHANGE_VERSION_START":"-1",
+--    "DESTINATION_SCHEMA_NAME":"DV",
+--    "DESTINATION_TABLE_NAME":"HUB_BUYER",
+--    "DESTINATION_VIEW_NAME":"Not Applicable",
+--    "CDCType":"-1",
+--    "BlobContainer":"source",
+--    "SQLContainer":"etl-management",
+--    "SQLDirectory":"sql-queries",
+--    "SQLInsertFileName":"DATAHUB_HUB_BUYER_query.json",
+--    "MergeType": "TYPE1",
+--    "StageFilter": "WHERE is_current = true"
+-- }'),
+('DATAHUB',10,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_BUYER_FILTERS",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_BUYER_FILTERS",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_BUYER_FILTERS",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_BUYER_FILTERS_query.json",
+   "MergeType": "TYPE2",
+   "StageFilter": "WHERE is_current = true"
 }')
 -- '{
 --    "SourceType":"Snowflake",
