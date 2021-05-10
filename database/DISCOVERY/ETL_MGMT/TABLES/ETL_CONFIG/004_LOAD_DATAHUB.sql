@@ -204,6 +204,26 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_BUYER_FILTERS_query.json",
    "MergeType": "TYPE2",
    "StageFilter": "WHERE is_current = true"
+}'),
+('DATAHUB',11,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_BUYER_MODEL",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_BUYER_MODEL",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_BUYER_MODEL",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_BUYER_MODEL_query.json",
+   "MergeType": "TYPE2",
+   "StageFilter": "WHERE is_current = true"
 }')
 -- '{
 --    "SourceType":"Snowflake",
