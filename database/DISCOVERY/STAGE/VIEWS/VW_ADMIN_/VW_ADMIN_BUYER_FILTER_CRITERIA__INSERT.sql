@@ -16,6 +16,8 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:baths_max::STRING,'')),99)                   AS Baths_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:beds_min::STRING,'')),0)                     AS Beds_Min	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:beds_max::STRING,'')),99)                    AS Beds_Max	
+        ,TRY_TO_BOOLEAN(NVL(NULLIF(VAL:exclude_cabin::STRING,''),FALSE))                        AS Exclude_Cabin
+        ,TRY_TO_BOOLEAN(NVL(NULLIF(VAL:exclude_pool::STRING,''),FALSE))                         AS Exclude_Pool
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:garage_spots_min::STRING,'')),0)             AS Garage_Spots_Min	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:garage_spots_max::STRING,'')),99)            AS Garage_Spots_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:hc_rent_min::STRING,'')),0)                  AS HC_Rent_Min	
@@ -25,8 +27,7 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:lot_size_min::STRING,'')),0)                 AS Lot_Size_Min	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:lot_size_max::STRING,'')),999999999)         AS Lot_Size_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:max_bid_min::STRING,'')),0)                  AS Max_Bid_Min	
-        ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:max_bid_max::STRING,'')),999999999)          AS Max_Bid_Max	
-        ,TRY_TO_BOOLEAN(NVL(NULLIF(VAL:pool_required::STRING,''),FALSE))                        AS Pool_Required	
+        ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:max_bid_max::STRING,'')),999999999)          AS Max_Bid_Max		
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:purchase_price_min::STRING,'')),0)           AS Purchase_Price_Min	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:purchase_price_max::STRING,'')),999999999)   AS Purchase_Price_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:sq_ft_min::STRING,'')),0)                    AS Sq_Ft_Min	

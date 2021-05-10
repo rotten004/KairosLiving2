@@ -14,6 +14,8 @@ WITH SRC AS (
                                 ,Baths_Max
                                 ,Beds_Min
                                 ,Beds_Max
+                                ,Exclude_Cabin::STRING
+                                ,Exclude_Pool::STRING
                                 ,Garage_Spots_Min
                                 ,Garage_Spots_Max
                                 ,HC_Rent_Min
@@ -24,7 +26,6 @@ WITH SRC AS (
                                 ,Lot_Size_Max
                                 ,Max_Bid_Min
                                 ,Max_Bid_Max
-                                ,Pool_Required
                                 ,Purchase_Price_Min
                                 ,Purchase_Price_Max
                                 ,Sq_Ft_Min
@@ -79,6 +80,8 @@ SELECT TGT.TABLE_KEY
         ,TGT.Baths_Max
         ,TGT.Beds_Min
         ,TGT.Beds_Max
+        ,TGT.Exclude_Cabin
+        ,TGT.Exclude_Pool
         ,TGT.Garage_Spots_Min
         ,TGT.Garage_Spots_Max
         ,TGT.HC_Rent_Min
@@ -89,7 +92,6 @@ SELECT TGT.TABLE_KEY
         ,TGT.Lot_Size_Max
         ,TGT.Max_Bid_Min
         ,TGT.Max_Bid_Max
-        ,TGT.Pool_Required
         ,TGT.Purchase_Price_Min
         ,TGT.Purchase_Price_Max
         ,TGT.Sq_Ft_Min

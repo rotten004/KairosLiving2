@@ -11,6 +11,8 @@ CREATE OR REPLACE TABLE STAGE.ADMIN_BUYER_FILTER_CRITERIA (
     ,Baths_Max              NUMBER(4,1)
     ,Beds_Min               NUMBER(4,0)
     ,Beds_Max               NUMBER(4,0)
+    ,Exclude_Cabin          BOOLEAN
+    ,Exclude_Pool           BOOLEAN
     ,Garage_Spots_Min       NUMBER(8,0)
     ,Garage_Spots_Max       NUMBER(8,0)
     ,HC_Rent_Min            NUMBER(38,0)
@@ -21,7 +23,6 @@ CREATE OR REPLACE TABLE STAGE.ADMIN_BUYER_FILTER_CRITERIA (
     ,Lot_Size_Max           NUMBER(38,0)
     ,Max_Bid_Min            NUMBER(38,0)
     ,Max_Bid_Max            NUMBER(38,0)
-    ,Pool_Required		    BOOLEAN 
     ,Purchase_Price_Min     NUMBER(38,0)
     ,Purchase_Price_Max     NUMBER(38,0)
     ,Sq_Ft_Min              NUMBER(38,0)
