@@ -1,47 +1,74 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE dv.sat_buyer_model (
-  table_key                   VARCHAR(40)         NOT NULL,
-  buyer_key                   VARCHAR(40)         NOT NULL,
-  effective_from_date         TIMESTAMP_NTZ(9)    NOT NULL,
-  effective_to_date           TIMESTAMP_NTZ(9)    NOT NULL,
-  buyer_id                    VARCHAR(255)        NOT NULL,
-  type                        VARCHAR(50),
-  annual_vacant_utilities_amt NUMBER,
-  bad_debt_pct                NUMBER(6,5),
-  bd_reserve_ind              BOOLEAN,
-  capex_amt                   NUMBER,
-  exit_cap_pct                NUMBER(6,5),
-  exit_costs_pct              NUMBER(6,5),
-  expense_growth_pct          NUMBER(6,5),
-  hc_z_rent_basis_pct         NUMBER(6,5),
-  hold_term                   VARCHAR(255),
-  initial_vac_term            VARCHAR(255),
-  interest_expense_pct        NUMBER(6,5),
-  interest_rate_spread_pct    NUMBER(6,5),
-  lease_fee_pct               NUMBER(6,5),
-  ltv_pct                     NUMBER(6,5),
-  m_and_t_amt                 NUMBER,
-  max_offer_to_list_pct       NUMBER(6,5),
-  projected_hpa_pct           NUMBER(6,5),
-  prop_mgmt_pct               NUMBER(6,5),
-  r_and_m_amt                 NUMBER,
-  rehab_fee_pct               NUMBER(6,5),
-  rent_growth_pct             NUMBER(6,5),
-  req_cap_rate_pct            NUMBER(6,5),
-  req_discount_pct            NUMBER(6,5),
-  reqd_ann_flip_return_pct    NUMBER(6,5),
-  reqd_flip_profit_amt        NUMBER,
-  turn_amt                    NUMBER,
-  vacancy_pct                 NUMBER(6,5),
-  zillow_premium_pct          NUMBER(6,5),
-  etl_inserted_date           TIMESTAMP_NTZ(9)    NOT NULL,
-  etl_inserted_by             VARCHAR(100)        NOT NULL,
-  is_current                  BOOLEAN             NOT NULL,
-  hash_diff_key               VARCHAR(40)         NOT NULL,
-  etl_task_key                NUMBER              NOT NULL,
+  TABLE_KEY                                 VARCHAR(40)         NOT NULL
+    ,BUYER_KEY                              VARCHAR(40)         NOT NULL
+    ,EFFECTIVE_FROM_DATE                    TIMESTAMP_NTZ(9)    NOT NULL
+    ,EFFECTIVE_TO_DATE                      TIMESTAMP_NTZ(9)    NOT NULL
+    ,BUYER_ID                               VARCHAR(255)        NOT NULL
+    ,TYPE                                   VARCHAR(50)
+    ,ANNUAL_VACANT_UTILITIES_AMT            NUMBER(38,0)
+    ,BAD_DEBT_PCT	                          NUMBER(6,5)
+    ,BD_RESERVE_IND	                        BOOLEAN
+    ,CAPEX_AMT	                            NUMBER(38,0)
+    ,CLOSING_COSTS_AMT                      NUMBER(38,0)
+    ,DILIGENCE_COSTS_AMT                    NUMBER(38,0)
+    ,EQUITY_PARTNER_PROMOTE_INITIAL_PCT     NUMBER(6,5)
+    ,EQUITY_PARTNER_PROMOTE_SECOND_PCT      NUMBER(6,5)
+    ,EQUITY_PARTNER_PROMOTE_THIRD_PCT       NUMBER(6,5)
+    ,EXIT_CAP_PCT	                          NUMBER(6,5)
+    ,EXIT_COSTS_PCT	                        NUMBER(6,5)
+    ,EXPENSE_GROWTH_PCT	                    NUMBER(6,5)
+    ,HC_Z_RENT_BASIS_PCT	                  NUMBER(6,5)
+    ,HOLD_TERM	                            VARCHAR(255)
+    ,INITIAL_VAC_TERM	                      VARCHAR(255)
+    ,INTEREST_EXPENSE_PCT	                  NUMBER(6,5)
+    ,INTEREST_RATE_SPREAD_PCT	              NUMBER(6,5)
+    ,KAIROS_PROMOTE_INITIAL_PCT	            NUMBER(6,5)
+    ,KAIROS_PROMOTE_SECOND_PCT	            NUMBER(6,5)
+    ,KAIROS_PROMOTE_THIRD_PCT               NUMBER(6,5)
+    ,LEASE_FEE_PCT	                        NUMBER(6,5)
+    ,LEASING_FEE_FLAT_AMT                   NUMBER(38,0)
+    ,LEGAL_COSTS_AMT                        NUMBER(38,0)
+    ,LOAN_COSTS_AMT                         NUMBER(38,0)
+    ,LTV_PCT	                              NUMBER(6,5)
+    ,M_AND_T_AMT	                          NUMBER(38,0)
+    ,MAX_OFFER_TO_LIST_PCT	                NUMBER(6,5)
+    ,OTHER_COSTS_FLAT_AMT                   NUMBER(38,0)
+    ,OTHER_COSTS_PCT                        NUMBER(6,5)
+    ,PAYMENT_AFTER_PREFERRED_INITIAL_PCT    NUMBER(6,5)
+    ,PAYMENT_AFTER_PREFERRED_SECOND_PCT     NUMBER(6,5)
+    ,PAYMENT_AFTER_PREFERRED_THIRD_PCT      NUMBER(6,5)
+    ,PREFERRED_RETURN_HANDLE_INITIAL_PCT    NUMBER(6,5)
+    ,PREFERRED_RETURN_HANDLE_SECOND_PCT     NUMBER(6,5)
+    ,PREFERRED_RETURN_HANDLE_THIRD_PCT      NUMBER(6,5)
+    ,PROJECTED_HPA_PCT                      NUMBER(6,5)
+    ,PROPERTY_MANAGEMENT_PCT                NUMBER(6,5)
+    ,PROPERTY_TAX_GROWTH_PCT                NUMBER(6,5)
+    ,R_AND_M_AMT                            NUMBER(38,0)
+    ,R_AND_M_NEW_CONSTRUCTION_AMT           NUMBER(38,0)
+    ,REHAB_FEE_PCT                          NUMBER(6,5)
+    ,RENT_GROWTH_PCT                        NUMBER(6,5)
+    ,REQ_CAP_RATE_PCT                       NUMBER(6,5)
+    ,REQ_DISCOUNT_PCT                       NUMBER(6,5)
+    ,REQD_ANN_FLIP_RETURN_PCT               NUMBER(6,5)
+    ,REQD_FLIP_PROFIT_AMT                   NUMBER(38,0)
+    ,SECURITIZATION_INITIAL_LOAN_DATE       DATE
+    ,SECURITIZATION_INTEREST_RATE_PCT       NUMBER(6,5)
+    ,SECURITIZATION_LOAN_FEES_PCT           NUMBER(6,5)
+    ,SECURITZATION_LTV_PCT                  NUMBER(6,5)
+    ,SOURCING_FEE_PCT                       NUMBER(6,5)
+    ,STABILIZED_LTV_BASIS                   VARCHAR(255)
+    ,TURN_AMT	                              NUMBER(38,0)
+    ,VACANCY_PCT	                          NUMBER(6,5)
+    ,ZILLOW_PREMIUM_PCT	                    NUMBER(6,5)
+    ,ETL_INSERTED_DATE                      TIMESTAMP_NTZ(9)    NOT NULL
+    ,ETL_INSERTED_BY                        VARCHAR(100)        NOT NULL
+    ,IS_CURRENT                             BOOLEAN             NOT NULL
+    ,HASH_DIFF_KEY                          VARCHAR(40)         NOT NULL
+    ,ETL_TASK_KEY                           NUMBER              NOT NULL  
   
-  CONSTRAINT pk_sat_buyer_model PRIMARY KEY (table_key),
-  CONSTRAINT ak_sat_buyer_model UNIQUE (buyer_id, effective_from_date)
+    ,CONSTRAINT pk_sat_buyer_model PRIMARY KEY (table_key)
+    ,CONSTRAINT ak_sat_buyer_model UNIQUE (buyer_id, effective_from_date)
 );
 
 

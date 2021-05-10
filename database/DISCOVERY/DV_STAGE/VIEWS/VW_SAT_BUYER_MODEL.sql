@@ -1,42 +1,69 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_sat_buyer_model AS
-SELECT 
-       SHA1(buyer)                  AS buyer_key,
-       buyer                        AS buyer_id,
-       type,
-       annual_vacant_utilities_amt,
-       bad_debt_pct,
-       bd_reserve_ind,
-       capex_amt,
-       exit_cap_pct,
-       exit_costs_pct,
-       expense_growth_pct,
-       hc_z_rent_basis_pct,
-       hold_term,
-       initial_vac_term,
-       interest_expense_pct,
-       interest_rate_spread_pct,
-       lease_fee_pct,
-       ltv_pct,
-       m_and_t_amt,
-       max_offer_to_list_pct,
-       projected_hpa_pct,
-       prop_mgmt_pct,
-       r_and_m_amt,
-       rehab_fee_pct,
-       rent_growth_pct,
-       req_cap_rate_pct,
-       req_discount_pct,
-       reqd_ann_flip_return_pct,
-       reqd_flip_profit_amt,
-       turn_amt,
-       vacancy_pct,
-       zillow_premium_pct,
-       etl_inserted_date,
-       etl_inserted_by,
-       is_current,
-       hash_diff_key
-  FROM admin.buyer_global_assumptions;
+CREATE OR REPLACE VIEW DV_STAGE.VW_SAT_BUYER_MODEL AS
+SELECT SHA1(BUYER)                  AS BUYER_KEY
+        ,BUYER                      AS BUYER_ID
+        ,TYPE
+        ,ANNUAL_VACANT_UTILITIES_AMT
+        ,BAD_DEBT_PCT
+        ,BD_RESERVE_IND
+        ,CAPEX_AMT
+        ,CLOSING_COSTS_AMT
+        ,DILIGENCE_COSTS_AMT
+        ,EQUITY_PARTNER_PROMOTE_INITIAL_PCT
+        ,EQUITY_PARTNER_PROMOTE_SECOND_PCT
+        ,EQUITY_PARTNER_PROMOTE_THIRD_PCT
+        ,EXIT_CAP_PCT
+        ,EXIT_COSTS_PCT
+        ,EXPENSE_GROWTH_PCT
+        ,HC_Z_RENT_BASIS_PCT
+        ,HOLD_TERM
+        ,INITIAL_VAC_TERM
+        ,INTEREST_EXPENSE_PCT
+        ,INTEREST_RATE_SPREAD_PCT
+        ,KAIROS_PROMOTE_INITIAL_PCT
+        ,KAIROS_PROMOTE_SECOND_PCT
+        ,KAIROS_PROMOTE_THIRD_PCT
+        ,LEASE_FEE_PCT
+        ,LEASING_FEE_FLAT_AMT
+        ,LEGAL_COSTS_AMT
+        ,LOAN_COSTS_AMT
+        ,LTV_PCT
+        ,M_AND_T_AMT
+        ,MAX_OFFER_TO_LIST_PCT
+        ,OTHER_COSTS_FLAT_AMT
+        ,OTHER_COSTS_PCT
+        ,PAYMENT_AFTER_PREFERRED_INITIAL_PCT
+        ,PAYMENT_AFTER_PREFERRED_SECOND_PCT
+        ,PAYMENT_AFTER_PREFERRED_THIRD_PCT
+        ,PREFERRED_RETURN_HANDLE_INITIAL_PCT
+        ,PREFERRED_RETURN_HANDLE_SECOND_PCT
+        ,PREFERRED_RETURN_HANDLE_THIRD_PCT
+        ,PROJECTED_HPA_PCT
+        ,PROPERTY_MANAGEMENT_PCT
+        ,PROPERTY_TAX_GROWTH_PCT
+        ,R_AND_M_AMT
+        ,R_AND_M_NEW_CONSTRUCTION_AMT
+        ,REHAB_FEE_PCT
+        ,RENT_GROWTH_PCT
+        ,REQ_CAP_RATE_PCT
+        ,REQ_DISCOUNT_PCT
+        ,REQD_ANN_FLIP_RETURN_PCT
+        ,REQD_FLIP_PROFIT_AMT
+        ,SECURITIZATION_INITIAL_LOAN_DATE
+        ,SECURITIZATION_INTEREST_RATE_PCT
+        ,SECURITIZATION_LOAN_FEES_PCT
+        ,SECURITZATION_LTV_PCT
+        ,SOURCING_FEE_PCT
+        ,STABILIZED_LTV_BASIS
+        ,TURN_AMT
+        ,VACANCY_PCT
+        ,ZILLOW_PREMIUM_PCT
+        ,ETL_INSERTED_DATE
+        ,ETL_INSERTED_BY
+        ,IS_CURRENT
+        ,HASH_DIFF_KEY
+FROM ADMIN.BUYER_GLOBAL_ASSUMPTIONS
+;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_buyer_model;
+DROP VIEW IF EXISTS DV_STAGE.VW_SAT_BUYER_MODEL;

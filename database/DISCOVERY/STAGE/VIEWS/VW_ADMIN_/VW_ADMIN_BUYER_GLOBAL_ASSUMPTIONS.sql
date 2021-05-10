@@ -7,33 +7,60 @@ WITH SRC AS (
                             ,TRIM(NVL(TYPE,'UNKNOWN'))
                             ,NVL(ANNUAL_VACANT_UTILITIES_AMT::STRING,'UNKNOWN')
                             ,NVL(BAD_DEBT_PCT::STRING,'UNKNOWN')
-                            ,TRIM(NVL(BD_RESERVE_IND::STRING,'UNKNOWN'))
+                            ,NVL(BD_RESERVE_IND::STRING,'UNKNOWN')
                             ,NVL(CAPEX_AMT::STRING,'UNKNOWN')
+                            ,NVL(CLOSING_COSTS_AMT::STRING,'UNKNOWN')
+                            ,NVL(DILIGENCE_COSTS_AMT::STRING,'UNKNOWN')
+                            ,NVL(EQUITY_PARTNER_PROMOTE_INITIAL_PCT::STRING,'UNKNOWN')
+                            ,NVL(EQUITY_PARTNER_PROMOTE_SECOND_PCT::STRING,'UNKNOWN')
+                            ,NVL(EQUITY_PARTNER_PROMOTE_THIRD_PCT::STRING,'UNKNOWN')
                             ,NVL(EXIT_CAP_PCT::STRING,'UNKNOWN')
                             ,NVL(EXIT_COSTS_PCT::STRING,'UNKNOWN')
                             ,NVL(EXPENSE_GROWTH_PCT::STRING,'UNKNOWN')
                             ,NVL(HC_Z_RENT_BASIS_PCT::STRING,'UNKNOWN')
-                            ,TRIM(NVL(HOLD_TERM,'UNKNOWN'))
-                            ,TRIM(NVL(INITIAL_VAC_TERM,'UNKNOWN'))
+                            ,TRIM(NVL(HOLD_TERM::STRING,'UNKNOWN'))
+                            ,TRIM(NVL(INITIAL_VAC_TERM::STRING,'UNKNOWN'))
                             ,NVL(INTEREST_EXPENSE_PCT::STRING,'UNKNOWN')
                             ,NVL(INTEREST_RATE_SPREAD_PCT::STRING,'UNKNOWN')
+                            ,NVL(KAIROS_PROMOTE_INITIAL_PCT::STRING,'UNKNOWN')
+                            ,NVL(KAIROS_PROMOTE_SECOND_PCT::STRING,'UNKNOWN')
+                            ,NVL(KAIROS_PROMOTE_THIRD_PCT::STRING,'UNKNOWN')
                             ,NVL(LEASE_FEE_PCT::STRING,'UNKNOWN')
+                            ,NVL(LEASING_FEE_FLAT_AMT::STRING,'UNKNOWN')
+                            ,NVL(LEGAL_COSTS_AMT::STRING,'UNKNOWN')
+                            ,NVL(LOAN_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(LTV_PCT::STRING,'UNKNOWN')
                             ,NVL(M_AND_T_AMT::STRING,'UNKNOWN')
                             ,NVL(MAX_OFFER_TO_LIST_PCT::STRING,'UNKNOWN')
+                            ,NVL(OTHER_COSTS_FLAT_AMT::STRING,'UNKNOWN')
+                            ,NVL(OTHER_COSTS_PCT::STRING,'UNKNOWN')
+                            ,NVL(PAYMENT_AFTER_PREFERRED_INITIAL_PCT::STRING,'UNKNOWN')
+                            ,NVL(PAYMENT_AFTER_PREFERRED_SECOND_PCT::STRING,'UNKNOWN')
+                            ,NVL(PAYMENT_AFTER_PREFERRED_THIRD_PCT::STRING,'UNKNOWN')
+                            ,NVL(PREFERRED_RETURN_HANDLE_INITIAL_PCT::STRING,'UNKNOWN')
+                            ,NVL(PREFERRED_RETURN_HANDLE_SECOND_PCT::STRING,'UNKNOWN')
+                            ,NVL(PREFERRED_RETURN_HANDLE_THIRD_PCT::STRING,'UNKNOWN')
                             ,NVL(PROJECTED_HPA_PCT::STRING,'UNKNOWN')
-                            ,NVL(PROP_MGMT_PCT::STRING,'UNKNOWN')
+                            ,NVL(PROPERTY_MANAGEMENT_PCT::STRING,'UNKNOWN')
+                            ,NVL(PROPERTY_TAX_GROWTH_PCT::STRING,'UNKNOWN')
                             ,NVL(R_AND_M_AMT::STRING,'UNKNOWN')
+                            ,NVL(R_AND_M_NEW_CONSTRUCTION_AMT::STRING,'UNKNOWN')
                             ,NVL(REHAB_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(RENT_GROWTH_PCT::STRING,'UNKNOWN')
                             ,NVL(REQ_CAP_RATE_PCT::STRING,'UNKNOWN')
                             ,NVL(REQ_DISCOUNT_PCT::STRING,'UNKNOWN')
                             ,NVL(REQD_ANN_FLIP_RETURN_PCT::STRING,'UNKNOWN')
                             ,NVL(REQD_FLIP_PROFIT_AMT::STRING,'UNKNOWN')
+                            ,NVL(SECURITIZATION_INITIAL_LOAN_DATE::STRING,'UNKNOWN')
+                            ,NVL(SECURITIZATION_INTEREST_RATE_PCT::STRING,'UNKNOWN')
+                            ,NVL(SECURITIZATION_LOAN_FEES_PCT::STRING,'UNKNOWN')
+                            ,NVL(SECURITZATION_LTV_PCT::STRING,'UNKNOWN')
+                            ,NVL(SOURCING_FEE_PCT::STRING,'UNKNOWN')
+                            ,TRIM(NVL(STABILIZED_LTV_BASIS::STRING,'UNKNOWN'))
                             ,NVL(TURN_AMT::STRING,'UNKNOWN')
                             ,NVL(VACANCY_PCT::STRING,'UNKNOWN')
                             ,NVL(ZILLOW_PREMIUM_PCT::STRING,'UNKNOWN')
-                                                ))) AS HASH_DIFF_KEY
+                                                                        ))) AS HASH_DIFF_KEY
     FROM STAGE.ADMIN_BUYER_GLOBAL_ASSUMPTIONS
 )
 ,TGT AS (
@@ -72,6 +99,11 @@ SELECT TGT.TABLE_KEY
         ,TGT.BAD_DEBT_PCT
         ,TGT.BD_RESERVE_IND
         ,TGT.CAPEX_AMT
+        ,TGT.CLOSING_COSTS_AMT
+        ,TGT.DILIGENCE_COSTS_AMT
+        ,TGT.EQUITY_PARTNER_PROMOTE_INITIAL_PCT
+        ,TGT.EQUITY_PARTNER_PROMOTE_SECOND_PCT
+        ,TGT.EQUITY_PARTNER_PROMOTE_THIRD_PCT
         ,TGT.EXIT_CAP_PCT
         ,TGT.EXIT_COSTS_PCT
         ,TGT.EXPENSE_GROWTH_PCT
@@ -80,19 +112,41 @@ SELECT TGT.TABLE_KEY
         ,TGT.INITIAL_VAC_TERM
         ,TGT.INTEREST_EXPENSE_PCT
         ,TGT.INTEREST_RATE_SPREAD_PCT
+        ,TGT.KAIROS_PROMOTE_INITIAL_PCT
+        ,TGT.KAIROS_PROMOTE_SECOND_PCT
+        ,TGT.KAIROS_PROMOTE_THIRD_PCT
         ,TGT.LEASE_FEE_PCT
+        ,TGT.LEASING_FEE_FLAT_AMT
+        ,TGT.LEGAL_COSTS_AMT
+        ,TGT.LOAN_COSTS_AMT
         ,TGT.LTV_PCT
         ,TGT.M_AND_T_AMT
         ,TGT.MAX_OFFER_TO_LIST_PCT
+        ,TGT.OTHER_COSTS_FLAT_AMT
+        ,TGT.OTHER_COSTS_PCT
+        ,TGT.PAYMENT_AFTER_PREFERRED_INITIAL_PCT
+        ,TGT.PAYMENT_AFTER_PREFERRED_SECOND_PCT
+        ,TGT.PAYMENT_AFTER_PREFERRED_THIRD_PCT
+        ,TGT.PREFERRED_RETURN_HANDLE_INITIAL_PCT
+        ,TGT.PREFERRED_RETURN_HANDLE_SECOND_PCT
+        ,TGT.PREFERRED_RETURN_HANDLE_THIRD_PCT
         ,TGT.PROJECTED_HPA_PCT
-        ,TGT.PROP_MGMT_PCT
+        ,TGT.PROPERTY_MANAGEMENT_PCT
+        ,TGT.PROPERTY_TAX_GROWTH_PCT
         ,TGT.R_AND_M_AMT
+        ,TGT.R_AND_M_NEW_CONSTRUCTION_AMT
         ,TGT.REHAB_FEE_PCT
         ,TGT.RENT_GROWTH_PCT
         ,TGT.REQ_CAP_RATE_PCT
         ,TGT.REQ_DISCOUNT_PCT
         ,TGT.REQD_ANN_FLIP_RETURN_PCT
         ,TGT.REQD_FLIP_PROFIT_AMT
+        ,TGT.SECURITIZATION_INITIAL_LOAN_DATE
+        ,TGT.SECURITIZATION_INTEREST_RATE_PCT
+        ,TGT.SECURITIZATION_LOAN_FEES_PCT
+        ,TGT.SECURITZATION_LTV_PCT
+        ,TGT.SOURCING_FEE_PCT
+        ,TGT.STABILIZED_LTV_BASIS
         ,TGT.TURN_AMT
         ,TGT.VACANCY_PCT
         ,TGT.ZILLOW_PREMIUM_PCT
