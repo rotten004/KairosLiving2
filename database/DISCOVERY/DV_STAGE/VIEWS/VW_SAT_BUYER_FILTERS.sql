@@ -1,44 +1,64 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_buyer_filters AS
 SELECT 
-        SHA1(buyer)         AS buyer_key,
-        buyer               AS buyer_id,
-        ami_min,
-        ami_max,
-        avg_avm_min,
-        avg_avm_max,
-        avg_avm_rent_min,
-        avg_avm_rent_max,
-        baths_min,
-        baths_max,
-        beds_min,
-        beds_max,
-        exclude_cabin,
-        exclude_pool,
-        garage_spots_min,
-        garage_spots_max,
-        hc_rent_min,
-        hc_rent_max,
-        hc_val_min,
-        hc_val_max,
-        lot_size_min,
-        lot_size_max,
-        max_bid_min,
-        max_bid_max,
-        purchase_price_min,
-        purchase_price_max,
-        sq_ft_min,
-        sq_ft_max,
-        yr_built_min,
-        yr_built_max,
-        z_rent_min,
-        z_rent_max,
-        zestimate_min,
-        zestimate_max,
-        etl_inserted_date,
-        etl_inserted_by,
-        is_current,
-        hash_diff_key
+        SHA1(buyer)         AS buyer_key
+        ,buyer              AS buyer_id
+        ,AMI_Min
+        ,AMI_Max
+        ,Avg_AVM_Min
+        ,Avg_AVM_Max
+        ,Avg_AVM_Rent_Min
+        ,Avg_AVM_Rent_Max
+        ,Baths_Min
+        ,Baths_Max
+        ,Beds_Min
+        ,Beds_Max
+        ,Crime_Score_Max
+        ,Exclude_Cabin
+        ,Exclude_Code_Violations
+        ,Exclude_Condo
+        ,Exclude_Duplex
+        ,Exclude_Fire_Damage
+        ,Exclude_Flood_Zone
+        ,Exclude_Freeway
+        ,Exclude_Gated
+        ,Exclude_HOA_Rent_Restrict
+        ,Exclude_Industrial
+        ,Exclude_Manufactured
+        ,Exclude_Pool
+        ,Exclude_Senior_Housing
+        ,Exclude_Septic
+        ,Exclude_Solar
+        ,Exclude_Townhome
+        ,Exclude_Train
+        ,Exclude_Well
+        ,Garage_Spots_Min
+        ,Garage_Spots_Max
+        ,HC_Rent_Min
+        ,HC_Rent_Max
+        ,HC_Val_Min
+        ,HC_Val_Max
+        ,HPA_Min
+        ,HPA_Max
+        ,Lot_Size_Min
+        ,Lot_Size_Max
+        ,Max_Bid_Min
+        ,Max_Bid_Max
+        ,Purchase_Price_Min
+        ,Purchase_Price_Max
+        ,School_Score_Min
+        ,Sq_Ft_Min
+        ,Sq_Ft_Max
+        ,Yr_Built_Min
+        ,Yr_Built_Max
+        ,Z_Rent_Min
+        ,Z_Rent_Max
+        ,Zestimate_Min
+        ,Zestimate_Max
+        ,etl_inserted_date
+        ,etl_inserted_by
+        ,is_current
+        ,hash_diff_key
 FROM admin.buyer_filter_criteria;
 
 /*ROLLBACK*/
