@@ -1,0 +1,21 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW STAGE.VW_ADMIN_BUYER_ZIP_FILTER__INSERT AS
+WITH CTE AS (
+    SELECT UNIQUE_ID 
+            ,SOURCE         AS BUYER
+            ,PARSE_JSON($3) AS VAL
+    FROM STAGE.ADMIN_BUYER_ZIP_FILTER_JSON 
+)
+SELECT NULLIF(BUYER,'')                                             AS BUYER	
+        ,UTILITY.FN_VALIDATE_ZIP_CODE(NULLIF(VAL:zip::STRING,''))   AS ZIP
+        ,CURRENT_TIMESTAMP::timestamp_ntz(9)                        AS ETL_INSERTED_DATE
+        ,CURRENT_USER()                                             AS ETL_INSERTED_BY
+        ,TRUE                                                       AS IS_CURRENT
+FROM CTE 
+WHERE BUYER IS NOT NULL 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(BUYER)), ZIP ORDER BY UNIQUE_ID DESC) = 1
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS STAGE.VW_ADMIN_BUYER_ZIP_FILTER__INSERT
+;
