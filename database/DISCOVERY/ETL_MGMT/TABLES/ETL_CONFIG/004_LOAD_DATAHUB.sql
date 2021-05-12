@@ -224,8 +224,29 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_BUYER_MODEL_query.json",
    "MergeType": "TYPE2",
    "StageFilter": "WHERE is_current = true"
+}'),
+('DATAHUB',12,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_BUYER_ZIP_CODES",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_BUYER_ZIP_CODES",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_BUYER_ZIP_CODES",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_BUYER_ZIP_CODES_query.json",
+   "MergeType": "TYPE2",
+   "StageFilter": "WHERE is_current = true"
 }')
--- '{
+-- ('DATAHUB',14,
+-- '{-- '{
 --    "SourceType":"Snowflake",
 --    "TaskName":"Load DV.SAT_ADDRESS_VALIDATOR",
 --    "TaskGroup":"Load Datahub",
@@ -242,7 +263,7 @@ FROM VALUES
 --    "SQLInsertFileName":"DATAHUB_SAT_ADDRESS_VALIDATOR_query.json",
 --    "BlobContainer":"source"
 -- }'),
--- ('DATAHUB',14,
+-- ('DATAHUB',15,
 -- '{
 --    "SourceType":"Snowflake",
 --    "TaskName":"Load DV.SAT_PROPERTY_ASSUMPTIONS",
@@ -260,7 +281,7 @@ FROM VALUES
 --    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_ASSUMPTIONS_query.json",
 --    "BlobContainer":"source"
 -- }'),
--- ('DATAHUB',15,
+-- ('DATAHUB',16,
 -- '{
 --    "SourceType":"Snowflake",
 --    "TaskName":"Load DV.SAT_LEAD_SALESFORCE",
@@ -278,7 +299,7 @@ FROM VALUES
 --    "SQLInsertFileName":"DATAHUB_SAT_LEAD_SALESFORCE_query.json",
 --    "BlobContainer":"source"
 -- }'),
--- ('DATAHUB',16,
+-- ('DATAHUB',17,
 -- '{
 --    "SourceType":"Snowflake",
 --    "TaskName":"Load DV.HUB_LEAD",
