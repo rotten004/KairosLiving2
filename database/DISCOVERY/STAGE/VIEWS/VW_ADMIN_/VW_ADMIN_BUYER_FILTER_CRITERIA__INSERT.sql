@@ -11,7 +11,7 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:avg_avm_min::STRING,'')),0)                  AS Avg_AVM_Min	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:avg_avm_max::STRING,'')),999999999)          AS Avg_AVM_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:avg_avm_rent_min::STRING,'')),0)             AS Avg_AVM_Rent_Min	
-        ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:avg_avm_rent_min::STRING,'')),999999999)     AS Avg_AVM_Rent_Max	
+        ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:avg_avm_rent_max::STRING,'')),999999999)     AS Avg_AVM_Rent_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:baths_min::STRING,'')),0)                    AS Baths_Min	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:baths_max::STRING,'')),99)                   AS Baths_Max	
         ,NVL(UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:beds_min::STRING,'')),0)                     AS Beds_Min	
