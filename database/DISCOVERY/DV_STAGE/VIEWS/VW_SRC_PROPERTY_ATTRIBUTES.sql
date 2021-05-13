@@ -86,6 +86,10 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,HL.total_monthly_payments                          AS TOTAL_MONTHLY_PAYMENTS
         ,HL.total_notice_ids
         ,HL.CURRENT_LIENS_INFO 
+        --Housecanary School
+        ,HS.ELEMENTARY_SCORE                                AS ELEMENTARY_SCHOOL_SCORE 
+        ,HS.MIDDLE_SCORE                                    AS MIDDLE_SCHOOL_SCORE 
+        ,HS.HIGH_SCORE                                      AS HIGH_SCHOOL_SCORE 
         --Melissa
         ,ML.propertyuseinfo_yearbuilt                       AS YEAR_BUILT_ML
         ,ML.tax_yearassesed                                 AS ASSESSMENT_TAX_YEAR_ML
@@ -174,6 +178,7 @@ LEFT JOIN HOUSECANARY.CENSUS                      AS HC  ON HC.address_full = P.
 LEFT JOIN HOUSECANARY.PROPERTY_DETAILS            AS HD  ON HD.address_full = P.FORMATTED_ADDRESS_ID         AND HD.IS_CURRENT = TRUE
 LEFT JOIN HOUSECANARY.VALUE                       AS HV  ON HV.address_full = P.FORMATTED_ADDRESS_ID         AND HV.IS_CURRENT = TRUE 
 LEFT JOIN HOUSECANARY.LTV_DETAILS                 AS HL  ON HL.address_full = P.FORMATTED_ADDRESS_ID         AND HL.IS_CURRENT = TRUE
+LEFT JOIN HOUSECANARY.SCHOOL                      AS HS  ON HS.address_full = P.FORMATTED_ADDRESS_ID         AND HS.IS_CURRENT = TRUE
 LEFT JOIN ZILLOW.ZESTIMATES                       AS ZI  ON ZI.address_full = P.FORMATTED_ADDRESS_ID         AND ZI.IS_CURRENT = TRUE 
 LEFT JOIN OFFMARKET_ZESTIMATE.OFFMARKET_ZESTIMATE AS ZO  ON ZO.address_full_id = P.FORMATTED_ADDRESS_ID      AND ZO.IS_CURRENT = TRUE
 LEFT JOIN MELISSA.LOOKUP_PROPERTY                 AS ML  ON ML.formatted_address_id = P.FORMATTED_ADDRESS_ID AND ML.IS_CURRENT = TRUE AND ML.INTROOMINFO_BATHPARTIALCOUNT < 10.0
