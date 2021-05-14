@@ -87,9 +87,9 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,HL.total_notice_ids
         ,HL.CURRENT_LIENS_INFO 
         --Housecanary School
-        ,HS.ELEMENTARY_SCORE                                AS ELEMENTARY_SCHOOL_SCORE 
-        ,HS.MIDDLE_SCORE                                    AS MIDDLE_SCHOOL_SCORE 
-        ,HS.HIGH_SCORE                                      AS HIGH_SCHOOL_SCORE 
+        ,HS.ELEMENTARY_SCHOOL_SCORE_AVG                     AS ELEMENTARY_SCHOOL_SCORE 
+        ,HS.MIDDLE_SCHOOL_SCORE_AVG                         AS MIDDLE_SCHOOL_SCORE
+        ,HS.HIGH_SCHOOL_SCORE_AVG                           AS HIGH_SCHOOL_SCORE 
         --Melissa
         ,ML.propertyuseinfo_yearbuilt                       AS YEAR_BUILT_ML
         ,ML.tax_yearassesed                                 AS ASSESSMENT_TAX_YEAR_ML

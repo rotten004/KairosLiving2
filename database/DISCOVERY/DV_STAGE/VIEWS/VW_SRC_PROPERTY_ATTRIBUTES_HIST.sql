@@ -156,9 +156,9 @@ WITH ASSUMES AS (
 ) 
 ,HS AS (
     SELECT ADDRESS_FULL                                                                                             AS FORMATTED_ADDRESS_ID 
-            ,ELEMENTARY_SCORE                                                                                       AS ELEMENTARY_SCHOOL_SCORE 
-            ,MIDDLE_SCORE                                                                                           AS MIDDLE_SCHOOL_SCORE 
-            ,HIGH_SCORE                                                                                             AS HIGH_SCHOOL_SCORE 
+            ,ELEMENTARY_SCHOOL_SCORE_AVG                                                                            AS ELEMENTARY_SCHOOL_SCORE 
+            ,MIDDLE_SCHOOL_SCORE_AVG                                                                                AS MIDDLE_SCHOOL_SCORE 
+            ,HIGH_SCHOOL_SCORE_AVG                                                                                  AS HIGH_SCHOOL_SCORE 
             ,DATE_TRUNC(hour,ETL_INSERTED_DATE)                                                                     AS ETL_INSERTED_HOUR
             ,LAG(ETL_INSERTED_HOUR,1,ETL_INSERTED_HOUR) OVER(PARTITION BY ADDRESS_FULL ORDER BY ETL_INSERTED_HOUR)  AS LAG_DATE 
             ,LEAD(ETL_INSERTED_HOUR,1,ETL_INSERTED_HOUR) OVER(PARTITION BY ADDRESS_FULL ORDER BY ETL_INSERTED_HOUR) AS LEAD_DATE 
