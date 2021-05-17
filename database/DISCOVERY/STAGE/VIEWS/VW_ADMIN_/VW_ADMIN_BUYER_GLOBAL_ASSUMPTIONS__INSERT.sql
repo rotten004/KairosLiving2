@@ -49,10 +49,10 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:r_m_new_construction::STRING,''))::NUMBER(38,0)                  AS REPAIR_AND_MAINT_NEW_CONSTRUCTION_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:rehab_fee::STRING,''))::NUMBER(8,3)/100                          AS REHAB_FEE_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:rent_growth::STRING,''))::NUMBER(8,3)/100                        AS RENT_GROWTH_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:req_cap_rate::STRING,''))::NUMBER(8,3)/100                       AS REQ_CAP_RATE_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:req_discount::STRING,''))::NUMBER(8,3)/100                       AS REQ_DISCOUNT_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:reqd_ann_flip_return::STRING,''))::NUMBER(8,3)/100               AS REQD_ANN_FLIP_RETURN_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:reqd_flip_profit::STRING,''))::NUMBER(38,0)                      AS REQD_FLIP_PROFIT_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:reqd_ann_flip_return::STRING,''))::NUMBER(8,3)/100               AS REQUIRED_ANNUAL_FLIP_RETURN_PCT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:req_cap_rate::STRING,''))::NUMBER(8,3)/100                       AS REQUIRED_CAP_RATE_PCT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:req_discount::STRING,''))::NUMBER(8,3)/100                       AS REQUIRED_DISCOUNT_PCT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:reqd_flip_profit::STRING,''))::NUMBER(38,0)                      AS REQUIRED_FLIP_PROFIT_AMT
         ,TRY_TO_DATE(NULLIF(VAL:securitization_initial_loan_date::STRING,''))                                   AS SECURITIZATION_INITIAL_LOAN_DATE
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:securitization_interest_rate::STRING,''))::NUMBER(8,3)/100       AS SECURITIZATION_INTEREST_RATE_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:securitization_loan_fees::STRING,''))::NUMBER(8,3)/100           AS SECURITIZATION_LOAN_FEES_PCT
