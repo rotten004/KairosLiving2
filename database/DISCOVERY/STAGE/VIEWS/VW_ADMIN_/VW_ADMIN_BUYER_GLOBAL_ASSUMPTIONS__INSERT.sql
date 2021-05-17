@@ -32,7 +32,7 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:legal_costs::STRING,''))::NUMBER(38,0)                           AS LEGAL_COSTS_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:loan_costs::STRING,''))::NUMBER(38,0)                            AS LOAN_COSTS_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:ltv::STRING,''))::NUMBER(8,3)/100                                AS LTV_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:m_t::STRING,''))::NUMBER(38,0)                                   AS M_AND_T_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:m_t::STRING,''))::NUMBER(38,0)                                   AS MARKET_AND_TECH_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:max_offer_to_list::STRING,''))::NUMBER(8,3)/100                  AS MAX_OFFER_TO_LIST_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:other_costs_flat::STRING,''))::NUMBER(38,0)                      AS OTHER_COSTS_FLAT_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:other_costs_percent::STRING,''))::NUMBER(8,3)/100                AS OTHER_COSTS_PCT
@@ -45,8 +45,8 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:projected_hpa::STRING,''))::NUMBER(8,3)/100                      AS PROJECTED_HPA_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:prop_mgmt::STRING,''))::NUMBER(8,3)/100                          AS PROPERTY_MANAGEMENT_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:property_tax_growth::STRING,''))::NUMBER(8,3)/100                AS PROPERTY_TAX_GROWTH_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:r_m::STRING,''))::NUMBER(38,0)                                   AS R_AND_M_AMT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:r_m_new_construction::STRING,''))::NUMBER(38,0)                  AS R_AND_M_NEW_CONSTRUCTION_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:r_m::STRING,''))::NUMBER(38,0)                                   AS REPAIR_AND_MAINT_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:r_m_new_construction::STRING,''))::NUMBER(38,0)                  AS REPAIR_AND_MAINT_NEW_CONSTRUCTION_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:rehab_fee::STRING,''))::NUMBER(8,3)/100                          AS REHAB_FEE_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:rent_growth::STRING,''))::NUMBER(8,3)/100                        AS RENT_GROWTH_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:req_cap_rate::STRING,''))::NUMBER(8,3)/100                       AS REQ_CAP_RATE_PCT

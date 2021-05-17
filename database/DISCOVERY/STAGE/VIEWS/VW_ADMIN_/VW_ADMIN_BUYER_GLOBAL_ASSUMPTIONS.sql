@@ -30,7 +30,7 @@ WITH SRC AS (
                             ,NVL(LEGAL_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(LOAN_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(LTV_PCT::STRING,'UNKNOWN')
-                            ,NVL(M_AND_T_AMT::STRING,'UNKNOWN')
+                            ,NVL(MARKET_AND_TECH_AMT::STRING,'UNKNOWN')
                             ,NVL(MAX_OFFER_TO_LIST_PCT::STRING,'UNKNOWN')
                             ,NVL(OTHER_COSTS_FLAT_AMT::STRING,'UNKNOWN')
                             ,NVL(OTHER_COSTS_PCT::STRING,'UNKNOWN')
@@ -43,8 +43,8 @@ WITH SRC AS (
                             ,NVL(PROJECTED_HPA_PCT::STRING,'UNKNOWN')
                             ,NVL(PROPERTY_MANAGEMENT_PCT::STRING,'UNKNOWN')
                             ,NVL(PROPERTY_TAX_GROWTH_PCT::STRING,'UNKNOWN')
-                            ,NVL(R_AND_M_AMT::STRING,'UNKNOWN')
-                            ,NVL(R_AND_M_NEW_CONSTRUCTION_AMT::STRING,'UNKNOWN')
+                            ,NVL(REPAIR_AND_MAINT_AMT::STRING,'UNKNOWN')
+                            ,NVL(REPAIR_AND_MAINT_NEW_CONSTRUCTION_AMT::STRING,'UNKNOWN')
                             ,NVL(REHAB_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(RENT_GROWTH_PCT::STRING,'UNKNOWN')
                             ,NVL(REQ_CAP_RATE_PCT::STRING,'UNKNOWN')
@@ -120,7 +120,7 @@ SELECT TGT.TABLE_KEY
         ,TGT.LEGAL_COSTS_AMT
         ,TGT.LOAN_COSTS_AMT
         ,TGT.LTV_PCT
-        ,TGT.M_AND_T_AMT
+        ,TGT.MARKET_AND_TECH_AMT
         ,TGT.MAX_OFFER_TO_LIST_PCT
         ,TGT.OTHER_COSTS_FLAT_AMT
         ,TGT.OTHER_COSTS_PCT
@@ -133,8 +133,8 @@ SELECT TGT.TABLE_KEY
         ,TGT.PROJECTED_HPA_PCT
         ,TGT.PROPERTY_MANAGEMENT_PCT
         ,TGT.PROPERTY_TAX_GROWTH_PCT
-        ,TGT.R_AND_M_AMT
-        ,TGT.R_AND_M_NEW_CONSTRUCTION_AMT
+        ,TGT.REPAIR_AND_MAINT_AMT
+        ,TGT.REPAIR_AND_MAINT_NEW_CONSTRUCTION_AMT
         ,TGT.REHAB_FEE_PCT
         ,TGT.RENT_GROWTH_PCT
         ,TGT.REQ_CAP_RATE_PCT
