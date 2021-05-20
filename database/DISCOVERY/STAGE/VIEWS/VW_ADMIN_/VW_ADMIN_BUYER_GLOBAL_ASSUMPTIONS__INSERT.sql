@@ -7,11 +7,14 @@ WITH CTE AS (
 )
 SELECT NULLIF(VAL:buyer::STRING,'')                                                                             AS BUYER
         ,NULLIF(VAL:type::STRING,'')                                                                            AS TYPE
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:amortization_months::STRING,''))::NUMBER(38,0)                   AS AMORTIZATION_MONTHS 
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:annual_vacant_utilities::STRING,''))::NUMBER(38,0)               AS ANNUAL_VACANT_UTILITIES_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:auction_costs::STRING,''))::NUMBER(38,0)                         AS AUCTION_COSTS_AMT 
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:bad_debt::STRING,''))::NUMBER(8,3)/100                           AS BAD_DEBT_PCT
         ,TRY_TO_BOOLEAN(NULLIF(VAL:bd_reserve::STRING,''))                                                      AS BD_RESERVE_IND
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:capex::STRING,''))::NUMBER(38,0)                                 AS CAPEX_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:closing_costs::STRING,''))::NUMBER(38,0)                         AS CLOSING_COSTS_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:days_on_market::STRING,''))::NUMBER(38,0)                        AS DAYS_ON_MARKET 
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:diligence_costs::STRING,''))::NUMBER(38,0)                       AS DILIGENCE_COSTS_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:equity_partner_promote_initial::STRING,''))::NUMBER(8,3)/100     AS EQUITY_PARTNER_PROMOTE_INITIAL_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:equity_partner_promote_second::STRING,''))::NUMBER(8,3)/100      AS EQUITY_PARTNER_PROMOTE_SECOND_PCT
@@ -21,6 +24,7 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:expense_growth::STRING,''))::NUMBER(8,3)/100                     AS EXPENSE_GROWTH_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:hc_z_rent_basis::STRING,''))::NUMBER(8,3)/100                    AS HC_Z_RENT_BASIS_PCT
         ,NULLIF(VAL:hold::STRING,'')                                                                            AS HOLD_TERM
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:i_o_period_months::STRING,''))::NUMBER(38,0)                     AS I_O_PERIOD_MONTHS 
         ,NULLIF(VAL:initial_vac::STRING,'')                                                                     AS INITIAL_VACANCY_TERM
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:interest_expense::STRING,''))::NUMBER(8,3)/100                   AS INTEREST_EXPENSE_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:interest_rate_spread::STRING,''))::NUMBER(8,3)/100               AS INTEREST_RATE_SPREAD_PCT
@@ -31,6 +35,7 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:lease_fee::STRING,''))::NUMBER(8,3)/100                          AS LEASING_FEE_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:legal_costs::STRING,''))::NUMBER(38,0)                           AS LEGAL_COSTS_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:loan_costs::STRING,''))::NUMBER(38,0)                            AS LOAN_COSTS_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:loan_fee_percentage::STRING,''))::NUMBER(8,3)/100                AS LOAN_FEE_PCT 
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:ltv::STRING,''))::NUMBER(8,3)/100                                AS LTV_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:m_t::STRING,''))::NUMBER(38,0)                                   AS MARKETING_AND_TECH_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:max_offer_to_list::STRING,''))::NUMBER(8,3)/100                  AS MAX_OFFER_TO_LIST_PCT

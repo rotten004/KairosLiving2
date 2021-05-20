@@ -3,11 +3,14 @@ CREATE OR REPLACE TABLE DV_STAGE.SAT_BUYER_MODEL (
     BUYER_KEY                                           VARCHAR(40)         NOT NULL
     ,BUYER_ID                                           VARCHAR(255)        NOT NULL
     ,TYPE                                               VARCHAR(50)
+    ,AMORTIZATION_MONTHS                                NUMBER(38,0)  
     ,ANNUAL_VACANT_UTILITIES_AMT                        NUMBER(38,0)
+    ,AUCTION_COSTS_AMT                                  NUMBER(38,0)
     ,BAD_DEBT_PCT	                                    NUMBER(6,5)
     ,BD_RESERVE_IND	                                    BOOLEAN
     ,CAPEX_AMT	                                        NUMBER(38,0)
     ,CLOSING_COSTS_AMT                                  NUMBER(38,0)
+    ,DAYS_ON_MARKET                                     NUMBER(38,0)
     ,DILIGENCE_COSTS_AMT                                NUMBER(38,0)
     ,EQUITY_PARTNER_PROMOTE_INITIAL_PCT                 NUMBER(6,5)
     ,EQUITY_PARTNER_PROMOTE_SECOND_PCT                  NUMBER(6,5)
@@ -17,6 +20,7 @@ CREATE OR REPLACE TABLE DV_STAGE.SAT_BUYER_MODEL (
     ,EXPENSE_GROWTH_PCT	                                NUMBER(6,5)
     ,HC_Z_RENT_BASIS_PCT	                            NUMBER(6,5)
     ,HOLD_TERM	                                        VARCHAR(255)
+    ,I_O_PERIOD_MONTHS                                  NUMBER(38,0) 
     ,INITIAL_VACANCY_TERM	                            VARCHAR(255)
     ,INTEREST_EXPENSE_PCT	                            NUMBER(6,5)
     ,INTEREST_RATE_SPREAD_PCT	                        NUMBER(6,5)
@@ -27,8 +31,9 @@ CREATE OR REPLACE TABLE DV_STAGE.SAT_BUYER_MODEL (
     ,LEASING_FEE_PCT	                                NUMBER(6,5)
     ,LEGAL_COSTS_AMT                                    NUMBER(38,0)
     ,LOAN_COSTS_AMT                                     NUMBER(38,0)
+    ,LOAN_FEE_PCT	                                    NUMBER(6,5)
     ,LTV_PCT	                                        NUMBER(6,5)
-    ,MARKET_AND_TECH_AMT	                            NUMBER(38,0)
+    ,MARKETING_AND_TECH_AMT	                            NUMBER(38,0)
     ,MAX_OFFER_TO_LIST_PCT	                            NUMBER(6,5)
     ,OTHER_COSTS_FLAT_AMT                               NUMBER(38,0)
     ,OTHER_COSTS_PCT                                    NUMBER(6,5)

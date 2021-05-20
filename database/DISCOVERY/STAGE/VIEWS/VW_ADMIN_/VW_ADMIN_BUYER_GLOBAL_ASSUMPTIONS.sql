@@ -5,11 +5,14 @@ WITH SRC AS (
             ,*
             ,SHA1(UPPER(CONCAT_WS('|'
                             ,TRIM(NVL(TYPE,'UNKNOWN'))
+                            ,NVL(AMORTIZATION_MONTHS::STRING,'UNKNOWN')
                             ,NVL(ANNUAL_VACANT_UTILITIES_AMT::STRING,'UNKNOWN')
+                            ,NVL(AUCTION_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(BAD_DEBT_PCT::STRING,'UNKNOWN')
                             ,NVL(BD_RESERVE_IND::STRING,'UNKNOWN')
                             ,NVL(CAPEX_AMT::STRING,'UNKNOWN')
                             ,NVL(CLOSING_COSTS_AMT::STRING,'UNKNOWN')
+                            ,NVL(DAYS_ON_MARKET::STRING,'UNKNOWN')
                             ,NVL(DILIGENCE_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(EQUITY_PARTNER_PROMOTE_INITIAL_PCT::STRING,'UNKNOWN')
                             ,NVL(EQUITY_PARTNER_PROMOTE_SECOND_PCT::STRING,'UNKNOWN')
@@ -19,6 +22,7 @@ WITH SRC AS (
                             ,NVL(EXPENSE_GROWTH_PCT::STRING,'UNKNOWN')
                             ,NVL(HC_Z_RENT_BASIS_PCT::STRING,'UNKNOWN')
                             ,TRIM(NVL(HOLD_TERM::STRING,'UNKNOWN'))
+                            ,NVL(I_O_PERIOD_MONTHS::STRING,'UNKNOWN')
                             ,TRIM(NVL(INITIAL_VACANCY_TERM::STRING,'UNKNOWN'))
                             ,NVL(INTEREST_EXPENSE_PCT::STRING,'UNKNOWN')
                             ,NVL(INTEREST_RATE_SPREAD_PCT::STRING,'UNKNOWN')
@@ -29,6 +33,7 @@ WITH SRC AS (
                             ,NVL(LEASING_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(LEGAL_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(LOAN_COSTS_AMT::STRING,'UNKNOWN')
+                            ,NVL(LOAN_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(LTV_PCT::STRING,'UNKNOWN')
                             ,NVL(MARKETING_AND_TECH_AMT::STRING,'UNKNOWN')
                             ,NVL(MAX_OFFER_TO_LIST_PCT::STRING,'UNKNOWN')
@@ -95,11 +100,14 @@ UNION ALL
 SELECT TGT.TABLE_KEY
         ,TGT.BUYER
         ,TGT.TYPE
+        ,TGT.AMORTIZATION_MONTHS 
         ,TGT.ANNUAL_VACANT_UTILITIES_AMT
+        ,TGT.AUCTION_COSTS_AMT 
         ,TGT.BAD_DEBT_PCT
         ,TGT.BD_RESERVE_IND
         ,TGT.CAPEX_AMT
         ,TGT.CLOSING_COSTS_AMT
+        ,TGT.DAYS_ON_MARKET 
         ,TGT.DILIGENCE_COSTS_AMT
         ,TGT.EQUITY_PARTNER_PROMOTE_INITIAL_PCT
         ,TGT.EQUITY_PARTNER_PROMOTE_SECOND_PCT
@@ -109,6 +117,7 @@ SELECT TGT.TABLE_KEY
         ,TGT.EXPENSE_GROWTH_PCT
         ,TGT.HC_Z_RENT_BASIS_PCT
         ,TGT.HOLD_TERM
+        ,TGT.I_O_PERIOD_MONTHS 
         ,TGT.INITIAL_VACANCY_TERM
         ,TGT.INTEREST_EXPENSE_PCT
         ,TGT.INTEREST_RATE_SPREAD_PCT
@@ -119,6 +128,7 @@ SELECT TGT.TABLE_KEY
         ,TGT.LEASING_FEE_PCT
         ,TGT.LEGAL_COSTS_AMT
         ,TGT.LOAN_COSTS_AMT
+        ,TGT.LOAN_FEE_PCT
         ,TGT.LTV_PCT
         ,TGT.MARKETING_AND_TECH_AMT
         ,TGT.MAX_OFFER_TO_LIST_PCT
