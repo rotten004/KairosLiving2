@@ -19,18 +19,18 @@ WITH SRC AS (
                             ,NVL(EXPENSE_GROWTH_PCT::STRING,'UNKNOWN')
                             ,NVL(HC_Z_RENT_BASIS_PCT::STRING,'UNKNOWN')
                             ,TRIM(NVL(HOLD_TERM::STRING,'UNKNOWN'))
-                            ,TRIM(NVL(INITIAL_VAC_TERM::STRING,'UNKNOWN'))
+                            ,TRIM(NVL(INITIAL_VACANCY_TERM::STRING,'UNKNOWN'))
                             ,NVL(INTEREST_EXPENSE_PCT::STRING,'UNKNOWN')
                             ,NVL(INTEREST_RATE_SPREAD_PCT::STRING,'UNKNOWN')
                             ,NVL(KAIROS_PROMOTE_INITIAL_PCT::STRING,'UNKNOWN')
                             ,NVL(KAIROS_PROMOTE_SECOND_PCT::STRING,'UNKNOWN')
                             ,NVL(KAIROS_PROMOTE_THIRD_PCT::STRING,'UNKNOWN')
-                            ,NVL(LEASE_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(LEASING_FEE_FLAT_AMT::STRING,'UNKNOWN')
+                            ,NVL(LEASING_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(LEGAL_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(LOAN_COSTS_AMT::STRING,'UNKNOWN')
                             ,NVL(LTV_PCT::STRING,'UNKNOWN')
-                            ,NVL(MARKET_AND_TECH_AMT::STRING,'UNKNOWN')
+                            ,NVL(MARKETING_AND_TECH_AMT::STRING,'UNKNOWN')
                             ,NVL(MAX_OFFER_TO_LIST_PCT::STRING,'UNKNOWN')
                             ,NVL(OTHER_COSTS_FLAT_AMT::STRING,'UNKNOWN')
                             ,NVL(OTHER_COSTS_PCT::STRING,'UNKNOWN')
@@ -41,12 +41,12 @@ WITH SRC AS (
                             ,NVL(PREFERRED_RETURN_HANDLE_SECOND_PCT::STRING,'UNKNOWN')
                             ,NVL(PREFERRED_RETURN_HANDLE_THIRD_PCT::STRING,'UNKNOWN')
                             ,NVL(PROJECTED_HPA_PCT::STRING,'UNKNOWN')
-                            ,NVL(PROPERTY_MANAGEMENT_PCT::STRING,'UNKNOWN')
+                            ,NVL(PROPERTY_MANAGEMENT_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(PROPERTY_TAX_GROWTH_PCT::STRING,'UNKNOWN')
-                            ,NVL(REPAIR_AND_MAINT_AMT::STRING,'UNKNOWN')
-                            ,NVL(REPAIR_AND_MAINT_NEW_CONSTRUCTION_AMT::STRING,'UNKNOWN')
                             ,NVL(REHAB_FEE_PCT::STRING,'UNKNOWN')
                             ,NVL(RENT_GROWTH_PCT::STRING,'UNKNOWN')
+                            ,NVL(REPAIRS_AND_MAINTENANCE_AMT::STRING,'UNKNOWN')
+                            ,NVL(REPAIRS_AND_MAINTENANCE_NEW_CONSTRUCTION_AMT::STRING,'UNKNOWN')
                             ,NVL(REQUIRED_ANNUAL_FLIP_RETURN_PCT::STRING,'UNKNOWN')
                             ,NVL(REQUIRED_CAP_RATE_PCT::STRING,'UNKNOWN')
                             ,NVL(REQUIRED_DISCOUNT_PCT::STRING,'UNKNOWN')
@@ -58,7 +58,7 @@ WITH SRC AS (
                             ,NVL(SOURCING_FEE_PCT::STRING,'UNKNOWN')
                             ,TRIM(NVL(STABILIZED_LTV_BASIS::STRING,'UNKNOWN'))
                             ,NVL(TURN_AMT::STRING,'UNKNOWN')
-                            ,NVL(VACANCY_PCT::STRING,'UNKNOWN')
+                            ,NVL(VACANCY_LOSS_PCT::STRING,'UNKNOWN')
                             ,NVL(ZILLOW_PREMIUM_PCT::STRING,'UNKNOWN')
                                                                         ))) AS HASH_DIFF_KEY
     FROM STAGE.ADMIN_BUYER_GLOBAL_ASSUMPTIONS
@@ -109,18 +109,18 @@ SELECT TGT.TABLE_KEY
         ,TGT.EXPENSE_GROWTH_PCT
         ,TGT.HC_Z_RENT_BASIS_PCT
         ,TGT.HOLD_TERM
-        ,TGT.INITIAL_VAC_TERM
+        ,TGT.INITIAL_VACANCY_TERM
         ,TGT.INTEREST_EXPENSE_PCT
         ,TGT.INTEREST_RATE_SPREAD_PCT
         ,TGT.KAIROS_PROMOTE_INITIAL_PCT
         ,TGT.KAIROS_PROMOTE_SECOND_PCT
         ,TGT.KAIROS_PROMOTE_THIRD_PCT
-        ,TGT.LEASE_FEE_PCT
         ,TGT.LEASING_FEE_FLAT_AMT
+        ,TGT.LEASING_FEE_PCT
         ,TGT.LEGAL_COSTS_AMT
         ,TGT.LOAN_COSTS_AMT
         ,TGT.LTV_PCT
-        ,TGT.MARKET_AND_TECH_AMT
+        ,TGT.MARKETING_AND_TECH_AMT
         ,TGT.MAX_OFFER_TO_LIST_PCT
         ,TGT.OTHER_COSTS_FLAT_AMT
         ,TGT.OTHER_COSTS_PCT
@@ -131,12 +131,12 @@ SELECT TGT.TABLE_KEY
         ,TGT.PREFERRED_RETURN_HANDLE_SECOND_PCT
         ,TGT.PREFERRED_RETURN_HANDLE_THIRD_PCT
         ,TGT.PROJECTED_HPA_PCT
-        ,TGT.PROPERTY_MANAGEMENT_PCT
+        ,TGT.PROPERTY_MANAGEMENT_FEE_PCT
         ,TGT.PROPERTY_TAX_GROWTH_PCT
-        ,TGT.REPAIR_AND_MAINT_AMT
-        ,TGT.REPAIR_AND_MAINT_NEW_CONSTRUCTION_AMT
         ,TGT.REHAB_FEE_PCT
         ,TGT.RENT_GROWTH_PCT
+        ,TGT.REPAIRS_AND_MAINTENANCE_AMT
+        ,TGT.REPAIRS_AND_MAINTENANCE_NEW_CONSTRUCTION_AMT
         ,TGT.REQUIRED_ANNUAL_FLIP_RETURN_PCT
         ,TGT.REQUIRED_CAP_RATE_PCT
         ,TGT.REQUIRED_DISCOUNT_PCT
@@ -148,7 +148,7 @@ SELECT TGT.TABLE_KEY
         ,TGT.SOURCING_FEE_PCT
         ,TGT.STABILIZED_LTV_BASIS
         ,TGT.TURN_AMT
-        ,TGT.VACANCY_PCT
+        ,TGT.VACANCY_LOSS_PCT
         ,TGT.ZILLOW_PREMIUM_PCT
         ,TGT.ETL_INSERTED_DATE
         ,TGT.ETL_INSERTED_BY

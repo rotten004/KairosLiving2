@@ -1,0 +1,138 @@
+\/*CHANGE*/
+CREATE OR REPLACE VIEW DV_STAGE.VW_SAT_OFFER AS 
+WITH ROOT AS (
+    SELECT O.OFFER_ID 
+            ,O.LEAD_KEY 
+            ,PD.TRADITIONAL                     AS ACQUISITION_FEES_AMT
+            ,PD.AMORITIZATION_MONTHS                         --SHOULD PULL FROM ASSUMPTIONS INSTEAD OF BGA?
+            ,BM.ANNUAL_VACANT_UTILITIES_AMT
+            ,BM.EXIT_CAP_PCT                    AS ASSUMED_EXIT_CAP_PCT
+            ,BM.BAD_DEBT_PCT
+            ,BM.CAPEX_AMT
+            ,######  AS DAYS_ON_MARKET                       --SUPPOSED TO BE FROM BGA FIELD IS NOT FOUND
+            ,BM.EXIT_COSTS_PCT
+            ,BM.EXPENSE_GROWTH_PCT
+            ,PD.FLOOD_INSURANCE_RATE 
+            ,BM.HOLD_TERM
+            ,######  AS I_O_PERIOD_MONTHS                    --SUPPOSED TO BE ON BGA, FIELD NOT FOUND 
+            ,BM.INITIAL_VACANCY_TERM
+            ,BM.INTEREST_EXPENSE_PCT
+            ,BM.INTEREST_RATE_SPREAD_PCT
+            ,BM.LEASING_FEE_PCT
+            ,######  AS LOAN_FEES_PCT                        --SUPPOSED TO BE ON BGA, FIELD NOT FOUND, THERE IS A SECURITIZATION_LOAN_FEES_PCT 
+            ,BM.SECURITZATION_LTV_PCT           AS LTV_SECURITIZATION_PCT 
+            ,######  AS LTV_UNDERWRITING_PCT                 --SUPPOSED TO BE ON BGA, ONLY FIELD IS LTV_PCT 
+            ,BM.MARKETING_AND_TECH_AMT
+            ,PD.MSA_RATE 
+            ,######  AS PRE_SECUR_PERIOD                     --SUPPOSED TO BE ON BGA, FIELD NOT FOUND 
+            ,DATEADD(DAY, 30, CURRENT_DATE()    AS PROJECTED_ACQUISITION_DATE
+            ,BM.PROJECTED_HPA_PCT
+            ,BM.PROPERTY_MANAGEMENT_FEE_PCT
+            ,PD.REHAB_AUCTION_PSF_AMT                       
+            ,BM.REHAB_FEE_PCT
+            ,PD.REHAB_MLS_PSF_AMT                           
+            ,BM.RENT_GROWTH_PCT
+            ,BM.REPAIRS_AND_MAINTENANCE_AMT
+            ,BM.REQUIRED_CAP_RATE_PCT           AS REQUIRED_CAP_RATE_MIN 
+            ,BM.REQUIRED_DISCOUNT_PCT
+            ,BM.REQUIRED_FLIP_PROFIT            AS REQUIRED_PROFIT_AMT
+            ,PD.STATE_INSURANCE_RATE 
+            ,BM.TURN_AMT
+            ,BM.VACANCY_LOSS_PCT
+            ,O.ETL_INSERTED_DATE 
+    FROM VW_LINK_OFFER           AS O   
+    JOIN DV.SAT_BUYER_MODEL      AS BM ON BM.BUYER_ID = O.BUYER_ID AND BM.IS_CURRENT = TRUE 
+    JOIN DV.SAT_PROPERTY_DETAILS AS PD ON PD.PROPERTY_KEY = O.PROPERTY_KEY AND PD.IS_CURRENT = TRUE
+)
+,CALC AS (
+    SELECT ROOT.OFFER_ID 
+            ,IFF(UPPER(LEAD.LEAD_SOURCE) = 'HOUSECANARY', 1500, 0)                                                      AS EARNEST_MONEY_AMT
+            ,LEAD.ESTIMATED_RENT__C * 12                                                                                AS GROSS_RENT_AMT
+            ,GROSS_RENT_AMT * (NVL(ROOT.VACANCY_LOSS_PCT, .04) + NVL(ROOT.BAD_DEBT_PCT, .01))                           AS BAD_DEBT_AND_VACANCY_AMT 
+            ,LEAD.ESTIMATED_RENT__C - BAD_DEBT_AND_VACANCY_AMT                                                          AS ESTIMATED_GROSS_INCOME_AMT 
+            ,(LEAD.ESTIMATED_RENT__C * ROOT.LEASING_FEE_PCT) + 250                                                      AS LEASING_FEE_AMT
+            ,LEAD.REHAB_BUDGET__C * (1 + ROOT.REHAB_FEE_PCT)                                                            AS REHAB_TOTAL_AMT 
+            ,REHAB_TOTAL_AMT + 800 + ROOT.ACQUISITION_FEES_AMT                                                          AS ACQUISITION_REHAB_TOTAL_AMT 
+            ,LEAD.LIST_PRICE__C + ACQUISITION_REHAB_TOTAL_AMT                                                           AS BASIS_AMT 
+            ,BASIS_AMT + ROOT.MARKETING_AND_TECH_AMT                                                                    AS COST_BASIS_AMT
+            ,TO_NUMBER(PROJECTED_LIST_DATE + ROOT.DAYS_ON_MARKET - ROOT.PROJECTED_ACQUISITION_DATE)                     AS DATE_RANGE_PARM
+            ,DATEADD(DAY, LEAST(((REHAB_TOTAL_AMT / 1000) + 7),21), ROOT.PROJECTED_ACQUISITION_DATE)                    AS PROJECTED_LIST_DATE 
+            ,((GREATER(900,NVL(LEAD.SQUARE_FOOTAGE__C, 0)) * 75) + ESTIMATED_GROSS_INCOME_AMT) 
+                * (COALESCE(ROOT.MSA_RATE,ROOT.STATE_INSURANCE_RATE,0) + NVL(ROOT.FLOOD_INSURANCE_RATE,0)) 
+                / 100 + 125                                                                                             AS INSURANCE_AMT 
+            ,ESTIMATED_GROSS_INCOME_AMT * ROOT.PROPERTY_MANAGEMENT_FEE_PCT                                              AS PROPERTY_MANAGEMENT_FEE_AMT 
+            ,ESTIMATED_GROSS_INCOME_AMT -
+                 (PROPERTY_MANAGEMENT_FEE_AMT + LEASING_FEE_AMT + INSURANCE_AMT 
+                + LEAD.ESTIMATED_TAXES__C + LEAD.ESTIMATED_HOA__C 
+                + ROOT.REPAIRS_AND_MAINTENANCE_AMT + ROOT.CAPEX_AMT + ROOT.TURN_AMT)                                    AS NET_OPERATING_INCOME 
+            ,DATE_RANGE_PARM / 365 
+                * (ROOT.ANNUAL_VACANT_UTILITIES_AMT + INSURANCE_AMT + LEAD.ESTIMATED_HOA__C + LEAD.ESTIMATED_TAXES__C)  AS HOLDING_COSTS_AMT 
+            ,GREATER((NET_OPERATING_INCOME / ROOT.REQURIED_CAP_RATE_PCT)
+                    ,(LEAD.ESTIMATED_ARV__C * (1 - ROOT.REQUIRED_DISCOUNT_PCT))) 
+                            - ACQUISITION_REHAB_TOTAL_AMT                                                               AS MAX_RENTAL_BID_MODEL 
+            ,GREATER(((LEAD.ESTIMATED_ARV__C * .95) / (1 + ((0.20 / 365) * DATE_RANGE_PARM)))
+                     ,(LEAD.ESTIMATED_ARV__C * .95) + ROOT.REQUIRED_PROFIT_AMT) 
+                            - (ACQUISITION_REHAB_TOTAL_AMT + HOLDING_COSTS_AMT)                                         AS MAX_FLIP_BID_MODEL 
+            ,GREATER(MAX_FLIP_BID_MODEL > MAX_RENTAL_BID_MODEL)                                                         AS MAX_OFFER_PRICE 
+            ,MAX_OFFER_PRICE + HOLDING_COSTS_AMT + ACQUISITION_REHAB_TOTAL_AMT                                          AS PROFIT_RETURN_PARM                        
+            ,(LEAD.ESTIMATED_ARV__C * (1 - ROOT.EXIT_COSTS_PCT)) - PROFIT_RETURN_PARM)                                  AS PROJECTED_PROFIT_AMT
+            ,PROJECTED_PROFIT_AMT / NVL(NULLIF(PROFIT_RETURN_PARM, 0), 1)                                               AS PROJECTED_RETURN
+            ,1 - DIV0((CALC.MAX_OFFER_PRICE + CALC.ACQUISITION_REHAB_TOTAL_AMT),NVL(LEAD.ESTIMATED_ARV__C,0))           AS DISCOUNT_AT_MAX_BID_PCT
+            ,PROJECTED_RETURN / (DATE_RANGE_PARM / 365)                                                                 AS ANNUALIZED_RETURN_AMT
+)
+SELECT ROOT.OFFER_ID 
+       ,ROOT.ACQUISITION_FEES_AMT
+       ,ROOT.AMORITIZATION_MONTHS
+       ,ROOT.ANNUAL_VACANT_UTILITIES_AMT
+       ,CALC.ANNUALIZED_RETURN_AMT
+       ,ROOT.ASSUMED_EXIT_CAP_PCT
+       ,CALC.BAD_DEBT_AND_VACANCY_AMT 
+       ,ROOT.BAD_DEBT_PCT
+       ,CALC.BASIS_AMT 
+       ,ROOT.CAPEX_AMT
+       ,CALC.COST_BASIS_AMT
+       ,ROOT.DAYS_ON_MARKET
+       ,CALC.DISCOUNT_AT_MAX_BID_PCT
+       ,CALC.EARNEST_MONEY_AMT
+       ,CALC.ESTIMATED_GROSS_INCOME_AMT 
+       ,ROOT.EXIT_COSTS_PCT
+       ,ROOT.EXPENSE_GROWTH_PCT
+       ,CALC.GROSS_RENT_AMT
+       ,ROOT.HOLD_TERM
+       ,CALC.HOLDING_COSTS_AMT 
+       ,ROOT.I_O_PERIOD_MONTHS
+       ,ROOT.INITIAL_VACANCY_TERM
+       ,ROOT.INTEREST_EXPENSE_PCT
+       ,ROOT.INTEREST_RATE_SPREAD_PCT
+       ,CALC.LEASING_FEE_AMT
+       ,ROOT.LEASING_FEE_PCT
+       ,ROOT.LOAN_FEES_PCT
+       ,ROOT.LTV_SECURITIZATION_PCT 
+       ,ROOT.LTV_UNDERWRITING_PCT 
+       ,ROOT.MARKETING_AND_TECH_AMT
+       ,ROOT.PRE_SECUR_PERIOD 
+       ,CALC.PROJECTED_RETURN
+       ,ROOT.PROJECTED_ACQUISITION_DATE
+       ,CALC.PROJECTED_FLIP_PROFIT_AMT
+       ,ROOT.PROJECTED_HPA_PCT
+       ,CALC.PROJECTED_LIST_DATE 
+       ,CALC.PROPERTY_MANAGEMENT_FEE_AMT 
+       ,ROOT.PROPERTY_MANAGEMENT_FEE_PCT
+       ,ROOT.REHAB_AUCTION_PSF_AMT
+       ,ROOT.REHAB_FEE_PCT
+       ,ROOT.REHAB_MLS_PSF_AMT
+       ,ROOT.RENT_GROWTH_PCT
+       ,ROOT.REPAIRS_AND_MAINTENANCE_AMT
+       ,ROOT.REQUIRED_CAP_RATE_MIN 
+       ,ROOT.REQUIRED_DISCOUNT_PCT
+       ,ROOT.REQUIRED_PROFIT_AMT
+       ,ROOT.TURN_AMT
+       ,ROOT.VACANCY_LOSS_PCT
+       ,ROOT.ETL_INSERTED_DATE
+       ,CURRENT_USER()                                                AS ETL_INSERTED_BY 
+FROM ROOT 
+JOIN CALC ON CALC.OFFER_ID = ROOT.OFFER_ID 
+; 
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS DV_STAGE.VW_SAT_OFFER;

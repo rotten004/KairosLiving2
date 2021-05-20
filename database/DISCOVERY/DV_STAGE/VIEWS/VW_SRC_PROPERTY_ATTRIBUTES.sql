@@ -142,6 +142,7 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,AMI.MEDIAN_INCOME_HOUSEHOLDS                                                           AS AMI_MEDIAN_INCOME_HOUSEHOLDS
         ,AMI.MSA                                                                                AS AMI_MSA
         ,AMI.ZILLOW_RENT                                                                        AS AMI_ZILLOW_RENT
+        ,TO_NUMBER((SELECT RVAL FROM ASSUMES WHERE CATG = 'Amortization (mths)'),38,0)          AS AMORTIZATION_MONTHS 
         ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE CATG = 'Annual Vacanct Utilities'), 8, 2)    AS ANNUAL_VACANT_UTILITIES
         ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE CATG = 'Auction'), 8, 2)                     AS AUCTION 
         ,CT.COUNTY                                                                              AS COUNTY
@@ -152,8 +153,8 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,NVL(AF.FLOOD_INSURANCE_RATE,0.0000)                                                    AS FLOOD_INSURANCE_RATE
         ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'HC:Z Rent Basis') / 100, 8, 4)       AS HC_Z_RENT_BASIS 
         ,TO_NUMBER(LTRIM(MSA.RATE, '$'), 8, 4)                                                  AS MSA_RATE
-        ,RHB.AUCTION_PSF                                                                        AS REHAB_AUCTION_PSF
-        ,RHB.MLS_PSF                                                                            AS REHAB_MLS_PSF
+        ,RHB.AUCTION_PSF                                                                        AS REHAB_AUCTION_PSF_AMT
+        ,RHB.MLS_PSF                                                                            AS REHAB_MLS_PSF_AMT
         ,ST.GROSS_YIELD                                                                         AS STATE_GROSS_YIELD
         ,NVL(ST.INSURANCE_RATE,0.3)                                                             AS STATE_INSURANCE_RATE
         ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)          AS TRADITIONAL 
