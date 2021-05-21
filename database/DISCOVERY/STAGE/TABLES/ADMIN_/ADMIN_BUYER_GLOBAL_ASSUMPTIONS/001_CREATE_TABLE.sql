@@ -1,6 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE STAGE.ADMIN_BUYER_GLOBAL_ASSUMPTIONS (
-    BUYER	                                            VARCHAR(255)
+    BUYER_ID	                                        VARCHAR(255)
     ,TYPE	                                            VARCHAR(50)
     ,AMORTIZATION_MONTHS                                NUMBER(38,0)  
     ,ANNUAL_VACANT_UTILITIES_AMT                        NUMBER(38,0)
@@ -57,8 +57,8 @@ CREATE OR REPLACE TABLE STAGE.ADMIN_BUYER_GLOBAL_ASSUMPTIONS (
     ,SECURITIZATION_INTEREST_RATE_PCT                   NUMBER(6,5)
     ,SECURITIZATION_LOAN_FEES_PCT                       NUMBER(6,5)
     ,SECURITZATION_LTV_PCT                              NUMBER(6,5)
-    ,SOURCING_FEE_PCT                                   NUMBER(6,5)
-    ,STABILIZED_LTV_BASIS                               VARCHAR(255)
+    ,SOURCING_FEE_AMT                                   NUMBER(38,0)
+    ,STABILIZED_LTV_BASIS_PCT                           NUMBER(6,5)
     ,TURN_AMT	                                        NUMBER(38,0)
     ,VACANCY_LOSS_PCT	                                NUMBER(6,5)
     ,ZILLOW_PREMIUM_PCT	                                NUMBER(6,5)

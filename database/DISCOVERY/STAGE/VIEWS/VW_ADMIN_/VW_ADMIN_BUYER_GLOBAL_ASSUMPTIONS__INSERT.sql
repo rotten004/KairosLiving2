@@ -5,7 +5,7 @@ WITH CTE AS (
             ,PARSE_JSON($3) AS VAL
     FROM STAGE.ADMIN_BUYER_GLOBAL_ASSUMPTIONS_JSON 
 )
-SELECT NULLIF(VAL:buyer::STRING,'')                                                                             AS BUYER
+SELECT NULLIF(VAL:buyer::STRING,'')                                                                             AS BUYER_ID 
         ,NULLIF(VAL:type::STRING,'')                                                                            AS TYPE
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:amortization_months::STRING,''))::NUMBER(38,0)                   AS AMORTIZATION_MONTHS 
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:annual_vacant_utilities::STRING,''))::NUMBER(38,0)               AS ANNUAL_VACANT_UTILITIES_AMT
@@ -62,8 +62,8 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:securitization_interest_rate::STRING,''))::NUMBER(8,3)/100       AS SECURITIZATION_INTEREST_RATE_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:securitization_loan_fees::STRING,''))::NUMBER(8,3)/100           AS SECURITIZATION_LOAN_FEES_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:securitzation_ltv::STRING,''))::NUMBER(8,3)/100                  AS SECURITZATION_LTV_PCT
-        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:sourcing_fee::STRING,''))::NUMBER(8,3)/100                       AS SOURCING_FEE_PCT
-        ,NULLIF(VAL:stabilized_ltv_basis::STRING,'')                                                            AS STABILIZED_LTV_BASIS
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:sourcing_fee::STRING,''))::NUMBER(38,0)                          AS SOURCING_FEE_AMT
+        ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:stabilized_ltv_basis::STRING,''))::NUMBER(8,3)/100               AS STABILIZED_LTV_BASIS_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:turn::STRING,''))::NUMBER(38,0)                                  AS TURN_AMT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:vacancy::STRING,''))::NUMBER(8,3)/100                            AS VACANCY_LOSS_PCT
         ,UTILITY.FN_CLEAN_UP_NUMBER(NULLIF(VAL:zillow_premium::STRING,''))::NUMBER(8,3)/100                     AS ZILLOW_PREMIUM_PCT
@@ -71,8 +71,8 @@ SELECT NULLIF(VAL:buyer::STRING,'')                                             
         ,CURRENT_USER()                                                                                         AS ETL_INSERTED_BY 
         ,TRUE                                                                                                   AS IS_CURRENT 
 FROM CTE 
-WHERE BUYER IS NOT NULL 
-QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(BUYER)) ORDER BY UNIQUE_ID DESC) = 1
+WHERE BUYER_ID IS NOT NULL 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(BUYER_ID)) ORDER BY UNIQUE_ID DESC) = 1
 ;
 
 /*ROLLBACK*/

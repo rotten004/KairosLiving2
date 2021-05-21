@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE ADMIN.BUYER_GLOBAL_ASSUMPTIONS (
 	TABLE_KEY           	                            VARCHAR(40)         NOT NULL 
-    ,BUYER	                                            VARCHAR(255)        NOT NULL 
+    ,BUYER_ID	                                        VARCHAR(255)        NOT NULL 
     ,TYPE	                                            VARCHAR(50)
     ,AMORTIZATION_MONTHS                                NUMBER(38,0)  
     ,ANNUAL_VACANT_UTILITIES_AMT                        NUMBER(38,0)
@@ -58,8 +58,8 @@ CREATE OR REPLACE TABLE ADMIN.BUYER_GLOBAL_ASSUMPTIONS (
     ,SECURITIZATION_INTEREST_RATE_PCT                   NUMBER(6,5)
     ,SECURITIZATION_LOAN_FEES_PCT                       NUMBER(6,5)
     ,SECURITZATION_LTV_PCT                              NUMBER(6,5)
-    ,SOURCING_FEE_PCT                                   NUMBER(6,5)
-    ,STABILIZED_LTV_BASIS                               VARCHAR(255)
+    ,SOURCING_FEE_AMT                                   NUMBER(38,0)
+    ,STABILIZED_LTV_BASIS_PCT                           NUMBER(6,5)
     ,TURN_AMT	                                        NUMBER(38,0)
     ,VACANCY_LOSS_PCT	                                NUMBER(6,5)
     ,ZILLOW_PREMIUM_PCT	                                NUMBER(6,5)
@@ -69,7 +69,7 @@ CREATE OR REPLACE TABLE ADMIN.BUYER_GLOBAL_ASSUMPTIONS (
 	,ETL_TASK_KEY       	                            NUMBER(38,0)        NOT NULL
 	,HASH_DIFF_KEY      	                            VARCHAR(40)         NOT NULL 
     ,CONSTRAINT PK_BUYER_GLOBAL_ASSUMPTIONS PRIMARY KEY(TABLE_KEY) 
-    ,CONSTRAINT UK_BUYER_GLOBAL_ASSUMPTIONS UNIQUE(BUYER, ETL_INSERTED_DATE)
+    ,CONSTRAINT UK_BUYER_GLOBAL_ASSUMPTIONS UNIQUE(BUYER_ID, ETL_INSERTED_DATE)
 );
 
 /*ROLLBACK*/
