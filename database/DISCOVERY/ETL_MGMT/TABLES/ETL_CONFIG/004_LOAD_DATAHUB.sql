@@ -23,8 +23,8 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_HUB_PROPERTY_query.json",
    "MergeType": "TYPE1",
    "StageFilter": ""
-
-}'),
+}')
+,
 ('DATAHUB',2,
 '{
    "SourceType":"Snowflake",
@@ -44,7 +44,8 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_HUB_CONTACT_query.json",
    "MergeType": "TYPE1",
    "StageFilter": "WHERE is_current = true"
-}'),
+}')
+,
 ('DATAHUB',3,
 '{
    "SourceType":"Snowflake",
@@ -64,7 +65,8 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_CONTACT_query.json",
    "MergeType":"TYPE1",
    "StageFilter": "WHERE is_current = true"
-}'),
+}')
+,
 ('DATAHUB',4,
 '{
    "SourceType":"Snowflake",
@@ -84,7 +86,8 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_SOURCE_query.json",
    "MergeType":"TYPE2",
    "StageFilter": "WHERE is_current = true"
-}'),
+}')
+,
 ('DATAHUB',5,
 '{
    "SourceType":"Snowflake",
@@ -104,7 +107,8 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_DETAILS_query.json",
    "MergeType":"TYPE2",
    "StageFilter": "WHERE is_current = true"
-}'),
+}')
+,
 ('DATAHUB',6,
 '{
    "SourceType":"Snowflake",
@@ -124,68 +128,9 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_METRICS_query.json",
    "MergeType":"TYPE2",
    "StageFilter": "WHERE is_current = true"
-}'),
+}')
+,
 ('DATAHUB',7,
-'{
-   "SourceType":"Snowflake",
-   "TaskName":"Load DV.LINK_LEAD",
-   "TaskGroup":"Load Datahub",
-   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
-   "PRIMARY_SOURCE_TABLE_NAME":"VW_LINK_LEAD",
-   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
-   "SYS_CHANGE_VERSION_START":"-1",
-   "DESTINATION_SCHEMA_NAME":"DV",
-   "DESTINATION_TABLE_NAME":"LINK_LEAD",
-   "DESTINATION_VIEW_NAME":"Not Applicable",
-   "CDCType":"-1",
-   "BlobContainer":"source",
-   "SQLContainer":"etl-management",
-   "SQLDirectory":"sql-queries",
-   "SQLInsertFileName":"DATAHUB_LINK_LEAD_query.json",
-   "MergeType": "TYPE1",
-   "StageFilter": "WHERE is_current = true"
-}'),
-('DATAHUB',8,
-'{
-   "SourceType":"Snowflake",
-   "TaskName":"Load DV.SAT_LEAD",
-   "TaskGroup":"Load Datahub",
-   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
-   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_LEAD",
-   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
-   "SYS_CHANGE_VERSION_START":"-1",
-   "DESTINATION_SCHEMA_NAME":"DV",
-   "DESTINATION_TABLE_NAME":"SAT_LEAD",
-   "DESTINATION_VIEW_NAME":"Not Applicable",
-   "CDCType":"-1",
-   "BlobContainer":"source",
-   "SQLContainer":"etl-management",
-   "SQLDirectory":"sql-queries",
-   "SQLInsertFileName":"DATAHUB_SAT_LEAD_query.json",
-   "MergeType": "TYPE2",
-   "StageFilter": "WHERE is_current = true"
-}'),
--- ('DATAHUB',9,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.HUB_BUYER",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_BUYER",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"HUB_BUYER",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "BlobContainer":"source",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_HUB_BUYER_query.json",
---    "MergeType": "TYPE1",
---    "StageFilter": "WHERE is_current = true"
--- }'),
-('DATAHUB',10,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_FILTERS",
@@ -204,8 +149,9 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_BUYER_FILTERS_query.json",
    "MergeType": "TYPE2",
    "StageFilter": "WHERE is_current = true"
-}'),
-('DATAHUB',11,
+}')
+,
+('DATAHUB',8,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_MODEL",
@@ -224,8 +170,9 @@ FROM VALUES
    "SQLInsertFileName":"DATAHUB_SAT_BUYER_MODEL_query.json",
    "MergeType": "TYPE2",
    "StageFilter": "WHERE is_current = true"
-}'),
-('DATAHUB',12,
+}')
+,
+('DATAHUB',9,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_ZIP_CODES",
@@ -245,79 +192,131 @@ FROM VALUES
    "MergeType": "TYPE2",
    "StageFilter": "WHERE is_current = true"
 }')
--- ('DATAHUB',14,
--- '{-- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.SAT_ADDRESS_VALIDATOR",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_ADDRESS_VALIDATOR",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"SAT_ADDRESS_VALIDATOR",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_SAT_ADDRESS_VALIDATOR_query.json",
---    "BlobContainer":"source"
--- }'),
--- ('DATAHUB',15,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.SAT_PROPERTY_ASSUMPTIONS",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_ASSUMPTIONS",
---    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
---    "SYS_CHANGE_VERSION_START":"-1",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"SAT_PROPERTY_ASSUMPTIONS",
---    "DESTINATION_VIEW_NAME":"Not Applicable",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_ASSUMPTIONS_query.json",
---    "BlobContainer":"source"
--- }'),
--- ('DATAHUB',16,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.SAT_LEAD_SALESFORCE",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"SAT_LEAD_SALESFORCE",
---    "PRIMARY_SOURCE_JOIN_KEYS":"",
---    "SYS_CHANGE_VERSION_START":"0",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"SAT_LEAD_SALESFORCE",
---    "DESTINATION_VIEW_NAME":"VW_SAT_LEAD_SALESFORCE",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_SAT_LEAD_SALESFORCE_query.json",
---    "BlobContainer":"source"
--- }'),
--- ('DATAHUB',17,
--- '{
---    "SourceType":"Snowflake",
---    "TaskName":"Load DV.HUB_LEAD",
---    "TaskGroup":"Load Datahub",
---    "PRIMARY_SOURCE_DATABASE_NAME":"DATAHUB_v",
---    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
---    "PRIMARY_SOURCE_TABLE_NAME":"HUB_LEAD",
---    "PRIMARY_SOURCE_JOIN_KEYS":"",
---    "SYS_CHANGE_VERSION_START":"0",
---    "DESTINATION_SCHEMA_NAME":"DV",
---    "DESTINATION_TABLE_NAME":"HUB_LEAD",
---    "DESTINATION_VIEW_NAME":"VW_HUB_LEAD",
---    "CDCType":"-1",
---    "SQLContainer":"etl-management",
---    "SQLDirectory":"sql-queries",
---    "SQLInsertFileName":"DATAHUB_HUB_LEAD_query.json",
---    "BlobContainer":"source"
--- })'
+,
+('DATAHUB',10,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_ADDRESS_VALIDATOR",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_ADDRESS_VALIDATOR",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_ADDRESS_VALIDATOR",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_ADDRESS_VALIDATOR_query.json",
+   "BlobContainer":"source",
+   "MergeType": "TYPE2",
+   "StageFilter": "WHERE is_current = true"
+}')
+/*
+,
+('DATAHUB',7,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.LINK_LEAD",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_LINK_LEAD",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"LINK_LEAD",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_LINK_LEAD_query.json",
+   "MergeType": "TYPE1",
+   "StageFilter": "WHERE is_current = true"
+}')
+,
+('DATAHUB',8,
+'{
+   "SourceType":"Snowflake",
+   "TaskName":"Load DV.SAT_LEAD",
+   "TaskGroup":"Load Datahub",
+   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_LEAD",
+   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+   "SYS_CHANGE_VERSION_START":"-1",
+   "DESTINATION_SCHEMA_NAME":"DV",
+   "DESTINATION_TABLE_NAME":"SAT_LEAD",
+   "DESTINATION_VIEW_NAME":"Not Applicable",
+   "CDCType":"-1",
+   "BlobContainer":"source",
+   "SQLContainer":"etl-management",
+   "SQLDirectory":"sql-queries",
+   "SQLInsertFileName":"DATAHUB_SAT_LEAD_query.json",
+   "MergeType": "TYPE2",
+   "StageFilter": "WHERE is_current = true"
+}')
+,
+ ,('DATAHUB',9,
+ '{
+    "SourceType":"Snowflake",
+    "TaskName":"Load DV.HUB_BUYER",
+    "TaskGroup":"Load Datahub",
+    "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
+    "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_BUYER",
+    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+    "SYS_CHANGE_VERSION_START":"-1",
+    "DESTINATION_SCHEMA_NAME":"DV",
+    "DESTINATION_TABLE_NAME":"HUB_BUYER",
+    "DESTINATION_VIEW_NAME":"Not Applicable",
+    "CDCType":"-1",
+    "BlobContainer":"source",
+    "SQLContainer":"etl-management",
+    "SQLDirectory":"sql-queries",
+    "SQLInsertFileName":"DATAHUB_HUB_BUYER_query.json",
+    "MergeType": "TYPE1",
+    "StageFilter": "WHERE is_current = true"
+ }'),
+,
+ ('DATAHUB',15,
+ '{
+    "SourceType":"Snowflake",
+    "TaskName":"Load DV.SAT_PROPERTY_ASSUMPTIONS",
+    "TaskGroup":"Load Datahub",
+    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
+    "PRIMARY_SOURCE_TABLE_NAME":"VW_SAT_PROPERTY_ASSUMPTIONS",
+    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
+    "SYS_CHANGE_VERSION_START":"-1",
+    "DESTINATION_SCHEMA_NAME":"DV",
+    "DESTINATION_TABLE_NAME":"SAT_PROPERTY_ASSUMPTIONS",
+    "DESTINATION_VIEW_NAME":"Not Applicable",
+    "CDCType":"-1",
+    "SQLContainer":"etl-management",
+    "SQLDirectory":"sql-queries",
+    "SQLInsertFileName":"DATAHUB_SAT_PROPERTY_ASSUMPTIONS_query.json",
+    "BlobContainer":"source"
+ }')
+,
+ ('DATAHUB',17,
+ '{
+    "SourceType":"Snowflake",
+    "TaskName":"Load DV.HUB_LEAD",
+    "TaskGroup":"Load Datahub",
+    "PRIMARY_SOURCE_DATABASE_NAME":"DATAHUB_v",
+    "PRIMARY_SOURCE_SCHEMA_NAME":"STAGE",
+    "PRIMARY_SOURCE_TABLE_NAME":"HUB_LEAD",
+    "PRIMARY_SOURCE_JOIN_KEYS":"",
+    "SYS_CHANGE_VERSION_START":"0",
+    "DESTINATION_SCHEMA_NAME":"DV",
+    "DESTINATION_TABLE_NAME":"HUB_LEAD",
+    "DESTINATION_VIEW_NAME":"VW_HUB_LEAD",
+    "CDCType":"-1",
+    "SQLContainer":"etl-management",
+    "SQLDirectory":"sql-queries",
+    "SQLInsertFileName":"DATAHUB_HUB_LEAD_query.json",
+    "BlobContainer":"source"
+ })'
+ */
 ;
 
 /*ROLLBACK*/
