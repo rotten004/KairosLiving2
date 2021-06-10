@@ -1,10 +1,12 @@
 /*CHANGE*/
 CREATE OR REPLACE FUNCTION utility.fn_last_name(name VARCHAR)
-/* Returns the first part of a name string unless the value is 'UNKNOWN'*/
+/* Returns the part of a name string following the first space unless the value is 'UNKNOWN'*/
 RETURNS VARCHAR
 LANGUAGE SQL 
+STRICT 
 AS 
-'NULLIF(SPLIT_PART(name,\' \',-1),\'UNKNOWN\')';  
+'IFF(POSITION(\' \' IN name) = 0, NULL, RIGHT(name, LEN(name) - POSITION(\' \' IN name)))'
+;  
 
 /*ROLLBACK*/
-DROP FUNCTION IF EXISTS utility.fn_last_name(varchar);
+DROP FUNCTION IF EXISTS utility.fn_last_name(VARCHAR);
