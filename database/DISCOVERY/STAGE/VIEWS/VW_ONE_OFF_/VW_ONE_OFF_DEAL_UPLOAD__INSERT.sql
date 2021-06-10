@@ -39,7 +39,7 @@ SELECT UTILITY.FN_FORMAT_ADDRESS_PIECES(NULLIF(TRIM(VAL:address::STRING),''))   
         ,UTILITY.FN_YESNO_TF(NULLIF(TRIM(VAL:amen_screenedporch::STRING),''))                       AS HAS_STAINLESS_STEEL_APPLIANCES 
         ,UTILITY.FN_YESNO_TF(NULLIF(TRIM(VAL:amen_stormshelter::STRING),''))                        AS HAS_STORM_SHELTER 
         ,UTILITY.FN_YESNO_TF(NULLIF(TRIM(VAL:amen_walkinclosets::STRING),''))                       AS HAS_WALK_IN_CLOSETS 
-        ,NULLIF(TRY_TO_NUMBER(UTILITY.FN_CLEAN_UP_NUMBER(VAL:hoa_fee::STRING),38,0),0)              AS HOA_FEE
+        ,TRY_TO_NUMBER(UTILITY.FN_CLEAN_UP_NUMBER(VAL:hoa_fee::STRING),38,0)                        AS HOA_FEE
         ,NULLIF(TRIM(VAL:hoa_frequency::STRING),'')                                                 AS HOA_FREQUENCY
         ,NULLIF(TRIM(VAL:homewarranty_expiration::STRING),'')                                       AS HOME_WARRANTY_EXPIRATION_DATE
         ,NULLIF(TRIM(VAL:homewarranty_type::STRING),'')                                             AS HOME_WARRANTY_TYPE

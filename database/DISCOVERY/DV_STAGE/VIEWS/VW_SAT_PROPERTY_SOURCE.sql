@@ -23,11 +23,12 @@ SELECT DISTINCT --DEAL UPLOAD
         ,l.bedrooms                         AS beds
         ,l.square_footage                   AS square_footage
         ,l.year_built                       AS year_built
-        ,l.hoa_fee                          AS hoa_fee  
-        ,l.hoa_frequency                    AS hoa_frequency
-        ,NVL(l.hoa_fee,0) * NVL(h.multiplier,0) AS estimated_hoa_fee
-        ,NULL                               AS public_remarks
-        ,NULL                               AS private_remarks
+        ,NVL(l.hoa_fee,0)                         AS hoa_fee_amt  
+        ,l.hoa_frequency                          AS hoa_frequency_code
+        ,NVL(h.multiplier,0)                      AS hoa_frequency_multiplier
+        ,hoa_fee_amt * hoa_frequency_multiplier   AS estimated_hoa_fee
+        ,NULL                                     AS public_remarks
+        ,NULL                                     AS private_remarks
         ,l.lease_end_date                   AS lease_end_date
         ,l.list_price                       AS list_price
         ,NULL                               AS list_blind_avm
@@ -110,11 +111,12 @@ SELECT DISTINCT     --HOUSE CANARY
         ,l.beds                             AS beds
         ,l.gla                              AS square_footage
         ,l.year_built                       AS year_built
-        ,l.hoa_fee                          AS hoa_fee  
-        ,l.hoa_frequency                    AS hoa_frequency
-        ,NVL(l.hoa_fee,0) * NVL(h.multiplier,0) AS estimated_hoa_fee
-        ,l.public_remarks                   AS public_remarks
-        ,l.private_remarks                  AS private_remarks
+        ,NVL(l.hoa_fee,0)                         AS hoa_fee_amt  
+        ,l.hoa_frequency                          AS hoa_frequency_code
+        ,NVL(h.multiplier,0)                      AS hoa_frequency_multiplier
+        ,hoa_fee_amt * hoa_frequency_multiplier   AS estimated_hoa_fee
+        ,l.public_remarks                         AS public_remarks
+        ,l.private_remarks                        AS private_remarks
         ,NULL                               AS lease_end_date
         ,l.list_price                       AS list_price
         ,l.list_blind_avm                   AS list_blind_avm
@@ -199,11 +201,12 @@ SELECT DISTINCT -- SWIFT
         ,l.bedrooms                         AS beds
         ,l.square_footage                   AS square_footage
         ,l.year_built                       AS year_built
-        ,l.hoa_fee                          AS hoa_fee  
-        ,l.hoa_frequency                    AS hoa_frequency
-        ,NVL(l.hoa_fee,0) * NVL(h.multiplier,0) AS estimated_hoa_fee
-        ,NULL                               AS public_remarks
-        ,l.comments                         AS private_remarks
+        ,NVL(l.hoa_fee,0)                         AS hoa_fee_amt  
+        ,l.hoa_frequency                          AS hoa_frequency_code
+        ,NVL(h.multiplier,0)                      AS hoa_frequency_multiplier
+        ,hoa_fee_amt * hoa_frequency_multiplier   AS estimated_hoa_fee
+        ,NULL                                     AS public_remarks
+        ,l.comments                               AS private_remarks
         ,l.lease_end_date                   AS lease_end_date
         ,l.asking_price                     AS list_price
         ,NULL                               AS list_blind_avm
@@ -286,8 +289,9 @@ SELECT  -- Address validator
         ,NULL                               AS beds
         ,NULL                               AS square_footage
         ,NULL                               AS year_built
-        ,NULL                               AS hoa_fee  
-        ,NULL                               AS hoa_frequency
+        ,NULL                               AS hoa_fee_amt  
+        ,NULL                               AS hoa_frequency_code
+        ,NULL                               AS hoa_frequency_multiplier
         ,NULL                               AS estimated_hoa_fee
         ,NULL                               AS public_remarks
         ,NULL                               AS private_remarks
@@ -347,4 +351,4 @@ SELECT  -- Address validator
 
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS dv_stage.vw_sat_property_lead;
+DROP VIEW IF EXISTS dv_stage.vw_sat_property_source;
