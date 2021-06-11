@@ -4,7 +4,11 @@ RETURNS VARCHAR
 LANGUAGE SQL 
 STRICT 
 AS 
-'SHA1(TRIM(CONCAT_WS(\' \',listing_office_name, contact_name, contact_phone, contact_email)::STRING))'
+'SHA1(
+    TRIM(
+        CONCAT_WS(\' \',NVL(listing_office_name,\'\'), NVL(contact_name,\'\'), NVL(contact_phone,\'\'), NVL(contact_email,\'\'))::STRING
+    )
+)'
 ;
 
 /*ROLLBACK*/
