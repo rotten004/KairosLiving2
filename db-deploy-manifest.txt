@@ -10,5 +10,5 @@
 #
 #################################################
 
-database/DISCOVERY/UTILITY/FUNCTIONS/FN_BUILD_LEAD_KEY.sql
-database/DISCOVERY/UTILITY/FUNCTIONS/FN_BUILD_CONTACT_KEY.sql
+database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/002_LOAD_TIER1.sql
+
