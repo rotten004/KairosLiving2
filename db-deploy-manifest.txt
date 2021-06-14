@@ -11,3 +11,4 @@
 #################################################
 
 database/DISCOVERY/UTILITY/FUNCTIONS/FN_BUILD_LEAD_KEY.sql
+database/DISCOVERY/UTILITY/FUNCTIONS/FN_BUILD_CONTACT_KEY.sql

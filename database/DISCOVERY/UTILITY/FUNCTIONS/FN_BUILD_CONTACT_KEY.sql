@@ -2,12 +2,14 @@
 CREATE OR REPLACE FUNCTION UTILITY.FN_BUILD_CONTACT_KEY(listing_office_name VARCHAR, contact_name VARCHAR, contact_phone VARCHAR, contact_email VARCHAR)
 RETURNS VARCHAR
 LANGUAGE SQL 
-STRICT 
 AS 
 'SHA1(
-    TRIM(
-        CONCAT_WS(\' \',NVL(listing_office_name,\'\'), NVL(contact_name,\'\'), NVL(contact_phone,\'\'), NVL(contact_email,\'\'))::STRING
-    )
+    CONCAT_WS(\' \'
+        ,NVL(NULLIF(TRIM(listing_office_name),\'\'),\'UNKNOWN\')
+        ,NVL(NULLIF(TRIM(contact_name),\'\'),\'UNKNOWN\')
+        ,NVL(NULLIF(TRIM(contact_phone),\'\'),\'UNKNOWN\')
+        ,NVL(NULLIF(TRIM(contact_email),\'\'),\'UNKNOWN\')
+    )::STRING
 )'
 ;
 
