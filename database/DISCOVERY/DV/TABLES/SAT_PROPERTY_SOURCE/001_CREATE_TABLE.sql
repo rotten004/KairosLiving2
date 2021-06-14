@@ -3,14 +3,14 @@ CREATE OR REPLACE TABLE dv.sat_property_source (
     table_key                       STRING(40)      NOT NULL,
     property_key                    STRING(40)      NOT NULL,
     formatted_address_id            STRING(255)     NOT NULL,
-    original_address_id             STRING(255)     NOT NULL,
+    deal_source                     STRING(50)      NOT NULL,
+    --original_address_id             STRING(255)     NOT NULL,     --not needed, key is property and deal source
     effective_from_date             TIMESTAMP_NTZ   NOT NULL,       
     effective_to_date               TIMESTAMP_NTZ   NOT NULL,
     type                            STRING,
     subtype                         STRING,
     channel                         STRING,
     lead_source                     STRING,
-    deal_source                     STRING,
     address_1                       STRING(255),
     address_2                       STRING(255),
     city                            STRING(255),
@@ -85,7 +85,7 @@ CREATE OR REPLACE TABLE dv.sat_property_source (
     etl_task_key                    NUMBER(38,0),
 
     CONSTRAINT pk_sat_property_source PRIMARY KEY (table_key),
-    CONSTRAINT ak_sat_property_source UNIQUE (formatted_address_id, original_address_id, deal_source, effective_from_date)
+    CONSTRAINT ak_sat_property_source UNIQUE (formatted_address_id, deal_source, effective_from_date)
 );
 
 /*ROLLBACK*/

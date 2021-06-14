@@ -2,12 +2,12 @@
 CREATE OR REPLACE TABLE dv_stage.sat_property_source (
     property_key                    STRING(40)  NOT NULL,
     formatted_address_id            STRING(255) NOT NULL,
-    original_address_id             STRING(255) NOT NULL,
+    deal_source                     STRING(50)  NOT NULL,
+    --original_address_id             STRING(255) NOT NULL,     --not used, should be property and deal_source
     type                            STRING,
     subtype                         STRING,
     channel                         STRING,
     lead_source                     STRING,
-    deal_source                     STRING,
     portfolio_tag                   STRING,
     address_1                       STRING(255),
     address_2                       STRING(255),

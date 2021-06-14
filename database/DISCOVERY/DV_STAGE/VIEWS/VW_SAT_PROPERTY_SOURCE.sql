@@ -1,9 +1,10 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_property_source AS
-SELECT DISTINCT --DEAL UPLOAD
+WITH CTE AS (
+     SELECT  --DEAL UPLOAD
          SHA1(c.formatted_address_id)       AS property_key
         ,c.formatted_address_id             AS formatted_address_id
-        ,l.address_full_id                  AS original_address_id 
+        --,l.address_full_id                  AS original_address_id  --removed, should be one record per property per source
         ,l.source_type                      AS type
         ,l.deal_type                        AS subtype
         ,'Deal Upload'                      AS channel
@@ -78,20 +79,21 @@ SELECT DISTINCT --DEAL UPLOAD
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current::BOOLEAN              AS is_current 
-  FROM one_off.deal_upload  AS l 
-  JOIN google.clean_address AS c 
+     FROM one_off.deal_upload  AS l 
+     JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 
-  LEFT JOIN admin.hoa h
+     LEFT JOIN admin.hoa h
        ON h.frequency = REPLACE(l.hoa_frequency,'Annual','Annually')
-       AND h.is_current = true
+       AND h.is_current = true 
+     WHERE l.is_current = TRUE 
 
-UNION ALL
+     UNION ALL
 
-SELECT DISTINCT     --HOUSE CANARY
+     SELECT     --HOUSE CANARY
          SHA1(c.formatted_address_id)       AS property_key
         ,c.formatted_address_id             AS formatted_address_id
-        ,l.id                               AS original_address_id 
+        --,l.id                               AS original_address_id   --removed, should be one record per property per source
         ,'MLS'                              AS type
         ,'Single Property'                  AS subtype
         ,'House Canary'                     AS channel
@@ -166,22 +168,21 @@ SELECT DISTINCT     --HOUSE CANARY
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current::BOOLEAN              AS is_current 
-  FROM housecanary.lead_feed AS l 
-  JOIN google.clean_address  AS c 
+     FROM housecanary.lead_feed AS l 
+     JOIN google.clean_address  AS c 
        ON c.original_address_id = l.id
        AND c.is_processed = true 
-  LEFT JOIN admin.hoa h
+     LEFT JOIN admin.hoa h
        ON h.frequency = l.hoa_frequency
        AND h.is_current = true
- WHERE l.address not like '%+-%' 
+     WHERE l.address not like '%+-%' and l.is_current = true 
 
+     UNION ALL
 
-UNION ALL
-
-SELECT DISTINCT -- SWIFT
+     SELECT -- SWIFT
          SHA1(c.formatted_address_id)       AS property_key
         ,c.formatted_address_id             AS formatted_address_id
-        ,l.address_full_id                  AS original_address_id 
+        --,l.address_full_id                  AS original_address_id       --removed, should be one record per property per source
         ,'Swift'                            AS type
         ,'Single Property'                  AS subtype
         ,'Swift'                            AS channel
@@ -256,20 +257,21 @@ SELECT DISTINCT -- SWIFT
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current                       AS is_current 
-  FROM one_off.vw_swift    AS l 
-  JOIN google.clean_address AS c 
+     FROM one_off.vw_swift    AS l 
+     JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 
-  LEFT JOIN admin.hoa h
+     LEFT JOIN admin.hoa h
        ON h.frequency = l.hoa_frequency
-       AND h.is_current = true
+       AND h.is_current = true 
+     WHERE l.is_current = TRUE 
 
-UNION ALL
+     UNION ALL
 
-SELECT  -- Address validator
+     SELECT  -- Address validator
          SHA1(c.formatted_address_id)       AS property_key
         ,c.formatted_address_id             AS formatted_address_id
-        ,l.address_full_id                  AS original_address_id 
+        --,l.address_full_id                  AS original_address_id       --removed, should be one record per property per source
         ,'Address Validator'                AS type
         ,'Single Property'                  AS subtype
         ,'Address Validator'                AS channel
@@ -344,11 +346,91 @@ SELECT  -- Address validator
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current                       AS is_current 
-  FROM one_off.address_validator AS l 
-  JOIN google.clean_address AS c 
+     FROM one_off.address_validator AS l 
+     JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
-       AND c.is_processed = true;
-
+       AND c.is_processed = true 
+     WHERE l.is_current = TRUE 
+)
+SELECT property_key
+        ,formatted_address_id
+        ,deal_source
+        ,type
+        ,subtype
+        ,channel
+        ,lead_source     
+        ,portfolio_tag
+        ,address_1
+        ,address_2
+        ,city
+        ,state_code
+        ,zip
+        ,market
+        ,subdivision
+        ,community_name
+        ,pin
+        ,baths
+        ,beds
+        ,square_footage
+        ,year_built
+        ,hoa_fee_amt  
+        ,hoa_frequency_code
+        ,hoa_frequency_multiplier
+        ,estimated_hoa_fee
+        ,public_remarks
+        ,private_remarks
+        ,lease_end_date
+        ,list_price
+        ,list_blind_avm
+        ,tenanted_code
+        ,in_place_rent
+        ,external_id_1   
+        ,external_id_2
+        ,external_id_3
+        ,pool_ind
+        ,septic_ind
+        ,sewage_ind
+        ,floorplan_model
+        ,lot_number
+        ,ibuyer_comment
+        ,property_type
+        ,result
+        ,backyard_patio_ind
+        ,basement_finished_ind
+        ,basement_unfinished_ind
+        ,carpet_ind
+        ,ceiling_fans_ind
+        ,fenced_in_yard_ind
+        ,fireplace_ind
+        ,garbage_disposal_ind
+        ,granite_countertops_ind
+        ,hardwood_floors_ind
+        ,high_ceilings_ind
+        ,large_backyard_ind
+        ,master_suite_ind
+        ,open_layout_floorplan_ind
+        ,screened_in_porch_ind
+        ,stainless_steel_appliances_ind
+        ,storm_shelter_ind
+        ,walk_in_closets_ind
+        ,home_warranty_duration
+        ,home_warranty_type
+        ,distressed_ind
+        ,distressed_keywords
+        ,house_canary_URL 
+        ,pictures_url
+        ,seller_1_name
+        ,seller_1_phone
+        ,seller_1_email
+        ,seller_2_name
+        ,seller_2_phone
+        ,seller_2_email
+        ,etl_inserted_date
+        ,etl_inserted_by
+        ,is_current 
+FROM CTE 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY property_key, deal_source ORDER BY etl_inserted_date desc) = 1
+;
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS dv_stage.vw_sat_property_source;
