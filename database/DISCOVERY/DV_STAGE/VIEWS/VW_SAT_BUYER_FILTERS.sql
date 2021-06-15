@@ -1,8 +1,8 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_buyer_filters AS
 SELECT 
-        SHA1(buyer)         AS buyer_key
-        ,buyer              AS buyer_id
+        SHA1(UPPER(TRIM(buyer)))        AS buyer_key
+        ,buyer                          AS buyer_id
         ,AMI_Min
         ,AMI_Max
         ,Avg_AVM_Min
