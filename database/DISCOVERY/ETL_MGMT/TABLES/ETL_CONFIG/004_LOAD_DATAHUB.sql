@@ -7,27 +7,6 @@ FROM VALUES
 ('DATAHUB',1,
 '{
    "SourceType":"Snowflake",
-   "TaskName":"Load DV.HUB_BUYER",
-   "TaskGroup":"Load Datahub",
-   "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
-   "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_PROPERTY",
-   "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
-   "SYS_CHANGE_VERSION_START":"-1",
-   "DESTINATION_SCHEMA_NAME":"DV",
-   "DESTINATION_TABLE_NAME":"HUB_PROPERTY",
-   "DESTINATION_VIEW_NAME":"Not Applicable",
-   "CDCType":"-1",
-   "BlobContainer":"source",
-   "SQLContainer":"etl-management",
-   "SQLDirectory":"sql-queries",
-   "SQLInsertFileName":"DATAHUB_HUB_PROPERTY_query.json",
-   "MergeType": "TYPE1",
-   "StageFilter": ""
-}')
-,
-('DATAHUB',2,
-'{
-   "SourceType":"Snowflake",
    "TaskName":"Load DV.HUB_CONTACT",
    "TaskGroup":"Load Datahub",
    "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
@@ -46,7 +25,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',3,
+('DATAHUB',2,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.HUB_PROPERTY",
@@ -66,7 +45,7 @@ FROM VALUES
    "MergeType": "TYPE1",
    "StageFilter": "WHERE is_current = true"
 }'),
-('DATAHUB',4,
+('DATAHUB',3,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_CONTACT",
@@ -87,7 +66,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',5,
+('DATAHUB',4,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_PROPERTY_SOURCE",
@@ -108,7 +87,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',6,
+('DATAHUB',5,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_PROPERTY_DETAILS",
@@ -129,7 +108,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',7,
+('DATAHUB',6,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_PROPERTY_METRICS",
@@ -150,7 +129,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',8,
+('DATAHUB',7,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_FILTERS",
@@ -171,7 +150,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',9,
+('DATAHUB',8,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_MODEL",
@@ -192,7 +171,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',10,
+('DATAHUB',9,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_ZIP_CODES",
@@ -213,7 +192,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',11,
+('DATAHUB',10,
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_ADDRESS_VALIDATOR",
