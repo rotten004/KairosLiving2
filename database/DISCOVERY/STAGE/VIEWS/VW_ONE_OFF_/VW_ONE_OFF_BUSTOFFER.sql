@@ -5,49 +5,49 @@ WITH SRC AS (
     SELECT SHA1(CONCAT(UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS_1, ADDRESS_2, CITY, STATE_CODE, ZIP),'|',ETL_INSERTED_DATE::STRING)) AS TABLE_KEY
             ,UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS_1, ADDRESS_2, CITY, STATE_CODE, ZIP)                                           AS ADDRESS_FULL_ID 
             ,*
-            ,SHA1(UPPER(CONCAT(
-                   TRIM(NVL(AGENT_EMAIL::STRING, 'UNKNOWN')), '|'    
-                  ,TRIM(NVL(AGENT_NAME::STRING, 'UNKNOWN')), '|'      
-                  ,TRIM(NVL(AGENT_PHONE::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(ASKING_PRICE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(BATHROOMS::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(BEDROOMS::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(BUYING_LOCATION::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(BUYING_MORTGAGE::STRING, 'UNKNOWN')), '|' 
-                  ,TRIM(NVL(COMMENTS::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(EXTERNAL_ID_1::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(EXTERNAL_ID_2::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(EXTERNAL_ID_3::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(HAS_POOL::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(HOA_FEE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(HOA_FREQUENCY::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(HOME_CONDITION::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(HVAC_AGE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(LEASE_END_DATE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(LOT_SIZE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(NET_OFFER::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(OCCUPANCY_V_O::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(PICTURES_LINK::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(PROPERTY_TYPE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(REJECT_REASON::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(RENT_MONTHLY_IN_PLACE::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(RESULT::STRING, 'UNKNOWN')), '|'
-                  ,TRIM(NVL(ROOF_AGE::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLER_EMAIL_1::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLER_NAME_1::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLER_PHONE_1::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLER_EMAIL_2::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLER_NAME_2::STRING, 'UNKNOWN')), '|' 
-	              ,TRIM(NVL(SELLER_PHONE_2::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLING_GOAL::STRING, 'UNKNOWN')), '|'  
-	              ,TRIM(NVL(SELLING_OR_BUYING::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SELLING_REASON::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(SEWAGE::STRING, 'UNKNOWN')), '|'        
-                  ,TRIM(NVL(SQUARE_FOOTAGE::STRING, 'UNKNOWN')), '|'
+            ,SHA1(UPPER(CONCAT_WS('|'
+                  ,TRIM(NVL(AGENT_EMAIL::STRING, 'UNKNOWN'))    
+                  ,TRIM(NVL(AGENT_NAME::STRING, 'UNKNOWN'))      
+                  ,TRIM(NVL(AGENT_PHONE::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(ASKING_PRICE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(BATHROOMS::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(BEDROOMS::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(BUYING_LOCATION::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(BUYING_MORTGAGE::STRING, 'UNKNOWN')) 
+                  ,TRIM(NVL(COMMENTS::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(EXTERNAL_ID_1::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(EXTERNAL_ID_2::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(EXTERNAL_ID_3::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(HAS_POOL::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(HOA_FEE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(HOA_FREQUENCY::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(HOME_CONDITION::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(HVAC_AGE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(LEASE_END_DATE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(LOT_SIZE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(NET_OFFER::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(OCCUPANCY_V_O::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(PICTURES_LINK::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(PROPERTY_TYPE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(REJECT_REASON::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(RENT_MONTHLY_IN_PLACE::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(RESULT::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(ROOF_AGE::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLER_EMAIL_1::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLER_NAME_1::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLER_PHONE_1::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLER_EMAIL_2::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLER_NAME_2::STRING, 'UNKNOWN')) 
+	              ,TRIM(NVL(SELLER_PHONE_2::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLING_GOAL::STRING, 'UNKNOWN'))  
+	              ,TRIM(NVL(SELLING_OR_BUYING::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SELLING_REASON::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(SEWAGE::STRING, 'UNKNOWN'))        
+                  ,TRIM(NVL(SQUARE_FOOTAGE::STRING, 'UNKNOWN'))
                   ,TRIM(NVL(YEAR_BUILT::STRING, 'UNKNOWN'))
-	              ,TRIM(NVL(FUTURE_USE_1::STRING, 'UNKNOWN')), '|' 
-	              ,TRIM(NVL(FUTURE_USE_2::STRING, 'UNKNOWN')), '|' 
-	              ,TRIM(NVL(FUTURE_USE_3::STRING, 'UNKNOWN')), '|' 
+	              ,TRIM(NVL(FUTURE_USE_1::STRING, 'UNKNOWN')) 
+	              ,TRIM(NVL(FUTURE_USE_2::STRING, 'UNKNOWN')) 
+	              ,TRIM(NVL(FUTURE_USE_3::STRING, 'UNKNOWN')) 
                   ,TRIM(NVL(SOURCE_NAME::STRING, 'UNKNOWN'))
                                                             ))) AS HASH_DIFF_KEY
     FROM STAGE.ONE_OFF_BUSTOFFER  
