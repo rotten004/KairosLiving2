@@ -58,7 +58,7 @@ SELECT NULLIF(TRIM(VAL:address_1::STRING),'')                                   
         ,CURRENT_USER()                                                                                 AS ETL_INSERTED_BY
         ,TRUE                                                                                           AS IS_CURRENT 
 FROM CTE 
-WHERE ADDRESS_1 IS NOT NULL
+WHERE ADDRESS_1 IS NOT NULL AND CITY IS NOT NULL AND STATE_CODE IS NOT NULL AND ZIP IS NOT NULL 
 QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(ADDRESS_1)), UPPER(TRIM(NVL(ADDRESS_2,''))), UPPER(TRIM(CITY)), UPPER(TRIM(STATE_CODE)), UPPER(TRIM(ZIP)) ORDER BY UNIQUE_ID DESC) = 1
 ;
 
