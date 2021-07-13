@@ -121,7 +121,7 @@ WITH ASSUMES AS (
             ,property_property_type                                                                                 AS PROPERTY_TYPE_CODE	
             ,property_roof_cover                                                                                    AS ROOF_COVER_TYPE
             ,property_roof_type                                                                                     AS ROOF_TYPE
-            ,property_site_area_acres                                                                               AS PROPERTY_SITE_ACRES_COUNT
+            ,property_site_area_acres  * 43560                                                                      AS LOT_SIZE
             ,property_style                                                                                         AS PROPERTY_STYLE_TYPE
             ,property_total_bath_count                                                                              AS BATH_TOTAL_COUNT_HC
             ,property_total_number_of_rooms                                                                         AS ROOM_COUNT
@@ -226,7 +226,7 @@ WITH ASSUMES AS (
             ,CONCAT(TRIM(REPLACE(UPPER(COUNTY),'COUNTY','')), ' ', STATE_CODE)  AS COUNTY_STATE
             ,CONCAT('https://www.google.com/maps/place/'
                     ,CONCAT_WS('%20'
-                                ,STREET_ADDRESS
+                                ,REPLACE(STREET_ADDRESS,' ','%20')
                                 ,CITY
                                 ,STATE_CODE
                                 ,CAST(ZIP AS STRING)))                          AS GOOGLE_SEARCH_LINK
@@ -518,7 +518,7 @@ WITH ASSUMES AS (
             ,HD.PROPERTY_TYPE_CODE	
             ,HD.ROOF_COVER_TYPE
             ,HD.ROOF_TYPE
-            ,HD.PROPERTY_SITE_ACRES_COUNT
+            ,HD.LOT_SIZE
             ,HD.PROPERTY_STYLE_TYPE
             ,HD.BATH_TOTAL_COUNT_HC
             ,HD.ROOM_COUNT
@@ -610,7 +610,7 @@ WITH ASSUMES AS (
             ,P6.PROPERTY_TYPE_CODE	
             ,P6.ROOF_COVER_TYPE
             ,P6.ROOF_TYPE
-            ,P6.PROPERTY_SITE_ACRES_COUNT
+            ,P6.LOT_SIZE
             ,P6.PROPERTY_STYLE_TYPE
             ,P6.BATH_TOTAL_COUNT_HC
             ,P6.ROOM_COUNT
@@ -705,7 +705,7 @@ WITH ASSUMES AS (
             ,P7.PROPERTY_TYPE_CODE	
             ,P7.ROOF_COVER_TYPE
             ,P7.ROOF_TYPE
-            ,P7.PROPERTY_SITE_ACRES_COUNT
+            ,P7.LOT_SIZE
             ,P7.PROPERTY_STYLE_TYPE
             ,P7.BATH_TOTAL_COUNT_HC
             ,P7.ROOM_COUNT
@@ -817,7 +817,7 @@ WITH ASSUMES AS (
             ,P8.PROPERTY_TYPE_CODE	
             ,P8.ROOF_COVER_TYPE
             ,P8.ROOF_TYPE
-            ,P8.PROPERTY_SITE_ACRES_COUNT
+            ,P8.LOT_SIZE
             ,P8.PROPERTY_STYLE_TYPE
             ,P8.BATH_TOTAL_COUNT_HC
             ,P8.ROOM_COUNT
@@ -945,7 +945,7 @@ WITH ASSUMES AS (
             ,P9.PROPERTY_TYPE_CODE	
             ,P9.ROOF_COVER_TYPE
             ,P9.ROOF_TYPE
-            ,P9.PROPERTY_SITE_ACRES_COUNT
+            ,P9.LOT_SIZE
             ,P9.PROPERTY_STYLE_TYPE
             ,P9.BATH_TOTAL_COUNT_HC
             ,P9.ROOM_COUNT

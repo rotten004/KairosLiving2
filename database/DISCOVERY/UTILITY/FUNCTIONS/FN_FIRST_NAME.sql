@@ -5,7 +5,10 @@ RETURNS VARCHAR
 LANGUAGE SQL 
 STRICT 
 AS 
-'NULLIF(SPLIT_PART(name,\' \',1),\'UNKNOWN\')';  
+$$
+  NULLIF(SPLIT_PART(TRIM(name),' ',1),'UNKNOWN')  
+$$
+;
 
 /*ROLLBACK*/
 DROP FUNCTION IF EXISTS utility.fn_first_name(VARCHAR);

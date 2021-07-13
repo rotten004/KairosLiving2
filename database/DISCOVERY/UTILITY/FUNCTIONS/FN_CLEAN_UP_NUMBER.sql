@@ -4,7 +4,9 @@ RETURNS VARCHAR
 LANGUAGE SQL 
 STRICT 
 AS 
-'NULLIF(REPLACE(TRIM(NUMBER_IN, '' $%''), '','', ''''),'''')'
+$$
+NULLIF(REPLACE(TRIM(NUMBER_IN, ' $%'), ',', ''),'')
+$$
 ;
 
 /*ROLLBACK*/

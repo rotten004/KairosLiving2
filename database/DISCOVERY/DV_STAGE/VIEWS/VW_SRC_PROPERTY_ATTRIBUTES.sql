@@ -51,7 +51,7 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,HD.property_property_type                          AS PROPERTY_TYPE_CODE	
         ,HD.property_roof_cover                             AS ROOF_COVER_TYPE
         ,HD.property_roof_type                              AS ROOF_TYPE
-        ,HD.property_site_area_acres                        AS PROPERTY_SITE_ACRES_COUNT
+        ,HD.property_site_area_acres * 43560                AS LOT_SIZE
         ,HD.property_style                                  AS PROPERTY_STYLE_TYPE
         ,HD.property_total_bath_count                       AS BATH_TOTAL_COUNT_HC
         ,HD.property_total_number_of_rooms                  AS ROOM_COUNT
@@ -160,7 +160,7 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,TO_NUMBER((SELECT DVAL FROM ASSUMES WHERE UPPER(CATG) = 'TRADITIONAL'), 8, 2)          AS TRADITIONAL 
         ,TO_NUMBER((SELECT PVAL FROM ASSUMES WHERE CATG = 'Zillow Premium') / 100, 8, 4)        AS ZILLOW_PREMIUM
         --Calculations
-        ,CONCAT('https://www.google.com/maps/place/',CONCAT_WS('%20',p.street_address, p.city, p.state_code, CAST(p.zip AS STRING))) AS GOOGLE_SEARCH_LINK
+        ,CONCAT('https://www.google.com/maps/place/',CONCAT_WS('%20',REPLACE(p.street_address,' ','%20'), p.city, p.state_code, CAST(p.zip AS STRING))) AS GOOGLE_SEARCH_LINK
         --Audit
         ,NVL(HR.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HR
         ,NVL(HF.etl_inserted_date,'1900-01-01 00:00:00')    AS ETL_INSERTED_DATE_HF

@@ -22,7 +22,7 @@ FROM VALUES
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_HUB_CONTACT_query.json",
    "MergeType": "TYPE1",
-   "StageFilter": "WHERE is_current = true"
+   "StageFilter": ""
 }')
 ,
 ('DATAHUB',2,
@@ -31,19 +31,19 @@ FROM VALUES
    "TaskName":"Load DV.HUB_PROPERTY",
    "TaskGroup":"Load Datahub",
    "PRIMARY_SOURCE_SCHEMA_NAME":"DV_STAGE",
-   "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_CONTACT",
+   "PRIMARY_SOURCE_TABLE_NAME":"VW_HUB_PROPERTY",
    "PRIMARY_SOURCE_JOIN_KEYS":"Not Applicable",
    "SYS_CHANGE_VERSION_START":"-1",
    "DESTINATION_SCHEMA_NAME":"DV",
-   "DESTINATION_TABLE_NAME":"HUB_CONTACT",
+   "DESTINATION_TABLE_NAME":"HUB_PROPERTY",
    "DESTINATION_VIEW_NAME":"Not Applicable",
    "CDCType":"-1",
    "BlobContainer":"source",
    "SQLContainer":"etl-management",
    "SQLDirectory":"sql-queries",
-   "SQLInsertFileName":"DATAHUB_HUB_CONTACT_query.json",
+   "SQLInsertFileName":"DATAHUB_HUB_PROPERTY_query.json",
    "MergeType": "TYPE1",
-   "StageFilter": "WHERE is_current = true"
+   "StageFilter": ""
 }'),
 ('DATAHUB',3,
 '{

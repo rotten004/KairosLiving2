@@ -33,9 +33,10 @@ Format of possible keys in P_OPTIONS (all are optional and default values are sh
  "ADF_EXEC_ID": "N/A",                      // For writing the ADF_EXEC_ID to the target
  "TASK_KEY": -1                             // For writing the TASK_KEY to the target
  "FULL_RELOAD":false                        // Does a full reload of type 2 tables (including where current_ind = false).  Causes FORCE_BUILD = true
+ "SKIP_EFFECTIVE_DATES": false              // Used for TYPE2 that is just driven by etl_inserted_date (e.g. for disovery layer items)
  }
 
- TODO: Update TYPE2  BI FIELDS
+ TODO: Update TYPE2 BI FIELDS
 
 */
 /*------------------------------------------------------------------*/
@@ -257,7 +258,7 @@ function _get_join_fields_equal_list(control) {
     var lst = [];
 
     for (field of control.join_fields_arr) {
-        if (field != 'effective_from_date') {
+        if (field != 'effective_from_date' && field != 'etl_inserted_date') {
             lst.push('src.' + field + ' = tgt.' + field);
         }
     }
@@ -275,7 +276,7 @@ function _get_primary_key_value(control) {
         primary_key = " SHA1(" + control.join_fields_arr.join(' ') + ")";
     } else {
         //-- if multiple then we need to concat them into a single string first
-        primary_key = " SHA1(CONCAT_WS(' '," + control.join_fields_arr.join(',') + "))";
+        primary_key = " SHA1(CONCAT_WS('|'," + control.join_fields_arr.join(',') + "))";
     }
 
     return primary_key;
@@ -285,7 +286,7 @@ function _get_primary_key_value(control) {
 function get_key_variables(control) {
     control.join_fields_equal_list = _get_join_fields_equal_list(control);
     control.join_fields_str = control.join_fields_arr.join(',');
-    control.join_fields_nodate = control.join_fields_arr.filter(field => field != 'effective_from_date');
+    control.join_fields_nodate = control.join_fields_arr.filter(field => (field != 'effective_from_date' && field != 'etl_inserted_date'));
     control.primary_key_value = _get_primary_key_value(control);
 
     if (USE_INSERTED_DATE_FROM_SRC) {
@@ -294,13 +295,26 @@ function get_key_variables(control) {
         control.etl_inserted_date = "'" + control.current_timestamp + "'::TIMESTAMP_NTZ";
     }
     
-    control.bi_fields = 'etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key';
-    control.bi_field_values = control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+    if (P_TYPE == 'TYPE2' && SKIP_EFFECTIVE_DATES == false) {
+        control.bi_fields = "effective_to_date, is_current, etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key"; 
+        control.bi_field_values = "effective_to_date, is_current, " + control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
 
-    if (P_TYPE == 'TYPE2') {
-        control.bi_fields = 'effective_to_date, is_current, ' + control.bi_fields; 
-        control.bi_field_values = 'effective_to_date, is_current, ' + control.bi_field_values;
-    }
+    } else if ((P_TYPE == 'TYPE2' && SKIP_EFFECTIVE_DATES == true)) {
+        if (control.join_fields_arr.includes('etl_inserted_date')) {
+
+            control.bi_fields = "is_current, etl_inserted_by, etl_task_key, hash_diff_key"; 
+            control.bi_field_values = "is_current, '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+
+        } else {
+            control.bi_fields = "is_current, etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key"; 
+            control.bi_field_values = "is_current, " + control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+        }
+
+    } else {
+        control.bi_fields = "etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key";
+        control.bi_field_values = control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+
+    };
 
     return control;
 }
@@ -374,7 +388,14 @@ function generate_type2_sql(control) {
     
     if (!FULL_RELOAD) {
         src_subquery += " WHERE is_current = true";
-    }
+    };
+
+    if (SKIP_EFFECTIVE_DATES == false) {
+        var where_clause = " WHERE merge_type <> 'NO CHANGE' AND src.effective_from_date > NVL(tgt.effective_from_date,'1900-01-01')"
+    } else {
+        var where_clause = " WHERE merge_type <> 'NO CHANGE' AND src.etl_inserted_date > NVL(tgt.etl_inserted_date,'1900-01-01')"
+    };
+     
 
     const select_clause = ' WITH src AS (' + src_subquery + ')'
             + ' SELECT src.*,'
@@ -383,9 +404,8 @@ function generate_type2_sql(control) {
             +     "WHEN src.new_hash_diff_key <> tgt.hash_diff_key THEN 'INSERT TYPE2' "
             +     "ELSE 'NO CHANGE' END AS merge_type "
             + "FROM src LEFT JOIN " + control.tgt_table + " tgt ON tgt.is_current = true AND "
-            + control.join_fields_equal_list
-            + " WHERE merge_type <> 'NO CHANGE'"
-            + " AND src.effective_from_date > NVL(tgt.effective_from_date,'1900-01-01')"; 
+            +      control.join_fields_equal_list
+            + where_clause; 
 
     //-- BUILD MAIN INSERT ALL STATEMENT
     var insert_sql = "INSERT ALL "
@@ -401,8 +421,14 @@ function generate_type2_sql(control) {
     insert_sql += select_clause;
 
     //-- BUILD MAIN UPDATE STATEMENT
+    if (SKIP_EFFECTIVE_DATES) {
+        var update_set_clause = ' SET tgt.is_current = false ';
+    } else {
+        var update_set_clause = ' SET tgt.is_current = false, tgt.effective_to_date = src.effective_to_date ';
+    }
+
     var update_sql = 'UPDATE '+ control.tgt_table + ' AS tgt'
-            + ' SET tgt.is_current = false, tgt.effective_to_date = src.effective_to_date '
+            + update_set_clause
             + ' FROM utility.merge_tmp AS src'
             + ' WHERE tgt.'+control.primary_key+' = src.table_key';    //TODO: (LOW) make tgt.table_key dynamic based on PK column
 
@@ -475,6 +501,7 @@ const TASK_KEY = OPTIONS.TASK_KEY || -1;
 const USE_HASH_FROM_SOURCE = OPTIONS.USE_HASH_FROM_SOURCE || false;
 const USE_INSERTED_DATE_FROM_SRC = OPTIONS.USE_INSERTED_DATE_FROM_SRC || false;
 const FULL_RELOAD = OPTIONS.FULL_RELOAD || false;
+const SKIP_EFFECTIVE_DATES = OPTIONS.SKIP_EFFECTIVE_DATES || false;
 
 if (FULL_RELOAD) var FORCE_BUILD = true;
 else var FORCE_BUILD = OPTIONS.FORCE_BUILD || false;

@@ -20,7 +20,7 @@ SELECT PROPERTY_KEY
              IFF((NVL(PROPERTY_VALUE_MEAN_AMT, 0) + NVL(ZESTIMATE_AMT, 0) + NVL(ESTIMATED_VALUE, 0)) = 0
                     , 1
                     , IFF(PROPERTY_VALUE_MEAN_AMT > 0, 1, 0) + IFF(ZESTIMATE_AMT > 0, 1, 0) + IFF(ESTIMATED_VALUE > 0, 1, 0)
-          ))::NUMBER(38,0)                                          AS ESTIMATED_ARV      
+          ))::NUMBER(38,2)                                          AS ESTIMATED_ARV      
         ,ESTIMATED_VALUE
         ,ESTIMATED_VALUE_MINIMUM
         ,ESTIMATED_VALUE_MAXIMUM

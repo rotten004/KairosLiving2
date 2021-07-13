@@ -2,325 +2,246 @@
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_LEAD 
 AS 
 WITH SRC AS (
-    SELECT 
-        SHA1(CONCAT(SRC.ID::STRING, '|', ETL_INSERTED_DATE::STRING)) AS TABLE_KEY --no upper since this is already a hash key and case sensitive
+    SELECT SHA1(CONCAT_WS('|'
+                        ,PROPERTY_KEY
+                        ,CONTACT_KEY 
+                        ,LEAD_SOURCE  
+                        ,LEAD_DATE::STRING 
+                        ,ETL_INSERTED_DATE::STRING)) AS TABLE_KEY
         , *
-        , SHA1(UPPER(CONCAT(
-                TRIM(NVL(SRC.ISDELETED::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MASTERRECORDID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.NAME::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RECORDTYPEID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COMPANY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STREET::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CITY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.POSTALCODE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTRY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LATITUDE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LONGITUDE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PHONE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MOBILEPHONE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EMAIL::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.WEBSITE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PHOTOURL::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEADSOURCE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATUS::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INDUSTRY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RATING::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.NUMBEROFEMPLOYEES::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OWNERID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ISCONVERTED::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDACCOUNTID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDCONTACTID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDOPPORTUNITYID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ISUNREADBYOWNER::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CREATEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CREATEDBYID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTMODIFIEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTMODIFIEDBYID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SYSTEMMODSTAMP::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTACTIVITYDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTVIEWEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTREFERENCEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.JIGSAW::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.JIGSAWCONTACTID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EMAILBOUNCEDREASON::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EMAILBOUNCEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INDIVIDUALID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TYPE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SUBTYPE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.UNIQUE_ID__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BEDS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BATHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_FIRST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_LAST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DEAL_COLOR__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_FIRST_NAME_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_LAST_NAME_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_FIRST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_LAST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEAD_SOURCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_ARV__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_AS_IS_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_HOA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INITIAL_BID_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTER_OFFER_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BEST_AND_FINAL_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE_COMPANY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PARCEL_PIN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SQUARE_FOOTAGE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TENANTED_YES_NO__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OWNER_OCCUPIED_YES_NO__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EARNEST_MONEY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CREDIT_AT_CLOSING__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE_DILIGENCE_OBJECTION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INSPECTION_DILIGENCE_OBJECTION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SURVEY_DILIGENCE_OBJECTION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONTRACT_EXPIRATION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CLOSING_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRE_OPPORTUNITY_OFFER_AMOUNT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LANDING_URL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REFERRAL_URL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SWIFT_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DEBT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_1_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_2_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_3_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_INPUT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_1_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_2_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_3_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_INPUT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZESTIMATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MELISSA_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONSTRUCTION_ESTIMATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LIST_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.APPROVAL_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REJECT_REASON__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.GOOGLE_SEARCH_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OFFER_ARV__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DUAL_TRACK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RESTRICTED_SOURCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_OFFER_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AREA_MEDIAN_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AREA_MEDIAN_INCOME_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CAP_RATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PORTFOLIO__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_EMAIL_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRIMARY_CONTACT_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_PHONE_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRIMARY_CONTACT_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.READY_FOR_OFFER__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OPPORTUNITYFLAG__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDRESS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CITY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATEFORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZIPFORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CITY_FORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MSA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.IN_PLACE_LEASE_END_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.IN_PLACE_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_ACQUISITION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_LIST_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DAYS_ON_MARKET_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DAYS_ON_MARKET_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MARKETING_AND_TECH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ACQUISITION_FEES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REHAB_BUDGET__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_ID__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OFF_MARKET_ZESTIMATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BLIND_HOUSE_CANARY_AVM__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZESTIMATE_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZESTIMATE_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_VALUE_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_VALUE_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REPAIRS_AND_MAINTENANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TURN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CAPEX__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TAX_INPUT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOA_INPUT_ANNUAL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_RENTAL_BID_MODEL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_FLIP_BID_MODEL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PUBLIC_REMARKS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRIVATE_REMARKS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BROKER_COMPANY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BROKER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SELLER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DEAL_NAME_PORTFOLIO_TAG__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_SALE_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_LEASE_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_BID_OF_LIST_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.UNLEVERED_IRR__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AMI_RENT_VARIANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CENSUS_TRACT_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CENSUS_TRACT_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AVM_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_STD_DEV__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_AVM_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AVM_VARIANCE_CHECK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FLOOD_ZONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_BEDS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_BATHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_SQUARE_FEET__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_YEAR_BUILT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_CENSUS_TRACT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATE_CODE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTY_CODE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CENSUS_TRACT_CODE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_DEBT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOT_SIZE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EQUITY_CONTRIBUTION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_AMOUNT_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_AMOUNT_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_REFINANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_EXPENSE_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TOTAL_DAYS_2020__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEASE_DAYS_2020__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FIRST_LOAN_PAYMENT_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FIRST_LOAN_PAYMENT_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_6_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEVERED_EQUITY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_VALUE_CAP_RATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.P_I_PAYMENT_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.P_I_PAYMENT_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EQUITY_MULTIPLE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.START_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_4__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_5__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSED_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDRESSFORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXTERNAL_ID_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXTERNAL_ID_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXTERNAL_ID_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.GOOGLE_MAPS_URL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_CMA_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_HOA_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_HOA_FREQUENCY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BAD_DEBT_AND_VACANCY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.NET_OPERATING_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DISCOUNT_AT_MAX_BID__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BASIS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ANNUALIZED_FLIP_RETURN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FLIP_PROJECT_RETURN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_FLIP_PROFIT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COST_BASIS_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COST_BASIS_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOLDING_COSTS_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOLDING_COSTS_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REHAB_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INSURANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.GROSS_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_GROSS_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROPERTY_MANAGEMENT_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEASING_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_BATHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_BEDS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_SQUARE_FEET__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_YEAR_BUILT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RAW_ADDRESS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_BUILT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REHAB_FEE_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ANNUAL_VACANT_UTILITIES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_EXPENSE_FLIP_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_EXPENSE_RENT_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_FLIP_PROFIT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VACANCY_LOSS_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BAD_DEBT_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROPERTY_MANAGEMENT_FEE_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEASING_FEE_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_OFFER_TO_LIST__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXPENSE_GROWTH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_GROWTH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_HPA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_RATE_SPREAD__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LTV_UNDERWRITING__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_CAP_RATE_NEWER__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_CAP_RATE_OLDER__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSUMED_EXIT_CAP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_DISCOUNT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_COSTS_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_COSTS_RENTAL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LTV_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_FEES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.I_O_PERIOD_MONTHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AMORTIZATION_MONTHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INITIAL_VACANCY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOLD__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRE_SECUR_PERIOD__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LIBOR_RATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REPROCESS_DATE__C::STRING, 'UNKNOWN'))))) AS HASH_DIFF_KEY
-    FROM STAGE.SALESFORCE_LEAD AS SRC
+        , SHA1(UPPER(CONCAT_WS('|'
+                ,TRIM(NVL(Additional_Broker_Email__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Broker_First_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Broker_Last_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Broker_Phone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_Email__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_Email_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_First_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_First_Name_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_Last_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_Last_Name_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_Phone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Additional_Seller_Phone_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Address__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(AddressFormula__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Airport_Noise__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(AMI_Rent_Variance__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Approval_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Area_Median_Income__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Area_Median_Income_Rent__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Assessed_Value__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Assessment_Baths__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Assessment_Beds__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Assessment_Square_Feet__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Assessment_Year_Built__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(AVM_Standard_Deviation__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(AVM_Variance_Check__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Baths__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Beds__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Best_and_Final_Price__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Blind_House_Canary_AVM__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Broker_Company__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Broker_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Broker_Phone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Census_Tract_Code__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Census_Tract_Income__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Census_Tract_Rent__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(City::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(City__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(City_Formula__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Closing_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Closing_date_formula__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(collateral_analytics__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Community_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Company::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Construction_Estimate__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(CONTACT_KEY::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Contract_Expiration_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(core_logic__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Counter_Offer_Price__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Country::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(County__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(County_Code__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(CreatedById::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Credit_at_Closing__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Deal_Name_Portfolio_Tag__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Deal_Source__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Debt__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Discount_at_Max_Bid__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Dual_Track__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Email::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Estimated_ARV__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Estimated_As_Is_Value__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Estimated_HOA__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Estimated_Rent__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Estimated_Taxes__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(External_ID_1__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(External_ID_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(External_ID_3__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(external_lead_id__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Fema_Zone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(FirstName::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Flood_Factor_Score__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Flood_Insurance_Rate__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Flood_Zone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Floorplan_Model__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(GeocodeAccuracy::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Google_Maps_URL__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Google_Search_Link__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_backyard_patio__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_carpet__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_ceiling_fans__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_fenced_in_yard__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_finished_basement__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_fireplace__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_garbage_disposal__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_granite_countertops__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_hardwood_floors__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_high_ceilings__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_large_backyard__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_master_suite__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_open_layout_floorplan__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_screened_in_porch__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_stainless_steel_appliances__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_storm_shelter__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_unfinished_basement__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(has_walk_in_closets__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(HOA_Frequency__c, 'UNKNOWN'))
+                ,TRIM(NVL(HOA_Input_Annual__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Home_Warranty_Duration__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Home_Warranty_Type__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Baths__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Beds__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Census_Tract__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Debt__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_HOA_Fee__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_HOA_Frequency__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Link__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Rent__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Rent_CMA_Link__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Rent_High__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Rent_Low__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Rent_Std_Dev__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Square_Feet__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Standard_Deviation__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Tax_Year__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Taxes__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Value__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Value_High__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Value_Low__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(House_Canary_Year_Built__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(iBuyer_Comment__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(In_Place_Lease_End_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(In_Place_Rent__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Inspection_Diligence_Objection_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(IsDeleted::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(isPortfolioLead__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Jigsaw::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Landing_URL__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(LastModifiedById::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(LastName::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Latitude::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Lead_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Lead_Source__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(LeadID__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(LeadSource::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Libor_Rate__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(List_Price__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Local_Noise_Score__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Longitude::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Lot_Number__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Lot_Size__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Melissa_Value__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(MSA__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Name::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(NumberOfEmployees::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Off_Market_Zestimate__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(opportunityflag__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Owner_Occupied_Yes_No__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(OwnerId::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Parcel_PIN__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Phone::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(PhotoUrl::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Portfolio__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(PostalCode::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Pre_Opportunity_Offer_Amount__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Primary_Contact_Email__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Primary_Contact_Phone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Private_Remarks__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Property_Type__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Public_Remarks__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(quantarium__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rating::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Raw_Address__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Raw_Street_Number__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Ready_for_Offer__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(realtor_url__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(RecordTypeId::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Referral_URL__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rehab_Budget__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_AVM_Standard_Deviation__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Comp_1__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Comp_1_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Comp_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Comp_2_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Comp_3__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Comp_3_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Rent_Input__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Reprocess_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Restricted_Source__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Score_Text__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Seller_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(seller_name_full__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Seller_Phone__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(smagicinteract__SMSOptOut__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Square_Footage__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Start_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(State::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(State__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(State_Code__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(State_Insurance_Rate__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(stateformula__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Status::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Street::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Street_Number__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Street_Name__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Subtype__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Survey_Diligence_Objection_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Tax_Input__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Tenanted_Yes_No__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Title::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Title_Company__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Title_Diligence_Objection_Date__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Title_Email__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Total_Score__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Traffic_Noise__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Transit_Score__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Type__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Unique_ID__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Comp_1__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Comp_1_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Comp_2__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Comp_2_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Comp_3__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Comp_3_Comments__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Value_Input__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Walk_Score__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Website::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Year_Built__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zestimate__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zestimate_High__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zestimate_Low__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_ID__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_Link__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_Rent__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_Rent_High__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_Rent_Low__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_Rent_Standard_Deviation__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zillow_Standard_Deviation__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zip__c::STRING, 'UNKNOWN'))
+                ,TRIM(NVL(Zipformula__c::STRING, 'UNKNOWN'))
+                                                                    ))) AS HASH_DIFF_KEY
+    FROM STAGE.SALESFORCE_LEAD 
 )
 , TGT AS (
     SELECT *
@@ -337,1979 +258,266 @@ UNION ALL
 --CURRENT RECORDS THAT DID NOT CHANGE 
 SELECT TGT.* 
 FROM TGT 
-LEFT JOIN SRC ON SRC.ID = TGT.ID 
+LEFT JOIN SRC ON SRC.property_key = TGT.property_key AND SRC.contact_key = TGT.contact_key AND SRC.lead_source = TGT.lead_source  AND SRC.lead_date = TGT.lead_date 
 WHERE SRC.TABLE_KEY IS NULL OR TGT.HASH_DIFF_KEY = SRC.HASH_DIFF_KEY
 
 UNION ALL
 
---new inserts & inserts for type2 updates
-SELECT src.TABLE_KEY
-        ,SRC.ID
-        ,SRC.ISDELETED
-        ,SRC.MASTERRECORDID
-        ,SRC.NAME
-        ,SRC.RECORDTYPEID
-        ,SRC.TITLE
-        ,SRC.COMPANY
-        ,SRC.STREET
-        ,SRC.CITY
-        ,SRC.STATE
-        ,SRC.POSTALCODE
-        ,SRC.COUNTRY
-        ,SRC.LATITUDE
-        ,SRC.LONGITUDE
-        ,SRC.PHONE
-        ,SRC.MOBILEPHONE
-        ,SRC.EMAIL
-        ,SRC.WEBSITE
-        ,SRC.PHOTOURL
-        ,SRC.LEADSOURCE
-        ,SRC.STATUS
-        ,SRC.INDUSTRY
-        ,SRC.RATING
-        ,SRC.NUMBEROFEMPLOYEES
-        ,SRC.OWNERID
-        ,SRC.ISCONVERTED
-        ,SRC.CONVERTEDDATE
-        ,SRC.CONVERTEDACCOUNTID
-        ,SRC.CONVERTEDCONTACTID
-        ,SRC.CONVERTEDOPPORTUNITYID
-        ,SRC.ISUNREADBYOWNER
-        ,SRC.CREATEDDATE
-        ,SRC.CREATEDBYID
-        ,SRC.LASTMODIFIEDDATE
-        ,SRC.LASTMODIFIEDBYID
-        ,SRC.SYSTEMMODSTAMP
-        ,SRC.LASTACTIVITYDATE
-        ,SRC.LASTVIEWEDDATE
-        ,SRC.LASTREFERENCEDDATE
-        ,SRC.JIGSAW
-        ,SRC.JIGSAWCONTACTID
-        ,SRC.EMAILBOUNCEDREASON
-        ,SRC.EMAILBOUNCEDDATE
-        ,SRC.INDIVIDUALID
-        ,SRC.TYPE__C
-        ,SRC.SUBTYPE__C
-        ,SRC.UNIQUE_ID__C
-        ,SRC.BEDS__C
-        ,SRC.BATHS__C
-        ,SRC.ADDITIONAL_SELLER_FIRST_NAME__C
-        ,SRC.ADDITIONAL_SELLER_LAST_NAME__C
-        ,SRC.DEAL_COLOR__C
-        ,SRC.ADDITIONAL_SELLER_FIRST_NAME_2__C
-        ,SRC.ADDITIONAL_SELLER_LAST_NAME_2__C
-        ,SRC.ADDITIONAL_BROKER_FIRST_NAME__C
-        ,SRC.ADDITIONAL_BROKER_LAST_NAME__C
-        ,SRC.LEAD_SOURCE__C
-        ,SRC.ESTIMATED_ARV__C
-        ,SRC.ESTIMATED_AS_IS_VALUE__C
-        ,SRC.ESTIMATED_TAXES__C
-        ,SRC.ESTIMATED_HOA__C
-        ,SRC.INITIAL_BID_PRICE__C
-        ,SRC.COUNTER_OFFER_PRICE__C
-        ,SRC.BEST_AND_FINAL_PRICE__C
-        ,SRC.TITLE_COMPANY__C
-        ,SRC.PARCEL_PIN__C
-        ,SRC.SQUARE_FOOTAGE__C
-        ,SRC.TENANTED_YES_NO__C
-        ,SRC.OWNER_OCCUPIED_YES_NO__C
-        ,SRC.EARNEST_MONEY__C
-        ,SRC.CREDIT_AT_CLOSING__C
-        ,SRC.TITLE_DILIGENCE_OBJECTION_DATE__C
-        ,SRC.INSPECTION_DILIGENCE_OBJECTION_DATE__C
-        ,SRC.SURVEY_DILIGENCE_OBJECTION_DATE__C
-        ,SRC.CONTRACT_EXPIRATION_DATE__C
-        ,SRC.CLOSING_DATE__C
-        ,SRC.PRE_OPPORTUNITY_OFFER_AMOUNT__C
-        ,SRC.LANDING_URL__C
-        ,SRC.REFERRAL_URL__C
-        ,SRC.SWIFT_FEE__C
-        ,SRC.DEBT__C
-        ,SRC.RENT_COMP_1__C
-        ,SRC.RENT_COMP_1_COMMENTS__C
-        ,SRC.RENT_COMP_2__C
-        ,SRC.RENT_COMP_2_COMMENTS__C
-        ,SRC.RENT_COMP_3__C
-        ,SRC.RENT_COMP_3_COMMENTS__C
-        ,SRC.RENT_INPUT__C
-        ,SRC.VALUE_COMP_1__C
-        ,SRC.VALUE_COMP_1_COMMENTS__C
-        ,SRC.VALUE_COMP_2__C
-        ,SRC.VALUE_COMP_2_COMMENTS__C
-        ,SRC.VALUE_COMP_3__C
-        ,SRC.VALUE_COMP_3_COMMENTS__C
-        ,SRC.VALUE_INPUT__C
-        ,SRC.ZESTIMATE__C
-        ,SRC.HOUSE_CANARY_VALUE__C
-        ,SRC.MELISSA_VALUE__C
-        ,SRC.ZILLOW_RENT__C
-        ,SRC.HOUSE_CANARY_RENT__C
-        ,SRC.CONSTRUCTION_ESTIMATE__C
-        ,SRC.LIST_PRICE__C
-        ,SRC.APPROVAL_COMMENTS__C
-        ,SRC.REJECT_REASON__C
-        ,SRC.ZILLOW_LINK__C
-        ,SRC.HOUSE_CANARY_LINK__C
-        ,SRC.GOOGLE_SEARCH_LINK__C
-        ,SRC.OFFER_ARV__C
-        ,SRC.DUAL_TRACK__C
-        ,SRC.RESTRICTED_SOURCE__C
-        ,SRC.MAX_OFFER_PRICE__C
-        ,SRC.AREA_MEDIAN_INCOME__C
-        ,SRC.AREA_MEDIAN_INCOME_RENT__C
-        ,SRC.CAP_RATE__C
-        ,SRC.PORTFOLIO__C
-        ,SRC.ADDITIONAL_BROKER_EMAIL__C
-        ,SRC.ADDITIONAL_SELLER_EMAIL__C
-        ,SRC.ADDITIONAL_SELLER_EMAIL_2__C
-        ,SRC.PRIMARY_CONTACT_EMAIL__C
-        ,SRC.TITLE_EMAIL__C
-        ,SRC.ADDITIONAL_BROKER_PHONE__C
-        ,SRC.ADDITIONAL_SELLER_PHONE__C
-        ,SRC.ADDITIONAL_SELLER_PHONE_2__C
-        ,SRC.PRIMARY_CONTACT_PHONE__C
-        ,SRC.READY_FOR_OFFER__C
-        ,SRC.COUNTY__C
-        ,SRC.OPPORTUNITYFLAG__C
-        ,SRC.STATE__C
-        ,SRC.ADDRESS__C
-        ,SRC.ZIP__C
-        ,SRC.CITY__C
-        ,SRC.STATEFORMULA__C
-        ,SRC.ZIPFORMULA__C
-        ,SRC.CITY_FORMULA__C
-        ,SRC.MSA__C
-        ,SRC.IN_PLACE_LEASE_END_DATE__C
-        ,SRC.IN_PLACE_RENT__C
-        ,SRC.PROJECTED_ACQUISITION_DATE__C
-        ,SRC.PROJECTED_LIST_DATE__C
-        ,SRC.DAYS_ON_MARKET_FLIP__C
-        ,SRC.DAYS_ON_MARKET_RENT__C
-        ,SRC.MARKETING_AND_TECH__C
-        ,SRC.ACQUISITION_FEES__C
-        ,SRC.REHAB_BUDGET__C
-        ,SRC.ZILLOW_ID__C
-        ,SRC.HOUSE_CANARY_TAXES__C
-        ,SRC.OFF_MARKET_ZESTIMATE__C
-        ,SRC.BLIND_HOUSE_CANARY_AVM__C
-        ,SRC.ZESTIMATE_LOW__C
-        ,SRC.ZESTIMATE_HIGH__C
-        ,SRC.HOUSE_CANARY_VALUE_LOW__C
-        ,SRC.HOUSE_CANARY_VALUE_HIGH__C
-        ,SRC.ZILLOW_RENT_LOW__C
-        ,SRC.ZILLOW_RENT_HIGH__C
-        ,SRC.HOUSE_CANARY_RENT_LOW__C
-        ,SRC.HOUSE_CANARY_RENT_HIGH__C
-        ,SRC.REPAIRS_AND_MAINTENANCE__C
-        ,SRC.TURN__C
-        ,SRC.CAPEX__C
-        ,SRC.TAX_INPUT__C
-        ,SRC.HOA_INPUT_ANNUAL__C
-        ,SRC.MAX_RENTAL_BID_MODEL__C
-        ,SRC.MAX_FLIP_BID_MODEL__C
-        ,SRC.PUBLIC_REMARKS__C
-        ,SRC.PRIVATE_REMARKS__C
-        ,SRC.BROKER_COMPANY__C
-        ,SRC.BROKER_PHONE__C
-        ,SRC.SELLER_PHONE__C
-        ,SRC.DEAL_NAME_PORTFOLIO_TAG__C
-        ,SRC.PROJECTED_SALE_DATE__C
-        ,SRC.PROJECTED_LEASE_DATE__C
-        ,SRC.MAX_BID_OF_LIST_PRICE__C
-        ,SRC.UNLEVERED_IRR__C
-        ,SRC.AMI_RENT_VARIANCE__C
-        ,SRC.CENSUS_TRACT_INCOME__C
-        ,SRC.CENSUS_TRACT_RENT__C
-        ,SRC.ZILLOW_STANDARD_DEVIATION__C
-        ,SRC.HOUSE_CANARY_STANDARD_DEVIATION__C
-        ,SRC.AVM_STANDARD_DEVIATION__C
-        ,SRC.ZILLOW_RENT_STANDARD_DEVIATION__C
-        ,SRC.HOUSE_CANARY_RENT_STD_DEV__C
-        ,SRC.RENT_AVM_STANDARD_DEVIATION__C
-        ,SRC.AVM_VARIANCE_CHECK__C
-        ,SRC.FLOOD_ZONE__C
-        ,SRC.HOUSE_CANARY_BEDS__C
-        ,SRC.HOUSE_CANARY_BATHS__C
-        ,SRC.HOUSE_CANARY_SQUARE_FEET__C
-        ,SRC.HOUSE_CANARY_YEAR_BUILT__C
-        ,SRC.HOUSE_CANARY_CENSUS_TRACT__C
-        ,SRC.STATE_CODE__C
-        ,SRC.COUNTY_CODE__C
-        ,SRC.CENSUS_TRACT_CODE__C
-        ,SRC.HOUSE_CANARY_DEBT__C
-        ,SRC.LOT_SIZE__C
-        ,SRC.EQUITY_CONTRIBUTION__C
-        ,SRC.LOAN_AMOUNT_WAREHOUSE__C
-        ,SRC.LOAN_AMOUNT_SECURITIZATION__C
-        ,SRC.LOAN_REFINANCE__C
-        ,SRC.INTEREST_EXPENSE_RENT__C
-        ,SRC.CASH_FLOW__C
-        ,SRC.TOTAL_DAYS_2020__C
-        ,SRC.LEASE_DAYS_2020__C
-        ,SRC.FIRST_LOAN_PAYMENT_WAREHOUSE__C
-        ,SRC.FIRST_LOAN_PAYMENT_SECURITIZATION__C
-        ,SRC.EXIT_VALUE__C
-        ,SRC.YEAR_1_TAXES__C
-        ,SRC.YEAR_2_TAXES__C
-        ,SRC.YEAR_3_TAXES__C
-        ,SRC.YEAR_4_TAXES__C
-        ,SRC.YEAR_5_TAXES__C
-        ,SRC.YEAR_6_TAXES__C
-        ,SRC.YEAR_1_REVENUE__C
-        ,SRC.YEAR_2_REVENUE__C
-        ,SRC.YEAR_3_REVENUE__C
-        ,SRC.YEAR_4_REVENUE__C
-        ,SRC.YEAR_5_REVENUE__C
-        ,SRC.YEAR_1_EXPENSES__C
-        ,SRC.YEAR_2_EXPENSES__C
-        ,SRC.YEAR_3_EXPENSES__C
-        ,SRC.YEAR_4_EXPENSES__C
-        ,SRC.YEAR_5_EXPENSES__C
-        ,SRC.YEAR_1_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_2_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_3_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_4_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_5_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_1_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_2_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_3_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_4_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_5_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_1_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_2_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_3_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_4_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_5_INTEREST_SECURITIZATION__C
-        ,SRC.LEVERED_EQUITY__C
-        ,SRC.YEAR_1_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_2_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_3_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_4_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_5_LEVERED_CASH_FLOW__C
-        ,SRC.EXIT_VALUE_CAP_RATE__C
-        ,SRC.P_I_PAYMENT_WAREHOUSE__C
-        ,SRC.P_I_PAYMENT_SECURITIZATION__C
-        ,SRC.EQUITY_MULTIPLE__C
-        ,SRC.START_DATE__C
-        ,SRC.END_OF_PERIOD_1__C
-        ,SRC.END_OF_PERIOD_2__C
-        ,SRC.END_OF_PERIOD_3__C
-        ,SRC.END_OF_PERIOD_4__C
-        ,SRC.END_OF_PERIOD_5__C
-        ,SRC.ASSESSED_VALUE__C
-        ,SRC.ADDRESSFORMULA__C
-        ,SRC.EXTERNAL_ID_1__C
-        ,SRC.EXTERNAL_ID_2__C
-        ,SRC.EXTERNAL_ID_3__C
-        ,SRC.GOOGLE_MAPS_URL__C
-        ,SRC.HOUSE_CANARY_RENT_CMA_LINK__C
-        ,SRC.HOUSE_CANARY_HOA_FEE__C
-        ,SRC.HOUSE_CANARY_HOA_FREQUENCY__C
-        ,SRC.ESTIMATED_RENT__C
-        ,SRC.BAD_DEBT_AND_VACANCY__C
-        ,SRC.NET_OPERATING_INCOME__C
-        ,SRC.DISCOUNT_AT_MAX_BID__C
-        ,SRC.BASIS__C
-        ,SRC.ANNUALIZED_FLIP_RETURN__C
-        ,SRC.FLIP_PROJECT_RETURN__C
-        ,SRC.PROJECTED_FLIP_PROFIT__C
-        ,SRC.COST_BASIS_FLIP__C
-        ,SRC.COST_BASIS_RENT__C
-        ,SRC.HOLDING_COSTS_RENT__C
-        ,SRC.HOLDING_COSTS_FLIP__C
-        ,SRC.REHAB_FEE__C
-        ,SRC.INSURANCE__C
-        ,SRC.GROSS_RENT__C
-        ,SRC.ESTIMATED_GROSS_INCOME__C
-        ,SRC.PROPERTY_MANAGEMENT_FEE__C
-        ,SRC.LEASING_FEE__C
-        ,SRC.ASSESSMENT_BATHS__C
-        ,SRC.ASSESSMENT_BEDS__C
-        ,SRC.ASSESSMENT_SQUARE_FEET__C
-        ,SRC.ASSESSMENT_YEAR_BUILT__C
-        ,SRC.RAW_ADDRESS__C
-        ,SRC.YEAR_BUILT__C
-        ,SRC.REHAB_FEE_PERCENT__C
-        ,SRC.ANNUAL_VACANT_UTILITIES__C
-        ,SRC.INTEREST_EXPENSE_FLIP_PERCENT__C
-        ,SRC.INTEREST_EXPENSE_RENT_PERCENT__C
-        ,SRC.REQUIRED_FLIP_PROFIT__C
-        ,SRC.VACANCY_LOSS_PERCENT__C
-        ,SRC.BAD_DEBT_PERCENT__C
-        ,SRC.PROPERTY_MANAGEMENT_FEE_PERCENT__C
-        ,SRC.LEASING_FEE_PERCENT__C
-        ,SRC.MAX_OFFER_TO_LIST__C
-        ,SRC.EXPENSE_GROWTH__C
-        ,SRC.RENT_GROWTH__C
-        ,SRC.PROJECTED_HPA__C
-        ,SRC.INTEREST_RATE_SPREAD__C
-        ,SRC.LTV_UNDERWRITING__C
-        ,SRC.REQUIRED_CAP_RATE_NEWER__C
-        ,SRC.REQUIRED_CAP_RATE_OLDER__C
-        ,SRC.ASSUMED_EXIT_CAP__C
-        ,SRC.REQUIRED_DISCOUNT__C
-        ,SRC.EXIT_COSTS_FLIP__C
-        ,SRC.EXIT_COSTS_RENTAL__C
-        ,SRC.LTV_SECURITIZATION__C
-        ,SRC.LOAN_FEES__C
-        ,SRC.I_O_PERIOD_MONTHS__C
-        ,SRC.AMORTIZATION_MONTHS__C
-        ,SRC.INITIAL_VACANCY__C
-        ,SRC.HOLD__C
-        ,SRC.PRE_SECUR_PERIOD__C
-        ,SRC.LIBOR_RATE__C
-        ,SRC.REPROCESS_DATE__C
-        ,SRC.ETL_TASK_KEY
-        ,SRC.ETL_INSERTED_DATE
-        ,SRC.ETL_INSERTED_BY
-        ,TRUE
-        ,src.HASH_DIFF_KEY
+--ALL SOURCE RECORDS NOT CURRENTLY FOUND IN TARGET OR WHOSE VALUES HAVE BEEN UPDATED
+SELECT SRC.*
 FROM SRC
-LEFT JOIN TGT ON SRC.ID = TGT.ID
-WHERE TGT.TABLE_KEY IS NULL OR SRC.HASH_DIFF_KEY <> TGT.HASH_DIFF_KEY
+LEFT JOIN TGT ON SRC.ID = TGT.ID 
+WHERE TGT.TABLE_KEY IS NULL OR SRC.HASH_DIFF_KEY <> TGT.HASH_DIFF_KEY 
 
 UNION ALL
 
---expire old records for type2 changes
+--ALL TARGET RECORDS WITH CHANGES IN THE SOURCE, IS_CURRENT VALUE WILL BE UPDATED TO FALSE 
 SELECT TGT.TABLE_KEY
         ,TGT.ID
-        ,TGT.ISDELETED
-        ,TGT.MASTERRECORDID
-        ,TGT.NAME
-        ,TGT.RECORDTYPEID
-        ,TGT.TITLE
-        ,TGT.COMPANY
-        ,TGT.STREET
-        ,TGT.CITY
-        ,TGT.STATE
-        ,TGT.POSTALCODE
-        ,TGT.COUNTRY
-        ,TGT.LATITUDE
-        ,TGT.LONGITUDE
-        ,TGT.PHONE
-        ,TGT.MOBILEPHONE
-        ,TGT.EMAIL
-        ,TGT.WEBSITE
-        ,TGT.PHOTOURL
-        ,TGT.LEADSOURCE
-        ,TGT.STATUS
-        ,TGT.INDUSTRY
-        ,TGT.RATING
-        ,TGT.NUMBEROFEMPLOYEES
-        ,TGT.OWNERID
-        ,TGT.ISCONVERTED
-        ,TGT.CONVERTEDDATE
-        ,TGT.CONVERTEDACCOUNTID
-        ,TGT.CONVERTEDCONTACTID
-        ,TGT.CONVERTEDOPPORTUNITYID
-        ,TGT.ISUNREADBYOWNER
-        ,TGT.CREATEDDATE
-        ,TGT.CREATEDBYID
-        ,TGT.LASTMODIFIEDDATE
-        ,TGT.LASTMODIFIEDBYID
-        ,TGT.SYSTEMMODSTAMP
-        ,TGT.LASTACTIVITYDATE
-        ,TGT.LASTVIEWEDDATE
-        ,TGT.LASTREFERENCEDDATE
-        ,TGT.JIGSAW
-        ,TGT.JIGSAWCONTACTID
-        ,TGT.EMAILBOUNCEDREASON
-        ,TGT.EMAILBOUNCEDDATE
-        ,TGT.INDIVIDUALID
-        ,TGT.TYPE__C
-        ,TGT.SUBTYPE__C
-        ,TGT.UNIQUE_ID__C
-        ,TGT.BEDS__C
-        ,TGT.BATHS__C
-        ,TGT.ADDITIONAL_SELLER_FIRST_NAME__C
-        ,TGT.ADDITIONAL_SELLER_LAST_NAME__C
-        ,TGT.DEAL_COLOR__C
-        ,TGT.ADDITIONAL_SELLER_FIRST_NAME_2__C
-        ,TGT.ADDITIONAL_SELLER_LAST_NAME_2__C
-        ,TGT.ADDITIONAL_BROKER_FIRST_NAME__C
-        ,TGT.ADDITIONAL_BROKER_LAST_NAME__C
-        ,TGT.LEAD_SOURCE__C
-        ,TGT.ESTIMATED_ARV__C
-        ,TGT.ESTIMATED_AS_IS_VALUE__C
-        ,TGT.ESTIMATED_TAXES__C
-        ,TGT.ESTIMATED_HOA__C
-        ,TGT.INITIAL_BID_PRICE__C
-        ,TGT.COUNTER_OFFER_PRICE__C
-        ,TGT.BEST_AND_FINAL_PRICE__C
-        ,TGT.TITLE_COMPANY__C
-        ,TGT.PARCEL_PIN__C
-        ,TGT.SQUARE_FOOTAGE__C
-        ,TGT.TENANTED_YES_NO__C
-        ,TGT.OWNER_OCCUPIED_YES_NO__C
-        ,TGT.EARNEST_MONEY__C
-        ,TGT.CREDIT_AT_CLOSING__C
-        ,TGT.TITLE_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.INSPECTION_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.SURVEY_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.CONTRACT_EXPIRATION_DATE__C
-        ,TGT.CLOSING_DATE__C
-        ,TGT.PRE_OPPORTUNITY_OFFER_AMOUNT__C
-        ,TGT.LANDING_URL__C
-        ,TGT.REFERRAL_URL__C
-        ,TGT.SWIFT_FEE__C
-        ,TGT.DEBT__C
-        ,TGT.RENT_COMP_1__C
-        ,TGT.RENT_COMP_1_COMMENTS__C
-        ,TGT.RENT_COMP_2__C
-        ,TGT.RENT_COMP_2_COMMENTS__C
-        ,TGT.RENT_COMP_3__C
-        ,TGT.RENT_COMP_3_COMMENTS__C
-        ,TGT.RENT_INPUT__C
-        ,TGT.VALUE_COMP_1__C
-        ,TGT.VALUE_COMP_1_COMMENTS__C
-        ,TGT.VALUE_COMP_2__C
-        ,TGT.VALUE_COMP_2_COMMENTS__C
-        ,TGT.VALUE_COMP_3__C
-        ,TGT.VALUE_COMP_3_COMMENTS__C
-        ,TGT.VALUE_INPUT__C
-        ,TGT.ZESTIMATE__C
-        ,TGT.HOUSE_CANARY_VALUE__C
-        ,TGT.MELISSA_VALUE__C
-        ,TGT.ZILLOW_RENT__C
-        ,TGT.HOUSE_CANARY_RENT__C
-        ,TGT.CONSTRUCTION_ESTIMATE__C
-        ,TGT.LIST_PRICE__C
-        ,TGT.APPROVAL_COMMENTS__C
-        ,TGT.REJECT_REASON__C
-        ,TGT.ZILLOW_LINK__C
-        ,TGT.HOUSE_CANARY_LINK__C
-        ,TGT.GOOGLE_SEARCH_LINK__C
-        ,TGT.OFFER_ARV__C
-        ,TGT.DUAL_TRACK__C
-        ,TGT.RESTRICTED_SOURCE__C
-        ,TGT.MAX_OFFER_PRICE__C
-        ,TGT.AREA_MEDIAN_INCOME__C
-        ,TGT.AREA_MEDIAN_INCOME_RENT__C
-        ,TGT.CAP_RATE__C
-        ,TGT.PORTFOLIO__C
-        ,TGT.ADDITIONAL_BROKER_EMAIL__C
-        ,TGT.ADDITIONAL_SELLER_EMAIL__C
-        ,TGT.ADDITIONAL_SELLER_EMAIL_2__C
-        ,TGT.PRIMARY_CONTACT_EMAIL__C
-        ,TGT.TITLE_EMAIL__C
-        ,TGT.ADDITIONAL_BROKER_PHONE__C
-        ,TGT.ADDITIONAL_SELLER_PHONE__C
-        ,TGT.ADDITIONAL_SELLER_PHONE_2__C
-        ,TGT.PRIMARY_CONTACT_PHONE__C
-        ,TGT.READY_FOR_OFFER__C
-        ,TGT.COUNTY__C
-        ,TGT.OPPORTUNITYFLAG__C
-        ,TGT.STATE__C
-        ,TGT.ADDRESS__C
-        ,TGT.ZIP__C
-        ,TGT.CITY__C
-        ,TGT.STATEFORMULA__C
-        ,TGT.ZIPFORMULA__C
-        ,TGT.CITY_FORMULA__C
-        ,TGT.MSA__C
-        ,TGT.IN_PLACE_LEASE_END_DATE__C
-        ,TGT.IN_PLACE_RENT__C
-        ,TGT.PROJECTED_ACQUISITION_DATE__C
-        ,TGT.PROJECTED_LIST_DATE__C
-        ,TGT.DAYS_ON_MARKET_FLIP__C
-        ,TGT.DAYS_ON_MARKET_RENT__C
-        ,TGT.MARKETING_AND_TECH__C
-        ,TGT.ACQUISITION_FEES__C
-        ,TGT.REHAB_BUDGET__C
-        ,TGT.ZILLOW_ID__C
-        ,TGT.HOUSE_CANARY_TAXES__C
-        ,TGT.OFF_MARKET_ZESTIMATE__C
-        ,TGT.BLIND_HOUSE_CANARY_AVM__C
-        ,TGT.ZESTIMATE_LOW__C
-        ,TGT.ZESTIMATE_HIGH__C
-        ,TGT.HOUSE_CANARY_VALUE_LOW__C
-        ,TGT.HOUSE_CANARY_VALUE_HIGH__C
-        ,TGT.ZILLOW_RENT_LOW__C
-        ,TGT.ZILLOW_RENT_HIGH__C
-        ,TGT.HOUSE_CANARY_RENT_LOW__C
-        ,TGT.HOUSE_CANARY_RENT_HIGH__C
-        ,TGT.REPAIRS_AND_MAINTENANCE__C
-        ,TGT.TURN__C
-        ,TGT.CAPEX__C
-        ,TGT.TAX_INPUT__C
-        ,TGT.HOA_INPUT_ANNUAL__C
-        ,TGT.MAX_RENTAL_BID_MODEL__C
-        ,TGT.MAX_FLIP_BID_MODEL__C
-        ,TGT.PUBLIC_REMARKS__C
-        ,TGT.PRIVATE_REMARKS__C
-        ,TGT.BROKER_COMPANY__C
-        ,TGT.BROKER_PHONE__C
-        ,TGT.SELLER_PHONE__C
-        ,TGT.DEAL_NAME_PORTFOLIO_TAG__C
-        ,TGT.PROJECTED_SALE_DATE__C
-        ,TGT.PROJECTED_LEASE_DATE__C
-        ,TGT.MAX_BID_OF_LIST_PRICE__C
-        ,TGT.UNLEVERED_IRR__C
-        ,TGT.AMI_RENT_VARIANCE__C
-        ,TGT.CENSUS_TRACT_INCOME__C
-        ,TGT.CENSUS_TRACT_RENT__C
-        ,TGT.ZILLOW_STANDARD_DEVIATION__C
-        ,TGT.HOUSE_CANARY_STANDARD_DEVIATION__C
-        ,TGT.AVM_STANDARD_DEVIATION__C
-        ,TGT.ZILLOW_RENT_STANDARD_DEVIATION__C
-        ,TGT.HOUSE_CANARY_RENT_STD_DEV__C
-        ,TGT.RENT_AVM_STANDARD_DEVIATION__C
-        ,TGT.AVM_VARIANCE_CHECK__C
-        ,TGT.FLOOD_ZONE__C
-        ,TGT.HOUSE_CANARY_BEDS__C
-        ,TGT.HOUSE_CANARY_BATHS__C
-        ,TGT.HOUSE_CANARY_SQUARE_FEET__C
-        ,TGT.HOUSE_CANARY_YEAR_BUILT__C
-        ,TGT.HOUSE_CANARY_CENSUS_TRACT__C
-        ,TGT.STATE_CODE__C
-        ,TGT.COUNTY_CODE__C
-        ,TGT.CENSUS_TRACT_CODE__C
-        ,TGT.HOUSE_CANARY_DEBT__C
-        ,TGT.LOT_SIZE__C
-        ,TGT.EQUITY_CONTRIBUTION__C
-        ,TGT.LOAN_AMOUNT_WAREHOUSE__C
-        ,TGT.LOAN_AMOUNT_SECURITIZATION__C
-        ,TGT.LOAN_REFINANCE__C
-        ,TGT.INTEREST_EXPENSE_RENT__C
-        ,TGT.CASH_FLOW__C
-        ,TGT.TOTAL_DAYS_2020__C
-        ,TGT.LEASE_DAYS_2020__C
-        ,TGT.FIRST_LOAN_PAYMENT_WAREHOUSE__C
-        ,TGT.FIRST_LOAN_PAYMENT_SECURITIZATION__C
-        ,TGT.EXIT_VALUE__C
-        ,TGT.YEAR_1_TAXES__C
-        ,TGT.YEAR_2_TAXES__C
-        ,TGT.YEAR_3_TAXES__C
-        ,TGT.YEAR_4_TAXES__C
-        ,TGT.YEAR_5_TAXES__C
-        ,TGT.YEAR_6_TAXES__C
-        ,TGT.YEAR_1_REVENUE__C
-        ,TGT.YEAR_2_REVENUE__C
-        ,TGT.YEAR_3_REVENUE__C
-        ,TGT.YEAR_4_REVENUE__C
-        ,TGT.YEAR_5_REVENUE__C
-        ,TGT.YEAR_1_EXPENSES__C
-        ,TGT.YEAR_2_EXPENSES__C
-        ,TGT.YEAR_3_EXPENSES__C
-        ,TGT.YEAR_4_EXPENSES__C
-        ,TGT.YEAR_5_EXPENSES__C
-        ,TGT.YEAR_1_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_2_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_3_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_4_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_5_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_1_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_2_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_3_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_4_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_5_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_1_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_2_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_3_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_4_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_5_INTEREST_SECURITIZATION__C
-        ,TGT.LEVERED_EQUITY__C
-        ,TGT.YEAR_1_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_2_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_3_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_4_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_5_LEVERED_CASH_FLOW__C
-        ,TGT.EXIT_VALUE_CAP_RATE__C
-        ,TGT.P_I_PAYMENT_WAREHOUSE__C
-        ,TGT.P_I_PAYMENT_SECURITIZATION__C
-        ,TGT.EQUITY_MULTIPLE__C
-        ,TGT.START_DATE__C
-        ,TGT.END_OF_PERIOD_1__C
-        ,TGT.END_OF_PERIOD_2__C
-        ,TGT.END_OF_PERIOD_3__C
-        ,TGT.END_OF_PERIOD_4__C
-        ,TGT.END_OF_PERIOD_5__C
-        ,TGT.ASSESSED_VALUE__C
-        ,TGT.ADDRESSFORMULA__C
-        ,TGT.EXTERNAL_ID_1__C
-        ,TGT.EXTERNAL_ID_2__C
-        ,TGT.EXTERNAL_ID_3__C
-        ,TGT.GOOGLE_MAPS_URL__C
-        ,TGT.HOUSE_CANARY_RENT_CMA_LINK__C
-        ,TGT.HOUSE_CANARY_HOA_FEE__C
-        ,TGT.HOUSE_CANARY_HOA_FREQUENCY__C
-        ,TGT.ESTIMATED_RENT__C
-        ,TGT.BAD_DEBT_AND_VACANCY__C
-        ,TGT.NET_OPERATING_INCOME__C
-        ,TGT.DISCOUNT_AT_MAX_BID__C
-        ,TGT.BASIS__C
-        ,TGT.ANNUALIZED_FLIP_RETURN__C
-        ,TGT.FLIP_PROJECT_RETURN__C
-        ,TGT.PROJECTED_FLIP_PROFIT__C
-        ,TGT.COST_BASIS_FLIP__C
-        ,TGT.COST_BASIS_RENT__C
-        ,TGT.HOLDING_COSTS_RENT__C
-        ,TGT.HOLDING_COSTS_FLIP__C
-        ,TGT.REHAB_FEE__C
-        ,TGT.INSURANCE__C
-        ,TGT.GROSS_RENT__C
-        ,TGT.ESTIMATED_GROSS_INCOME__C
-        ,TGT.PROPERTY_MANAGEMENT_FEE__C
-        ,TGT.LEASING_FEE__C
-        ,TGT.ASSESSMENT_BATHS__C
-        ,TGT.ASSESSMENT_BEDS__C
-        ,TGT.ASSESSMENT_SQUARE_FEET__C
-        ,TGT.ASSESSMENT_YEAR_BUILT__C
-        ,TGT.RAW_ADDRESS__C
-        ,TGT.YEAR_BUILT__C
-        ,TGT.REHAB_FEE_PERCENT__C
-        ,TGT.ANNUAL_VACANT_UTILITIES__C
-        ,TGT.INTEREST_EXPENSE_FLIP_PERCENT__C
-        ,TGT.INTEREST_EXPENSE_RENT_PERCENT__C
-        ,TGT.REQUIRED_FLIP_PROFIT__C
-        ,TGT.VACANCY_LOSS_PERCENT__C
-        ,TGT.BAD_DEBT_PERCENT__C
-        ,TGT.PROPERTY_MANAGEMENT_FEE_PERCENT__C
-        ,TGT.LEASING_FEE_PERCENT__C
-        ,TGT.MAX_OFFER_TO_LIST__C
-        ,TGT.EXPENSE_GROWTH__C
-        ,TGT.RENT_GROWTH__C
-        ,TGT.PROJECTED_HPA__C
-        ,TGT.INTEREST_RATE_SPREAD__C
-        ,TGT.LTV_UNDERWRITING__C
-        ,TGT.REQUIRED_CAP_RATE_NEWER__C
-        ,TGT.REQUIRED_CAP_RATE_OLDER__C
-        ,TGT.ASSUMED_EXIT_CAP__C
-        ,TGT.REQUIRED_DISCOUNT__C
-        ,TGT.EXIT_COSTS_FLIP__C
-        ,TGT.EXIT_COSTS_RENTAL__C
-        ,TGT.LTV_SECURITIZATION__C
-        ,TGT.LOAN_FEES__C
-        ,TGT.I_O_PERIOD_MONTHS__C
-        ,TGT.AMORTIZATION_MONTHS__C
-        ,TGT.INITIAL_VACANCY__C
-        ,TGT.HOLD__C
-        ,TGT.PRE_SECUR_PERIOD__C
-        ,TGT.LIBOR_RATE__C
-        ,TGT.REPROCESS_DATE__C
-        ,TGT.ETL_TASK_KEY
+        ,TGT.LEAD_KEY
+	    ,TGT.PROPERTY_KEY
+	    ,TGT.CONTACT_KEY
+        ,TGT.LEAD_SOURCE
+	    ,TGT.LEAD_DATE 
+        ,TGT.Additional_Broker_Email__c
+        ,TGT.Additional_Broker_First_Name__c
+        ,TGT.Additional_Broker_Last_Name__c
+        ,TGT.Additional_Broker_Phone__c
+        ,TGT.Additional_Seller_Email__c
+        ,TGT.Additional_Seller_Email_2__c
+        ,TGT.Additional_Seller_First_Name__c
+        ,TGT.Additional_Seller_First_Name_2__c
+        ,TGT.Additional_Seller_Last_Name__c
+        ,TGT.Additional_Seller_Last_Name_2__c
+        ,TGT.Additional_Seller_Phone__c
+        ,TGT.Additional_Seller_Phone_2__c
+        ,TGT.Address__c
+        ,TGT.AddressFormula__c
+        ,TGT.Airport_Noise__c
+        ,TGT.AMI_Rent_Variance__c
+        ,TGT.Approval_Comments__c
+        ,TGT.Area_Median_Income__c
+        ,TGT.Area_Median_Income_Rent__c
+        ,TGT.Assessed_Value__c
+        ,TGT.Assessment_Baths__c
+        ,TGT.Assessment_Beds__c
+        ,TGT.Assessment_Square_Feet__c
+        ,TGT.Assessment_Year_Built__c
+        ,TGT.AVM_Standard_Deviation__c
+        ,TGT.AVM_Variance_Check__c
+        ,TGT.Baths__c
+        ,TGT.Beds__c
+        ,TGT.Best_and_Final_Price__c
+        ,TGT.Blind_House_Canary_AVM__c
+        ,TGT.Broker_Company__c
+        ,TGT.Broker_Name__c
+        ,TGT.Broker_Phone__c
+        ,TGT.Census_Tract_Code__c
+        ,TGT.Census_Tract_Income__c
+        ,TGT.Census_Tract_Rent__c
+        ,TGT.City
+        ,TGT.City__c
+        ,TGT.City_Formula__c
+        ,TGT.Closing_Date__c
+        ,TGT.Closing_date_formula__c
+        ,TGT.collateral_analytics__c
+        ,TGT.Community_Name__c
+        ,TGT.Company
+        ,TGT.Construction_Estimate__c
+        ,TGT.Contract_Expiration_Date__c
+        ,TGT.core_logic__c
+        ,TGT.Counter_Offer_Price__c
+        ,TGT.Country
+        ,TGT.County__c
+        ,TGT.County_Code__c
+        ,TGT.CreatedById
+        ,TGT.Credit_at_Closing__c
+        ,TGT.Deal_Name_Portfolio_Tag__c
+        ,TGT.Deal_Source__c
+        ,TGT.Debt__c
+        ,TGT.Discount_at_Max_Bid__c
+        ,TGT.Dual_Track__c
+        ,TGT.Email
+        ,TGT.Estimated_ARV__c
+        ,TGT.Estimated_As_Is_Value__c
+        ,TGT.Estimated_HOA__c
+        ,TGT.Estimated_Rent__c
+        ,TGT.Estimated_Taxes__c
+        ,TGT.External_ID_1__c
+        ,TGT.External_ID_2__c
+        ,TGT.External_ID_3__c
+        ,TGT.external_lead_id__c
+        ,TGT.Fema_Zone__c
+        ,TGT.FirstName
+        ,TGT.Flood_Factor_Score__c
+        ,TGT.Flood_Insurance_Rate__c
+        ,TGT.Flood_Zone__c
+        ,TGT.Floorplan_Model__c
+        ,TGT.GeocodeAccuracy
+        ,TGT.Google_Maps_URL__c
+        ,TGT.Google_Search_Link__c
+        ,TGT.has_backyard_patio__c
+        ,TGT.has_carpet__c
+        ,TGT.has_ceiling_fans__c
+        ,TGT.has_fenced_in_yard__c
+        ,TGT.has_finished_basement__c
+        ,TGT.has_fireplace__c
+        ,TGT.has_garbage_disposal__c
+        ,TGT.has_granite_countertops__c
+        ,TGT.has_hardwood_floors__c
+        ,TGT.has_high_ceilings__c
+        ,TGT.has_large_backyard__c
+        ,TGT.has_master_suite__c
+        ,TGT.has_open_layout_floorplan__c
+        ,TGT.has_screened_in_porch__c
+        ,TGT.has_stainless_steel_appliances__c
+        ,TGT.has_storm_shelter__c
+        ,TGT.has_unfinished_basement__c
+        ,TGT.has_walk_in_closets__c
+        ,TGT.HOA_Frequency__c
+        ,TGT.HOA_Input_Annual__c
+        ,TGT.Home_Warranty_Duration__c
+        ,TGT.Home_Warranty_Type__c
+        ,TGT.House_Canary_Baths__c
+        ,TGT.House_Canary_Beds__c
+        ,TGT.House_Canary_Census_Tract__c
+        ,TGT.House_Canary_Debt__c
+        ,TGT.House_Canary_HOA_Fee__c
+        ,TGT.House_Canary_HOA_Frequency__c
+        ,TGT.House_Canary_Link__c
+        ,TGT.House_Canary_Rent__c
+        ,TGT.House_Canary_Rent_CMA_Link__c
+        ,TGT.House_Canary_Rent_High__c
+        ,TGT.House_Canary_Rent_Low__c
+        ,TGT.House_Canary_Rent_Std_Dev__c
+        ,TGT.House_Canary_Square_Feet__c
+        ,TGT.House_Canary_Standard_Deviation__c
+        ,TGT.House_Canary_Tax_Year__c
+        ,TGT.House_Canary_Taxes__c
+        ,TGT.House_Canary_Value__c
+        ,TGT.House_Canary_Value_High__c
+        ,TGT.House_Canary_Value_Low__c
+        ,TGT.House_Canary_Year_Built__c
+        ,TGT.iBuyer_Comment__c
+        ,TGT.In_Place_Lease_End_Date__c
+        ,TGT.In_Place_Rent__c
+        ,TGT.Inspection_Diligence_Objection_Date__c
+        ,TGT.IsDeleted 
+        ,TGT.isPortfolioLead__c
+        ,TGT.Jigsaw
+        ,TGT.Landing_URL__c
+        ,TGT.LastModifiedById
+        ,TGT.LastName
+        ,TGT.Latitude
+        ,TGT.Lead_Date__c
+        ,TGT.Lead_Source__c
+        ,TGT.LeadID__c
+        ,TGT.LeadSource
+        ,TGT.Libor_Rate__c
+        ,TGT.List_Price__c
+        ,TGT.Local_Noise_Score__c
+        ,TGT.Longitude
+        ,TGT.Lot_Number__c
+        ,TGT.Lot_Size__c
+        ,TGT.Melissa_Value__c
+        ,TGT.MSA__c
+        ,TGT.Name
+        ,TGT.NumberOfEmployees
+        ,TGT.Off_Market_Zestimate__c
+        ,TGT.opportunityflag__c
+        ,TGT.Owner_Occupied_Yes_No__c
+        ,TGT.OwnerId
+        ,TGT.Parcel_PIN__c
+        ,TGT.Phone
+        ,TGT.PhotoUrl
+        ,TGT.Portfolio__c
+        ,TGT.PostalCode
+        ,TGT.Pre_Opportunity_Offer_Amount__c
+        ,TGT.Primary_Contact_Email__c
+        ,TGT.Primary_Contact_Phone__c
+        ,TGT.Private_Remarks__c
+        ,TGT.Property_Type__c
+        ,TGT.Public_Remarks__c
+        ,TGT.quantarium__c
+        ,TGT.Rating
+        ,TGT.Raw_Address__c
+        ,TGT.Raw_Street_Number__c 
+        ,TGT.Ready_for_Offer__c
+        ,TGT.realtor_url__c
+        ,TGT.RecordTypeId
+        ,TGT.Referral_URL__c
+        ,TGT.Rehab_Budget__c
+        ,TGT.Rent_AVM_Standard_Deviation__c
+        ,TGT.Rent_Comp_1__c
+        ,TGT.Rent_Comp_1_Comments__c
+        ,TGT.Rent_Comp_2__c
+        ,TGT.Rent_Comp_2_Comments__c
+        ,TGT.Rent_Comp_3__c
+        ,TGT.Rent_Comp_3_Comments__c
+        ,TGT.Rent_Input__c
+        ,TGT.Reprocess_Date__c
+        ,TGT.Restricted_Source__c
+        ,TGT.Score_Text__c
+        ,TGT.Seller_Name__c
+        ,TGT.seller_name_full__c
+        ,TGT.Seller_Phone__c
+        ,TGT.smagicinteract__SMSOptOut__c
+        ,TGT.Snowflake_Contact_Key__c 
+        ,TGT.Square_Footage__c
+        ,TGT.Start_Date__c
+        ,TGT.State
+        ,TGT.State__c
+        ,TGT.State_Code__c
+        ,TGT.State_Insurance_Rate__c
+        ,TGT.stateformula__c
+        ,TGT.Status
+        ,TGT.Street
+        ,TGT.Street_Number__c
+        ,TGT.Street_Name__c
+        ,TGT.Subtype__c
+        ,TGT.Survey_Diligence_Objection_Date__c
+        ,TGT.Tax_Input__c
+        ,TGT.Tenanted_Yes_No__c
+        ,TGT.Title
+        ,TGT.Title_Company__c
+        ,TGT.Title_Diligence_Objection_Date__c
+        ,TGT.Title_Email__c
+        ,TGT.Total_Score__c
+        ,TGT.Traffic_Noise__c
+        ,TGT.Transit_Score__c
+        ,TGT.Type__c
+        ,TGT.Unique_ID__c
+        ,TGT.Value_Comp_1__c
+        ,TGT.Value_Comp_1_Comments__c
+        ,TGT.Value_Comp_2__c
+        ,TGT.Value_Comp_2_Comments__c
+        ,TGT.Value_Comp_3__c
+        ,TGT.Value_Comp_3_Comments__c
+        ,TGT.Value_Input__c
+        ,TGT.Walk_Score__c
+        ,TGT.Website
+        ,TGT.Year_Built__c
+        ,TGT.Zestimate__c
+        ,TGT.Zestimate_High__c
+        ,TGT.Zestimate_Low__c
+        ,TGT.Zillow_ID__c
+        ,TGT.Zillow_Link__c
+        ,TGT.Zillow_Rent__c
+        ,TGT.Zillow_Rent_High__c
+        ,TGT.Zillow_Rent_Low__c
+        ,TGT.Zillow_Rent_Standard_Deviation__c
+        ,TGT.Zillow_Standard_Deviation__c
+        ,TGT.Zip__c
+        ,TGT.Zipformula__c
         ,TGT.ETL_INSERTED_DATE
         ,TGT.ETL_INSERTED_BY
-        ,FALSE AS IS_CURRENT
+        ,FALSE                                  AS IS_CURRENT
+        ,TGT.ETL_TASK_KEY
         ,TGT.HASH_DIFF_KEY
 FROM TGT
-JOIN SRC ON SRC.ID = TGT.ID
+JOIN SRC ON SRC.property_key = TGT.property_key AND SRC.contact_key = TGT.contact_key AND SRC.lead_source = TGT.lead_source AND SRC.lead_date = TGT.lead_date 
 WHERE TGT.HASH_DIFF_KEY <> SRC.hash_diff_key
 ;
 
 /*ROLLBACK*/
-CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_LEAD AS 
-WITH src AS (
-    SELECT 
-    SHA1(NVL(SRC.ID::STRING, 'UNKNOWN')) AS TABLE_KEY, --no upper since this is already a hash key and case sensitive
-    *,
-    SHA1(UPPER(CONCAT(
-                TRIM(NVL(SRC.ID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ISDELETED::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MASTERRECORDID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.NAME::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RECORDTYPEID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COMPANY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STREET::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CITY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.POSTALCODE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTRY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LATITUDE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LONGITUDE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PHONE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MOBILEPHONE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EMAIL::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.WEBSITE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PHOTOURL::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEADSOURCE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATUS::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INDUSTRY::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RATING::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.NUMBEROFEMPLOYEES::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OWNERID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ISCONVERTED::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDACCOUNTID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDCONTACTID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONVERTEDOPPORTUNITYID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ISUNREADBYOWNER::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CREATEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CREATEDBYID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTMODIFIEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTMODIFIEDBYID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SYSTEMMODSTAMP::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTACTIVITYDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTVIEWEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LASTREFERENCEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.JIGSAW::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.JIGSAWCONTACTID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EMAILBOUNCEDREASON::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EMAILBOUNCEDDATE::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INDIVIDUALID::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TYPE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SUBTYPE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.UNIQUE_ID__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BEDS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BATHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_FIRST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_LAST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DEAL_COLOR__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_FIRST_NAME_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_LAST_NAME_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_FIRST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_LAST_NAME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEAD_SOURCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_ARV__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_AS_IS_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_HOA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INITIAL_BID_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTER_OFFER_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BEST_AND_FINAL_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE_COMPANY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PARCEL_PIN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SQUARE_FOOTAGE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TENANTED_YES_NO__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OWNER_OCCUPIED_YES_NO__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EARNEST_MONEY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CREDIT_AT_CLOSING__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE_DILIGENCE_OBJECTION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INSPECTION_DILIGENCE_OBJECTION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SURVEY_DILIGENCE_OBJECTION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONTRACT_EXPIRATION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CLOSING_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRE_OPPORTUNITY_OFFER_AMOUNT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LANDING_URL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REFERRAL_URL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SWIFT_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DEBT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_1_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_2_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_COMP_3_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_INPUT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_1_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_2_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_COMP_3_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VALUE_INPUT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZESTIMATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MELISSA_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CONSTRUCTION_ESTIMATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LIST_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.APPROVAL_COMMENTS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REJECT_REASON__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.GOOGLE_SEARCH_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OFFER_ARV__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DUAL_TRACK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RESTRICTED_SOURCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_OFFER_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AREA_MEDIAN_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AREA_MEDIAN_INCOME_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CAP_RATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PORTFOLIO__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_EMAIL_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRIMARY_CONTACT_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TITLE_EMAIL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_BROKER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDITIONAL_SELLER_PHONE_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRIMARY_CONTACT_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.READY_FOR_OFFER__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OPPORTUNITYFLAG__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDRESS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CITY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATEFORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZIPFORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CITY_FORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MSA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.IN_PLACE_LEASE_END_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.IN_PLACE_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_ACQUISITION_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_LIST_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DAYS_ON_MARKET_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DAYS_ON_MARKET_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MARKETING_AND_TECH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ACQUISITION_FEES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REHAB_BUDGET__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_ID__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.OFF_MARKET_ZESTIMATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BLIND_HOUSE_CANARY_AVM__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZESTIMATE_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZESTIMATE_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_VALUE_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_VALUE_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_LOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_HIGH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REPAIRS_AND_MAINTENANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TURN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CAPEX__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TAX_INPUT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOA_INPUT_ANNUAL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_RENTAL_BID_MODEL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_FLIP_BID_MODEL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PUBLIC_REMARKS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRIVATE_REMARKS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BROKER_COMPANY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BROKER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.SELLER_PHONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DEAL_NAME_PORTFOLIO_TAG__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_SALE_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_LEASE_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_BID_OF_LIST_PRICE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.UNLEVERED_IRR__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AMI_RENT_VARIANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CENSUS_TRACT_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CENSUS_TRACT_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AVM_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ZILLOW_RENT_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_STD_DEV__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_AVM_STANDARD_DEVIATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AVM_VARIANCE_CHECK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FLOOD_ZONE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_BEDS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_BATHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_SQUARE_FEET__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_YEAR_BUILT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_CENSUS_TRACT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.STATE_CODE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COUNTY_CODE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CENSUS_TRACT_CODE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_DEBT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOT_SIZE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EQUITY_CONTRIBUTION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_AMOUNT_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_AMOUNT_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_REFINANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_EXPENSE_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.TOTAL_DAYS_2020__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEASE_DAYS_2020__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FIRST_LOAN_PAYMENT_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FIRST_LOAN_PAYMENT_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_6_TAXES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_REVENUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_EXPENSES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_UNLEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_INTEREST_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_INTEREST_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEVERED_EQUITY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_1_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_2_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_3_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_4_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_5_LEVERED_CASH_FLOW__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_VALUE_CAP_RATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.P_I_PAYMENT_WAREHOUSE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.P_I_PAYMENT_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EQUITY_MULTIPLE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.START_DATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_4__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.END_OF_PERIOD_5__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSED_VALUE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ADDRESSFORMULA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXTERNAL_ID_1__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXTERNAL_ID_2__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXTERNAL_ID_3__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.GOOGLE_MAPS_URL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_RENT_CMA_LINK__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_HOA_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOUSE_CANARY_HOA_FREQUENCY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BAD_DEBT_AND_VACANCY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.NET_OPERATING_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.DISCOUNT_AT_MAX_BID__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BASIS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ANNUALIZED_FLIP_RETURN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.FLIP_PROJECT_RETURN__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_FLIP_PROFIT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COST_BASIS_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.COST_BASIS_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOLDING_COSTS_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOLDING_COSTS_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REHAB_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INSURANCE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.GROSS_RENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ESTIMATED_GROSS_INCOME__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROPERTY_MANAGEMENT_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEASING_FEE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_BATHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_BEDS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_SQUARE_FEET__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSESSMENT_YEAR_BUILT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RAW_ADDRESS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.YEAR_BUILT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REHAB_FEE_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ANNUAL_VACANT_UTILITIES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_EXPENSE_FLIP_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_EXPENSE_RENT_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_FLIP_PROFIT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.VACANCY_LOSS_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.BAD_DEBT_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROPERTY_MANAGEMENT_FEE_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LEASING_FEE_PERCENT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.MAX_OFFER_TO_LIST__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXPENSE_GROWTH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.RENT_GROWTH__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PROJECTED_HPA__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INTEREST_RATE_SPREAD__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LTV_UNDERWRITING__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_CAP_RATE_NEWER__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_CAP_RATE_OLDER__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.ASSUMED_EXIT_CAP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REQUIRED_DISCOUNT__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_COSTS_FLIP__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.EXIT_COSTS_RENTAL__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LTV_SECURITIZATION__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LOAN_FEES__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.I_O_PERIOD_MONTHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.AMORTIZATION_MONTHS__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.INITIAL_VACANCY__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.HOLD__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.PRE_SECUR_PERIOD__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.LIBOR_RATE__C::STRING, 'UNKNOWN')), '|',
-                TRIM(NVL(SRC.REPROCESS_DATE__C::STRING, 'UNKNOWN'))))) AS HASH_DIFF_KEY
-    FROM stage.salesforce_lead src
-)
---unchanged records
-SELECT TGT.TABLE_KEY
-        ,TGT.ID
-        ,TGT.ISDELETED
-        ,TGT.MASTERRECORDID
-        ,TGT.NAME
-        ,TGT.RECORDTYPEID
-        ,TGT.TITLE
-        ,TGT.COMPANY
-        ,TGT.STREET
-        ,TGT.CITY
-        ,TGT.STATE
-        ,TGT.POSTALCODE
-        ,TGT.COUNTRY
-        ,TGT.LATITUDE
-        ,TGT.LONGITUDE
-        ,TGT.PHONE
-        ,TGT.MOBILEPHONE
-        ,TGT.EMAIL
-        ,TGT.WEBSITE
-        ,TGT.PHOTOURL
-        ,TGT.LEADSOURCE
-        ,TGT.STATUS
-        ,TGT.INDUSTRY
-        ,TGT.RATING
-        ,TGT.NUMBEROFEMPLOYEES
-        ,TGT.OWNERID
-        ,TGT.ISCONVERTED
-        ,TGT.CONVERTEDDATE
-        ,TGT.CONVERTEDACCOUNTID
-        ,TGT.CONVERTEDCONTACTID
-        ,TGT.CONVERTEDOPPORTUNITYID
-        ,TGT.ISUNREADBYOWNER
-        ,TGT.CREATEDDATE
-        ,TGT.CREATEDBYID
-        ,TGT.LASTMODIFIEDDATE
-        ,TGT.LASTMODIFIEDBYID
-        ,TGT.SYSTEMMODSTAMP
-        ,TGT.LASTACTIVITYDATE
-        ,TGT.LASTVIEWEDDATE
-        ,TGT.LASTREFERENCEDDATE
-        ,TGT.JIGSAW
-        ,TGT.JIGSAWCONTACTID
-        ,TGT.EMAILBOUNCEDREASON
-        ,TGT.EMAILBOUNCEDDATE
-        ,TGT.INDIVIDUALID
-        ,TGT.TYPE__C
-        ,TGT.SUBTYPE__C
-        ,TGT.UNIQUE_ID__C
-        ,TGT.BEDS__C
-        ,TGT.BATHS__C
-        ,TGT.ADDITIONAL_SELLER_FIRST_NAME__C
-        ,TGT.ADDITIONAL_SELLER_LAST_NAME__C
-        ,TGT.DEAL_COLOR__C
-        ,TGT.ADDITIONAL_SELLER_FIRST_NAME_2__C
-        ,TGT.ADDITIONAL_SELLER_LAST_NAME_2__C
-        ,TGT.ADDITIONAL_BROKER_FIRST_NAME__C
-        ,TGT.ADDITIONAL_BROKER_LAST_NAME__C
-        ,TGT.LEAD_SOURCE__C
-        ,TGT.ESTIMATED_ARV__C
-        ,TGT.ESTIMATED_AS_IS_VALUE__C
-        ,TGT.ESTIMATED_TAXES__C
-        ,TGT.ESTIMATED_HOA__C
-        ,TGT.INITIAL_BID_PRICE__C
-        ,TGT.COUNTER_OFFER_PRICE__C
-        ,TGT.BEST_AND_FINAL_PRICE__C
-        ,TGT.TITLE_COMPANY__C
-        ,TGT.PARCEL_PIN__C
-        ,TGT.SQUARE_FOOTAGE__C
-        ,TGT.TENANTED_YES_NO__C
-        ,TGT.OWNER_OCCUPIED_YES_NO__C
-        ,TGT.EARNEST_MONEY__C
-        ,TGT.CREDIT_AT_CLOSING__C
-        ,TGT.TITLE_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.INSPECTION_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.SURVEY_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.CONTRACT_EXPIRATION_DATE__C
-        ,TGT.CLOSING_DATE__C
-        ,TGT.PRE_OPPORTUNITY_OFFER_AMOUNT__C
-        ,TGT.LANDING_URL__C
-        ,TGT.REFERRAL_URL__C
-        ,TGT.SWIFT_FEE__C
-        ,TGT.DEBT__C
-        ,TGT.RENT_COMP_1__C
-        ,TGT.RENT_COMP_1_COMMENTS__C
-        ,TGT.RENT_COMP_2__C
-        ,TGT.RENT_COMP_2_COMMENTS__C
-        ,TGT.RENT_COMP_3__C
-        ,TGT.RENT_COMP_3_COMMENTS__C
-        ,TGT.RENT_INPUT__C
-        ,TGT.VALUE_COMP_1__C
-        ,TGT.VALUE_COMP_1_COMMENTS__C
-        ,TGT.VALUE_COMP_2__C
-        ,TGT.VALUE_COMP_2_COMMENTS__C
-        ,TGT.VALUE_COMP_3__C
-        ,TGT.VALUE_COMP_3_COMMENTS__C
-        ,TGT.VALUE_INPUT__C
-        ,TGT.ZESTIMATE__C
-        ,TGT.HOUSE_CANARY_VALUE__C
-        ,TGT.MELISSA_VALUE__C
-        ,TGT.ZILLOW_RENT__C
-        ,TGT.HOUSE_CANARY_RENT__C
-        ,TGT.CONSTRUCTION_ESTIMATE__C
-        ,TGT.LIST_PRICE__C
-        ,TGT.APPROVAL_COMMENTS__C
-        ,TGT.REJECT_REASON__C
-        ,TGT.ZILLOW_LINK__C
-        ,TGT.HOUSE_CANARY_LINK__C
-        ,TGT.GOOGLE_SEARCH_LINK__C
-        ,TGT.OFFER_ARV__C
-        ,TGT.DUAL_TRACK__C
-        ,TGT.RESTRICTED_SOURCE__C
-        ,TGT.MAX_OFFER_PRICE__C
-        ,TGT.AREA_MEDIAN_INCOME__C
-        ,TGT.AREA_MEDIAN_INCOME_RENT__C
-        ,TGT.CAP_RATE__C
-        ,TGT.PORTFOLIO__C
-        ,TGT.ADDITIONAL_BROKER_EMAIL__C
-        ,TGT.ADDITIONAL_SELLER_EMAIL__C
-        ,TGT.ADDITIONAL_SELLER_EMAIL_2__C
-        ,TGT.PRIMARY_CONTACT_EMAIL__C
-        ,TGT.TITLE_EMAIL__C
-        ,TGT.ADDITIONAL_BROKER_PHONE__C
-        ,TGT.ADDITIONAL_SELLER_PHONE__C
-        ,TGT.ADDITIONAL_SELLER_PHONE_2__C
-        ,TGT.PRIMARY_CONTACT_PHONE__C
-        ,TGT.READY_FOR_OFFER__C
-        ,TGT.COUNTY__C
-        ,TGT.OPPORTUNITYFLAG__C
-        ,TGT.STATE__C
-        ,TGT.ADDRESS__C
-        ,TGT.ZIP__C
-        ,TGT.CITY__C
-        ,TGT.STATEFORMULA__C
-        ,TGT.ZIPFORMULA__C
-        ,TGT.CITY_FORMULA__C
-        ,TGT.MSA__C
-        ,TGT.IN_PLACE_LEASE_END_DATE__C
-        ,TGT.IN_PLACE_RENT__C
-        ,TGT.PROJECTED_ACQUISITION_DATE__C
-        ,TGT.PROJECTED_LIST_DATE__C
-        ,TGT.DAYS_ON_MARKET_FLIP__C
-        ,TGT.DAYS_ON_MARKET_RENT__C
-        ,TGT.MARKETING_AND_TECH__C
-        ,TGT.ACQUISITION_FEES__C
-        ,TGT.REHAB_BUDGET__C
-        ,TGT.ZILLOW_ID__C
-        ,TGT.HOUSE_CANARY_TAXES__C
-        ,TGT.OFF_MARKET_ZESTIMATE__C
-        ,TGT.BLIND_HOUSE_CANARY_AVM__C
-        ,TGT.ZESTIMATE_LOW__C
-        ,TGT.ZESTIMATE_HIGH__C
-        ,TGT.HOUSE_CANARY_VALUE_LOW__C
-        ,TGT.HOUSE_CANARY_VALUE_HIGH__C
-        ,TGT.ZILLOW_RENT_LOW__C
-        ,TGT.ZILLOW_RENT_HIGH__C
-        ,TGT.HOUSE_CANARY_RENT_LOW__C
-        ,TGT.HOUSE_CANARY_RENT_HIGH__C
-        ,TGT.REPAIRS_AND_MAINTENANCE__C
-        ,TGT.TURN__C
-        ,TGT.CAPEX__C
-        ,TGT.TAX_INPUT__C
-        ,TGT.HOA_INPUT_ANNUAL__C
-        ,TGT.MAX_RENTAL_BID_MODEL__C
-        ,TGT.MAX_FLIP_BID_MODEL__C
-        ,TGT.PUBLIC_REMARKS__C
-        ,TGT.PRIVATE_REMARKS__C
-        ,TGT.BROKER_COMPANY__C
-        ,TGT.BROKER_PHONE__C
-        ,TGT.SELLER_PHONE__C
-        ,TGT.DEAL_NAME_PORTFOLIO_TAG__C
-        ,TGT.PROJECTED_SALE_DATE__C
-        ,TGT.PROJECTED_LEASE_DATE__C
-        ,TGT.MAX_BID_OF_LIST_PRICE__C
-        ,TGT.UNLEVERED_IRR__C
-        ,TGT.AMI_RENT_VARIANCE__C
-        ,TGT.CENSUS_TRACT_INCOME__C
-        ,TGT.CENSUS_TRACT_RENT__C
-        ,TGT.ZILLOW_STANDARD_DEVIATION__C
-        ,TGT.HOUSE_CANARY_STANDARD_DEVIATION__C
-        ,TGT.AVM_STANDARD_DEVIATION__C
-        ,TGT.ZILLOW_RENT_STANDARD_DEVIATION__C
-        ,TGT.HOUSE_CANARY_RENT_STD_DEV__C
-        ,TGT.RENT_AVM_STANDARD_DEVIATION__C
-        ,TGT.AVM_VARIANCE_CHECK__C
-        ,TGT.FLOOD_ZONE__C
-        ,TGT.HOUSE_CANARY_BEDS__C
-        ,TGT.HOUSE_CANARY_BATHS__C
-        ,TGT.HOUSE_CANARY_SQUARE_FEET__C
-        ,TGT.HOUSE_CANARY_YEAR_BUILT__C
-        ,TGT.HOUSE_CANARY_CENSUS_TRACT__C
-        ,TGT.STATE_CODE__C
-        ,TGT.COUNTY_CODE__C
-        ,TGT.CENSUS_TRACT_CODE__C
-        ,TGT.HOUSE_CANARY_DEBT__C
-        ,TGT.LOT_SIZE__C
-        ,TGT.EQUITY_CONTRIBUTION__C
-        ,TGT.LOAN_AMOUNT_WAREHOUSE__C
-        ,TGT.LOAN_AMOUNT_SECURITIZATION__C
-        ,TGT.LOAN_REFINANCE__C
-        ,TGT.INTEREST_EXPENSE_RENT__C
-        ,TGT.CASH_FLOW__C
-        ,TGT.TOTAL_DAYS_2020__C
-        ,TGT.LEASE_DAYS_2020__C
-        ,TGT.FIRST_LOAN_PAYMENT_WAREHOUSE__C
-        ,TGT.FIRST_LOAN_PAYMENT_SECURITIZATION__C
-        ,TGT.EXIT_VALUE__C
-        ,TGT.YEAR_1_TAXES__C
-        ,TGT.YEAR_2_TAXES__C
-        ,TGT.YEAR_3_TAXES__C
-        ,TGT.YEAR_4_TAXES__C
-        ,TGT.YEAR_5_TAXES__C
-        ,TGT.YEAR_6_TAXES__C
-        ,TGT.YEAR_1_REVENUE__C
-        ,TGT.YEAR_2_REVENUE__C
-        ,TGT.YEAR_3_REVENUE__C
-        ,TGT.YEAR_4_REVENUE__C
-        ,TGT.YEAR_5_REVENUE__C
-        ,TGT.YEAR_1_EXPENSES__C
-        ,TGT.YEAR_2_EXPENSES__C
-        ,TGT.YEAR_3_EXPENSES__C
-        ,TGT.YEAR_4_EXPENSES__C
-        ,TGT.YEAR_5_EXPENSES__C
-        ,TGT.YEAR_1_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_2_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_3_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_4_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_5_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_1_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_2_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_3_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_4_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_5_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_1_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_2_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_3_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_4_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_5_INTEREST_SECURITIZATION__C
-        ,TGT.LEVERED_EQUITY__C
-        ,TGT.YEAR_1_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_2_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_3_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_4_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_5_LEVERED_CASH_FLOW__C
-        ,TGT.EXIT_VALUE_CAP_RATE__C
-        ,TGT.P_I_PAYMENT_WAREHOUSE__C
-        ,TGT.P_I_PAYMENT_SECURITIZATION__C
-        ,TGT.EQUITY_MULTIPLE__C
-        ,TGT.START_DATE__C
-        ,TGT.END_OF_PERIOD_1__C
-        ,TGT.END_OF_PERIOD_2__C
-        ,TGT.END_OF_PERIOD_3__C
-        ,TGT.END_OF_PERIOD_4__C
-        ,TGT.END_OF_PERIOD_5__C
-        ,TGT.ASSESSED_VALUE__C
-        ,TGT.ADDRESSFORMULA__C
-        ,TGT.EXTERNAL_ID_1__C
-        ,TGT.EXTERNAL_ID_2__C
-        ,TGT.EXTERNAL_ID_3__C
-        ,TGT.GOOGLE_MAPS_URL__C
-        ,TGT.HOUSE_CANARY_RENT_CMA_LINK__C
-        ,TGT.HOUSE_CANARY_HOA_FEE__C
-        ,TGT.HOUSE_CANARY_HOA_FREQUENCY__C
-        ,TGT.ESTIMATED_RENT__C
-        ,TGT.BAD_DEBT_AND_VACANCY__C
-        ,TGT.NET_OPERATING_INCOME__C
-        ,TGT.DISCOUNT_AT_MAX_BID__C
-        ,TGT.BASIS__C
-        ,TGT.ANNUALIZED_FLIP_RETURN__C
-        ,TGT.FLIP_PROJECT_RETURN__C
-        ,TGT.PROJECTED_FLIP_PROFIT__C
-        ,TGT.COST_BASIS_FLIP__C
-        ,TGT.COST_BASIS_RENT__C
-        ,TGT.HOLDING_COSTS_RENT__C
-        ,TGT.HOLDING_COSTS_FLIP__C
-        ,TGT.REHAB_FEE__C
-        ,TGT.INSURANCE__C
-        ,TGT.GROSS_RENT__C
-        ,TGT.ESTIMATED_GROSS_INCOME__C
-        ,TGT.PROPERTY_MANAGEMENT_FEE__C
-        ,TGT.LEASING_FEE__C
-        ,TGT.ASSESSMENT_BATHS__C
-        ,TGT.ASSESSMENT_BEDS__C
-        ,TGT.ASSESSMENT_SQUARE_FEET__C
-        ,TGT.ASSESSMENT_YEAR_BUILT__C
-        ,TGT.RAW_ADDRESS__C
-        ,TGT.YEAR_BUILT__C
-        ,TGT.REHAB_FEE_PERCENT__C
-        ,TGT.ANNUAL_VACANT_UTILITIES__C
-        ,TGT.INTEREST_EXPENSE_FLIP_PERCENT__C
-        ,TGT.INTEREST_EXPENSE_RENT_PERCENT__C
-        ,TGT.REQUIRED_FLIP_PROFIT__C
-        ,TGT.VACANCY_LOSS_PERCENT__C
-        ,TGT.BAD_DEBT_PERCENT__C
-        ,TGT.PROPERTY_MANAGEMENT_FEE_PERCENT__C
-        ,TGT.LEASING_FEE_PERCENT__C
-        ,TGT.MAX_OFFER_TO_LIST__C
-        ,TGT.EXPENSE_GROWTH__C
-        ,TGT.RENT_GROWTH__C
-        ,TGT.PROJECTED_HPA__C
-        ,TGT.INTEREST_RATE_SPREAD__C
-        ,TGT.LTV_UNDERWRITING__C
-        ,TGT.REQUIRED_CAP_RATE_NEWER__C
-        ,TGT.REQUIRED_CAP_RATE_OLDER__C
-        ,TGT.ASSUMED_EXIT_CAP__C
-        ,TGT.REQUIRED_DISCOUNT__C
-        ,TGT.EXIT_COSTS_FLIP__C
-        ,TGT.EXIT_COSTS_RENTAL__C
-        ,TGT.LTV_SECURITIZATION__C
-        ,TGT.LOAN_FEES__C
-        ,TGT.I_O_PERIOD_MONTHS__C
-        ,TGT.AMORTIZATION_MONTHS__C
-        ,TGT.INITIAL_VACANCY__C
-        ,TGT.HOLD__C
-        ,TGT.PRE_SECUR_PERIOD__C
-        ,TGT.LIBOR_RATE__C
-        ,TGT.REPROCESS_DATE__C
-        ,TGT.ETL_TASK_KEY
-        ,TGT.ETL_INSERTED_DATE
-        ,TGT.ETL_INSERTED_BY
-        ,TGT.IS_CURRENT
-        ,TGT.HASH_DIFF_KEY
-FROM SALESFORCE.LEAD AS TGT
-  LEFT JOIN SRC
-       ON SRC.ID = TGT.ID
- WHERE tgt.is_current = false                                               --expired records don't get touched
-    OR (tgt.is_current = true AND tgt.hash_diff_key = src.hash_diff_key)    --no differences in new records
-    OR (tgt.is_current = true AND src.id IS NULL)                           --no new record
-
-UNION ALL
-
---new inserts & inserts for type2 updates
-SELECT src.TABLE_KEY
-        ,SRC.ID
-        ,SRC.ISDELETED
-        ,SRC.MASTERRECORDID
-        ,SRC.NAME
-        ,SRC.RECORDTYPEID
-        ,SRC.TITLE
-        ,SRC.COMPANY
-        ,SRC.STREET
-        ,SRC.CITY
-        ,SRC.STATE
-        ,SRC.POSTALCODE
-        ,SRC.COUNTRY
-        ,SRC.LATITUDE
-        ,SRC.LONGITUDE
-        ,SRC.PHONE
-        ,SRC.MOBILEPHONE
-        ,SRC.EMAIL
-        ,SRC.WEBSITE
-        ,SRC.PHOTOURL
-        ,SRC.LEADSOURCE
-        ,SRC.STATUS
-        ,SRC.INDUSTRY
-        ,SRC.RATING
-        ,SRC.NUMBEROFEMPLOYEES
-        ,SRC.OWNERID
-        ,SRC.ISCONVERTED
-        ,SRC.CONVERTEDDATE
-        ,SRC.CONVERTEDACCOUNTID
-        ,SRC.CONVERTEDCONTACTID
-        ,SRC.CONVERTEDOPPORTUNITYID
-        ,SRC.ISUNREADBYOWNER
-        ,SRC.CREATEDDATE
-        ,SRC.CREATEDBYID
-        ,SRC.LASTMODIFIEDDATE
-        ,SRC.LASTMODIFIEDBYID
-        ,SRC.SYSTEMMODSTAMP
-        ,SRC.LASTACTIVITYDATE
-        ,SRC.LASTVIEWEDDATE
-        ,SRC.LASTREFERENCEDDATE
-        ,SRC.JIGSAW
-        ,SRC.JIGSAWCONTACTID
-        ,SRC.EMAILBOUNCEDREASON
-        ,SRC.EMAILBOUNCEDDATE
-        ,SRC.INDIVIDUALID
-        ,SRC.TYPE__C
-        ,SRC.SUBTYPE__C
-        ,SRC.UNIQUE_ID__C
-        ,SRC.BEDS__C
-        ,SRC.BATHS__C
-        ,SRC.ADDITIONAL_SELLER_FIRST_NAME__C
-        ,SRC.ADDITIONAL_SELLER_LAST_NAME__C
-        ,SRC.DEAL_COLOR__C
-        ,SRC.ADDITIONAL_SELLER_FIRST_NAME_2__C
-        ,SRC.ADDITIONAL_SELLER_LAST_NAME_2__C
-        ,SRC.ADDITIONAL_BROKER_FIRST_NAME__C
-        ,SRC.ADDITIONAL_BROKER_LAST_NAME__C
-        ,SRC.LEAD_SOURCE__C
-        ,SRC.ESTIMATED_ARV__C
-        ,SRC.ESTIMATED_AS_IS_VALUE__C
-        ,SRC.ESTIMATED_TAXES__C
-        ,SRC.ESTIMATED_HOA__C
-        ,SRC.INITIAL_BID_PRICE__C
-        ,SRC.COUNTER_OFFER_PRICE__C
-        ,SRC.BEST_AND_FINAL_PRICE__C
-        ,SRC.TITLE_COMPANY__C
-        ,SRC.PARCEL_PIN__C
-        ,SRC.SQUARE_FOOTAGE__C
-        ,SRC.TENANTED_YES_NO__C
-        ,SRC.OWNER_OCCUPIED_YES_NO__C
-        ,SRC.EARNEST_MONEY__C
-        ,SRC.CREDIT_AT_CLOSING__C
-        ,SRC.TITLE_DILIGENCE_OBJECTION_DATE__C
-        ,SRC.INSPECTION_DILIGENCE_OBJECTION_DATE__C
-        ,SRC.SURVEY_DILIGENCE_OBJECTION_DATE__C
-        ,SRC.CONTRACT_EXPIRATION_DATE__C
-        ,SRC.CLOSING_DATE__C
-        ,SRC.PRE_OPPORTUNITY_OFFER_AMOUNT__C
-        ,SRC.LANDING_URL__C
-        ,SRC.REFERRAL_URL__C
-        ,SRC.SWIFT_FEE__C
-        ,SRC.DEBT__C
-        ,SRC.RENT_COMP_1__C
-        ,SRC.RENT_COMP_1_COMMENTS__C
-        ,SRC.RENT_COMP_2__C
-        ,SRC.RENT_COMP_2_COMMENTS__C
-        ,SRC.RENT_COMP_3__C
-        ,SRC.RENT_COMP_3_COMMENTS__C
-        ,SRC.RENT_INPUT__C
-        ,SRC.VALUE_COMP_1__C
-        ,SRC.VALUE_COMP_1_COMMENTS__C
-        ,SRC.VALUE_COMP_2__C
-        ,SRC.VALUE_COMP_2_COMMENTS__C
-        ,SRC.VALUE_COMP_3__C
-        ,SRC.VALUE_COMP_3_COMMENTS__C
-        ,SRC.VALUE_INPUT__C
-        ,SRC.ZESTIMATE__C
-        ,SRC.HOUSE_CANARY_VALUE__C
-        ,SRC.MELISSA_VALUE__C
-        ,SRC.ZILLOW_RENT__C
-        ,SRC.HOUSE_CANARY_RENT__C
-        ,SRC.CONSTRUCTION_ESTIMATE__C
-        ,SRC.LIST_PRICE__C
-        ,SRC.APPROVAL_COMMENTS__C
-        ,SRC.REJECT_REASON__C
-        ,SRC.ZILLOW_LINK__C
-        ,SRC.HOUSE_CANARY_LINK__C
-        ,SRC.GOOGLE_SEARCH_LINK__C
-        ,SRC.OFFER_ARV__C
-        ,SRC.DUAL_TRACK__C
-        ,SRC.RESTRICTED_SOURCE__C
-        ,SRC.MAX_OFFER_PRICE__C
-        ,SRC.AREA_MEDIAN_INCOME__C
-        ,SRC.AREA_MEDIAN_INCOME_RENT__C
-        ,SRC.CAP_RATE__C
-        ,SRC.PORTFOLIO__C
-        ,SRC.ADDITIONAL_BROKER_EMAIL__C
-        ,SRC.ADDITIONAL_SELLER_EMAIL__C
-        ,SRC.ADDITIONAL_SELLER_EMAIL_2__C
-        ,SRC.PRIMARY_CONTACT_EMAIL__C
-        ,SRC.TITLE_EMAIL__C
-        ,SRC.ADDITIONAL_BROKER_PHONE__C
-        ,SRC.ADDITIONAL_SELLER_PHONE__C
-        ,SRC.ADDITIONAL_SELLER_PHONE_2__C
-        ,SRC.PRIMARY_CONTACT_PHONE__C
-        ,SRC.READY_FOR_OFFER__C
-        ,SRC.COUNTY__C
-        ,SRC.OPPORTUNITYFLAG__C
-        ,SRC.STATE__C
-        ,SRC.ADDRESS__C
-        ,SRC.ZIP__C
-        ,SRC.CITY__C
-        ,SRC.STATEFORMULA__C
-        ,SRC.ZIPFORMULA__C
-        ,SRC.CITY_FORMULA__C
-        ,SRC.MSA__C
-        ,SRC.IN_PLACE_LEASE_END_DATE__C
-        ,SRC.IN_PLACE_RENT__C
-        ,SRC.PROJECTED_ACQUISITION_DATE__C
-        ,SRC.PROJECTED_LIST_DATE__C
-        ,SRC.DAYS_ON_MARKET_FLIP__C
-        ,SRC.DAYS_ON_MARKET_RENT__C
-        ,SRC.MARKETING_AND_TECH__C
-        ,SRC.ACQUISITION_FEES__C
-        ,SRC.REHAB_BUDGET__C
-        ,SRC.ZILLOW_ID__C
-        ,SRC.HOUSE_CANARY_TAXES__C
-        ,SRC.OFF_MARKET_ZESTIMATE__C
-        ,SRC.BLIND_HOUSE_CANARY_AVM__C
-        ,SRC.ZESTIMATE_LOW__C
-        ,SRC.ZESTIMATE_HIGH__C
-        ,SRC.HOUSE_CANARY_VALUE_LOW__C
-        ,SRC.HOUSE_CANARY_VALUE_HIGH__C
-        ,SRC.ZILLOW_RENT_LOW__C
-        ,SRC.ZILLOW_RENT_HIGH__C
-        ,SRC.HOUSE_CANARY_RENT_LOW__C
-        ,SRC.HOUSE_CANARY_RENT_HIGH__C
-        ,SRC.REPAIRS_AND_MAINTENANCE__C
-        ,SRC.TURN__C
-        ,SRC.CAPEX__C
-        ,SRC.TAX_INPUT__C
-        ,SRC.HOA_INPUT_ANNUAL__C
-        ,SRC.MAX_RENTAL_BID_MODEL__C
-        ,SRC.MAX_FLIP_BID_MODEL__C
-        ,SRC.PUBLIC_REMARKS__C
-        ,SRC.PRIVATE_REMARKS__C
-        ,SRC.BROKER_COMPANY__C
-        ,SRC.BROKER_PHONE__C
-        ,SRC.SELLER_PHONE__C
-        ,SRC.DEAL_NAME_PORTFOLIO_TAG__C
-        ,SRC.PROJECTED_SALE_DATE__C
-        ,SRC.PROJECTED_LEASE_DATE__C
-        ,SRC.MAX_BID_OF_LIST_PRICE__C
-        ,SRC.UNLEVERED_IRR__C
-        ,SRC.AMI_RENT_VARIANCE__C
-        ,SRC.CENSUS_TRACT_INCOME__C
-        ,SRC.CENSUS_TRACT_RENT__C
-        ,SRC.ZILLOW_STANDARD_DEVIATION__C
-        ,SRC.HOUSE_CANARY_STANDARD_DEVIATION__C
-        ,SRC.AVM_STANDARD_DEVIATION__C
-        ,SRC.ZILLOW_RENT_STANDARD_DEVIATION__C
-        ,SRC.HOUSE_CANARY_RENT_STD_DEV__C
-        ,SRC.RENT_AVM_STANDARD_DEVIATION__C
-        ,SRC.AVM_VARIANCE_CHECK__C
-        ,SRC.FLOOD_ZONE__C
-        ,SRC.HOUSE_CANARY_BEDS__C
-        ,SRC.HOUSE_CANARY_BATHS__C
-        ,SRC.HOUSE_CANARY_SQUARE_FEET__C
-        ,SRC.HOUSE_CANARY_YEAR_BUILT__C
-        ,SRC.HOUSE_CANARY_CENSUS_TRACT__C
-        ,SRC.STATE_CODE__C
-        ,SRC.COUNTY_CODE__C
-        ,SRC.CENSUS_TRACT_CODE__C
-        ,SRC.HOUSE_CANARY_DEBT__C
-        ,SRC.LOT_SIZE__C
-        ,SRC.EQUITY_CONTRIBUTION__C
-        ,SRC.LOAN_AMOUNT_WAREHOUSE__C
-        ,SRC.LOAN_AMOUNT_SECURITIZATION__C
-        ,SRC.LOAN_REFINANCE__C
-        ,SRC.INTEREST_EXPENSE_RENT__C
-        ,SRC.CASH_FLOW__C
-        ,SRC.TOTAL_DAYS_2020__C
-        ,SRC.LEASE_DAYS_2020__C
-        ,SRC.FIRST_LOAN_PAYMENT_WAREHOUSE__C
-        ,SRC.FIRST_LOAN_PAYMENT_SECURITIZATION__C
-        ,SRC.EXIT_VALUE__C
-        ,SRC.YEAR_1_TAXES__C
-        ,SRC.YEAR_2_TAXES__C
-        ,SRC.YEAR_3_TAXES__C
-        ,SRC.YEAR_4_TAXES__C
-        ,SRC.YEAR_5_TAXES__C
-        ,SRC.YEAR_6_TAXES__C
-        ,SRC.YEAR_1_REVENUE__C
-        ,SRC.YEAR_2_REVENUE__C
-        ,SRC.YEAR_3_REVENUE__C
-        ,SRC.YEAR_4_REVENUE__C
-        ,SRC.YEAR_5_REVENUE__C
-        ,SRC.YEAR_1_EXPENSES__C
-        ,SRC.YEAR_2_EXPENSES__C
-        ,SRC.YEAR_3_EXPENSES__C
-        ,SRC.YEAR_4_EXPENSES__C
-        ,SRC.YEAR_5_EXPENSES__C
-        ,SRC.YEAR_1_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_2_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_3_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_4_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_5_UNLEVERED_CASH_FLOW__C
-        ,SRC.YEAR_1_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_2_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_3_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_4_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_5_INTEREST_WAREHOUSE__C
-        ,SRC.YEAR_1_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_2_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_3_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_4_INTEREST_SECURITIZATION__C
-        ,SRC.YEAR_5_INTEREST_SECURITIZATION__C
-        ,SRC.LEVERED_EQUITY__C
-        ,SRC.YEAR_1_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_2_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_3_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_4_LEVERED_CASH_FLOW__C
-        ,SRC.YEAR_5_LEVERED_CASH_FLOW__C
-        ,SRC.EXIT_VALUE_CAP_RATE__C
-        ,SRC.P_I_PAYMENT_WAREHOUSE__C
-        ,SRC.P_I_PAYMENT_SECURITIZATION__C
-        ,SRC.EQUITY_MULTIPLE__C
-        ,SRC.START_DATE__C
-        ,SRC.END_OF_PERIOD_1__C
-        ,SRC.END_OF_PERIOD_2__C
-        ,SRC.END_OF_PERIOD_3__C
-        ,SRC.END_OF_PERIOD_4__C
-        ,SRC.END_OF_PERIOD_5__C
-        ,SRC.ASSESSED_VALUE__C
-        ,SRC.ADDRESSFORMULA__C
-        ,SRC.EXTERNAL_ID_1__C
-        ,SRC.EXTERNAL_ID_2__C
-        ,SRC.EXTERNAL_ID_3__C
-        ,SRC.GOOGLE_MAPS_URL__C
-        ,SRC.HOUSE_CANARY_RENT_CMA_LINK__C
-        ,SRC.HOUSE_CANARY_HOA_FEE__C
-        ,SRC.HOUSE_CANARY_HOA_FREQUENCY__C
-        ,SRC.ESTIMATED_RENT__C
-        ,SRC.BAD_DEBT_AND_VACANCY__C
-        ,SRC.NET_OPERATING_INCOME__C
-        ,SRC.DISCOUNT_AT_MAX_BID__C
-        ,SRC.BASIS__C
-        ,SRC.ANNUALIZED_FLIP_RETURN__C
-        ,SRC.FLIP_PROJECT_RETURN__C
-        ,SRC.PROJECTED_FLIP_PROFIT__C
-        ,SRC.COST_BASIS_FLIP__C
-        ,SRC.COST_BASIS_RENT__C
-        ,SRC.HOLDING_COSTS_RENT__C
-        ,SRC.HOLDING_COSTS_FLIP__C
-        ,SRC.REHAB_FEE__C
-        ,SRC.INSURANCE__C
-        ,SRC.GROSS_RENT__C
-        ,SRC.ESTIMATED_GROSS_INCOME__C
-        ,SRC.PROPERTY_MANAGEMENT_FEE__C
-        ,SRC.LEASING_FEE__C
-        ,SRC.ASSESSMENT_BATHS__C
-        ,SRC.ASSESSMENT_BEDS__C
-        ,SRC.ASSESSMENT_SQUARE_FEET__C
-        ,SRC.ASSESSMENT_YEAR_BUILT__C
-        ,SRC.RAW_ADDRESS__C
-        ,SRC.YEAR_BUILT__C
-        ,SRC.REHAB_FEE_PERCENT__C
-        ,SRC.ANNUAL_VACANT_UTILITIES__C
-        ,SRC.INTEREST_EXPENSE_FLIP_PERCENT__C
-        ,SRC.INTEREST_EXPENSE_RENT_PERCENT__C
-        ,SRC.REQUIRED_FLIP_PROFIT__C
-        ,SRC.VACANCY_LOSS_PERCENT__C
-        ,SRC.BAD_DEBT_PERCENT__C
-        ,SRC.PROPERTY_MANAGEMENT_FEE_PERCENT__C
-        ,SRC.LEASING_FEE_PERCENT__C
-        ,SRC.MAX_OFFER_TO_LIST__C
-        ,SRC.EXPENSE_GROWTH__C
-        ,SRC.RENT_GROWTH__C
-        ,SRC.PROJECTED_HPA__C
-        ,SRC.INTEREST_RATE_SPREAD__C
-        ,SRC.LTV_UNDERWRITING__C
-        ,SRC.REQUIRED_CAP_RATE_NEWER__C
-        ,SRC.REQUIRED_CAP_RATE_OLDER__C
-        ,SRC.ASSUMED_EXIT_CAP__C
-        ,SRC.REQUIRED_DISCOUNT__C
-        ,SRC.EXIT_COSTS_FLIP__C
-        ,SRC.EXIT_COSTS_RENTAL__C
-        ,SRC.LTV_SECURITIZATION__C
-        ,SRC.LOAN_FEES__C
-        ,SRC.I_O_PERIOD_MONTHS__C
-        ,SRC.AMORTIZATION_MONTHS__C
-        ,SRC.INITIAL_VACANCY__C
-        ,SRC.HOLD__C
-        ,SRC.PRE_SECUR_PERIOD__C
-        ,SRC.LIBOR_RATE__C
-        ,SRC.REPROCESS_DATE__C
-        ,SRC.ETL_TASK_KEY
-        ,SRC.ETL_INSERTED_DATE
-        ,SRC.ETL_INSERTED_BY
-        ,TRUE
-        ,src.HASH_DIFF_KEY
-FROM SRC
-  LEFT JOIN SALESFORCE.LEAD AS TGT
-       ON SRC.ID = TGT.ID
- WHERE TGT.TABLE_KEY IS NULL        --inserts
-    OR (TGT.TABLE_KEY IS NOT NULL   --inserts for type2 changes
-        AND SRC.HASH_DIFF_KEY <> TGT.HASH_DIFF_KEY
-        AND TGT.IS_CURRENT = true
-       )
-
-UNION ALL
-
---expire old records for type2 changes
-SELECT TGT.TABLE_KEY
-        ,TGT.ID
-        ,TGT.ISDELETED
-        ,TGT.MASTERRECORDID
-        ,TGT.NAME
-        ,TGT.RECORDTYPEID
-        ,TGT.TITLE
-        ,TGT.COMPANY
-        ,TGT.STREET
-        ,TGT.CITY
-        ,TGT.STATE
-        ,TGT.POSTALCODE
-        ,TGT.COUNTRY
-        ,TGT.LATITUDE
-        ,TGT.LONGITUDE
-        ,TGT.PHONE
-        ,TGT.MOBILEPHONE
-        ,TGT.EMAIL
-        ,TGT.WEBSITE
-        ,TGT.PHOTOURL
-        ,TGT.LEADSOURCE
-        ,TGT.STATUS
-        ,TGT.INDUSTRY
-        ,TGT.RATING
-        ,TGT.NUMBEROFEMPLOYEES
-        ,TGT.OWNERID
-        ,TGT.ISCONVERTED
-        ,TGT.CONVERTEDDATE
-        ,TGT.CONVERTEDACCOUNTID
-        ,TGT.CONVERTEDCONTACTID
-        ,TGT.CONVERTEDOPPORTUNITYID
-        ,TGT.ISUNREADBYOWNER
-        ,TGT.CREATEDDATE
-        ,TGT.CREATEDBYID
-        ,TGT.LASTMODIFIEDDATE
-        ,TGT.LASTMODIFIEDBYID
-        ,TGT.SYSTEMMODSTAMP
-        ,TGT.LASTACTIVITYDATE
-        ,TGT.LASTVIEWEDDATE
-        ,TGT.LASTREFERENCEDDATE
-        ,TGT.JIGSAW
-        ,TGT.JIGSAWCONTACTID
-        ,TGT.EMAILBOUNCEDREASON
-        ,TGT.EMAILBOUNCEDDATE
-        ,TGT.INDIVIDUALID
-        ,TGT.TYPE__C
-        ,TGT.SUBTYPE__C
-        ,TGT.UNIQUE_ID__C
-        ,TGT.BEDS__C
-        ,TGT.BATHS__C
-        ,TGT.ADDITIONAL_SELLER_FIRST_NAME__C
-        ,TGT.ADDITIONAL_SELLER_LAST_NAME__C
-        ,TGT.DEAL_COLOR__C
-        ,TGT.ADDITIONAL_SELLER_FIRST_NAME_2__C
-        ,TGT.ADDITIONAL_SELLER_LAST_NAME_2__C
-        ,TGT.ADDITIONAL_BROKER_FIRST_NAME__C
-        ,TGT.ADDITIONAL_BROKER_LAST_NAME__C
-        ,TGT.LEAD_SOURCE__C
-        ,TGT.ESTIMATED_ARV__C
-        ,TGT.ESTIMATED_AS_IS_VALUE__C
-        ,TGT.ESTIMATED_TAXES__C
-        ,TGT.ESTIMATED_HOA__C
-        ,TGT.INITIAL_BID_PRICE__C
-        ,TGT.COUNTER_OFFER_PRICE__C
-        ,TGT.BEST_AND_FINAL_PRICE__C
-        ,TGT.TITLE_COMPANY__C
-        ,TGT.PARCEL_PIN__C
-        ,TGT.SQUARE_FOOTAGE__C
-        ,TGT.TENANTED_YES_NO__C
-        ,TGT.OWNER_OCCUPIED_YES_NO__C
-        ,TGT.EARNEST_MONEY__C
-        ,TGT.CREDIT_AT_CLOSING__C
-        ,TGT.TITLE_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.INSPECTION_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.SURVEY_DILIGENCE_OBJECTION_DATE__C
-        ,TGT.CONTRACT_EXPIRATION_DATE__C
-        ,TGT.CLOSING_DATE__C
-        ,TGT.PRE_OPPORTUNITY_OFFER_AMOUNT__C
-        ,TGT.LANDING_URL__C
-        ,TGT.REFERRAL_URL__C
-        ,TGT.SWIFT_FEE__C
-        ,TGT.DEBT__C
-        ,TGT.RENT_COMP_1__C
-        ,TGT.RENT_COMP_1_COMMENTS__C
-        ,TGT.RENT_COMP_2__C
-        ,TGT.RENT_COMP_2_COMMENTS__C
-        ,TGT.RENT_COMP_3__C
-        ,TGT.RENT_COMP_3_COMMENTS__C
-        ,TGT.RENT_INPUT__C
-        ,TGT.VALUE_COMP_1__C
-        ,TGT.VALUE_COMP_1_COMMENTS__C
-        ,TGT.VALUE_COMP_2__C
-        ,TGT.VALUE_COMP_2_COMMENTS__C
-        ,TGT.VALUE_COMP_3__C
-        ,TGT.VALUE_COMP_3_COMMENTS__C
-        ,TGT.VALUE_INPUT__C
-        ,TGT.ZESTIMATE__C
-        ,TGT.HOUSE_CANARY_VALUE__C
-        ,TGT.MELISSA_VALUE__C
-        ,TGT.ZILLOW_RENT__C
-        ,TGT.HOUSE_CANARY_RENT__C
-        ,TGT.CONSTRUCTION_ESTIMATE__C
-        ,TGT.LIST_PRICE__C
-        ,TGT.APPROVAL_COMMENTS__C
-        ,TGT.REJECT_REASON__C
-        ,TGT.ZILLOW_LINK__C
-        ,TGT.HOUSE_CANARY_LINK__C
-        ,TGT.GOOGLE_SEARCH_LINK__C
-        ,TGT.OFFER_ARV__C
-        ,TGT.DUAL_TRACK__C
-        ,TGT.RESTRICTED_SOURCE__C
-        ,TGT.MAX_OFFER_PRICE__C
-        ,TGT.AREA_MEDIAN_INCOME__C
-        ,TGT.AREA_MEDIAN_INCOME_RENT__C
-        ,TGT.CAP_RATE__C
-        ,TGT.PORTFOLIO__C
-        ,TGT.ADDITIONAL_BROKER_EMAIL__C
-        ,TGT.ADDITIONAL_SELLER_EMAIL__C
-        ,TGT.ADDITIONAL_SELLER_EMAIL_2__C
-        ,TGT.PRIMARY_CONTACT_EMAIL__C
-        ,TGT.TITLE_EMAIL__C
-        ,TGT.ADDITIONAL_BROKER_PHONE__C
-        ,TGT.ADDITIONAL_SELLER_PHONE__C
-        ,TGT.ADDITIONAL_SELLER_PHONE_2__C
-        ,TGT.PRIMARY_CONTACT_PHONE__C
-        ,TGT.READY_FOR_OFFER__C
-        ,TGT.COUNTY__C
-        ,TGT.OPPORTUNITYFLAG__C
-        ,TGT.STATE__C
-        ,TGT.ADDRESS__C
-        ,TGT.ZIP__C
-        ,TGT.CITY__C
-        ,TGT.STATEFORMULA__C
-        ,TGT.ZIPFORMULA__C
-        ,TGT.CITY_FORMULA__C
-        ,TGT.MSA__C
-        ,TGT.IN_PLACE_LEASE_END_DATE__C
-        ,TGT.IN_PLACE_RENT__C
-        ,TGT.PROJECTED_ACQUISITION_DATE__C
-        ,TGT.PROJECTED_LIST_DATE__C
-        ,TGT.DAYS_ON_MARKET_FLIP__C
-        ,TGT.DAYS_ON_MARKET_RENT__C
-        ,TGT.MARKETING_AND_TECH__C
-        ,TGT.ACQUISITION_FEES__C
-        ,TGT.REHAB_BUDGET__C
-        ,TGT.ZILLOW_ID__C
-        ,TGT.HOUSE_CANARY_TAXES__C
-        ,TGT.OFF_MARKET_ZESTIMATE__C
-        ,TGT.BLIND_HOUSE_CANARY_AVM__C
-        ,TGT.ZESTIMATE_LOW__C
-        ,TGT.ZESTIMATE_HIGH__C
-        ,TGT.HOUSE_CANARY_VALUE_LOW__C
-        ,TGT.HOUSE_CANARY_VALUE_HIGH__C
-        ,TGT.ZILLOW_RENT_LOW__C
-        ,TGT.ZILLOW_RENT_HIGH__C
-        ,TGT.HOUSE_CANARY_RENT_LOW__C
-        ,TGT.HOUSE_CANARY_RENT_HIGH__C
-        ,TGT.REPAIRS_AND_MAINTENANCE__C
-        ,TGT.TURN__C
-        ,TGT.CAPEX__C
-        ,TGT.TAX_INPUT__C
-        ,TGT.HOA_INPUT_ANNUAL__C
-        ,TGT.MAX_RENTAL_BID_MODEL__C
-        ,TGT.MAX_FLIP_BID_MODEL__C
-        ,TGT.PUBLIC_REMARKS__C
-        ,TGT.PRIVATE_REMARKS__C
-        ,TGT.BROKER_COMPANY__C
-        ,TGT.BROKER_PHONE__C
-        ,TGT.SELLER_PHONE__C
-        ,TGT.DEAL_NAME_PORTFOLIO_TAG__C
-        ,TGT.PROJECTED_SALE_DATE__C
-        ,TGT.PROJECTED_LEASE_DATE__C
-        ,TGT.MAX_BID_OF_LIST_PRICE__C
-        ,TGT.UNLEVERED_IRR__C
-        ,TGT.AMI_RENT_VARIANCE__C
-        ,TGT.CENSUS_TRACT_INCOME__C
-        ,TGT.CENSUS_TRACT_RENT__C
-        ,TGT.ZILLOW_STANDARD_DEVIATION__C
-        ,TGT.HOUSE_CANARY_STANDARD_DEVIATION__C
-        ,TGT.AVM_STANDARD_DEVIATION__C
-        ,TGT.ZILLOW_RENT_STANDARD_DEVIATION__C
-        ,TGT.HOUSE_CANARY_RENT_STD_DEV__C
-        ,TGT.RENT_AVM_STANDARD_DEVIATION__C
-        ,TGT.AVM_VARIANCE_CHECK__C
-        ,TGT.FLOOD_ZONE__C
-        ,TGT.HOUSE_CANARY_BEDS__C
-        ,TGT.HOUSE_CANARY_BATHS__C
-        ,TGT.HOUSE_CANARY_SQUARE_FEET__C
-        ,TGT.HOUSE_CANARY_YEAR_BUILT__C
-        ,TGT.HOUSE_CANARY_CENSUS_TRACT__C
-        ,TGT.STATE_CODE__C
-        ,TGT.COUNTY_CODE__C
-        ,TGT.CENSUS_TRACT_CODE__C
-        ,TGT.HOUSE_CANARY_DEBT__C
-        ,TGT.LOT_SIZE__C
-        ,TGT.EQUITY_CONTRIBUTION__C
-        ,TGT.LOAN_AMOUNT_WAREHOUSE__C
-        ,TGT.LOAN_AMOUNT_SECURITIZATION__C
-        ,TGT.LOAN_REFINANCE__C
-        ,TGT.INTEREST_EXPENSE_RENT__C
-        ,TGT.CASH_FLOW__C
-        ,TGT.TOTAL_DAYS_2020__C
-        ,TGT.LEASE_DAYS_2020__C
-        ,TGT.FIRST_LOAN_PAYMENT_WAREHOUSE__C
-        ,TGT.FIRST_LOAN_PAYMENT_SECURITIZATION__C
-        ,TGT.EXIT_VALUE__C
-        ,TGT.YEAR_1_TAXES__C
-        ,TGT.YEAR_2_TAXES__C
-        ,TGT.YEAR_3_TAXES__C
-        ,TGT.YEAR_4_TAXES__C
-        ,TGT.YEAR_5_TAXES__C
-        ,TGT.YEAR_6_TAXES__C
-        ,TGT.YEAR_1_REVENUE__C
-        ,TGT.YEAR_2_REVENUE__C
-        ,TGT.YEAR_3_REVENUE__C
-        ,TGT.YEAR_4_REVENUE__C
-        ,TGT.YEAR_5_REVENUE__C
-        ,TGT.YEAR_1_EXPENSES__C
-        ,TGT.YEAR_2_EXPENSES__C
-        ,TGT.YEAR_3_EXPENSES__C
-        ,TGT.YEAR_4_EXPENSES__C
-        ,TGT.YEAR_5_EXPENSES__C
-        ,TGT.YEAR_1_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_2_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_3_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_4_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_5_UNLEVERED_CASH_FLOW__C
-        ,TGT.YEAR_1_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_2_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_3_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_4_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_5_INTEREST_WAREHOUSE__C
-        ,TGT.YEAR_1_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_2_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_3_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_4_INTEREST_SECURITIZATION__C
-        ,TGT.YEAR_5_INTEREST_SECURITIZATION__C
-        ,TGT.LEVERED_EQUITY__C
-        ,TGT.YEAR_1_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_2_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_3_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_4_LEVERED_CASH_FLOW__C
-        ,TGT.YEAR_5_LEVERED_CASH_FLOW__C
-        ,TGT.EXIT_VALUE_CAP_RATE__C
-        ,TGT.P_I_PAYMENT_WAREHOUSE__C
-        ,TGT.P_I_PAYMENT_SECURITIZATION__C
-        ,TGT.EQUITY_MULTIPLE__C
-        ,TGT.START_DATE__C
-        ,TGT.END_OF_PERIOD_1__C
-        ,TGT.END_OF_PERIOD_2__C
-        ,TGT.END_OF_PERIOD_3__C
-        ,TGT.END_OF_PERIOD_4__C
-        ,TGT.END_OF_PERIOD_5__C
-        ,TGT.ASSESSED_VALUE__C
-        ,TGT.ADDRESSFORMULA__C
-        ,TGT.EXTERNAL_ID_1__C
-        ,TGT.EXTERNAL_ID_2__C
-        ,TGT.EXTERNAL_ID_3__C
-        ,TGT.GOOGLE_MAPS_URL__C
-        ,TGT.HOUSE_CANARY_RENT_CMA_LINK__C
-        ,TGT.HOUSE_CANARY_HOA_FEE__C
-        ,TGT.HOUSE_CANARY_HOA_FREQUENCY__C
-        ,TGT.ESTIMATED_RENT__C
-        ,TGT.BAD_DEBT_AND_VACANCY__C
-        ,TGT.NET_OPERATING_INCOME__C
-        ,TGT.DISCOUNT_AT_MAX_BID__C
-        ,TGT.BASIS__C
-        ,TGT.ANNUALIZED_FLIP_RETURN__C
-        ,TGT.FLIP_PROJECT_RETURN__C
-        ,TGT.PROJECTED_FLIP_PROFIT__C
-        ,TGT.COST_BASIS_FLIP__C
-        ,TGT.COST_BASIS_RENT__C
-        ,TGT.HOLDING_COSTS_RENT__C
-        ,TGT.HOLDING_COSTS_FLIP__C
-        ,TGT.REHAB_FEE__C
-        ,TGT.INSURANCE__C
-        ,TGT.GROSS_RENT__C
-        ,TGT.ESTIMATED_GROSS_INCOME__C
-        ,TGT.PROPERTY_MANAGEMENT_FEE__C
-        ,TGT.LEASING_FEE__C
-        ,TGT.ASSESSMENT_BATHS__C
-        ,TGT.ASSESSMENT_BEDS__C
-        ,TGT.ASSESSMENT_SQUARE_FEET__C
-        ,TGT.ASSESSMENT_YEAR_BUILT__C
-        ,TGT.RAW_ADDRESS__C
-        ,TGT.YEAR_BUILT__C
-        ,TGT.REHAB_FEE_PERCENT__C
-        ,TGT.ANNUAL_VACANT_UTILITIES__C
-        ,TGT.INTEREST_EXPENSE_FLIP_PERCENT__C
-        ,TGT.INTEREST_EXPENSE_RENT_PERCENT__C
-        ,TGT.REQUIRED_FLIP_PROFIT__C
-        ,TGT.VACANCY_LOSS_PERCENT__C
-        ,TGT.BAD_DEBT_PERCENT__C
-        ,TGT.PROPERTY_MANAGEMENT_FEE_PERCENT__C
-        ,TGT.LEASING_FEE_PERCENT__C
-        ,TGT.MAX_OFFER_TO_LIST__C
-        ,TGT.EXPENSE_GROWTH__C
-        ,TGT.RENT_GROWTH__C
-        ,TGT.PROJECTED_HPA__C
-        ,TGT.INTEREST_RATE_SPREAD__C
-        ,TGT.LTV_UNDERWRITING__C
-        ,TGT.REQUIRED_CAP_RATE_NEWER__C
-        ,TGT.REQUIRED_CAP_RATE_OLDER__C
-        ,TGT.ASSUMED_EXIT_CAP__C
-        ,TGT.REQUIRED_DISCOUNT__C
-        ,TGT.EXIT_COSTS_FLIP__C
-        ,TGT.EXIT_COSTS_RENTAL__C
-        ,TGT.LTV_SECURITIZATION__C
-        ,TGT.LOAN_FEES__C
-        ,TGT.I_O_PERIOD_MONTHS__C
-        ,TGT.AMORTIZATION_MONTHS__C
-        ,TGT.INITIAL_VACANCY__C
-        ,TGT.HOLD__C
-        ,TGT.PRE_SECUR_PERIOD__C
-        ,TGT.LIBOR_RATE__C
-        ,TGT.REPROCESS_DATE__C
-        ,TGT.ETL_TASK_KEY
-        ,TGT.ETL_INSERTED_DATE
-        ,TGT.ETL_INSERTED_BY
-        ,FALSE AS IS_CURRENT
-        ,TGT.HASH_DIFF_KEY
-FROM SALESFORCE.LEAD AS TGT
-  JOIN SRC
-       ON SRC.ID = TGT.ID
- WHERE TGT.IS_CURRENT = true
-   AND TGT.HASH_DIFF_KEY <> SRC.hash_diff_key
-;
+SELECT 1;

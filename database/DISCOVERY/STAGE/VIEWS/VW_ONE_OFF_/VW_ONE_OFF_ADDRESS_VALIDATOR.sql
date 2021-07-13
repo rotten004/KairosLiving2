@@ -4,11 +4,11 @@ WITH SRC AS (
     SELECT SHA1(CONCAT(UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS, NULL, CITY, STATE_CODE, ZIP),'|',ETL_INSERTED_DATE::STRING))    AS TABLE_KEY
             ,UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS, NULL, CITY, STATE_CODE, ZIP)                                              AS ADDRESS_FULL_ID 
             ,*
-            ,SHA1(UPPER(CONCAT(
-                   TRIM(NVL(ADDRESS::STRING, 'UNKNOWN')), '|'    
-                  ,TRIM(NVL(CITY::STRING, 'UNKNOWN')), '|'      
-                  ,TRIM(NVL(STATE_CODE::STRING, 'UNKNOWN')), '|'
-	              ,TRIM(NVL(ZIP::STRING, 'UNKNOWN')), '|'
+            ,SHA1(UPPER(CONCAT_WS('|'
+                  ,TRIM(NVL(ADDRESS::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(CITY::STRING, 'UNKNOWN'))
+                  ,TRIM(NVL(STATE_CODE::STRING, 'UNKNOWN'))
+	              ,TRIM(NVL(ZIP::STRING, 'UNKNOWN'))
                   ,TRIM(NVL(PORTFOLIO_TAG::STRING, 'UNKNOWN'))
                                                             ))) AS HASH_DIFF_KEY    
     FROM STAGE.ONE_OFF_ADDRESS_VALIDATOR  

@@ -1,9 +1,8 @@
 /*CHANGE*/
-
+--INITIAL LOAD
 TRUNCATE TABLE dv.sat_property_source;
 DELETE FROM utility.merge_control WHERE target_table = 'DV.SAT_PROPERTY_SOURCE';
 
---INITIAL LOAD
 INSERT OVERWRITE INTO dv_stage.sat_property_source
 SELECT *, -1 as TaskKey 
   FROM dv_stage.vw_sat_property_source;
