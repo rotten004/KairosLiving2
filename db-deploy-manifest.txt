@@ -10,11 +10,5 @@
 #
 ################################################# 
 
-# change address validator view to use new model fields 
-database/DISCOVERY/DV/VIEWS/VW_ADDRESS_VALIDATOR.sql
-
-# put TRY_TO logic into housecanary lead import to avoid errors 
-database/DISCOVERY/STAGE/VIEWS/VW_HOUSECANARY_/VW_HOUSECANARY_LEAD_FEED__INSERT.sql
-
 # fix error for Swift primary contact info and make zero values for filters null 
 database/DISCOVERY/DV_STAGE/VIEWS/VW_SRC_LEADS_OFFERS.sql

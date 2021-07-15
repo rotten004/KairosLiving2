@@ -197,27 +197,27 @@ WITH root AS (
             ,b.buyer_id 
             ,b.buyer_name 
             ,b.buyer_type 
-            ,IFF((NVL(l.ami_median_income_households,0) IS NULL OR l.ami_median_income_households BETWEEN b.ami_min AND b.ami_max), TRUE, FALSE)    AS passed_ami_median_ind 
-            ,IFF((NVL(l.property_value_mean_amt,0) IS NULL OR l.property_value_mean_amt BETWEEN b.hc_val_min AND b.hc_val_max), TRUE, FALSE)        AS passed_assessment_total_ind 
-            ,IFF((NVL(l.calc_baths,0) IS NULL OR l.calc_baths BETWEEN b.baths_min AND b.baths_max), TRUE, FALSE)                                    AS passed_baths_ind 
-            ,IFF((NVL(l.calc_beds,0) IS NULL OR l.calc_beds BETWEEN b.beds_min AND b.beds_max), TRUE, FALSE)                                        AS passed_beds_ind 
+            ,IFF((NULLIF(l.ami_median_income_households,0) IS NULL OR l.ami_median_income_households BETWEEN b.ami_min AND b.ami_max), TRUE, FALSE) AS passed_ami_median_ind 
+            ,IFF((NULLIF(l.property_value_mean_amt,0) IS NULL OR l.property_value_mean_amt BETWEEN b.hc_val_min AND b.hc_val_max), TRUE, FALSE)     AS passed_assessment_total_ind 
+            ,IFF((NULLIF(l.calc_baths,0) IS NULL OR l.calc_baths BETWEEN b.baths_min AND b.baths_max), TRUE, FALSE)                                 AS passed_baths_ind 
+            ,IFF((NULLIF(l.calc_beds,0) IS NULL OR l.calc_beds BETWEEN b.beds_min AND b.beds_max), TRUE, FALSE)                                     AS passed_beds_ind 
             ,IFF((NVL(b.exclude_condo,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'CONDOMINIUM'), TRUE, FALSE)                           AS passed_condo_ind
             ,IFF((NVL(b.exclude_duplex,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'MULTI FAMILY'), TRUE, FALSE)                         AS passed_duplex_ind
-            ,IFF((NVL(l.estimated_arv,0) IS NULL OR l.estimated_arv BETWEEN b.avg_avm_min AND b.avg_avm_max), TRUE, FALSE)                          AS passed_estimated_arv_ind 
-            ,IFF((NVL(l.estimated_rent,0) IS NULL OR l.estimated_rent BETWEEN b.avg_avm_rent_min AND b.avg_avm_rent_max), TRUE, FALSE)              AS passed_estimated_rent_ind 
+            ,IFF((NULLIF(l.estimated_arv,0) IS NULL OR l.estimated_arv BETWEEN b.avg_avm_min AND b.avg_avm_max), TRUE, FALSE)                       AS passed_estimated_arv_ind 
+            ,IFF((NULLIF(l.estimated_rent,0) IS NULL OR l.estimated_rent BETWEEN b.avg_avm_rent_min AND b.avg_avm_rent_max), TRUE, FALSE)           AS passed_estimated_rent_ind 
             ,IFF((NVL(b.exclude_flood_zone,false) = false OR l.flood_zone_code IS NULL), TRUE, FALSE)                                               AS passed_flood_zone_ind 
-            ,IFF((NVL(l.garage_car_count,0) IS NULL OR l.garage_car_count BETWEEN b.garage_spots_min AND b.garage_spots_max), TRUE, FALSE)          AS passed_garage_cars_ind 
-            ,IFF((NVL(l.list_price,0) IS NULL OR l.list_price BETWEEN b.purchase_price_min AND b.purchase_price_max), TRUE, FALSE)                  AS passed_list_price_ind 
-            ,IFF((NVL(l.lot_size,0) IS NULL OR l.lot_size BETWEEN b.lot_size_min AND b.lot_size_max), TRUE, FALSE)                                  AS passed_lot_size_ind 
+            ,IFF((NULLIF(l.garage_car_count,0) IS NULL OR l.garage_car_count BETWEEN b.garage_spots_min AND b.garage_spots_max), TRUE, FALSE)       AS passed_garage_cars_ind 
+            ,IFF((NULLIF(l.list_price,0) IS NULL OR l.list_price BETWEEN b.purchase_price_min AND b.purchase_price_max), TRUE, FALSE)               AS passed_list_price_ind 
+            ,IFF((NULLIF(l.lot_size,0) IS NULL OR l.lot_size BETWEEN b.lot_size_min AND b.lot_size_max), TRUE, FALSE)                               AS passed_lot_size_ind 
             ,IFF((NVL(b.exclude_pool,false) = false OR NVL(l.calc_pool_ind,false) = false), TRUE, FALSE)                                            AS passed_pool_ind 
-            ,IFF((NVL(l.rental_mean_amt,0) IS NULL OR l.rental_mean_amt BETWEEN b.hc_rent_min AND b.hc_rent_max), TRUE, FALSE)                      AS passed_rental_mean_ind 
+            ,IFF((NULLIF(l.rental_mean_amt,0) IS NULL OR l.rental_mean_amt BETWEEN b.hc_rent_min AND b.hc_rent_max), TRUE, FALSE)                   AS passed_rental_mean_ind 
             ,IFF((NVL(b.exclude_septic,false) = false OR NVL(l.septic_ind,false) = false), TRUE, FALSE)                                             AS passed_septic_ind
-            ,IFF((NVL(l.calc_square_feet,0) IS NULL OR l.calc_square_feet BETWEEN b.sq_ft_min AND b.sq_ft_max), TRUE, FALSE)                        AS passed_square_ft_ind 
+            ,IFF((NULLIF(l.calc_square_feet,0) IS NULL OR l.calc_square_feet BETWEEN b.sq_ft_min AND b.sq_ft_max), TRUE, FALSE)                     AS passed_square_ft_ind 
             ,IFF((NVL(b.exclude_townhome,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'TOWNHOME'), TRUE, FALSE)                           AS passed_townhome_ind
             ,IFF((NVL(b.exclude_well,false) = false OR UPPER(NVL(l.water_delivery_type,'xxx')) <> 'WELL'), TRUE, FALSE)                             AS passed_well_ind 
-            ,IFF((NVL(l.calc_year_built,0) IS NULL OR l.calc_year_built BETWEEN b.yr_built_min AND b.yr_built_max), TRUE, FALSE)                    AS passed_year_built_ind 
-            ,IFF((NVL(l.zestimate_amt,0) IS NULL OR l.zestimate_amt BETWEEN b.zestimate_min AND b.zestimate_max), TRUE, FALSE)                      AS passed_zestimate_amt_ind 
-            ,IFF((NVL(l.zestimate_rental_amt,0) IS NULL OR l.zestimate_rental_amt BETWEEN b.z_rent_min AND b.z_rent_max), TRUE, FALSE)              AS passed_zestimate_rental_ind 
+            ,IFF((NULLIF(l.calc_year_built,0) IS NULL OR l.calc_year_built BETWEEN b.yr_built_min AND b.yr_built_max), TRUE, FALSE)                 AS passed_year_built_ind 
+            ,IFF((NULLIF(l.zestimate_amt,0) IS NULL OR l.zestimate_amt BETWEEN b.zestimate_min AND b.zestimate_max), TRUE, FALSE)                   AS passed_zestimate_amt_ind 
+            ,IFF((NULLIF(l.zestimate_rental_amt,0) IS NULL OR l.zestimate_rental_amt BETWEEN b.z_rent_min AND b.z_rent_max), TRUE, FALSE)           AS passed_zestimate_rental_ind 
             ,IFF(passed_ami_median_ind = TRUE  
                     AND passed_assessment_total_ind = TRUE  
                     AND passed_baths_ind = TRUE 
