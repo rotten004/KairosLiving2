@@ -45,17 +45,17 @@ WITH root AS (
 
     SELECT -- SWIFT
             c.formatted_address_id
-            ,address_full_id                                    AS original_address_id 
-            ,'UNKNOWN'                                          AS listing_office_name
-            ,UPPER(NVL(NULLIF(TRIM(agent_name),''),'UNKNOWN'))  AS contact_name
-            ,UPPER(NVL(agent_phone,'UNKNOWN'))                  AS contact_phone
-            ,UPPER(NVL(agent_email,'UNKNOWN'))                  AS contact_email
-            ,'Swift'                                            AS deal_source 
-            ,UPPER(source_name)                                 AS lead_source 
-            ,NULL                                               AS accepts_mls_ind
-            ,1                                                  AS accepts_swift_ind 
-            ,NULL                                               AS accepts_other_ind 
-            ,l.etl_inserted_date                                AS lead_date
+            ,address_full_id                                        AS original_address_id 
+            ,'UNKNOWN'                                              AS listing_office_name
+            ,UPPER(NVL(NULLIF(TRIM(seller_name_1),''),'UNKNOWN'))   AS contact_name
+            ,UPPER(NVL(NULLIF(TRIM(seller_phone_1),''),'UNKNOWN'))  AS contact_phone
+            ,UPPER(NVL(NULLIF(TRIM(seller_email_1),''),'UNKNOWN'))  AS contact_email
+            ,'Swift'                                                AS deal_source 
+            ,UPPER(source_name)                                     AS lead_source 
+            ,NULL                                                   AS accepts_mls_ind
+            ,1                                                      AS accepts_swift_ind 
+            ,NULL                                                   AS accepts_other_ind 
+            ,l.etl_inserted_date                                    AS lead_date
             ,l.etl_inserted_date
             ,l.etl_inserted_by
     FROM one_off.vw_swift     AS l
@@ -123,7 +123,7 @@ WITH root AS (
     SELECT l.property_key 
             ,l.contact_key
             ,l.lead_source 
-            ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.LEAD_DATE_SF, l.LEAD_DATE_DISC)                     AS lead_date 
+            ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.LEAD_DATE_SF, l.LEAD_DATE_DISC) AS lead_date 
             ,l.deal_source 
             ,l.formatted_address_id
             ,l.original_address_id 
@@ -134,8 +134,8 @@ WITH root AS (
             ,l.accepts_mls_ind
             ,l.accepts_swift_ind 
             ,l.accepts_other_ind 
-            ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.id, NULL)               AS salesforce_lead_id  
-            ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.status, NULL)           AS salesforce_lead_status  
+            ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.id, NULL)                       AS salesforce_lead_id  
+            ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.status, NULL)                   AS salesforce_lead_status  
             ,p.zip
             ,COALESCE(NULLIF(s.baths,0), NULLIF(d.bath_total_count_hc,0), NULLIF(d.bath_total_count_ml,0))                  AS calc_baths
             ,COALESCE(NULLIF(s.beds,0), NULLIF(d.bedroom_count_hc,0), NULLIF(d.bedroom_count_ml,0))                         AS calc_beds
@@ -143,7 +143,7 @@ WITH root AS (
             ,COALESCE(s.year_built, d.year_built_hc, d.year_built_ml)                                                       AS calc_year_built
             ,s.list_price
             ,s.property_type
-            ,d.lot_size 
+            ,d.lot_size
             ,d.ami_median_income_households
             ,d.estimated_rent
             ,d.garage_car_count
@@ -154,7 +154,7 @@ WITH root AS (
             ,m.zestimate_rental_amt
             ,m.property_value_mean_amt
             ,m.rental_mean_amt
-            ,COALESCE(s.pool_ind, d.pool_ind)                       AS calc_pool_ind
+            ,COALESCE(s.pool_ind, d.pool_ind)                               AS calc_pool_ind
             ,s.septic_ind
             ,l.etl_inserted_date 
             ,l.etl_inserted_by 
@@ -197,27 +197,27 @@ WITH root AS (
             ,b.buyer_id 
             ,b.buyer_name 
             ,b.buyer_type 
-            ,IFF((l.ami_median_income_households IS NULL OR l.ami_median_income_households BETWEEN b.ami_min AND b.ami_max), TRUE, FALSE)   AS passed_ami_median_ind 
-            ,IFF((l.property_value_mean_amt IS NULL OR l.property_value_mean_amt BETWEEN b.hc_val_min AND b.hc_val_max), TRUE, FALSE)       AS passed_assessment_total_ind 
-            ,IFF((l.calc_baths IS NULL OR l.calc_baths BETWEEN b.baths_min AND b.baths_max), TRUE, FALSE)                                   AS passed_baths_ind 
-            ,IFF((l.calc_beds IS NULL OR l.calc_beds BETWEEN b.beds_min AND b.beds_max), TRUE, FALSE)                                       AS passed_beds_ind 
-            ,IFF((NVL(b.exclude_condo,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'CONDOMINIUM'), TRUE, FALSE)                   AS passed_condo_ind
-            ,IFF((NVL(b.exclude_duplex,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'MULTI FAMILY'), TRUE, FALSE)                 AS passed_duplex_ind
-            ,IFF((l.estimated_arv IS NULL OR l.estimated_arv BETWEEN b.avg_avm_min AND b.avg_avm_max), TRUE, FALSE)                         AS passed_estimated_arv_ind 
-            ,IFF((l.estimated_rent IS NULL OR l.estimated_rent BETWEEN b.avg_avm_rent_min AND b.avg_avm_rent_max), TRUE, FALSE)             AS passed_estimated_rent_ind 
-            ,IFF((NVL(b.exclude_flood_zone,false) = false OR l.flood_zone_code IS NULL), TRUE, FALSE)                                       AS passed_flood_zone_ind 
-            ,IFF((l.garage_car_count IS NULL OR l.garage_car_count BETWEEN b.garage_spots_min AND b.garage_spots_max), TRUE, FALSE)         AS passed_garage_cars_ind 
-            ,IFF((l.list_price IS NULL OR l.list_price BETWEEN b.purchase_price_min AND b.purchase_price_max), TRUE, FALSE)                 AS passed_list_price_ind 
-            ,IFF((l.lot_size IS NULL OR l.lot_size BETWEEN b.lot_size_min AND b.lot_size_max), TRUE, FALSE)                                 AS passed_lot_size_ind 
-            ,IFF((NVL(b.exclude_pool,false) = false OR NVL(l.calc_pool_ind,false) = false), TRUE, FALSE)                                    AS passed_pool_ind 
-            ,IFF((l.rental_mean_amt IS NULL OR l.rental_mean_amt BETWEEN b.hc_rent_min AND b.hc_rent_max), TRUE, FALSE)                     AS passed_rental_mean_ind 
-            ,IFF((NVL(b.exclude_septic,false) = false OR NVL(l.septic_ind,false) = false), TRUE, FALSE)                                     AS passed_septic_ind
-            ,IFF((l.calc_square_feet IS NULL OR l.calc_square_feet BETWEEN b.sq_ft_min AND b.sq_ft_max), TRUE, FALSE)                       AS passed_square_ft_ind 
-            ,IFF((NVL(b.exclude_townhome,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'TOWNHOME'), TRUE, FALSE)                   AS passed_townhome_ind
-            ,IFF((NVL(b.exclude_well,false) = false OR UPPER(NVL(l.water_delivery_type,'xxx')) <> 'WELL'), TRUE, FALSE)                     AS passed_well_ind 
-            ,IFF((l.calc_year_built IS NULL OR l.calc_year_built BETWEEN b.yr_built_min AND b.yr_built_max), TRUE, FALSE)                   AS passed_year_built_ind 
-            ,IFF((l.zestimate_amt IS NULL OR l.zestimate_amt BETWEEN b.zestimate_min AND b.zestimate_max), TRUE, FALSE)                     AS passed_zestimate_amt_ind 
-            ,IFF((l.zestimate_rental_amt IS NULL OR l.zestimate_rental_amt BETWEEN b.z_rent_min AND b.z_rent_max), TRUE, FALSE)             AS passed_zestimate_rental_ind 
+            ,IFF((NVL(l.ami_median_income_households,0) IS NULL OR l.ami_median_income_households BETWEEN b.ami_min AND b.ami_max), TRUE, FALSE)    AS passed_ami_median_ind 
+            ,IFF((NVL(l.property_value_mean_amt,0) IS NULL OR l.property_value_mean_amt BETWEEN b.hc_val_min AND b.hc_val_max), TRUE, FALSE)        AS passed_assessment_total_ind 
+            ,IFF((NVL(l.calc_baths,0) IS NULL OR l.calc_baths BETWEEN b.baths_min AND b.baths_max), TRUE, FALSE)                                    AS passed_baths_ind 
+            ,IFF((NVL(l.calc_beds,0) IS NULL OR l.calc_beds BETWEEN b.beds_min AND b.beds_max), TRUE, FALSE)                                        AS passed_beds_ind 
+            ,IFF((NVL(b.exclude_condo,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'CONDOMINIUM'), TRUE, FALSE)                           AS passed_condo_ind
+            ,IFF((NVL(b.exclude_duplex,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'MULTI FAMILY'), TRUE, FALSE)                         AS passed_duplex_ind
+            ,IFF((NVL(l.estimated_arv,0) IS NULL OR l.estimated_arv BETWEEN b.avg_avm_min AND b.avg_avm_max), TRUE, FALSE)                          AS passed_estimated_arv_ind 
+            ,IFF((NVL(l.estimated_rent,0) IS NULL OR l.estimated_rent BETWEEN b.avg_avm_rent_min AND b.avg_avm_rent_max), TRUE, FALSE)              AS passed_estimated_rent_ind 
+            ,IFF((NVL(b.exclude_flood_zone,false) = false OR l.flood_zone_code IS NULL), TRUE, FALSE)                                               AS passed_flood_zone_ind 
+            ,IFF((NVL(l.garage_car_count,0) IS NULL OR l.garage_car_count BETWEEN b.garage_spots_min AND b.garage_spots_max), TRUE, FALSE)          AS passed_garage_cars_ind 
+            ,IFF((NVL(l.list_price,0) IS NULL OR l.list_price BETWEEN b.purchase_price_min AND b.purchase_price_max), TRUE, FALSE)                  AS passed_list_price_ind 
+            ,IFF((NVL(l.lot_size,0) IS NULL OR l.lot_size BETWEEN b.lot_size_min AND b.lot_size_max), TRUE, FALSE)                                  AS passed_lot_size_ind 
+            ,IFF((NVL(b.exclude_pool,false) = false OR NVL(l.calc_pool_ind,false) = false), TRUE, FALSE)                                            AS passed_pool_ind 
+            ,IFF((NVL(l.rental_mean_amt,0) IS NULL OR l.rental_mean_amt BETWEEN b.hc_rent_min AND b.hc_rent_max), TRUE, FALSE)                      AS passed_rental_mean_ind 
+            ,IFF((NVL(b.exclude_septic,false) = false OR NVL(l.septic_ind,false) = false), TRUE, FALSE)                                             AS passed_septic_ind
+            ,IFF((NVL(l.calc_square_feet,0) IS NULL OR l.calc_square_feet BETWEEN b.sq_ft_min AND b.sq_ft_max), TRUE, FALSE)                        AS passed_square_ft_ind 
+            ,IFF((NVL(b.exclude_townhome,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'TOWNHOME'), TRUE, FALSE)                           AS passed_townhome_ind
+            ,IFF((NVL(b.exclude_well,false) = false OR UPPER(NVL(l.water_delivery_type,'xxx')) <> 'WELL'), TRUE, FALSE)                             AS passed_well_ind 
+            ,IFF((NVL(l.calc_year_built,0) IS NULL OR l.calc_year_built BETWEEN b.yr_built_min AND b.yr_built_max), TRUE, FALSE)                    AS passed_year_built_ind 
+            ,IFF((NVL(l.zestimate_amt,0) IS NULL OR l.zestimate_amt BETWEEN b.zestimate_min AND b.zestimate_max), TRUE, FALSE)                      AS passed_zestimate_amt_ind 
+            ,IFF((NVL(l.zestimate_rental_amt,0) IS NULL OR l.zestimate_rental_amt BETWEEN b.z_rent_min AND b.z_rent_max), TRUE, FALSE)              AS passed_zestimate_rental_ind 
             ,IFF(passed_ami_median_ind = TRUE  
                     AND passed_assessment_total_ind = TRUE  
                     AND passed_baths_ind = TRUE 
