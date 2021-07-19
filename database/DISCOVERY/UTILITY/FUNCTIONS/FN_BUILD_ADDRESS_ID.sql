@@ -3,20 +3,22 @@ CREATE OR REPLACE FUNCTION UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS_1 VARCHAR, ADDRES
 RETURNS VARCHAR
 LANGUAGE SQL 
 AS 
-'UPPER(
+$$
+UPPER(
     REPLACE((
         CONCAT(
             TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_1))
-            , ''-'' 
-            , DECODE(NVL(TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_2)),''''),'''','''',CONCAT(TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_2)), ''-'')) 
+            , '-' 
+            , DECODE(NVL(TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_2)),''),'','',CONCAT(TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(ADDRESS_2)), '-')) 
             , TRIM(UTILITY.FN_FORMAT_ADDRESS_PIECES(CITY)) 
-            , ''-'' 
+            , '-'
             , TRIM(STATE_CODE) 
-            , ''-'' 
-            , NVL(ZIP,'''')
+            , '-' 
+            , NVL(ZIP,'')
         )
-    ), '' '', ''-'')
- )'
+    ), ' ', '-')
+ )
+$$
 ;
 
 /*ROLLBACK*/

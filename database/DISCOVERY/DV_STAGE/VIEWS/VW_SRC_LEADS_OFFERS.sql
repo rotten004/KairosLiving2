@@ -139,23 +139,23 @@ WITH root AS (
             ,p.zip
             ,COALESCE(NULLIF(s.baths,0), NULLIF(d.bath_total_count_hc,0), NULLIF(d.bath_total_count_ml,0))                  AS calc_baths
             ,COALESCE(NULLIF(s.beds,0), NULLIF(d.bedroom_count_hc,0), NULLIF(d.bedroom_count_ml,0))                         AS calc_beds
+            ,COALESCE(s.pool_ind, d.pool_ind)                                                                               AS calc_pool_ind
             ,COALESCE(NULLIF(s.square_footage,0), NULLIF(d.building_square_feet_hc,0), NULLIF(d.building_square_feet_ml,0)) AS calc_square_feet
             ,COALESCE(s.year_built, d.year_built_hc, d.year_built_ml)                                                       AS calc_year_built
-            ,s.list_price
-            ,s.property_type
-            ,d.lot_size
             ,d.ami_median_income_households
-            ,d.estimated_rent
-            ,d.garage_car_count
-            ,d.water_delivery_type
-            ,d.flood_zone_code
             ,m.estimated_arv
-            ,m.zestimate_amt
-            ,m.zestimate_rental_amt
+            ,m.estimated_rent
+            ,d.flood_zone_code
+            ,d.garage_car_count
+            ,s.list_price
+            ,d.lot_size
+            ,s.property_type
             ,m.property_value_mean_amt
             ,m.rental_mean_amt
-            ,COALESCE(s.pool_ind, d.pool_ind)                               AS calc_pool_ind
             ,s.septic_ind
+            ,d.water_delivery_type
+            ,m.zestimate_amt
+            ,m.zestimate_rental_amt
             ,l.etl_inserted_date 
             ,l.etl_inserted_by 
     FROM filteredLeads           AS l 
@@ -174,7 +174,7 @@ WITH root AS (
             ,b.accepts_other_ind 
             ,f.*
     FROM dv.hub_buyer AS b
-    JOIN dv.sat_buyer_filters AS f ON f.buyer_key = b.buyer_key AND f.is_current = TRUE 
+    LEFT JOIN dv.sat_buyer_filters AS f ON f.buyer_key = b.buyer_key AND f.is_current = TRUE 
 )
 , AllLinkOffers AS (
     SELECT l.property_key 
@@ -245,7 +245,6 @@ WITH root AS (
             ,l.etl_inserted_by
     FROM potentialLeads              AS l 
     LEFT JOIN buyers                 AS b ON b.accepts_mls_ind = l.accepts_mls_ind OR b.accepts_swift_ind = l.accepts_swift_ind OR b.accepts_other_ind = l.accepts_other_ind 
-    LEFT JOIN dv.sat_buyer_filters   AS f ON f.buyer_key = b.buyer_key AND f.is_current = TRUE 
     LEFT JOIN dv.sat_buyer_zip_codes AS z ON b.buyer_key = z.buyer_key AND l.zip = z.zip 
 )
 SELECT * 

@@ -125,7 +125,7 @@ SELECT l.salesforce_lead_id                         AS "Id",
        pm.zillow_offmarket_transit_score            AS "Transit_Score__c",            --new 
        pm.zillow_offmarket_walk_score               AS "Walk_Score__c",               --new 
        pm.assessment_year_hc                        AS "House_Canary_Tax_Year__c",          
-       pm.estimated_arv                             AS "Estimated_ARV__c",
+       NVL(pm.estimated_arv,25.00)                  AS "Estimated_ARV__c",
        
      /*** SAT_PROPERTY_DETAILS ***/
        pd.bath_total_count_hc                       AS "House_Canary_Baths__c",
@@ -152,23 +152,23 @@ SELECT l.salesforce_lead_id                         AS "Id",
        pd.area_median_income_rent                   AS "Area_Median_Income_Rent__c",            
        pd.census_tract_income                       AS "Census_Tract_Income__c",
        pd.census_tract_rent                         AS "Census_Tract_Rent__c",     
-       pd.estimated_rent                            AS "Estimated_Rent__c",
+       NVL(pm.estimated_rent,1.00)                  AS "Estimated_Rent__c",
        pd.flood_insurance_rate                      AS "Flood_Insurance_Rate__c",
        pd.google_search_link                        AS "Google_Search_Link__c",
 
      /*** FUNCTIONS ***/
-       ps.square_footage * (IFF(ps.type = 'Auction',NVL(pd.rehab_auction_psf_amt,30), NVL(pd.rehab_mls_psf_amt,20))) AS "Rehab_Budget__c",
+       ps.square_footage * (IFF(ps.type = 'Auction',NVL(pd.rehab_auction_psf_amt,30), NVL(pd.rehab_mls_psf_amt,20)))    AS "Rehab_Budget__c",
        ROUND(IFF(NVL(ps.list_price,0) > NVL(pm.estimated_value,0),
 	       NVL(ps.list_price,0) * 0.9,
-	       NVL(pm.estimated_value,0) * 0.9) * NVL(pd.county_avg,pd.state_tax_rate),2)	AS "Estimated_Taxes__c",
+	       NVL(pm.estimated_value,0) * 0.9) * NVL(pd.county_avg,pd.state_tax_rate),2)	                              AS "Estimated_Taxes__c",
 
      /*** FIXED VALUES ***/
-       0                                           AS "Credit_At_Closing__c",
-       true                                        AS "IsUnreadByOwner",
-       'Vacant'                                     AS "Owner_Occupied_Yes_No__c",
-       '0053h000001nRi9AAE'                         AS "OwnerId",
-       IFF(ps.channel='Swift','0123h000000roXCAAY','0123h000000roX2AAI') AS "RecordTypeId",
-       'Underwriting'                               AS "Status",
+       0                                                                   AS "Credit_At_Closing__c",
+       true                                                                AS "IsUnreadByOwner",
+       'Vacant'                                                            AS "Owner_Occupied_Yes_No__c",
+       '0053h000001nRi9AAE'                                                AS "OwnerId",
+       IFF(ps.channel='Swift','0123h000000roXCAAY','0123h000000roX2AAI')   AS "RecordTypeId",
+       'Underwriting'                                                      AS "Status",
        l.etl_inserted_date         --we use this one because it determines if a lead has been updated in this run or not                    
 
   FROM dv.link_lead l

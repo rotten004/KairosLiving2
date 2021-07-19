@@ -1,7 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW stage.vw_housecanary_lead_feed__insert AS
+CREATE OR REPLACE VIEW stage.vw_housecanary_lead_feed__insert AS 
 SELECT UTILITY.FN_CONVERT_ADDRESS_ID(LEFT(NULLIF(t.$1::STRING, ''),255))    AS id, 
-       NULLIF(t.$2::STRING, '')                                             AS recorded_at, 
+       TRY_TO_TIMESTAMP(NULLIF(t.$2::STRING, ''))                           AS recorded_at, 
        LEFT(NULLIF(t.$3::STRING, ''),75)                                    AS market, 
        LEFT(NULLIF(t.$4::STRING, ''),255)                                   AS address, 
        LEFT(NULLIF(t.$5::STRING, ''),255)                                   AS subdivision, 
@@ -45,10 +45,10 @@ SELECT UTILITY.FN_CONVERT_ADDRESS_ID(LEFT(NULLIF(t.$1::STRING, ''),255))    AS i
        TRY_TO_NUMBER(NULLIF(t.$43::STRING, ''),12,2)                        AS hoa_fee, 
        LEFT(NULLIF(t.$44::STRING, ''),50)                                   AS hoa_frequency, 
        LEFT(NULLIF(t.$45::STRING, ''),8000)                                 AS hoa_fee_includes, 
-       LEFT(NULLIF(t.$46::STRING, ''),8000)                                 AS public_remarks,
+       UTILITY.FN_CLEAN_UP_COMMENT(LEFT(NULLIF(t.$46::STRING, ''),8000))    AS public_remarks,
        LEFT(NULLIF(t.$47::STRING, ''),150)                                  AS septic, 
        TRY_TO_NUMBER(NULLIF(t.$48::STRING, ''),38,0)                        AS list_blind_avm, 
-       LEFT(NULLIF(t.$49::STRING, ''),8000)                                 AS private_remarks, 
+       UTILITY.FN_CLEAN_UP_COMMENT(LEFT(NULLIF(t.$49::STRING, ''),8000))    AS private_remarks, 
        TRY_TO_NUMBER(NULLIF(t.$50::STRING, ''),38,0)                        AS lc_score_national, 
        TRY_TO_NUMBER(NULLIF(t.$51::STRING, ''),38,0)                        AS lc_score_local, 
        TRY_TO_NUMBER(NULLIF(t.$52::STRING, ''),12,2)                        AS lc_score_confidence_score, 
@@ -64,7 +64,7 @@ SELECT UTILITY.FN_CONVERT_ADDRESS_ID(LEFT(NULLIF(t.$1::STRING, ''),255))    AS i
        TRY_TO_NUMBER(NULLIF(t.$62::STRING, ''),24,2)                        AS total_lien, 
        TRY_TO_NUMBER(NULLIF(t.$63::STRING, ''),24,2)                        AS last_sale_amount, 
        LEFT(NULLIF(t.$64::STRING, ''),150)                                  AS owner, 
-       NULLIF(t.$65::STRING, '')                                            AS last_sale_date, 
+       TRY_TO_DATE(NULLIF(t.$65::STRING, ''))                               AS last_sale_date, 
        TRY_TO_NUMBER(NULLIF(t.$66::STRING, ''),24,2)                        AS projected_annual_tax, 
        LEFT(NULLIF(t.$67::STRING, ''),150)                                  AS hoa_association_2, 
        TRY_TO_NUMBER(NULLIF(t.$68::STRING, ''),12,2)                        AS hoa_fee_2, 

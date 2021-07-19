@@ -10,5 +10,36 @@
 #
 ################################################# 
 
-# fix error for Swift primary contact info and make zero values for filters null 
+# change utility to use straight SQL 
+database/DISCOVERY/UTILITY/FUNCTIONS/FN_CLEAN_UP_COMMENT.sql
+
+# add date conversion to housecanary lead feed insert view 
+database/DISCOVERY/STAGE/VIEWS/VW_HOUSECANARY_/VW_HOUSECANARY_LEAD_FEED__INSERT.sql
+
+# use try-to logic for leads and offers to protect against extreme values
+database/DISCOVERY/STAGE/VIEWS/VW_SALESFORCE_/VW_SALESFORCE_LEAD__INSERT.sql
+database/DISCOVERY/STAGE/VIEWS/VW_SALESFORCE_/VW_SALESFORCE_OFFER__INSERT.sql
+
+# drop snowflake objects rendered obsolete by the refactor effort
+database/DISCOVERY/_MANUAL/20210715_DROP_OBSOLETE_OBJECTS.sql
+
+# remove admin.global_assumptions from property tables 
+database/DISCOVERY/DV_STAGE/VIEWS/VW_SRC_PROPERTY_ATTRIBUTES.sql
+
+# remove obsolete fields and ESTIMATED_RENT from property details 
+database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_PROPERTY_DETAILS.sql
+database/DISCOVERY/DV_STAGE/TABLES/SAT_PROPERTY_DETAILS/001_CREATE_TABLE.sql
+database/DISCOVERY/DV/TABLES/SAT_PROPERTY_DETAILS/001_CREATE_TABLE.sql
+database/DISCOVERY/DV/TABLES/SAT_PROPERTY_DETAILS/002_RELOAD_TABLE.sql
+
+# add ESTIMATED_RENT to property metrics 
+database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_PROPERTY_METRICS.sql
+database/DISCOVERY/DV_STAGE/TABLES/SAT_PROPERTY_METRICS/001_CREATE_TABLE.sql
+database/DISCOVERY/DV/TABLES/SAT_PROPERTY_METRICS/001_CREATE_TABLE.sql
+database/DISCOVERY/DV/TABLES/SAT_PROPERTY_METRICS/002_RELOAD_TABLE.sql
+
+# verify source fields for leads and offers 
 database/DISCOVERY/DV_STAGE/VIEWS/VW_SRC_LEADS_OFFERS.sql
+
+# new defaults for pre-lead view 
+database/DISCOVERY/DV/VIEWS/VW_PRE_LEAD.sql

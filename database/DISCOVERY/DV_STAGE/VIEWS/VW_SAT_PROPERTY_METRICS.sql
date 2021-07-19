@@ -15,13 +15,21 @@ SELECT PROPERTY_KEY
         ,ASSESSMENT_TOTAL_VALUE_ML
         ,ASSESSMENT_YEAR_HC
         ,CURRENT_LIENS_INFO 
-        ,NVL(NULLIF(
+        ,NULLIF(
                 ((NVL(PROPERTY_VALUE_MEAN_AMT, 0) + NVL(ZESTIMATE_AMT, 0) + NVL(ESTIMATED_VALUE, 0))
                     / 
                 IFF((NVL(PROPERTY_VALUE_MEAN_AMT, 0) + NVL(ZESTIMATE_AMT, 0) + NVL(ESTIMATED_VALUE, 0)) = 0
                     , 1
                     , IFF(PROPERTY_VALUE_MEAN_AMT > 0, 1, 0) + IFF(ZESTIMATE_AMT > 0, 1, 0) + IFF(ESTIMATED_VALUE > 0, 1, 0)
-        )),0),150000.00)::NUMBER(38,2)                                          AS ESTIMATED_ARV      
+                ))
+          ,0)::NUMBER(38,2)                                     AS ESTIMATED_ARV      
+        ,NULLIF(
+              (CASE WHEN NVL(ZESTIMATE_RENTAL_AMT,0) = 0 AND NVL(RENTAL_MEAN_AMT,0) > 0 THEN IFF(DIV0(NVL(RENTAL_MEAN_AMT,0),(EST_TRACT_MEDIAN_FAMILY_INCOME / 3)) <= 1,RENTAL_MEAN_AMT, RENTAL_LOWER_AMT)
+               WHEN NVL(ZESTIMATE_RENTAL_AMT,0) > 0 AND NVL(RENTAL_MEAN_AMT,0) > 0 THEN (NVL(ZESTIMATE_RENTAL_AMT,0) + NVL(RENTAL_MEAN_AMT,0)) / 2
+               WHEN NVL(ZESTIMATE_RENTAL_AMT,0) > 0 AND NVL(RENTAL_MEAN_AMT,0) = 0 THEN IFF(((ZESTIMATE_RENTAL_AMT * 1.05) > (EST_TRACT_MEDIAN_FAMILY_INCOME / 3)),ZESTIMATE_RENTAL_AMT,(ZESTIMATE_RENTAL_AMT * 1.05))
+               ELSE 0 
+               END)
+         ,0)::NUMBER(18,2)                                      AS ESTIMATED_RENT
         ,ESTIMATED_VALUE
         ,ESTIMATED_VALUE_MINIMUM
         ,ESTIMATED_VALUE_MAXIMUM
@@ -72,8 +80,8 @@ SELECT PROPERTY_KEY
         ,ZILLOW_OFFMARKET_TRANSIT_SCORE                                           
         ,ZILLOW_OFFMARKET_WALK_SCORE
         ,GREATEST(ETL_INSERTED_DATE_HR, ETL_INSERTED_DATE_HD, ETL_INSERTED_DATE_HV, ETL_INSERTED_DATE_HL, ETL_INSERTED_DATE_ML, ETL_INSERTED_DATE_ZO, ETL_INSERTED_DATE_P)
-                                                                    AS ETL_INSERTED_DATE 
-        ,CURRENT_USER                                               AS ETL_INSERTED_BY
+                                                                AS ETL_INSERTED_DATE 
+        ,CURRENT_USER                                           AS ETL_INSERTED_BY
         ,IS_CURRENT 
 FROM DV_STAGE.VW_SRC_PROPERTY_ATTRIBUTES 
 ;
