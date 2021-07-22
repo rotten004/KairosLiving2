@@ -24,6 +24,7 @@ FROM VALUES
 ,"GoogleSheetID":"1aF8A7_nV-pNNMC_NDk-n6A0HfCFDwqmzWqAnFLKFTfs"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
 ('TIER1',2,
@@ -46,6 +47,7 @@ FROM VALUES
 ,"GoogleSheetID":"1Mp6jgy4nGbk_LY8-3nmtq1iMTOL5tmuDvFjd8oGT-Y0"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
 ('TIER1',3,
@@ -68,31 +70,10 @@ FROM VALUES
 ,"GoogleSheetID":"1QPvjvqYFolkBnvt0KsPrzFKqj_7o6fVf_y1-7xIRrNM"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE1"
 }')
 ,
 ('TIER1',4,
-'{
-"SourceType":"GOOGLE_SHEETS"
-,"TaskName":"Load ADMIN.ZIP_CODE_AMI"
-,"TaskGroup":"Load Discovery"
-,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"ADMIN_ZIP_CODE_AMI"
-,"PRIMARY_SOURCE_JOIN_KEYS":"ON a.ZIP_CODE = ct.ZIP_CODE"
-,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"ADMIN"
-,"DESTINATION_TABLE_NAME":"ZIP_CODE_AMI"
-,"DESTINATION_VIEW_NAME":""
-,"CDCType":"0"
-,"SQLContainer":"etl-management"
-,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":"DISCOVERY_ADMIN_ZIP_CODE_AMI_query.json"
-,"BlobContainer":"source"
-,"GoogleSheetID":"1dMqVl7RMPOgAG-tHwAdtFEsulAk5M1cTLCpvLxRcxnk"
-,"RelativeURL":"nan"
-,"BaseURL":"nan"
-}')
-,
-('TIER1',5,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.COUNTY_TAX"
@@ -112,9 +93,10 @@ FROM VALUES
 ,"GoogleSheetID":"1ypC9jmkn_p1atCr6TIKeddVIAAEn0jc-fayR964UNYg"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',6,
+('TIER1',5,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.FLOOD_INSURANCE"
@@ -134,9 +116,10 @@ FROM VALUES
 ,"GoogleSheetID":"1PIUzL7V14yLT7LFRcjqPTLGeUH93pf_S2VRLqISZbqk"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',7,
+('TIER1',6,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.HOA"
@@ -156,9 +139,10 @@ FROM VALUES
 ,"GoogleSheetID":"1mbu75kGLgG_bxzJbWNkw-qt5eWg9TwZBF7Qzw3Dl1Vk"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
- ('TIER1',8,
+ ('TIER1',7,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.MSA"
@@ -178,9 +162,10 @@ FROM VALUES
 ,"GoogleSheetID":"1VCi6NcGbku3c7sJT5M4zeLlizOi6sUGGNnWGaSqmDgY"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',9,
+('TIER1',8,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.REHAB_MATRIX"
@@ -200,9 +185,10 @@ FROM VALUES
 ,"GoogleSheetID":"19gfTG33r66c2la26aomy9HZ36J3bfCcJeNr9Xw2lTKo"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',10,
+('TIER1',9,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.STATE"
@@ -222,11 +208,12 @@ FROM VALUES
 ,"GoogleSheetID":"1xOyolFxBRARkscQe3b-Lup72zyCQFrblBaFZ7tCOwHY"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',11,
+('TIER1',10,
 '{
-"SourceType":"GOOGLE_SHEETS"
+"SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load ADMIN.ZIP_CODE_AMI"
 ,"TaskGroup":"Load Discovery"
 ,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
@@ -241,12 +228,13 @@ FROM VALUES
 ,"SQLDirectory":"sql-queries"
 ,"SQLInsertFileName":"DISCOVERY_ADMIN_ZIP_CODE_AMI_query.json"
 ,"BlobContainer":"source"
-,"GoogleSheetID":"1QCUb2inHX1doRl613EVfx3DhOpdPFrZ2r53YaBGsjtE"
+,"GoogleSheetID":"1TPOApldqHgEzD6GVPTx1Pal18gHL3T_BnljLMdjUa4c"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',12,
+('TIER1',11,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.ADDRESS_VALIDATOR"
@@ -266,9 +254,10 @@ FROM VALUES
 ,"GoogleSheetID":"1H9fJ13DsISUWqeS2KBBW_jFYzvcw2yQaOUCE1Kpdq8k"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',13,
+('TIER1',12,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.DEAL_UPLOAD"
@@ -288,9 +277,10 @@ FROM VALUES
 ,"GoogleSheetID":"1Q_FIyjo9gtH1NoJULSk0GN8zG01eaCesyHiIQ7Ph4sM"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',14,
+('TIER1',13,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.BUSTOFFER"
@@ -310,9 +300,10 @@ FROM VALUES
 ,"GoogleSheetID":"1qhI1niVqjHm9U3Wps74KNzoJDk8gb5Hq9FiOVTkGNf4"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',15,
+('TIER1',14,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.DIRECT_MAIL"
@@ -332,9 +323,10 @@ FROM VALUES
 ,"GoogleSheetID":"1r7FLx2C1LCTe0Yl1GjUPnoCq06v-7i4Gcd3bcoSMbvI"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',16,
+('TIER1',15,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.EXPRESS_OFFERS"
@@ -354,9 +346,10 @@ FROM VALUES
 ,"GoogleSheetID":"1xHfvQMZxDxvgJRlAh3Qr81-j-bF4vU9Of3jjwsuirbg"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',17,
+('TIER1',16,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FACEBOOK_ACQ"
@@ -376,9 +369,10 @@ FROM VALUES
 ,"GoogleSheetID":"1g2ThCU_oqky-dkI0xsThk-Ra94EwF6BP-4VoNXGubfU"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',18,
+('TIER1',17,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FACEBOOK_RETARGETING"
@@ -398,9 +392,10 @@ FROM VALUES
 ,"GoogleSheetID":"12PJ2-kdmkRj0qGdUaOWYaiKcIy112ni5NssS53zEH6s"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',19,
+('TIER1',18,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FSBO"
@@ -420,9 +415,10 @@ FROM VALUES
 ,"GoogleSheetID":"15TNZhaxF4QztoYCwVlZbFLCoA3MdRtjaqIN_tmbyQHM"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',20,
+('TIER1',19,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.GOOGLE_NON_BRAND"
@@ -442,9 +438,10 @@ FROM VALUES
 ,"GoogleSheetID":"1eRicSZPjaR5dTLIgiSx5CmuEqOxfMXY2L4i_HSOpcIY"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',21,
+('TIER1',20,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.GOOGLE_RETARGETING"
@@ -464,9 +461,10 @@ FROM VALUES
 ,"GoogleSheetID":"10j2zjBc9VVr13QvcuMD1HdrQm-gNuqeBQjhCr0C_jAU"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',22,
+('TIER1',21,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.HOMELIGHT"
@@ -486,9 +484,10 @@ FROM VALUES
 ,"GoogleSheetID":"1fCSF_8ADRr-MtrQFZqLCdeJxVQlzEWl_BN5VUcH9jHU"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',23,
+('TIER1',22,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.IBUYER"
@@ -508,9 +507,10 @@ FROM VALUES
 ,"GoogleSheetID":"1uzYcnlAYdLVAGLdemdUqHrqcD2FxYMpXoG8As-vrBhg"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',24,
+('TIER1',23,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.INBOUND_CALL"
@@ -530,9 +530,10 @@ FROM VALUES
 ,"GoogleSheetID":"1EfzvfLoeOlOS0kfl7av1Vx5HEpMPBkNhNqhBgIfyoc0"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',25,
+('TIER1',24,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.KELLER_OFFERS"
@@ -552,9 +553,10 @@ FROM VALUES
 ,"GoogleSheetID":"1TXpfOumjxzuRVw-uFv-VrwkHz052LD7dkJ6IRUVRQi8"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',26,
+('TIER1',25,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MAIN_SITE"
@@ -574,9 +576,10 @@ FROM VALUES
 ,"GoogleSheetID":"1zJH_OxX1B_GgUMXdYUGSCTZTC6NjBVfgF2McJY1BvAo"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',27,
+('TIER1',26,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MARK_SPAIN"
@@ -596,9 +599,10 @@ FROM VALUES
 ,"GoogleSheetID":"1DflLzeY3oPL8dSvc4_cqMoFPMrFYrjN_Qn3PwXyNC3k"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',28,
+('TIER1',27,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MISC"
@@ -618,9 +622,10 @@ FROM VALUES
 ,"GoogleSheetID":"1rAr8kUOrBFbXSC5BxZbOALWmDzMlLx4hAtGLR71wX5Q"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',29,
+('TIER1',28,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.OPENDOOR"
@@ -640,9 +645,10 @@ FROM VALUES
 ,"GoogleSheetID":"1P8fK-_9BpAQVGS5q9nkV4AQAfg8uu9gQyGZc1qx5-W8"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',30,
+('TIER1',29,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.OUTBOUND_CALL"
@@ -662,9 +668,10 @@ FROM VALUES
 ,"GoogleSheetID":"1do4uQHO-KtRcoPbIneapjumjULQ4IG5AyvjLT4_1r1I"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',31,
+('TIER1',30,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.SHARE_GROUP"
@@ -684,9 +691,10 @@ FROM VALUES
 ,"GoogleSheetID":"13lJdCEjr_oZDV1xhF06vpoetoBI1tdaYhPlF7SMuJcU"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',32,
+('TIER1',31,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.SOLD_COM"
@@ -706,9 +714,10 @@ FROM VALUES
 ,"GoogleSheetID":"1d5soDVKIujcePLjivpRcBxVcC-ILLJgbgZh4qS6bjXQ"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',33,
+('TIER1',32,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WE_BUY_HOUSES"
@@ -728,9 +737,10 @@ FROM VALUES
 ,"GoogleSheetID":"1P5sbsPCQlQxWLoQcKCUJ7GSqlVB0ex7jkZDZzjBmtF0"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',34,
+('TIER1',33,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WHOLESALE"
@@ -750,9 +760,10 @@ FROM VALUES
 ,"GoogleSheetID":"1d8WEyVHYHskSrZnlkrHQAZwPycFyGq8sI0cB8A-beF4"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',35,
+('TIER1',34,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WIN_WIN"
@@ -772,9 +783,10 @@ FROM VALUES
 ,"GoogleSheetID":"16gddJRNc8dqmLQkkQx0uxt6h4SxTZMgwKTBGIliK_10"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',36,
+('TIER1',35,
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.ZAVVIE"
@@ -794,6 +806,7 @@ FROM VALUES
 ,"GoogleSheetID":"1Og0RyMEU8AApCnMq_VaFovbbYkjQZVcCzsaXaOcDn4o"
 ,"RelativeURL":"nan"
 ,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ,
 ('TIER1',50,

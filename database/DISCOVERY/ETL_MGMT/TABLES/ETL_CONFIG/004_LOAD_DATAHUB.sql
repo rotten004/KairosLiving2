@@ -189,7 +189,7 @@ FROM VALUES
    "SQLDirectory":"sql-queries",
    "SQLInsertFileName":"DATAHUB_SAT_BUYER_ZIP_CODES_query.json",
    "MergeType": "TYPE2",
-   "StageFilter": "WHERE is_current = true"
+   "StageFilter": ""
 }')
 ,
 ('DATAHUB',10,

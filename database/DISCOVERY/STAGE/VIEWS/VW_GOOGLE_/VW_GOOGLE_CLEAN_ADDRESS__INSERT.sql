@@ -1,16 +1,18 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW stage.vw_google_clean_address__insert AS
 /*** This selects records that have run through the Google API for insertion into the google.clean_address table */
-WITH 
-base AS (
-    SELECT DISTINCT 
-           NULLIF(t.VALUE:place_id, '')                                  AS place_id,
-           split_part(split_part(metadata$filename, '/', 3), '_', 1)     AS original_address_id,
-           NULLIF( replace(t.VALUE:formatted_address, ', USA', ''), '' ) AS formatted_address,
-           CURRENT_TIMESTAMP::timestamp_ntz(9)                           AS etl_inserted_date,
-           t.value                                                       AS value
-      FROM @STAGE.azstage/GOOGLE/CLEAN_ADDRESS (file_format => 'STAGE.JSON_FORMAT') a,
-           LATERAL FLATTEN(input => parse_json(a.$1:results)) t 
+WITH base AS (
+    SELECT NULLIF(t.VALUE:place_id, '')                                     AS place_id
+           ,split_part(split_part(metadata$filename, '/', 3), '_', 1)       AS original_address_id
+           ,NULLIF( replace(t.VALUE:formatted_address, ', USA', ''), '' )   AS formatted_address
+           ,CURRENT_TIMESTAMP::timestamp_ntz(9)                             AS etl_inserted_date
+           ,t.value                                                         AS value
+           ,CASE WHEN t.value:types::STRING LIKE '%premise%'        THEN 1
+                 WHEN t.value:types::STRING LIKE '%street_address%' THEN 2
+                 ELSE 3 END                                                 AS RECTYPE 
+    FROM @STAGE.azstage/GOOGLE/CLEAN_ADDRESS (file_format => 'STAGE.JSON_FORMAT') AS a
+        ,LATERAL FLATTEN(input => parse_json(a.$1:results)) AS t 
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY original_address_id ORDER BY RECTYPE) = 1
 )
 , street_number_info AS (
     SELECT b.place_id,
@@ -93,205 +95,83 @@ Value is pulled from one of four possible labels depending on which other labels
            LATERAL FLATTEN (b.VALUE:geometry) c
      WHERE latitude <> 'null' 
 )
-SELECT DISTINCT 
-       l.id                                                                             AS place_id,
-       UTILITY.FN_CONVERT_ADDRESS_ID(l.id)                                              AS original_address_id,
-       UTILITY.FN_BUILD_ADDRESS_ID(l.address,NULL,l.city,l.state,l.zip)                 AS formatted_address_id,
-       UTILITY.FN_BUILD_ADDRESS(l.address,NULL,l.city,l.state,l.zip)                    AS formatted_address,
-       NVL(Substring(l.id, 1, Charindex('-', l.id) - 1), l.id)                          AS street_number,
-       REPLACE(l.address, Nvl(Substring(l.id, 1, Charindex('-', l.id) - 1), l.id), '')  AS street_name,
-       l.city,
-       l.state,
-       l.zip,
-       l.county,
-       l.lng,
-       l.lat,
-       l.etl_inserted_date,
-       CURRENT_USER()                      AS etl_inserted_by,
-       false                               AS is_processed
-FROM housecanary.lead_feed AS l 
-JOIN admin.vw_buyer_superfilters AS sf ON 1=1
-WHERE l.is_current = true
-  AND l.mls_state LIKE 'ACTIVE'
-  AND l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max 
-  AND l.rental_avm BETWEEN sf.HC_Rent_Min AND sf.HC_Rent_Max
-  AND l.avm BETWEEN sf.HC_Val_Min AND sf.HC_Val_Max 
-  AND l.gla BETWEEN sf.Sq_Ft_Min AND sf.Sq_Ft_Max 
-  AND l.lot_area BETWEEN sf.Lot_Size_Min AND sf.Lot_Size_Max
-  AND l.beds BETWEEN sf.Beds_Min AND sf.Beds_Max
-  AND l.baths BETWEEN sf.Baths_Min AND sf.Baths_Max 
-  AND l.year_built BETWEEN sf.Yr_Built_Min AND sf.Yr_Built_Max 
-  AND l.zip IN (SELECT zip FROM admin.buyer_zip_filter WHERE is_current = true)
+, cmb AS (
+    SELECT DISTINCT 
+             l.id                                                                             AS place_id
+            ,UTILITY.FN_CONVERT_ADDRESS_ID(l.id)                                              AS original_address_id
+            ,UTILITY.FN_BUILD_ADDRESS_ID(l.address,NULL,l.city,l.state,l.zip)                 AS formatted_address_id
+            ,UTILITY.FN_BUILD_ADDRESS(l.address,NULL,l.city,l.state,l.zip)                    AS formatted_address
+            ,NVL(Substring(l.id, 1, Charindex('-', l.id) - 1), l.id)                          AS street_number
+            ,REPLACE(l.address, Nvl(Substring(l.id, 1, Charindex('-', l.id) - 1), l.id), '')  AS street_name
+            ,l.city
+            ,l.state                            AS state_code 
+            ,l.zip
+            ,l.county
+            ,l.lng                              AS longitude
+            ,l.lat                              AS latitude
+            ,l.etl_inserted_date
+            ,CURRENT_USER()                     AS etl_inserted_by
+            ,false                              AS is_processed
+            ,1                                  AS priority 
+    FROM housecanary.lead_feed AS l 
+    JOIN admin.vw_buyer_superfilters AS sf ON 1=1
+    WHERE l.is_current = true
+      AND l.mls_state LIKE 'ACTIVE'
+      AND (NULLIF(l.list_price,0) IS NULL OR l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max) 
+      AND (NULLIF(l.rental_avm,0) IS NULL OR l.rental_avm BETWEEN sf.HC_Rent_Min AND sf.HC_Rent_Max)
+      AND (NULLIF(l.avm,0) IS NULL        OR l.avm BETWEEN sf.HC_Val_Min AND sf.HC_Val_Max) 
+      AND (NULLIF(l.gla,0) IS NULL        OR l.gla BETWEEN sf.Sq_Ft_Min AND sf.Sq_Ft_Max) 
+      AND (NULLIF(l.lot_area,0) IS NULL   OR l.lot_area BETWEEN sf.Lot_Size_Min AND sf.Lot_Size_Max)
+      AND (NULLIF(l.beds,0) IS NULL       OR l.beds BETWEEN sf.Beds_Min AND sf.Beds_Max)
+      AND (NULLIF(l.baths,0) IS NULL      OR l.baths BETWEEN sf.Baths_Min AND sf.Baths_Max)
+      AND (NULLIF(l.year_built,0) IS NULL OR l.year_built BETWEEN sf.Yr_Built_Min AND sf.Yr_Built_Max)
+      AND (NULLIF(l.zip,0) IS NULL        OR l.zip IN (SELECT zip FROM admin.buyer_zip_filter WHERE is_current = true)) 
    
-UNION
+    UNION
 
-SELECT b.place_id,
-       b.original_address_id,
-       UTILITY.FN_CONVERT_ADDRESS_ID(b.formatted_address) AS formatted_address_id,
-       b.formatted_address,
-       snbr.street_number,
-       sname.street_name,
-       c.city,
-       st.state_code,
-       z.zip,
-       cty.county,
-       ll.longitude,
-       ll.latitude,
-       b.etl_inserted_date,
-       CURRENT_USER()                      AS etl_inserted_by,
-       false                               AS is_processed       
-FROM base b
-LEFT JOIN street_number_info snbr   ON b.place_id = snbr.place_id
-LEFT JOIN street_name_info sname    ON b.place_id = sname.place_id
-LEFT JOIN city_info c               ON b.place_id = c.place_id
-LEFT JOIN state_info st             ON b.place_id = st.place_id
-LEFT JOIN zip_info z                ON b.place_id = z.place_id
-LEFT JOIN county_info cty           ON b.place_id = cty.place_id
-LEFT JOIN lat_long_info ll          ON b.place_id = ll.place_id
+    SELECT b.place_id
+            ,b.original_address_id
+            ,UTILITY.FN_CONVERT_ADDRESS_ID(b.formatted_address) AS formatted_address_id
+            ,b.formatted_address
+            ,snbr.street_number
+            ,sname.street_name
+            ,c.city
+            ,st.state_code
+            ,z.zip
+            ,cty.county
+            ,ll.longitude
+            ,ll.latitude
+            ,b.etl_inserted_date
+            ,CURRENT_USER()                     AS etl_inserted_by
+            ,false                              AS is_processed   
+            ,2                                  AS priority
+    FROM base b
+    LEFT JOIN street_number_info AS snbr  ON b.place_id = snbr.place_id
+    LEFT JOIN street_name_info   AS sname ON b.place_id = sname.place_id
+    LEFT JOIN city_info          AS c     ON b.place_id = c.place_id
+    LEFT JOIN state_info         AS st    ON b.place_id = st.place_id
+    LEFT JOIN zip_info           AS z     ON b.place_id = z.place_id
+    LEFT JOIN county_info        AS cty   ON b.place_id = cty.place_id
+    LEFT JOIN lat_long_info      AS ll    ON b.place_id = ll.place_id
+)
+SELECT place_id
+        ,original_address_id
+        ,formatted_address_id
+        ,formatted_address
+        ,street_number
+        ,street_name
+        ,city
+        ,state_code
+        ,zip
+        ,county
+        ,longitude
+        ,latitude
+        ,etl_inserted_date
+        ,etl_inserted_by
+        ,is_processed   
+FROM cmb 
+QUALIFY ROW_NUMBER() OVER (PARTITION BY original_address_id ORDER BY priority) = 1
 ;
 
 /*ROLLBACK*/
-CREATE OR REPLACE VIEW stage.vw_google_clean_address__insert AS
-/*** This selects records that have run through the Google API for insertion into the google.clean_address table */
-WITH admin AS (
-    SELECT NVL(TO_NUMBER(REPLACE(min,',',''),10,2),0)        AS min,
-           NVL(TO_NUMBER(REPLACE(max,',',''),10,2),99999999) AS max,
-           metric
-      FROM admin.filter_criteria
-     WHERE is_current = true
-), base AS (
-    SELECT DISTINCT 
-           NULLIF(t.VALUE:place_id, '')                                  AS place_id,
-           split_part(split_part(metadata$filename, '/', 3), '_', 1)     AS original_address_id,
-           NULLIF( replace(t.VALUE:formatted_address, ', USA', ''), '' ) AS formatted_address,
-           CURRENT_TIMESTAMP::timestamp_ntz(9)                           AS etl_inserted_date,
-           t.value as value
-      FROM @STAGE.azstage/GOOGLE/CLEAN_ADDRESS (file_format => 'STAGE.JSON_FORMAT') a,
-           LATERAL FLATTEN(input => parse_json(a.$1:results)) t 
-), street_number_info AS (
-    SELECT b.place_id,
-           CASE
-             WHEN NULLIF(c.value:types, '') LIKE '%street_number%' THEN NULLIF(c.VALUE:long_name, '')
-             ELSE NULL
-           END::string AS street_number
-      FROM base b,
-           LATERAL FLATTEN (b.value:address_components) c
-     WHERE street_number <> 'null'
-), street_name_info AS (
-    SELECT b.place_id,
-           CASE
-             WHEN NULLIF(c.value:types, '') LIKE '%route%' THEN NULLIF(c.VALUE:long_name, '')
-             ELSE NULL
-           END::string AS street_name
-      FROM base b,
-           LATERAL FLATTEN (b.value:address_components) c
-     WHERE street_name <> 'null' 
-), city_info AS (
-    SELECT DISTINCT NULLIF(b.VALUE:place_id, '') AS place_id,
-           COALESCE(CASE
-                      WHEN NULLIF(c.VALUE:types, '') LIKE ('%locality%political%]') THEN NULLIF(c.VALUE:long_name, '')
-                      ELSE NULL
-                    END::string, NULL ) AS city
-      FROM base b,
-           LATERAL FLATTEN(b.VALUE:address_components) c
-     WHERE city <> 'null' 
-), state_info AS (
-    SELECT DISTINCT NULLIF(b.VALUE:place_id, '') AS place_id,
-           CASE
-             WHEN NULLIF(st.VALUE:types, '') LIKE '%administrative_area_level_1%political%' THEN NULLIF(st.VALUE:short_name, '')
-             ELSE NULL
-           END::string AS state_code
-      FROM base b,
-           LATERAL FLATTEN (b.VALUE:address_components) st
-     WHERE state_code <> 'null' 
-), zip_info AS (
-    SELECT DISTINCT NULLIF(b.VALUE:place_id, '') AS place_id,
-           CASE
-             WHEN (NULLIF(c.VALUE:types, '') LIKE '%postal_code%'
-              AND NULLIF(c.VALUE:types, '') NOT LIKE '%postal_code_suffix%' ) 
-             THEN NULLIF(c.VALUE:long_name, '')
-             ELSE NULL
-           END::string AS zip
-      FROM base b,
-           LATERAL FLATTEN (b.VALUE:address_components) c
-     WHERE zip <> 'null' 
-), county_info AS (
-    SELECT DISTINCT NULLIF(b.VALUE:place_id, '') AS place_id,
-           CASE
-             WHEN NULLIF(c.VALUE:types, '') LIKE '%administrative_area_level_2%political%]' THEN NULLIF(c.VALUE:short_name, '')
-             ELSE NULL
-           END::string AS county
-      FROM base b,
-           LATERAL FLATTEN (b.VALUE:address_components) c
-     WHERE county <> 'null' 
-), lat_long_info AS (
-    SELECT DISTINCT NULLIF(b.VALUE:place_id, '') AS place_id,
-           NULLIF(c.VALUE:lat, '') AS latitude,
-           NULLIF(c.VALUE:lng, '') AS longitude
-      FROM base b,
-           LATERAL FLATTEN (b.VALUE:geometry) c
-     WHERE latitude <> 'null' 
-)
-SELECT DISTINCT 
-       l.id                                                                             AS place_id,
-       UTILITY.FN_CONVERT_ADDRESS_ID(l.id)                                              AS original_address_id,
-       UTILITY.FN_BUILD_ADDRESS_ID(l.address,NULL,l.city,l.state,l.zip)                 AS formatted_address_id,
-       UTILITY.FN_BUILD_ADDRESS(l.address,NULL,l.city,l.state,l.zip)                    AS formatted_address,
-       Nvl(Substring(l.id, 1, Charindex('-', l.id) - 1), l.id)                          AS street_number,
-       Replace(l.address, Nvl(Substring(l.id, 1, Charindex('-', l.id) - 1), l.id), '') AS street_name,
-       l.city,
-       l.state,
-       l.zip,
-       l.county,
-       l.lng,
-       l.lat,
-       l.etl_inserted_date,
-       CURRENT_USER()                      AS etl_inserted_by,
-       false                               AS is_processed
-  FROM housecanary.lead_feed l
-  LEFT JOIN admin pp ON pp.metric = 'Purchase Price'
-  LEFT JOIN admin hcr ON hcr.metric = 'HC Rent'
-  LEFT JOIN admin hcv ON hcv.metric = 'HC Val'
-  LEFT JOIN admin sf ON sf.metric = 'SqFt'
-  LEFT JOIN admin ls ON ls.metric = 'Lot Size'
-  LEFT JOIN admin beds ON beds.metric = 'Beds'
-  LEFT JOIN admin baths ON baths.metric = 'Baths'
-  LEFT JOIN admin yrblt ON yrblt.metric = 'Yr Blt'
- WHERE l.is_current = true
-   AND l.mls_state LIKE 'ACTIVE'
-   AND l.list_price BETWEEN pp.min AND pp.max
-   AND l.rental_avm BETWEEN hcr.min AND hcr.max
-   AND l.avm BETWEEN hcv.min AND hcv.max
-   AND l.gla BETWEEN sf.min AND sf.max
-   AND l.lot_area BETWEEN ls.min AND ls.max
-   AND l.beds BETWEEN beds.min AND beds.max
-   AND l.baths BETWEEN baths.min AND baths.max
-   AND l.year_built BETWEEN yrblt.min AND yrblt.max
-   AND l.zip IN (SELECT zip FROM admin.zip_filter WHERE is_current = true)
-   
-UNION
-
-SELECT b.place_id,
-       b.original_address_id,
-       UTILITY.FN_CONVERT_ADDRESS_ID(b.formatted_address) AS formatted_address_id,
-       b.formatted_address,
-       snbr.street_number,
-       sname.street_name,
-       c.city,
-       st.state_code,
-       z.zip,
-       cty.county,
-       ll.longitude,
-       ll.latitude,
-       b.etl_inserted_date,
-       CURRENT_USER()                      AS etl_inserted_by,
-       false                               AS is_processed       
-  FROM base b
-  LEFT JOIN street_number_info snbr     ON b.place_id = snbr.place_id
-  LEFT JOIN street_name_info sname      ON b.place_id = sname.place_id
-  LEFT JOIN city_info c                 ON b.place_id = c.place_id
-  LEFT JOIN state_info st               ON b.place_id = st.place_id
-  LEFT JOIN zip_info z                  ON b.place_id = z.place_id
-  LEFT JOIN county_info cty             ON b.place_id = cty.place_id
-  LEFT JOIN lat_long_info ll            ON b.place_id = ll.place_id
-;
+SELECT 1;

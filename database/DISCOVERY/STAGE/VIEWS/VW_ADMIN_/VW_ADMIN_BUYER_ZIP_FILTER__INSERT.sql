@@ -10,9 +10,8 @@ SELECT NULLIF(BUYER,'')                                             AS BUYER
         ,UTILITY.FN_VALIDATE_ZIP_CODE(NULLIF(VAL:zip::STRING,''))   AS ZIP
         ,CURRENT_TIMESTAMP::timestamp_ntz(9)                        AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                             AS ETL_INSERTED_BY
-        ,TRUE                                                       AS IS_CURRENT
 FROM CTE 
-WHERE BUYER IS NOT NULL 
+WHERE BUYER IS NOT NULL AND ZIP IS NOT NULL 
 QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(BUYER)), ZIP ORDER BY UNIQUE_ID DESC) = 1
 ;
 

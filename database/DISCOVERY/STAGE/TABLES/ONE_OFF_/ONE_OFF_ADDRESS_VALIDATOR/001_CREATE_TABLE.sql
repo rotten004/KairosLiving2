@@ -1,6 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE STAGE.ONE_OFF_ADDRESS_VALIDATOR (
-	ADDRESS                             VARCHAR(255) NOT NULL
+	ADDRESS_FULL_ID						VARCHAR(255) NOT NULL
+	,ADDRESS                             VARCHAR(255) NOT NULL
 	,CITY                               VARCHAR(255) NOT NULL
 	,STATE_CODE                         VARCHAR(50) NOT NULL
 	,ZIP                                VARCHAR(15) NOT NULL

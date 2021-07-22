@@ -5,7 +5,7 @@ SELECT SHA1(UPPER(TRIM(BUYER)))         AS BUYER_KEY
         ,ZIP
         ,ETL_INSERTED_DATE
         ,ETL_INSERTED_BY
-        ,IS_CURRENT
+        ,TRUE                           AS IS_CURRENT 
         ,HASH_DIFF_KEY 
 FROM ADMIN.BUYER_ZIP_FILTER
 ;

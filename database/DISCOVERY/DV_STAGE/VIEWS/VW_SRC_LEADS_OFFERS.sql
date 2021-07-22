@@ -137,11 +137,11 @@ WITH root AS (
             ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.id, NULL)                       AS salesforce_lead_id  
             ,IFF(l.LEAD_IS_ACTIVE = TRUE, l.status, NULL)                   AS salesforce_lead_status  
             ,p.zip
-            ,COALESCE(NULLIF(s.baths,0), NULLIF(d.bath_total_count_hc,0), NULLIF(d.bath_total_count_ml,0))                  AS calc_baths
-            ,COALESCE(NULLIF(s.beds,0), NULLIF(d.bedroom_count_hc,0), NULLIF(d.bedroom_count_ml,0))                         AS calc_beds
-            ,COALESCE(s.pool_ind, d.pool_ind)                                                                               AS calc_pool_ind
-            ,COALESCE(NULLIF(s.square_footage,0), NULLIF(d.building_square_feet_hc,0), NULLIF(d.building_square_feet_ml,0)) AS calc_square_feet
-            ,COALESCE(s.year_built, d.year_built_hc, d.year_built_ml)                                                       AS calc_year_built
+            ,NVL(NULLIF(s.baths,0), GREATEST(NVL(d.bath_total_count_hc,0), NVL(d.bath_total_count_ml,0)))                   AS calc_baths
+            ,NVL(NULLIF(s.beds,0), GREATEST(NVL(d.bedroom_count_hc,0), NVL(d.bedroom_count_ml,0)))                          AS calc_beds
+            ,NVL(s.pool_ind, d.pool_ind)                                                                                    AS calc_pool_ind
+            ,NVL(NULLIF(s.square_footage,0), GREATEST(NVL(d.building_square_feet_hc,0), NVL(d.building_square_feet_ml,0)))  AS calc_square_feet
+            ,NVL(s.year_built, GREATEST(NVL(d.year_built_hc,0), NVL(d.year_built_ml,0)))                                    AS calc_year_built
             ,d.ami_median_income_households
             ,m.estimated_arv
             ,m.estimated_rent
@@ -205,7 +205,7 @@ WITH root AS (
             ,IFF((NVL(b.exclude_duplex,false) = false OR UPPER(NVL(l.property_type,'xxx')) <> 'MULTI FAMILY'), TRUE, FALSE)                         AS passed_duplex_ind
             ,IFF((NULLIF(l.estimated_arv,0) IS NULL OR l.estimated_arv BETWEEN b.avg_avm_min AND b.avg_avm_max), TRUE, FALSE)                       AS passed_estimated_arv_ind 
             ,IFF((NULLIF(l.estimated_rent,0) IS NULL OR l.estimated_rent BETWEEN b.avg_avm_rent_min AND b.avg_avm_rent_max), TRUE, FALSE)           AS passed_estimated_rent_ind 
-            ,IFF((NVL(b.exclude_flood_zone,false) = false OR l.flood_zone_code IS NULL), TRUE, FALSE)                                               AS passed_flood_zone_ind 
+            ,IFF((NVL(b.exclude_flood_zone,false) = false OR l.flood_zone_code::STRING LIKE '%A%'), TRUE, FALSE)                                    AS passed_flood_zone_ind 
             ,IFF((NULLIF(l.garage_car_count,0) IS NULL OR l.garage_car_count BETWEEN b.garage_spots_min AND b.garage_spots_max), TRUE, FALSE)       AS passed_garage_cars_ind 
             ,IFF((NULLIF(l.list_price,0) IS NULL OR l.list_price BETWEEN b.purchase_price_min AND b.purchase_price_max), TRUE, FALSE)               AS passed_list_price_ind 
             ,IFF((NULLIF(l.lot_size,0) IS NULL OR l.lot_size BETWEEN b.lot_size_min AND b.lot_size_max), TRUE, FALSE)                               AS passed_lot_size_ind 

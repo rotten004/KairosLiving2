@@ -8,9 +8,9 @@ CREATE OR REPLACE TABLE DV.SAT_BUYER_ZIP_CODES (
     ,ZIP                        VARCHAR(10)         NOT NULL
     ,ETL_INSERTED_DATE          TIMESTAMP_NTZ(9)    NOT NULL
     ,ETL_INSERTED_BY            VARCHAR(100)        NOT NULL
-    ,IS_CURRENT                 BOOLEAN             NOT NULL
-    ,HASH_DIFF_KEY              VARCHAR(40)         NOT NULL
+    ,IS_CURRENT                 BOOLEAN             NOT NULL 
     ,ETL_TASK_KEY               NUMBER              NOT NULL  
+    ,HASH_DIFF_KEY              VARCHAR(40)         NOT NULL
     ,CONSTRAINT PK_SAT_BUYER_ZIP_CODES PRIMARY KEY(TABLE_KEY)
     ,CONSTRAINT AK_SAT_BUYER_ZIP_CODES UNIQUE(BUYER_ID, ZIP, EFFECTIVE_FROM_DATE)
 );

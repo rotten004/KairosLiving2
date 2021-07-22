@@ -1,6 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE STAGE.ONE_OFF_MAIN_SITE (
-	ADDRESS_1                   VARCHAR(255) NOT NULL
+	ADDRESS_FULL_ID             VARCHAR(255) NOT NULL 
+    ,ADDRESS_1                  VARCHAR(255) NOT NULL
 	,ADDRESS_2                  VARCHAR(255)
 	,CITY                       VARCHAR(50)
 	,STATE_CODE                 VARCHAR(10)
