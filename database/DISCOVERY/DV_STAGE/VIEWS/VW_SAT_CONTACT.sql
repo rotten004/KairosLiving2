@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_sat_contact AS 
+CREATE OR REPLACE VIEW dv_stage.vw_sat_contact AS  
 WITH dtls AS (
     SELECT 
              UPPER(NVL(agent_company, 'UNKNOWN'))                       AS listing_office_name
@@ -32,9 +32,9 @@ WITH dtls AS (
 
     SELECT  DISTINCT
             'UNKNOWN'                                               AS listing_office_name
-            ,UPPER(NVL(NULLIF(TRIM(agent_name), ''), 'UNKNOWN'))    AS contact_name
-            ,UPPER(NVL(agent_phone, 'UNKNOWN'))                     AS contact_phone
-            ,UPPER(NVL(agent_email, 'UNKNOWN'))                     AS contact_email
+            ,UPPER(NVL(NULLIF(TRIM(seller_name_1),''),'UNKNOWN'))   AS contact_name
+            ,UPPER(NVL(NULLIF(TRIM(seller_phone_1),''),'UNKNOWN'))  AS contact_phone
+            ,UPPER(NVL(NULLIF(TRIM(seller_email_1),''),'UNKNOWN'))  AS contact_email
             ,'SWIFT'                                                AS source_name
             ,etl_inserted_date                                      AS etl_inserted_date
             ,CURRENT_USER()                                         AS etl_inserted_by

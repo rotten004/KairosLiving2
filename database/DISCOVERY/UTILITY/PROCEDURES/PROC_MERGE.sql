@@ -504,7 +504,7 @@ const FULL_RELOAD = OPTIONS.FULL_RELOAD || false;
 const SKIP_EFFECTIVE_DATES = OPTIONS.SKIP_EFFECTIVE_DATES || false;
 
 if (FULL_RELOAD) var FORCE_BUILD = true;
-else var FORCE_BUILD = OPTIONS.FORCE_BUILD || false;
+else var FORCE_BUILD = OPTIONS.FORCE_BUILD || true;
 
 const VERBOSE = OPTIONS.VERBOSE || false;
 const DRY_RUN = OPTIONS.DRY_RUN || false;
@@ -540,4 +540,4 @@ return output;
 $$;
 
 /*ROLLBACK*/
-DROP PROCEDURE utility.proc_merge(VARCHAR, VARCHAR, VARCHAR, VARIANT);
+SELECT 1;

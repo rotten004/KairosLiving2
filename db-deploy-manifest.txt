@@ -9,5 +9,6 @@
 #null-build
 #
 ################################################# 
-# drop unused tables and views in the staging areas 
-database/DISCOVERY/_MANUAL/20210722_DROP_OBSOLETE_OBJECTS.sql
+
+database/DISCOVERY/UTILITY/PROCEDURES/PROC_MERGE.sql
+database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_CONTACT.sql
