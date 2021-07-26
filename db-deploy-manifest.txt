@@ -10,8 +10,5 @@
 #
 ################################################# 
 
-# fix to lead import
-database/DISCOVERY/STAGE/VIEWS/VW_SALESFORCE_LEAD__INSERT.sql
-
-# explicitly handle REJECTED leads to treat like CONVERTED -- no updates unless 120 days have passed
-database/DISCOVERY/DV_STAGE/VIEWS/VW_SRC_LEADS_OFFERS.sql
+# change address validator to drive off that spreadsheet's etl_inserted_date only 
+database/DISCOVERY/DV/VIEWS/VW_ADDRESS_VALIDATOR.sql
