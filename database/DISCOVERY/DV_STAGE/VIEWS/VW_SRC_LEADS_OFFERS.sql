@@ -113,9 +113,9 @@ WITH root AS (
             ,sfl.status
             ,l.etl_inserted_date
             ,l.etl_inserted_by
-            ,IFF(sfl.id IS NOT NULL AND UPPER(sfl.status) <> 'CONVERTED', TRUE, FALSE)      AS LEAD_IS_ACTIVE
-            ,IFF(sfl.id IS NOT NULL AND UPPER(sfl.status) = 'CONVERTED' AND DATEDIFF(day, NVL(sfl.lead_date,'2020-01-01'), l.lead_date) > 120, TRUE, FALSE) 
-                                                                                            AS CONV_IS_OLD 
+            ,IFF(sfl.id IS NOT NULL AND UPPER(sfl.status) IN ('UNDERWRITING','APPROVAL'), TRUE, FALSE)  AS LEAD_IS_ACTIVE
+            ,IFF(sfl.id IS NOT NULL AND UPPER(sfl.status) IN ('CONVERTED','REJECTED') AND DATEDIFF(day, NVL(sfl.lead_date,'2020-01-01'), l.lead_date) > 120, TRUE, FALSE) 
+                                                                                                        AS CONV_IS_OLD 
     FROM rawLeads AS l 
     LEFT JOIN sfl ON sfl.property_key = l.property_key AND sfl.contact_key = l.contact_key AND sfl.lead_source = l.lead_source 
 )

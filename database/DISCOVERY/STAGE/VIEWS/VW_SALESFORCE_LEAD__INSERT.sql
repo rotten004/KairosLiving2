@@ -477,7 +477,7 @@ SELECT ID
         ,CURRENT_USER()                                 AS etl_inserted_by
         ,TRUE                                           AS is_current
 FROM CTE 
-QUALIFY ROW_NUMBER() OVER (PARTITION BY PROPERTY_KEY, CONTACT_KEY, LEAD_DATE ORDER BY ID DESC) = 1
+QUALIFY ROW_NUMBER() OVER (PARTITION BY PROPERTY_KEY, CONTACT_KEY, LEAD_SOURCE, LEAD_DATE ORDER BY ID DESC) = 1
 ;
 
 /*ROLLBACK*/
