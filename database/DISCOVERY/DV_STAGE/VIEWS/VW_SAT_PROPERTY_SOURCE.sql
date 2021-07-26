@@ -7,7 +7,7 @@ WITH CTE AS (
         ,l.source_type                                      AS type
         ,l.deal_type                                        AS subtype
         ,'Deal Upload'                                      AS channel
-        ,'Deal Upload'                                      AS lead_source 
+        ,l.deal_source                                      AS lead_source 
         ,'DEAL UPLOAD'                                      AS deal_source
         ,l.portfolio_tag                                    AS portfolio_tag
         ,l.address                                          AS address_1
