@@ -9,6 +9,5 @@
 #null-build
 #
 ################################################# 
-
-# change address validator to drive off that spreadsheet's etl_inserted_date only 
-database/DISCOVERY/DV/VIEWS/VW_ADDRESS_VALIDATOR.sql
+database/DISCOVERY/UTILITY/MANUAL/TRUNCATE_MERGE_CONTROL.sql
+database/DISCOVERY/UTILITY/PROCEDURES/PROC_MERGE.sql

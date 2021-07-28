@@ -292,27 +292,28 @@ function get_key_variables(control) {
     if (USE_INSERTED_DATE_FROM_SRC) {
         control.etl_inserted_date = "etl_inserted_date";
     } else {
-        control.etl_inserted_date = "'" + control.current_timestamp + "'::TIMESTAMP_NTZ";
+        control.etl_inserted_date = "CURRENT_TIMESTAMP()::TIMESTAMP_NTZ";
     }
     
     if (P_TYPE == 'TYPE2' && SKIP_EFFECTIVE_DATES == false) {
         control.bi_fields = "effective_to_date, is_current, etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key"; 
-        control.bi_field_values = "effective_to_date, is_current, " + control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+        control.bi_field_values = "effective_to_date, is_current, " + control.etl_inserted_date + ", '--REPL_INSERTED_BY--', --REPL_TASK_KEY--, new_hash_diff_key";
 
     } else if ((P_TYPE == 'TYPE2' && SKIP_EFFECTIVE_DATES == true)) {
         if (control.join_fields_arr.includes('etl_inserted_date')) {
 
             control.bi_fields = "is_current, etl_inserted_by, etl_task_key, hash_diff_key"; 
-            control.bi_field_values = "is_current, '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+            control.bi_field_values = "is_current, '--REPL_INSERTED_BY--', --REPL_TASK_KEY--, new_hash_diff_key";
 
         } else {
+
             control.bi_fields = "is_current, etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key"; 
-            control.bi_field_values = "is_current, " + control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+            control.bi_field_values = "is_current, " + control.etl_inserted_date + ", '--REPL_INSERTED_BY--', --REPL_TASK_KEY--, new_hash_diff_key";
         }
 
     } else {
         control.bi_fields = "etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key";
-        control.bi_field_values = control.etl_inserted_date + ", '" + INSERTED_BY + "', " + TASK_KEY + ", new_hash_diff_key";
+        control.bi_field_values = control.etl_inserted_date + ", '--REPL_INSERTED_BY--', --REPL_TASK_KEY--, new_hash_diff_key";
 
     };
 
@@ -355,7 +356,7 @@ function generate_type1_sql(control) {
     const binds = [JSON.stringify(control.merge_sql), control.src_table, control.tgt_table];
     csr = exec_statement(sql, binds);
 
-    return control;
+   return control;
 }
 
 /*------------------------------------------------------------------*/
@@ -378,12 +379,12 @@ function generate_type2_sql(control) {
 
     //-- BUILD UNDERLYING SELECT STATEMENT
     var src_subquery = 'SELECT *, '
-            + control.etl_inserted_date + " AS effective_from_date, "
+            + "--REPL_EFFECT_FROM_DT-- AS effective_from_date, "
             + "LAG(effective_from_date,1,'9999-12-31') OVER (PARTITION BY "+ control.join_fields_nodate +" ORDER BY effective_from_date DESC) AS effective_to_date, " 
-            + control.etl_inserted_date + " AS new_etl_inserted_date, "
-            + "'" + INSERTED_BY + "' AS new_etl_inserted_by, "
-            + TASK_KEY + " AS new_etl_task_key,"
-            + " SHA1(CONCAT_WS('|'," + control.join_fields_str + ")) AS table_key, "
+            + "effective_from_date AS new_etl_inserted_date, "
+            + "'--REPL_INSERTED_BY--' AS new_etl_inserted_by, "
+            + "--REPL_TASK_KEY-- AS new_etl_task_key, "
+            + "SHA1(CONCAT_WS('|'," + control.join_fields_str + ")) AS table_key, "
             + control.hash_key + ' AS new_hash_diff_key FROM '+ control.src_table + ' src';
     
     if (!FULL_RELOAD) {
@@ -396,9 +397,8 @@ function generate_type2_sql(control) {
         var where_clause = " WHERE merge_type <> 'NO CHANGE' AND src.etl_inserted_date > NVL(tgt.etl_inserted_date,'1900-01-01')"
     };
      
-
-    const select_clause = ' WITH src AS (' + src_subquery + ')'
-            + ' SELECT src.*,'
+    const select_clause = ' WITH src AS (' + src_subquery + ') '
+            + 'SELECT src.*, '
             + "tgt."+ control.primary_key +" AS old_table_key,"
             + "CASE WHEN tgt."+control.primary_key+" IS NULL THEN 'INSERT NEW' " 
             +     "WHEN src.new_hash_diff_key <> tgt.hash_diff_key THEN 'INSERT TYPE2' "
@@ -443,6 +443,15 @@ function generate_type2_sql(control) {
     return control;
 }
 
+function assign_replacement_vars(merge_sql,current_tsmp) {
+
+    merge_sql = merge_sql.replace(/--REPL_EFFECT_FROM_DT--/g, "'" + current_tsmp + "'::TIMESTAMP_NTZ");
+    merge_sql = merge_sql.replace(/--REPL_TASK_KEY--/g, TASK_KEY);
+    merge_sql = merge_sql.replace(/--REPL_INSERTED_BY--/g, INSERTED_BY); 
+
+    return merge_sql;
+}
+
 /*------------------------------------------------------------------*/
 function exec_merge_sql(control) {
     /* This executes the statement(s) necessary to update the table */
@@ -451,7 +460,7 @@ function exec_merge_sql(control) {
     control.output.target = control.tgt_table;
 
     if (P_TYPE == 'TYPE1') {
-        csr = exec_statement(control.merge_sql[0]);
+        csr = exec_statement(assign_replacement_vars(control.merge_sql[0],control.current_timestamp));
         csr.next();
     
         control.output.inserted = csr.getColumnValue(1);
@@ -470,7 +479,7 @@ function exec_merge_sql(control) {
         
         results = [];
         for (let sql of control.merge_sql) {
-            csr = exec_statement(sql);
+            csr = exec_statement(assign_replacement_vars(sql,control.current_timestamp));
             csr.next();
             results.push(csr.getColumnValue(1));
         }
@@ -504,7 +513,7 @@ const FULL_RELOAD = OPTIONS.FULL_RELOAD || false;
 const SKIP_EFFECTIVE_DATES = OPTIONS.SKIP_EFFECTIVE_DATES || false;
 
 if (FULL_RELOAD) var FORCE_BUILD = true;
-else var FORCE_BUILD = OPTIONS.FORCE_BUILD || true;
+else var FORCE_BUILD = OPTIONS.FORCE_BUILD || false;
 
 const VERBOSE = OPTIONS.VERBOSE || false;
 const DRY_RUN = OPTIONS.DRY_RUN || false;
