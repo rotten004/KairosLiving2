@@ -18,7 +18,7 @@ WITH root AS (
             ,l.etl_inserted_by
     FROM housecanary.lead_feed AS l
     JOIN google.clean_address  AS c ON c.original_address_id = l.id
-    WHERE l.is_current = TRUE 
+    WHERE l.is_current = TRUE AND UPPER(l.mls_state) IN ('ACTIVE', 'MATCHED BUY BOX') 
   
     UNION ALL
 

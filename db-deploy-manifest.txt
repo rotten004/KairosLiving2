@@ -9,5 +9,5 @@
 #null-build
 #
 ################################################# 
-database/DISCOVERY/UTILITY/MANUAL/TRUNCATE_MERGE_CONTROL.sql
-database/DISCOVERY/UTILITY/PROCEDURES/PROC_MERGE.sql
+database/DISCOVERY/STAGE/VIEWS/VW_GOOGLE_CLEAN_ADDRESS__INSERT.sql
+database/DISCOVERY/DV_STAGE/VIEWS/VW_SRC_LEADS_OFFERS.sql

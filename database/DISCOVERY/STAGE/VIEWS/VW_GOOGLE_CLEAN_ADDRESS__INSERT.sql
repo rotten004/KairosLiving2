@@ -116,7 +116,7 @@ Value is pulled from one of four possible labels depending on which other labels
     FROM housecanary.lead_feed AS l 
     JOIN admin.vw_buyer_superfilters AS sf ON 1=1
     WHERE l.is_current = true
-      AND l.mls_state LIKE 'ACTIVE'
+      AND UPPER(l.mls_state) IN ('ACTIVE','MATCHED BUY BOX') 
       AND (NULLIF(l.list_price,0) IS NULL OR l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max) 
       AND (NULLIF(l.rental_avm,0) IS NULL OR l.rental_avm BETWEEN sf.HC_Rent_Min AND sf.HC_Rent_Max)
       AND (NULLIF(l.avm,0) IS NULL        OR l.avm BETWEEN sf.HC_Val_Min AND sf.HC_Val_Max) 
