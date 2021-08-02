@@ -170,6 +170,7 @@ SELECT place_id
         ,etl_inserted_by
         ,is_processed   
 FROM cmb 
+WHERE place_id IS NOT NULL AND original_address_id IS NOT NULL AND formatted_address_id IS NOT NULL 
 QUALIFY ROW_NUMBER() OVER (PARTITION BY original_address_id ORDER BY priority) = 1
 ;
 

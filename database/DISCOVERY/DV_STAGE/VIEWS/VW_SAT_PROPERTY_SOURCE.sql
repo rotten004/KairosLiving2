@@ -18,7 +18,7 @@ WITH CTE AS (
         ,l.msa                                              AS market
         ,NULL                                               AS subdivision
         ,l.community_name                                   AS community_name
-        ,l.pin                                              AS pin
+        ,NVL(l.pin,d.assessment_apn)                        AS pin
         ,l.bathrooms                                        AS baths
         ,l.bedrooms                                         AS beds
         ,NVL(l.square_footage,900)                          AS square_footage
@@ -85,6 +85,9 @@ WITH CTE AS (
      LEFT JOIN admin.hoa h
        ON h.frequency = REPLACE(l.hoa_frequency,'Annual','Annually')
        AND h.is_current = true 
+     LEFT JOIN housecanary.property_details AS d 
+       ON c.original_address_id = d.address_full
+       and d.is_current = TRUE 
      WHERE l.is_current = TRUE 
 
      UNION ALL
@@ -194,7 +197,7 @@ WITH CTE AS (
         ,NULL                               AS market
         ,NULL                               AS subdivision
         ,NULL                               AS community_name
-        ,NULL                               AS pin
+        ,d.assessment_apn                   AS pin
         ,l.bathrooms                        AS baths
         ,l.bedrooms                         AS beds
         ,NVL(l.square_footage,900)          AS square_footage
@@ -261,6 +264,9 @@ WITH CTE AS (
      LEFT JOIN admin.hoa h
        ON h.frequency = l.hoa_frequency
        AND h.is_current = true 
+     LEFT JOIN housecanary.property_details AS d 
+       ON c.original_address_id = d.address_full
+       and d.is_current = TRUE 
      WHERE l.is_current = TRUE 
 
      UNION ALL

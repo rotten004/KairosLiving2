@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE TABLE stage.offmarket_zestimate_offmarket_zestimate (
+DROP TABLE IF EXISTS stage.offmarket_zestimate_offmarket_zestimate;
+CREATE OR REPLACE TABLE STAGE.ZILLOW_OFFMARKET (
     ADDRESS_FULL_ID		    VARCHAR(255) 		NOT NULL
     ,AIRPORT_NOISE          VARCHAR(255)
     ,COLLATERAL_ANALYTICS   NUMBER(38,0)
@@ -23,11 +24,4 @@ CREATE OR REPLACE TABLE stage.offmarket_zestimate_offmarket_zestimate (
 );
 
 /*ROLLBACK*/
-CREATE OR REPLACE TABLE stage.offmarket_zestimate_offmarket_zestimate (
-	 address_full 			VARCHAR(255) 		NOT NULL
-	,offmarket_zestimate    NUMBER(38,0)
-	,etl_inserted_date      TIMESTAMP_NTZ(9) 	NOT NULL
-	,etl_inserted_by        VARCHAR(100) 		NOT NULL
-	,is_current             BOOLEAN				NOT NULL
-	,etl_task_key           NUMBER(38,0) 		NOT NULL
-);
+SELECT 1;

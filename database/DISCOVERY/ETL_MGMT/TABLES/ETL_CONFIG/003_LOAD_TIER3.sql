@@ -207,6 +207,31 @@ FROM VALUES ('TIER3',1,
 ,"BaseURL":"https://property.melissadata.net/v4/WEB/"
 ,"MergeType":"TYPE2"
 }')
+/*
+,
+('TIER3',10,
+'{
+"SourceType":"JSON"
+,"TaskName":"Load ZILLOW.PUBLIC_PARCEL"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"ZILLOW_PUBLIC_PARCEL"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"ZILLOW"
+,"DESTINATION_TABLE_NAME":"PUBLIC_PARCEL"
+,"DESTINATION_VIEW_NAME":"VW_ZILLOW_PUBLIC_PARCEL"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":""
+,"BlobContainer":"source"
+,"GoogleSheetID":"nan"
+,"RelativeURL":"pub/parcels?access_token=151327b1d69c0cc83e37ced9030224db&address="
+,"BaseURL":"https://api.bridgedataoutput.com/api/v2/"
+,"MergeType":"TYPE2"
+}')
+*/
 ;
 
 /*ROLLBACK*/

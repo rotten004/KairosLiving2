@@ -1,0 +1,6 @@
+/*CHANGE*/
+CREATE OR REPLACE TABLE ZILLOW.OFFMARKET_BKP AS 
+SELECT * FROM offmarket_zestimate.offmarket_zestimate;
+
+/*ROLLBACK*/
+SELECT 1;
