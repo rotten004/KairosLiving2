@@ -23,6 +23,7 @@ FROM VALUES ('TIER3',1,
 ,"SQLInsertFileName":"DISCOVERY_ZILLOW_ZESTIMATES_query.json"
 ,"BlobContainer":"source"
 ,"MergeType":"TYPE2"
+,"Note":"This is the only Zillow entry because the pipeline automatically invokes the other two tables when this one is done -- see T3 Master"
 }')
 ,
 ('TIER3',2,
@@ -119,6 +120,29 @@ FROM VALUES ('TIER3',1,
 ('TIER3',6,
 '{
 "SourceType":"JSON"
+,"TaskName":"Load MELISSA.LOOKUP_PROPERTY"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"MELISSA_LOOKUP_PROPERTY"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"MELISSA"
+,"DESTINATION_TABLE_NAME":"LOOKUP_PROPERTY"
+,"DESTINATION_VIEW_NAME":"VW_MELISSA_LOOKUP_PROPERTY"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_MELISSA_LOOKUP_PROPERTY_query.json"
+,"BlobContainer":"source"
+,"GoogleSheetID":"nan"
+,"RelativeURL":"LookupProperty?id=JAirBP4_2CXsfg8i6ANgNg**&cols=GrpAll&format=JSON&ff="
+,"BaseURL":"https://property.melissadata.net/v4/WEB/"
+,"MergeType":"TYPE2"
+}')
+,
+('TIER3',7,
+'{
+"SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.RENTAL_VALUE"
 ,"TaskGroup":"Load Discovery"
 ,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
@@ -139,7 +163,7 @@ FROM VALUES ('TIER3',1,
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER3',7,
+('TIER3',8,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.SALES_HISTORY"
@@ -162,7 +186,7 @@ FROM VALUES ('TIER3',1,
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER3',8,
+('TIER3',9,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.VALUE"
@@ -184,54 +208,6 @@ FROM VALUES ('TIER3',1,
 ,"BaseURL":"https://api.housecanary.com/v2/"
 ,"MergeType":"TYPE2"
 }')
-,
-('TIER3',9,
-'{
-"SourceType":"JSON"
-,"TaskName":"Load MELISSA.LOOKUP_PROPERTY"
-,"TaskGroup":"Load Discovery"
-,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"MELISSA_LOOKUP_PROPERTY"
-,"PRIMARY_SOURCE_JOIN_KEYS":""
-,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"MELISSA"
-,"DESTINATION_TABLE_NAME":"LOOKUP_PROPERTY"
-,"DESTINATION_VIEW_NAME":"VW_MELISSA_LOOKUP_PROPERTY"
-,"CDCType":"0"
-,"SQLContainer":"etl-management"
-,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":"DISCOVERY_MELISSA_LOOKUP_PROPERTY_query.json"
-,"BlobContainer":"source"
-,"GoogleSheetID":"nan"
-,"RelativeURL":"LookupProperty?id=JAirBP4_2CXsfg8i6ANgNg**&cols=GrpAll&format=JSON&ff="
-,"BaseURL":"https://property.melissadata.net/v4/WEB/"
-,"MergeType":"TYPE2"
-}')
-/*
-,
-('TIER3',10,
-'{
-"SourceType":"JSON"
-,"TaskName":"Load ZILLOW.PUBLIC_PARCEL"
-,"TaskGroup":"Load Discovery"
-,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"ZILLOW_PUBLIC_PARCEL"
-,"PRIMARY_SOURCE_JOIN_KEYS":""
-,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"ZILLOW"
-,"DESTINATION_TABLE_NAME":"PUBLIC_PARCEL"
-,"DESTINATION_VIEW_NAME":"VW_ZILLOW_PUBLIC_PARCEL"
-,"CDCType":"0"
-,"SQLContainer":"etl-management"
-,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":""
-,"BlobContainer":"source"
-,"GoogleSheetID":"nan"
-,"RelativeURL":"pub/parcels?access_token=151327b1d69c0cc83e37ced9030224db&address="
-,"BaseURL":"https://api.bridgedataoutput.com/api/v2/"
-,"MergeType":"TYPE2"
-}')
-*/
 ;
 
 /*ROLLBACK*/
