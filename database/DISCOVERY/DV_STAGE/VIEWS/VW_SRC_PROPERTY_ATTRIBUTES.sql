@@ -77,7 +77,7 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,HR.price_lwr                                       AS RENTAL_LOWER_AMT
         ,HR.price_mean                                      AS RENTAL_MEAN_AMT
         ,HR.price_upr                                       AS RENTAL_UPPER_AMT
-       --Housecanary School
+        --Housecanary School
         ,HS.ELEMENTARY_SCHOOL_SCORE_AVG                     AS ELEMENTARY_SCHOOL_SCORE 
         ,HS.MIDDLE_SCHOOL_SCORE_AVG                         AS MIDDLE_SCHOOL_SCORE
         ,HS.HIGH_SCHOOL_SCORE_AVG                           AS HIGH_SCHOOL_SCORE 
@@ -85,7 +85,19 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,HV.price_lwr                                       AS PROPERTY_VALUE_LOWER_AMT
         ,HV.price_mean                                      AS PROPERTY_VALUE_MEAN_AMT
         ,HV.price_upr                                       AS PROPERTY_VALUE_UPPER_AMT
-         --Melissa
+        --Housecanary Sales History
+        ,HH.sale_amount                                     AS LAST_SALE_AMOUNT
+        ,HH.record_date                                     AS LAST_SALE_DATE 
+        ,HH.grantee_1                                       AS LAST_SALE_GRANTEE_1
+        ,HH.grantee_1_forenames                             AS LAST_SALE_GRANTEE_1_FORENAMES 
+        ,HH.grantee_2                                       AS LAST_SALE_GRANTEE_2
+        ,HH.grantee_2_forenames                             AS LAST_SALE_GRANTEE_2_FORENAMES 
+        ,HH.grantor_1                                       AS LAST_SALE_GRANTOR_1
+        ,HH.grantor_1_forenames                             AS LAST_SALE_GRANTOR_1_FORENAMES 
+        ,HH.grantor_2                                       AS LAST_SALE_GRANTOR_2
+        ,HH.grantor_2_forenames                             AS LAST_SALE_GRANTOR_2_FORENAMES 
+        ,HH.event_type                                      AS LAST_SALE_TYPE 
+        --Melissa
         ,ML.tax_yearassesed                                 AS ASSESSMENT_TAX_YEAR_ML
         ,ML.tax_assessedvaluetotal                          AS ASSESSMENT_TOTAL_VALUE_ML
         ,ML.tax_assessedvalueimprovements                   AS ASSESSMENT_IMPROVEMENTS_VALUE
@@ -190,17 +202,18 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,P.etl_inserted_date                                AS ETL_INSERTED_DATE_P
         ,TRUE                                               AS IS_CURRENT 
 FROM DV_STAGE.VW_HUB_PROPERTY           AS P
-LEFT JOIN HOUSECANARY.RENTAL_VALUE      AS HR  ON HR.address_full = P.FORMATTED_ADDRESS_ID         AND HR.IS_CURRENT = TRUE  
-LEFT JOIN HOUSECANARY.FLOOD             AS HF  ON HF.address_full = P.FORMATTED_ADDRESS_ID         AND Hf.IS_CURRENT = TRUE
 LEFT JOIN HOUSECANARY.CENSUS            AS HC  ON HC.address_full = P.FORMATTED_ADDRESS_ID         AND HC.IS_CURRENT = TRUE 
-LEFT JOIN HOUSECANARY.PROPERTY_DETAILS  AS HD  ON HD.address_full = P.FORMATTED_ADDRESS_ID         AND HD.IS_CURRENT = TRUE
-LEFT JOIN HOUSECANARY.VALUE             AS HV  ON HV.address_full = P.FORMATTED_ADDRESS_ID         AND HV.IS_CURRENT = TRUE 
+LEFT JOIN HOUSECANARY.FLOOD             AS HF  ON HF.address_full = P.FORMATTED_ADDRESS_ID         AND Hf.IS_CURRENT = TRUE
 LEFT JOIN HOUSECANARY.LTV_DETAILS       AS HL  ON HL.address_full = P.FORMATTED_ADDRESS_ID         AND HL.IS_CURRENT = TRUE
+LEFT JOIN HOUSECANARY.PROPERTY_DETAILS  AS HD  ON HD.address_full = P.FORMATTED_ADDRESS_ID         AND HD.IS_CURRENT = TRUE
+LEFT JOIN HOUSECANARY.RENTAL_VALUE      AS HR  ON HR.address_full = P.FORMATTED_ADDRESS_ID         AND HR.IS_CURRENT = TRUE  
+LEFT JOIN HOUSECANARY.SALES_HISTORY     AS HH  ON HH.address_full = P.FORMATTED_ADDRESS_ID         AND HH.IS_CURRENT = TRUE
 LEFT JOIN HOUSECANARY.SCHOOL            AS HS  ON HS.address_full = P.FORMATTED_ADDRESS_ID         AND HS.IS_CURRENT = TRUE
-LEFT JOIN ZILLOW.ZESTIMATES             AS ZI  ON ZI.address_full = P.FORMATTED_ADDRESS_ID         AND ZI.IS_CURRENT = TRUE 
+LEFT JOIN HOUSECANARY.VALUE             AS HV  ON HV.address_full = P.FORMATTED_ADDRESS_ID         AND HV.IS_CURRENT = TRUE 
+LEFT JOIN MELISSA.LOOKUP_PROPERTY       AS ML  ON ML.formatted_address_id = P.FORMATTED_ADDRESS_ID AND ML.IS_CURRENT = TRUE AND ML.INTROOMINFO_BATHPARTIALCOUNT < 10.0
 LEFT JOIN ZILLOW.OFFMARKET              AS ZO  ON ZO.address_full_id = P.FORMATTED_ADDRESS_ID      AND ZO.IS_CURRENT = TRUE
 LEFT JOIN ZILLOW.PUBLIC_PARCEL          AS ZP  ON ZP.address_full = P.FORMATTED_ADDRESS_ID         AND ZP.IS_CURRENT = TRUE
-LEFT JOIN MELISSA.LOOKUP_PROPERTY       AS ML  ON ML.formatted_address_id = P.FORMATTED_ADDRESS_ID AND ML.IS_CURRENT = TRUE AND ML.INTROOMINFO_BATHPARTIALCOUNT < 10.0
+LEFT JOIN ZILLOW.ZESTIMATES             AS ZI  ON ZI.address_full = P.FORMATTED_ADDRESS_ID         AND ZI.IS_CURRENT = TRUE 
 LEFT JOIN ADMIN.ZIP_CODE_AMI            AS AMI ON AMI.ZIP_CODE = P.ZIP
 LEFT JOIN ADMIN.COUNTY_TAX              AS CT  ON TRIM(UPPER(CT.COUNTY)) = CONCAT(TRIM(REPLACE(UPPER(P.COUNTY),'COUNTY','')), ' ', P.STATE_CODE)
 LEFT JOIN ADMIN.STATE                   AS ST  ON ST.STATE_CODE = P.STATE_CODE

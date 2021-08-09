@@ -34,8 +34,8 @@ WITH CTE AS (
         ,NULL                                               AS list_blind_avm
         ,LEFT(l.occupancy_v_o,255)                          AS tenanted_code
         ,l.rent_monthly_in_place                            AS in_place_rent
-        ,nvl(l.external_id, 'UNKNOWN')                      AS external_id_1   
-        ,NULL                                               AS external_id_2
+        ,l.deal_source                                      AS external_id_1   
+        ,nvl(l.external_id, 'UNKNOWN')                      AS external_id_2
         ,NULL                                               AS external_id_3
         ,NULL                                               AS pool_ind
         ,NULL                                               AS septic_ind

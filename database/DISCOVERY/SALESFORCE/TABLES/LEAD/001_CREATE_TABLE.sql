@@ -111,9 +111,24 @@ CREATE OR REPLACE TABLE SALESFORCE.LEAD (
     ,House_Canary_Beds__c	                NUMBER(38,0)
     ,House_Canary_Census_Tract__c	        NUMBER(38,0)
     ,House_Canary_Debt__c	                NUMBER(38,0)
+	,House_Canary_Garage_Car_Count__c		NUMBER(2,1)
+	,House_Canary_Garage_Type__c			VARCHAR(255)
     ,House_Canary_HOA_Fee__c	            NUMBER(18,2)
     ,House_Canary_HOA_Frequency__c	        NUMBER(4,0)
+    ,House_Canary_Last_Sale_Amount__c       NUMBER(38,0)
+    ,House_Canary_Last_Sale_Date__c         DATE
+    ,House_Canary_Last_Sale_Grantee1__c             VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantee1_Forename__c    VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantee2__c             VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantee2_Forename__c    VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantor1__c             VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantor1_Forename__c    VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantor2__c             VARCHAR(255)
+    ,House_Canary_Last_Sale_Grantor2_Forename__c    VARCHAR(255)
+    ,House_Canary_Last_Sale_Type__c                 VARCHAR(255)
     ,House_Canary_Link__c	                VARCHAR(255)
+	,House_Canary_Property_Condition__c		VARCHAR(255)
+	,House_Canary_Property_Quality__c		VARCHAR(255)
     ,House_Canary_Rent__c	                NUMBER(38,0)
     ,House_Canary_Rent_CMA_Link__c	        VARCHAR(255)
     ,House_Canary_Rent_High__c	            NUMBER(18,2)
@@ -131,7 +146,7 @@ CREATE OR REPLACE TABLE SALESFORCE.LEAD (
     ,In_Place_Lease_End_Date__c	            DATE
     ,In_Place_Rent__c	                    NUMBER(18,2)
     ,Inspection_Diligence_Objection_Date__c	DATE
-	,IsDeleted 								BOOLEAN 
+	,IsDeleted								BOOLEAN 
     ,isPortfolioLead__c	                    BOOLEAN
     ,Jigsaw	                                VARCHAR(20)
     ,Landing_URL__c	                        VARCHAR(255)
@@ -191,7 +206,7 @@ CREATE OR REPLACE TABLE SALESFORCE.LEAD (
     ,seller_name_full__c	                VARCHAR(255)
     ,Seller_Phone__c	                    VARCHAR(50)
     ,smagicinteract__SMSOptOut__c	        BOOLEAN
-	,Snowflake_Contact_Key__c				VARCHAR(50)
+	,Snowflake_Contact_Key__c				VARCHAR(50) 
     ,Square_Footage__c	                    NUMBER(38,0)
     ,Start_Date__c	                        VARCHAR(500)
     ,State	                                VARCHAR(255)
@@ -201,8 +216,8 @@ CREATE OR REPLACE TABLE SALESFORCE.LEAD (
     ,stateformula__c	                    VARCHAR(255)
     ,Status	                                VARCHAR(255)
     ,Street	                                VARCHAR(255)
-    ,Street_Number__c	                    VARCHAR(255)
-    ,Street_Name__c	                        VARCHAR(255)
+    ,Street_Number__c                       VARCHAR(255)
+    ,Street_Name__c                         VARCHAR(255)
     ,Subtype__c	                            VARCHAR(255)
     ,Survey_Diligence_Objection_Date__c	    DATE
     ,Tax_Input__c	                        NUMBER(18,2)
@@ -229,15 +244,31 @@ CREATE OR REPLACE TABLE SALESFORCE.LEAD (
     ,Zestimate__c	                        NUMBER(38,0)
     ,Zestimate_High__c	                    NUMBER(38,0)
     ,Zestimate_Low__c	                    NUMBER(38,0)
-    ,Zillow_ID__c	                        NUMBER(38,0)
+	,Zillow_Baths__c						NUMBER(4,1)
+	,Zillow_Beds__c							NUMBER(4,0)
+	,Zillow_Calculated_Square_Feet__c		NUMBER(38,4)
+	,Zillow_Full_Baths__c					NUMBER(4,0)
+	,Zillow_Garage_Car_Count__c				NUMBER(2,1)
+	,Zillow_Garage_Type__c					VARCHAR(255)
+	,Zillow_Half_Baths__c					NUMBER(4,0)
+	,Zillow_ID__c	                        NUMBER(38,0)
+	,Zillow_Land_Use__c						VARCHAR(255)
     ,Zillow_Link__c	                        VARCHAR(255)
+	,Zillow_Property_Condition__c			VARCHAR(255)
+	,Zillow_Property_Quality__c				VARCHAR(255)
+	,Zillow_Quarter_Baths__c				VARCHAR(255)
     ,Zillow_Rent__c	                        NUMBER(38,0)
     ,Zillow_Rent_High__c	                NUMBER(38,0)
     ,Zillow_Rent_Low__c	                    NUMBER(38,0)
     ,Zillow_Rent_Standard_Deviation__c      NUMBER(18,2)
+	,Zillow_Sewer_Type__c					VARCHAR(255)
+	,Zillow_Square_Feet__c					NUMBER(38,4)
     ,Zillow_Standard_Deviation__c	        NUMBER(18,2)
+	,Zillow_Three_Quarter_Baths__c			NUMBER(4,0)
+	,Zillow_Year_Built__c					NUMBER(4,0)
     ,Zip__c	                                NUMBER(38,0)
     ,Zipformula__c	                        VARCHAR(255)
+
 	,ETL_INSERTED_DATE                      TIMESTAMP_NTZ(9) NOT NULL
 	,ETL_INSERTED_BY                        VARCHAR(100) NOT NULL
 	,IS_CURRENT                             BOOLEAN NOT NULL

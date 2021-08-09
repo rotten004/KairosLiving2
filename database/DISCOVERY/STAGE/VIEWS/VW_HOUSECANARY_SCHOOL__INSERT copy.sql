@@ -1,10 +1,10 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_HOUSECANARY_SCHOOL__INSERT AS 
 WITH CTE AS (
-    SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(a.$1['address_info']['address_full'],''))   AS ADDRESS_FULL 
-            ,PARSE_JSON(a.$1['property/school']['result']['school']['elementary'])          AS ELEMENTARY_SCHOOL_DATA 
-            ,PARSE_JSON(a.$1['property/school']['result']['school']['middle'])              AS MIDDLE_SCHOOL_DATA 
-            ,PARSE_JSON(a.$1['property/school']['result']['school']['high'])                AS HIGH_SCHOOL_DATA 
+    SELECT UTILITY.FN_CONVERT_ADDRESS_ID(NULLIF(SPLIT_PART(SPLIT_PART(metadata$filename, '/', 3), '_', 1), '')) AS ADDRESS_FULL 
+            ,PARSE_JSON(a.$1['property/school']['result']['school']['elementary'])                              AS ELEMENTARY_SCHOOL_DATA 
+            ,PARSE_JSON(a.$1['property/school']['result']['school']['middle'])                                  AS MIDDLE_SCHOOL_DATA 
+            ,PARSE_JSON(a.$1['property/school']['result']['school']['high'])                                    AS HIGH_SCHOOL_DATA 
     FROM @STAGE.AZSTAGE/HOUSECANARY/SCHOOL (file_format => 'STAGE.JSON_FORMAT') AS a 
     WHERE ADDRESS_FULL IS NOT NULL
 )
@@ -47,4 +47,4 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY CTE.ADDRESS_FULL ORDER BY ETL_INSERTED_D
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS STAGE.VW_HOUSECANARY_SCHOOL__INSERT;
+SELECT 1;

@@ -182,11 +182,34 @@ FROM VALUES ('TIER3',1,
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
 ,"RelativeURL":"property/sales_history?"
-,"BaseURL" : "https://api.housecanary.com/v2/"
+,"BaseURL":"https://api.housecanary.com/v2/"
 ,"MergeType":"TYPE2"
 }')
 ,
 ('TIER3',9,
+'{
+"SourceType":"JSON"
+,"TaskName":"Load HOUSECANARY.SCHOOL"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_SCHOOL"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
+,"DESTINATION_TABLE_NAME":"SCHOOL"
+,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_SCHOOL"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_SCHOOL_query.json"
+,"BlobContainer":"source"
+,"GoogleSheetID":"nan"
+,"RelativeURL":"property/school?"
+,"BaseURL":"https://api.housecanary.com/v2/"
+,"MergeType":"TYPE2"
+}')
+,
+('TIER3',10,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.VALUE"

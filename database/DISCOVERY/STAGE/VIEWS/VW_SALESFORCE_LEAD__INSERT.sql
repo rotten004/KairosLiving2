@@ -234,6 +234,37 @@ WITH CTE AS (
                 --,NVL(NULLIF(t.$231::STRING,''),UTILITY.FN_BUILD_CONTACT_KEY(Broker_Company__c, CONCAT(FirstName, ' ', LastName), Phone, Email)) 
                 ,NULLIF(t.$231::STRING,'')
                                                                 AS Snowflake_Contact_Key__c
+                ,TRY_TO_NUMBER(NULLIF(t.$232::STRING,''),38,4)  AS Zillow_Square_Feet__c
+                ,TRY_TO_NUMBER(NULLIF(t.$233::STRING,''),38,4)  AS Zillow_Calculated_Square_Feet__c
+                ,TRY_TO_NUMBER(NULLIF(t.$234::STRING,''),4,0)   AS Zillow_Year_Built__c
+                ,NULLIF(t.$235::STRING,'')                      AS Zillow_Sewer_Type__c
+                ,TRY_TO_NUMBER(NULLIF(t.$236::STRING,''),4,0)   AS Zillow_Beds__c
+                ,TRY_TO_NUMBER(NULLIF(t.$237::STRING,''),4,1)   AS Zillow_Baths__c
+                ,TRY_TO_NUMBER(NULLIF(t.$238::STRING,''),4,0)   AS Zillow_Full_Baths__c
+                ,TRY_TO_NUMBER(NULLIF(t.$239::STRING,''),4,0)   AS Zillow_Quarter_Baths__c
+                ,TRY_TO_NUMBER(NULLIF(t.$240::STRING,''),4,0)   AS Zillow_Half_Baths__c
+                ,TRY_TO_NUMBER(NULLIF(t.$241::STRING,''),4,0)   AS Zillow_Three_Quarter_Baths__c
+                ,NULLIF(t.$242::STRING,'')                      AS Zillow_Property_Quality__c
+                ,NULLIF(t.$243::STRING,'')                      AS Zillow_Property_Condition__c
+                ,NULLIF(t.$244::STRING,'')                      AS Zillow_Garage_Type__c
+                ,TRY_TO_NUMBER(NULLIF(t.$245::STRING,''),2,1)   AS Zillow_Garage_Car_Count__c
+                ,NULLIF(t.$246::STRING,'')                      AS Zillow_Land_Use__c
+                ,NULLIF(t.$247::STRING,'')                      AS House_Canary_Garage_Type__c
+                ,TRY_TO_NUMBER(NULLIF(t.$248::STRING,''),2,1)   AS House_Canary_Garage_Car_Count__c
+                ,NULLIF(t.$249::STRING,'')                      AS House_Canary_Property_Quality__c
+                ,NULLIF(t.$250::STRING,'')                      AS House_Canary_Property_Condition__c
+                ,TRY_TO_NUMBER(NULLIF(t.$251::STRING,''),38,0)  AS House_Canary_Last_Sale_Amount__c
+                ,NULLIF(t.$252::STRING,'')                      AS House_Canary_Last_Sale_Date__c
+                ,NULLIF(t.$253::STRING,'')                      AS House_Canary_Last_Sale_Grantee1__c
+                ,NULLIF(t.$254::STRING,'')                      AS House_Canary_Last_Sale_Grantee1_Forename__c
+                ,NULLIF(t.$255::STRING,'')                      AS House_Canary_Last_Sale_Grantee2__c
+                ,NULLIF(t.$256::STRING,'')                      AS House_Canary_Last_Sale_Grantee2_Forename__c
+                ,NULLIF(t.$257::STRING,'')                      AS House_Canary_Last_Sale_Grantor1__c
+                ,NULLIF(t.$258::STRING,'')                      AS House_Canary_Last_Sale_Grantor1_Forename__c
+                ,NULLIF(t.$259::STRING,'')                      AS House_Canary_Last_Sale_Grantor2__c
+                ,NULLIF(t.$260::STRING,'')                      AS House_Canary_Last_Sale_Grantor2_Forename__c
+                ,NULLIF(t.$261::STRING,'')                      AS House_Canary_Last_Sale_Type__c
+
     FROM @STAGE.AZSTAGE/SALESFORCE/LEAD/LEAD.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
     WHERE ID IS NOT NULL AND External_Lead_ID__c IS NOT NULL AND Unique_ID__c IS NOT NULL AND Lead_date__c IS NOT NULL AND Deal_Source__c IS NOT NULL AND Snowflake_Contact_Key__c IS NOT NULL  
 )
@@ -346,9 +377,24 @@ SELECT ID
         ,House_Canary_Beds__c
         ,House_Canary_Census_Tract__c
         ,House_Canary_Debt__c
+        ,House_Canary_Garage_Car_Count__c
+        ,House_Canary_Garage_Type__c
         ,House_Canary_HOA_Fee__c
         ,House_Canary_HOA_Frequency__c
+        ,House_Canary_Last_Sale_Amount__c
+        ,House_Canary_Last_Sale_Date__c
+        ,House_Canary_Last_Sale_Grantee1__c
+        ,House_Canary_Last_Sale_Grantee1_Forename__c
+        ,House_Canary_Last_Sale_Grantee2__c
+        ,House_Canary_Last_Sale_Grantee2_Forename__c
+        ,House_Canary_Last_Sale_Grantor1__c
+        ,House_Canary_Last_Sale_Grantor1_Forename__c
+        ,House_Canary_Last_Sale_Grantor2__c
+        ,House_Canary_Last_Sale_Grantor2_Forename__c
+        ,House_Canary_Last_Sale_Type__c
         ,House_Canary_Link__c
+        ,House_Canary_Property_Condition__c
+        ,House_Canary_Property_Quality__c
         ,House_Canary_Rent__c
         ,House_Canary_Rent_CMA_Link__c
         ,House_Canary_Rent_High__c
@@ -464,13 +510,28 @@ SELECT ID
         ,Zestimate__c
         ,Zestimate_High__c
         ,Zestimate_Low__c
+        ,Zillow_Baths__c
+        ,Zillow_Beds__c
+        ,Zillow_Calculated_Square_Feet__c
+        ,Zillow_Full_Baths__c
+        ,Zillow_Garage_Car_Count__c
+        ,Zillow_Garage_Type__c
+        ,Zillow_Half_Baths__c
         ,Zillow_ID__c
+        ,Zillow_Land_Use__c
         ,Zillow_Link__c
+        ,Zillow_Property_Condition__c
+        ,Zillow_Property_Quality__c
+        ,Zillow_Quarter_Baths__c
         ,Zillow_Rent__c
         ,Zillow_Rent_High__c
         ,Zillow_Rent_Low__c
         ,Zillow_Rent_Standard_Deviation__c
+        ,Zillow_Sewer_Type__c
+        ,Zillow_Square_Feet__c
         ,Zillow_Standard_Deviation__c
+        ,Zillow_Three_Quarter_Baths__c
+        ,Zillow_Year_Built__c
         ,Zip__c
         ,Zipformula__c
         ,CURRENT_TIMESTAMP::timestamp_ntz(9)            AS etl_inserted_date
