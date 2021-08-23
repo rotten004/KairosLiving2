@@ -1,0 +1,15 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC AS 
+WITH CTE AS (
+    SELECT CONCAT('{"address":"',REPLACE(street_address,'&','%26'),'","zipcode":"',zip,'"}')    AS ROWDATA
+            ,FLOOR(ROW_NUMBER() OVER (ORDER BY street_address DESC)/100,0)                      AS GRP 
+    FROM STAGE.GOOGLE_UNPROCESSED_LEAD 
+)
+SELECT CONCAT('[',LISTAGG(ROWDATA,','),']') AS REQUEST_DATA  
+        ,CONCAT('GROUP',GRP::STRING)        AS FILE_ID 
+FROM CTE 
+GROUP BY GRP
+;
+
+/*ROLLBACK*/
+SELECT 1;

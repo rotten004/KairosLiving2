@@ -314,7 +314,7 @@ function get_key_variables(control) {
     } else {
         control.bi_fields = "etl_inserted_date, etl_inserted_by, etl_task_key, hash_diff_key";
         control.bi_field_values = control.etl_inserted_date + ", '--REPL_INSERTED_BY--', --REPL_TASK_KEY--, new_hash_diff_key";
-
+        control.attribute_set_cols = control.attribute_set_cols + ",tgt.etl_inserted_date = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ, etl_inserted_by = '--REPL_INSERTED_BY--', etl_task_key = --REPL_TASK_KEY--";
     };
 
     return control;
@@ -327,7 +327,7 @@ function generate_type1_sql(control) {
     if (control.has_attributes) {
         src_fields = control.join_fields_str + ", " + control.attribute_fields;
     } else {
-        src_fields = control.join_fields_str + "";
+        src_fields = control.join_fields_str;
     }
     const insert_fields = control.primary_key + ", " + src_fields + ", " + control.bi_fields;
     const values_fields = control.primary_key_value + ", src." + src_fields.replace(/, /g,", src.") + ", " + control.bi_field_values;
@@ -335,8 +335,14 @@ function generate_type1_sql(control) {
     const src_select = "SELECT *, " + control.hash_key + " AS new_hash_diff_key"
             + " FROM " + control.src_table;
 
+    if (UPDATE_NO_MATTER_WHAT) {
+        hash_equals = ""
+    } else {
+        hash_equals = " AND src.new_hash_diff_key <> tgt.HASH_DIFF_KEY "
+    }
+
     if (control.has_attributes) {
-        when_matched = " WHEN MATCHED AND src.new_hash_diff_key <> tgt.HASH_DIFF_KEY "  
+        when_matched = " WHEN MATCHED " + hash_equals 
                 + " THEN UPDATE SET " + control.attribute_set_cols + ', hash_diff_key = src.new_hash_diff_key';
     } else when_matched = '';      
 
@@ -511,6 +517,7 @@ const USE_HASH_FROM_SOURCE = OPTIONS.USE_HASH_FROM_SOURCE || false;
 const USE_INSERTED_DATE_FROM_SRC = OPTIONS.USE_INSERTED_DATE_FROM_SRC || false;
 const FULL_RELOAD = OPTIONS.FULL_RELOAD || false;
 const SKIP_EFFECTIVE_DATES = OPTIONS.SKIP_EFFECTIVE_DATES || false;
+const UPDATE_NO_MATTER_WHAT = OPTIONS.UPDATE_NO_MATTER_WHAT || false; 
 
 if (FULL_RELOAD) var FORCE_BUILD = true;
 else var FORCE_BUILD = OPTIONS.FORCE_BUILD || false;

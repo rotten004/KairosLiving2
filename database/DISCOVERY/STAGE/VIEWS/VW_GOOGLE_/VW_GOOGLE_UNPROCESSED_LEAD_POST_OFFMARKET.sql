@@ -1,0 +1,11 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_OFFMARKET AS 
+SELECT CONCAT('{"fullAdd":"',REPLACE(g.formatted_address,'&','%26'),'","zPID":"',z.zpid,'"}')   AS REQUEST_DATA 
+        ,ORIGINAL_ADDRESS_ID                                                                    AS FILE_ID  
+FROM STAGE.GOOGLE_UNPROCESSED_LEAD AS G 
+JOIN ZILLOW.ZESTIMATES AS Z ON Z.ADDRESS_FULL = G.ORIGINAL_ADDRESS_ID 
+QUALIFY ROW_NUMBER() OVER(PARTITION BY g.formatted_address ORDER BY g.etl_inserted_date desc) = 1 
+;
+
+/*ROLLBACK*/
+SELECT 1;

@@ -2,7 +2,7 @@
 CREATE OR REPLACE TABLE HOUSECANARY.VALUE (
 	TABLE_KEY               VARCHAR(40) NOT NULL
 	,ADDRESS_FULL           VARCHAR(255) NOT NULL
-	,FSD                    NUMBER(38,0)
+	,FSD                    NUMBER(18,4)
 	,PRICE_LWR              NUMBER(38,0)
 	,PRICE_MEAN             NUMBER(38,0)
     ,PRICE_UPR              NUMBER(38,0)

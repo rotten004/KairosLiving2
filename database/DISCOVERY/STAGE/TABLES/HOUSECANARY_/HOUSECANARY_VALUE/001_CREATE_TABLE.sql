@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE STAGE.HOUSECANARY_VALUE (
 	ADDRESS_FULL            VARCHAR(255) NOT NULL
-	,FSD                    NUMBER(38,0)
+	,FSD                    NUMBER(18,4)
 	,PRICE_LWR              NUMBER(38,0)
 	,PRICE_MEAN             NUMBER(38,0)
     ,PRICE_UPR              NUMBER(38,0)

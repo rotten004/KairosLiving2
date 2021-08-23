@@ -1,9 +1,10 @@
 /*CHANGE*/
-DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER3';
+DELETE FROM etl_mgmt.etl_config WHERE area LIKE 'TIER3%'; 
 
 INSERT INTO etl_mgmt.etl_config (area,config_order,configuration) 
 SELECT Column1 AS area, Column2 AS config_order, PARSE_JSON(Column3) AS configuration
-FROM VALUES ('TIER3',1,
+FROM VALUES 
+('TIER3-ZILLOW',1,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load ZILLOW.ZESTIMATES"
@@ -23,101 +24,64 @@ FROM VALUES ('TIER3',1,
 ,"SQLInsertFileName":"DISCOVERY_ZILLOW_ZESTIMATES_query.json"
 ,"BlobContainer":"source"
 ,"MergeType":"TYPE2"
-,"Note":"This is the only Zillow entry because the pipeline automatically invokes the other two tables when this one is done -- see T3 Master"
+,"ExtractType":"GET"
+,"PostMaxRequests":1
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_GET"
+,"NOTE":"LEAVE THIS ONE FIRST, IT MUST COMPLETE BEFORE OFFMARKET RUNS"
 }')
 ,
-('TIER3',2,
+('TIER3-ZILLOW',2,
 '{
 "SourceType":"JSON"
-,"TaskName":"Load HOUSECANARY.CENSUS"
+,"TaskName":"Load ZILLOW.PUBLIC_PARCEL"
 ,"TaskGroup":"Load Discovery"
 ,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_CENSUS"
+,"PRIMARY_SOURCE_TABLE_NAME":"ZILLOW_PUBLIC_PARCEL"
 ,"PRIMARY_SOURCE_JOIN_KEYS":""
 ,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
-,"DESTINATION_TABLE_NAME":"CENSUS"
-,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_CENSUS"
-,"CDCType":"0"
-,"SQLContainer":"etl-management"
+,"DESTINATION_SCHEMA_NAME":"ZILLOW"
+,"DESTINATION_TABLE_NAME":"PUBLIC_PARCEL"
+,"DESTINATION_VIEW_NAME":"VW_ZILLOW_PUBLIC_PARCEL"
+,"CDCType":"0","SQLContainer":"etl-management"
 ,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_CENSUS_query.json"
+,"SQLInsertFileName":""
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"property/census?"
-,"BaseURL" : "https://api.housecanary.com/v2/"
+,"RelativeURL":"pub/parcels?access_token=151327b1d69c0cc83e37ced9030224db&address="
+,"BaseURL":"https://api.bridgedataoutput.com/api/v2/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"GET"
+,"PostMaxRequests":1
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_GET_SWIFTONLY"
 }')
 ,
-('TIER3',3,
+('TIER3-ZILLOW',3,
 '{
 "SourceType":"JSON"
-,"TaskName":"Load HOUSECANARY.FLOOD"
+,"TaskName":"Load ZILLOW.OFFMARKET"
 ,"TaskGroup":"Load Discovery"
 ,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_FLOOD"
+,"PRIMARY_SOURCE_TABLE_NAME":"ZILLOW_OFFMARKET"
 ,"PRIMARY_SOURCE_JOIN_KEYS":""
 ,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
-,"DESTINATION_TABLE_NAME":"FLOOD"
-,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_FLOOD"
+,"DESTINATION_SCHEMA_NAME":"ZILLOW"
+,"DESTINATION_TABLE_NAME":"OFFMARKET"
+,"DESTINATION_VIEW_NAME":"VW_ZILLOW_OFFMARKET"
 ,"CDCType":"0"
 ,"SQLContainer":"etl-management"
 ,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_FLOOD_query.json"
+,"SQLInsertFileName":""
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"property/flood?"
-,"BaseURL" : "https://api.housecanary.com/v2/"
+,"RelativeURL":"s/AKfycbwHQXX6pXrqkGV5jthQIwi4scdNdBpMj7RzIHVzZEa6jRnAwQE/exec"
+,"BaseURL":"https://script.google.com/macros/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"POST"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_OFFMARKET"
+,"NOTE":"LEAVE THIS ONE LAST, IT DEPENDS ON ZESTIMATES TO RUN CORRECTLY"
 }')
 ,
-('TIER3',4,
-'{
-"SourceType":"JSON"
-,"TaskName":"Load HOUSECANARY.LTV_DETAILS"
-,"TaskGroup":"Load Discovery"
-,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_LTV_DETAILS"
-,"PRIMARY_SOURCE_JOIN_KEYS":""
-,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
-,"DESTINATION_TABLE_NAME":"LTV_DETAILS"
-,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_LTV_DETAILS"
-,"CDCType":"0"
-,"SQLContainer":"etl-management"
-,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_LTV_DETAILS_query.json"
-,"BlobContainer":"source"
-,"GoogleSheetID":"nan"
-,"RelativeURL":"property/ltv_details?"
-,"BaseURL" : "https://api.housecanary.com/v2/"
-,"MergeType":"TYPE2"
-}')
-,
-('TIER3',5,
-'{
-"SourceType":"JSON"
-,"TaskName":"Load HOUSECANARY.PROPERTY_DETAILS"
-,"TaskGroup":"Load Discovery"
-,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
-,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_PROPERTY_DETAILS"
-,"PRIMARY_SOURCE_JOIN_KEYS":"ON a.ASSESMENT_APN = ct.ASSESMENT_APN AND a.ASSESMENT_TOTAL_ASSESSED_VALUE = ct.ASSESMENT_TOTAL_ASSESSED_VALUE AND a.ASSESMENT_TAX_AMOUNT = ct.ASSESMENT_TAX_AMOUNT"
-,"SYS_CHANGE_VERSION_START":"0"
-,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
-,"DESTINATION_TABLE_NAME":"PROPERTY_DETAILS"
-,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_PROPERTY_DETAILS"
-,"RelativeURL" : "property/details?"
-,"BaseURL" : "https://api.housecanary.com/v2/"
-,"CDCType":"0"
-,"SQLContainer":"etl-management"
-,"SQLDirectory":"sql-queries"
-,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_PROPERTY_DETAILS_query.json"
-,"BlobContainer":"source"
-,"MergeType":"TYPE2"
-}')
-,
-('TIER3',6,
+('TIER3-OTHER',1,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load MELISSA.LOOKUP_PROPERTY"
@@ -138,9 +102,111 @@ FROM VALUES ('TIER3',1,
 ,"RelativeURL":"LookupProperty?id=JAirBP4_2CXsfg8i6ANgNg**&cols=GrpAll&format=JSON&ff="
 ,"BaseURL":"https://property.melissadata.net/v4/WEB/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"GET"
+,"PostMaxRequests":1
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_GET"
 }')
 ,
-('TIER3',7,
+('TIER3-HC',1,
+'{
+"SourceType":"JSON"
+,"TaskName":"Load HOUSECANARY.CENSUS"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_CENSUS"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
+,"DESTINATION_TABLE_NAME":"CENSUS"
+,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_CENSUS"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_CENSUS_query.json"
+,"BlobContainer":"source"
+,"GoogleSheetID":"nan"
+,"RelativeURL":"property/census"
+,"BaseURL" : "https://api.housecanary.com/v2/"
+,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
+}')
+,
+('TIER3-HC',2,
+'{
+"SourceType":"JSON"
+,"TaskName":"Load HOUSECANARY.FLOOD"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_FLOOD"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
+,"DESTINATION_TABLE_NAME":"FLOOD"
+,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_FLOOD"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_FLOOD_query.json"
+,"BlobContainer":"source"
+,"GoogleSheetID":"nan"
+,"RelativeURL":"property/flood"
+,"BaseURL" : "https://api.housecanary.com/v2/"
+,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
+}')
+,
+('TIER3-HC',3,
+'{
+"SourceType":"JSON"
+,"TaskName":"Load HOUSECANARY.LTV_DETAILS"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_LTV_DETAILS"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
+,"DESTINATION_TABLE_NAME":"LTV_DETAILS"
+,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_LTV_DETAILS"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_LTV_DETAILS_query.json"
+,"BlobContainer":"source"
+,"GoogleSheetID":"nan"
+,"RelativeURL":"property/ltv_details"
+,"BaseURL" : "https://api.housecanary.com/v2/"
+,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
+}')
+,
+('TIER3-HC',4,
+'{
+"SourceType":"JSON"
+,"TaskName":"Load HOUSECANARY.PROPERTY_DETAILS"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"HOUSECANARY_PROPERTY_DETAILS"
+,"PRIMARY_SOURCE_JOIN_KEYS":"ON a.ASSESMENT_APN = ct.ASSESMENT_APN AND a.ASSESMENT_TOTAL_ASSESSED_VALUE = ct.ASSESMENT_TOTAL_ASSESSED_VALUE AND a.ASSESMENT_TAX_AMOUNT = ct.ASSESMENT_TAX_AMOUNT"
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"HOUSECANARY"
+,"DESTINATION_TABLE_NAME":"PROPERTY_DETAILS"
+,"DESTINATION_VIEW_NAME":"VW_HOUSECANARY_PROPERTY_DETAILS"
+,"RelativeURL" : "property/details"
+,"BaseURL" : "https://api.housecanary.com/v2/"
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_PROPERTY_DETAILS_query.json"
+,"BlobContainer":"source"
+,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
+}')
+,
+('TIER3-HC',5,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.RENTAL_VALUE"
@@ -158,12 +224,14 @@ FROM VALUES ('TIER3',1,
 ,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_RENTAL_VALUE_query.json"
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"property/rental_value?"
+,"RelativeURL":"property/rental_value"
 ,"BaseURL" : "https://api.housecanary.com/v2/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3',8,
+('TIER3-HC',6,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.SALES_HISTORY"
@@ -181,12 +249,14 @@ FROM VALUES ('TIER3',1,
 ,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_SALES_HISTORY_query.json"
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"property/sales_history?"
+,"RelativeURL":"property/sales_history"
 ,"BaseURL":"https://api.housecanary.com/v2/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3',9,
+('TIER3-HC',7,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.SCHOOL"
@@ -204,12 +274,14 @@ FROM VALUES ('TIER3',1,
 ,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_SCHOOL_query.json"
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"property/school?"
+,"RelativeURL":"property/school"
 ,"BaseURL":"https://api.housecanary.com/v2/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3',10,
+('TIER3-HC',8,
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.VALUE"
@@ -227,11 +299,13 @@ FROM VALUES ('TIER3',1,
 ,"SQLInsertFileName":"DISCOVERY_HOUSECANARY_VALUE_query.json"
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"property/value?"
+,"RelativeURL":"property/value"
 ,"BaseURL":"https://api.housecanary.com/v2/"
 ,"MergeType":"TYPE2"
+,"ExtractType":"POSTHC"
+,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ;
 
 /*ROLLBACK*/
-DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER3';
+DELETE FROM etl_mgmt.etl_config WHERE area LIKE 'TIER3%';
