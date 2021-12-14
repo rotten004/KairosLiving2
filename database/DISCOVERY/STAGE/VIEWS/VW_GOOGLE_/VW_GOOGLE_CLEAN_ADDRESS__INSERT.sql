@@ -95,7 +95,7 @@ Value is pulled from one of four possible labels depending on which other labels
            LATERAL FLATTEN (b.VALUE:geometry) c
      WHERE latitude <> 'null' 
 )
-, cmb AS (
+, cmb AS (          -- note: first part of union loads from Housecanary, second part from CTE's above 
     SELECT DISTINCT 
              l.id                                                                             AS place_id
             ,UTILITY.FN_CONVERT_ADDRESS_ID(l.id)                                              AS original_address_id
@@ -117,15 +117,15 @@ Value is pulled from one of four possible labels depending on which other labels
     JOIN admin.vw_buyer_superfilters AS sf ON 1=1
     WHERE l.is_current = true
       AND UPPER(l.mls_state) IN ('ACTIVE','MATCHED BUY BOX') 
-      AND (NULLIF(l.list_price,0) IS NULL OR l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max) 
-      AND (NULLIF(l.rental_avm,0) IS NULL OR l.rental_avm BETWEEN sf.HC_Rent_Min AND sf.HC_Rent_Max)
-      AND (NULLIF(l.avm,0) IS NULL        OR l.avm BETWEEN sf.HC_Val_Min AND sf.HC_Val_Max) 
-      AND (NULLIF(l.gla,0) IS NULL        OR l.gla BETWEEN sf.Sq_Ft_Min AND sf.Sq_Ft_Max) 
-      AND (NULLIF(l.lot_area,0) IS NULL   OR l.lot_area BETWEEN sf.Lot_Size_Min AND sf.Lot_Size_Max)
-      AND (NULLIF(l.beds,0) IS NULL       OR l.beds BETWEEN sf.Beds_Min AND sf.Beds_Max)
-      AND (NULLIF(l.baths,0) IS NULL      OR l.baths BETWEEN sf.Baths_Min AND sf.Baths_Max)
-      AND (NULLIF(l.year_built,0) IS NULL OR l.year_built BETWEEN sf.Yr_Built_Min AND sf.Yr_Built_Max)
-      AND (NULLIF(l.zip,0) IS NULL        OR l.zip IN (SELECT zip FROM admin.buyer_zip_filter WHERE is_current = true)) 
+      AND (NULLIF(TRY_TO_NUMBER(l.list_price::STRING,38,1),0) IS NULL OR l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max) 
+      AND (NULLIF(TRY_TO_NUMBER(l.rental_avm::STRING,38,1),0) IS NULL OR l.rental_avm BETWEEN sf.HC_Rent_Min AND sf.HC_Rent_Max)
+      AND (NULLIF(TRY_TO_NUMBER(l.avm::STRING,38,1),0) IS NULL        OR l.avm BETWEEN sf.HC_Val_Min AND sf.HC_Val_Max) 
+      AND (NULLIF(TRY_TO_NUMBER(l.gla::STRING,38,1),0) IS NULL        OR l.gla BETWEEN sf.Sq_Ft_Min AND sf.Sq_Ft_Max) 
+      AND (NULLIF(TRY_TO_NUMBER(l.lot_area::STRING,38,1),0) IS NULL   OR l.lot_area BETWEEN sf.Lot_Size_Min AND sf.Lot_Size_Max)
+      AND (NULLIF(TRY_TO_NUMBER(l.beds::STRING,38,1),0) IS NULL       OR l.beds BETWEEN sf.Beds_Min AND sf.Beds_Max)
+      AND (NULLIF(TRY_TO_NUMBER(l.baths::STRING,38,1),0) IS NULL      OR l.baths BETWEEN sf.Baths_Min AND sf.Baths_Max)
+      AND (NULLIF(TRY_TO_NUMBER(l.year_built::STRING,38,1),0) IS NULL OR l.year_built BETWEEN sf.Yr_Built_Min AND sf.Yr_Built_Max)
+      AND (NULLIF(l.zip,'') IS NULL                                   OR l.zip IN (SELECT zip FROM admin.buyer_zip_filter WHERE is_current = true)) 
    
     UNION
 
