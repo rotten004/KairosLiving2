@@ -264,6 +264,8 @@ WITH CTE AS (
                 ,NULLIF(t.$259::STRING,'')                      AS House_Canary_Last_Sale_Grantor2__c
                 ,NULLIF(t.$260::STRING,'')                      AS House_Canary_Last_Sale_Grantor2_Forename__c
                 ,NULLIF(t.$261::STRING,'')                      AS House_Canary_Last_Sale_Type__c
+                ,TRY_TO_NUMBER(NULLIF(t.$262::STRING,''),18,4)  AS Forecast_Standard_Deviation__c 
+                ,TRY_TO_NUMBER(NULLIF(t.$263::STRING,''),38,0)  AS Minus_Thirty_Zestimate__c 
 
     FROM @STAGE.AZSTAGE/SALESFORCE/LEAD/LEAD.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
     WHERE ID IS NOT NULL AND External_Lead_ID__c IS NOT NULL AND Unique_ID__c IS NOT NULL AND Lead_date__c IS NOT NULL AND Deal_Source__c IS NOT NULL AND Snowflake_Contact_Key__c IS NOT NULL  
@@ -274,6 +276,7 @@ SELECT ID
         ,Snowflake_Contact_Key__c                               AS CONTACT_KEY 
         ,Lead_Source__c                                         AS LEAD_SOURCE 
         ,Lead_Date__c                                           AS LEAD_DATE 
+
         ,Additional_Broker_Email__c
         ,Additional_Broker_First_Name__c
         ,Additional_Broker_Last_Name__c
@@ -348,6 +351,7 @@ SELECT ID
         ,Flood_Insurance_Rate__c
         ,Flood_Zone__c
         ,Floorplan_Model__c
+        ,Forecast_Standard_Deviation__c 
         ,GeocodeAccuracy
         ,Google_Maps_URL__c
         ,Google_Search_Link__c
@@ -430,6 +434,7 @@ SELECT ID
         ,Lot_Number__c
         ,Lot_Size__c
         ,Melissa_Value__c
+        ,Minus_Thirty_Zestimate__c 
         ,MSA__c
         ,Name
         ,NumberOfEmployees
@@ -534,6 +539,7 @@ SELECT ID
         ,Zillow_Year_Built__c
         ,Zip__c
         ,Zipformula__c
+        
         ,CURRENT_TIMESTAMP::timestamp_ntz(9)            AS etl_inserted_date
         ,CURRENT_USER()                                 AS etl_inserted_by
         ,TRUE                                           AS is_current

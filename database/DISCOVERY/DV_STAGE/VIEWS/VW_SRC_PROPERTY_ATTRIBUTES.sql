@@ -127,6 +127,8 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,ZI.RENTAL_DATE                                     AS ZESTIMATE_RENTAL_DATE
         ,ZI.FORECLOSURE_ZESTIMATE                           AS ZESTIMATE_FORECLOSURE_AMT
         ,ZI.ZILLOW_URL
+        ,ZI.FORECAST_STD_DEVIATION                          AS ZESTIMATE_FORECAST_STD_DEVIATION 
+        ,ZI.MINUS_30                                        AS ZESTIMATE_MINUS_30 
         --Zillow Offmarket
         ,ZO.AIRPORT_NOISE                                   AS ZILLOW_OFFMARKET_AIRPORT_NOISE_CODE
         ,ZO.COLLATERAL_ANALYTICS                            AS ZILLOW_OFFMARKET_COLLATERAL_ANALYTICS

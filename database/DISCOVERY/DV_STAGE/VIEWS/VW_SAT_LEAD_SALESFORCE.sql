@@ -81,6 +81,7 @@ SELECT LEAD_KEY
         ,Flood_Insurance_Rate__c
         ,Flood_Zone__c
         ,Floorplan_Model__c
+        ,Forecast_Standard_Deviation__c 
         ,GeocodeAccuracy
         ,Google_Maps_URL__c
         ,Google_Search_Link__c
@@ -163,6 +164,7 @@ SELECT LEAD_KEY
         ,Lot_Number__c
         ,Lot_Size__c
         ,Melissa_Value__c
+        ,Minus_Thirty_Zestimate__c 
         ,MSA__c
         ,Name
         ,NumberOfEmployees

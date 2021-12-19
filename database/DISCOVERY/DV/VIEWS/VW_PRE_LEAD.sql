@@ -126,6 +126,8 @@ SELECT l.salesforce_lead_id                         AS "Id",
        pm.zillow_offmarket_walk_score               AS "Walk_Score__c",
        pm.assessment_year_hc                        AS "House_Canary_Tax_Year__c",          
        NVL(pm.estimated_arv,25.00)                  AS "Estimated_ARV__c",
+       pm.zestimate_minus_30                        AS "Minus_Thirty_Zestimate__c",
+       pm.zestimate_forecast_std_deviation          AS "Forecast_Standard_Deviation__c",
        
      /*** SAT_PROPERTY_DETAILS ***/
        pd.bath_total_count_hc                                       AS "House_Canary_Baths__c",

@@ -1,0 +1,10 @@
+first do pull request into master branch adf (create pull request) and commit 
+
+once it's in master, click publish
+    devops repo is df-kl-dataservices 
+    branch is adf-publish 
+    publish pushes data into that branch 
+
+when you're ready to push to prod, go to pipelines - releases 
+    create release 
+    execute the adf deployment 
