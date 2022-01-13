@@ -849,6 +849,28 @@ FROM VALUES
 ,"SQLContainer":""
 ,"SQLDirectory":""
 ,"SQLInsertFileName":""
+}'),
+('TIER1',52,
+'{
+"SourceType":"GOOGLE_MULTISHEETS"
+,"TaskName":"Load EZINTAKE"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"EZINTAKE_EZINTAKE"
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_SCHEMA_NAME":"EZINTAKE"
+,"DESTINATION_TABLE_NAME":"EZINTAKE"
+,"DESTINATION_VIEW_NAME":""
+,"CDCType":"0"
+,"SQLContainer":"etl-management"
+,"SQLDirectory":"sql-queries"
+,"SQLInsertFileName":"DISCOVERY_EZINTAKE_EZINTAKE_query.JSON"
+,"BlobContainer":"source"
+,"GoogleSheetID":"1kLtJ3xVPAb_dYjyG_H2cA_P7Qp5_lyxavU8fuKjINSA"
+,"RelativeURL":"nan"
+,"BaseURL":"nan"
+,"MergeType":"TYPE2"
 }')
 ;
 

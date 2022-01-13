@@ -189,7 +189,7 @@ SELECT l.salesforce_lead_id                         AS "Id",
        pd.LAST_SALE_TYPE                                            AS "House_Canary_Last_Sale_Type__c",
 
      /*** FUNCTIONS ***/
-       ps.square_footage * (IFF(ps.type = 'Auction',NVL(pd.rehab_auction_psf_amt,30), NVL(pd.rehab_mls_psf_amt,20)))    AS "Rehab_Budget__c",
+       ps.square_footage * (IFF(ps.type = 'Auction',NVL(pd.rehab_auction_psf_amt,10), NVL(pd.rehab_mls_psf_amt,3)))    AS "Rehab_Budget__c",
        ROUND(IFF(NVL(ps.list_price,0) > NVL(pm.estimated_value,0),
 	       NVL(ps.list_price,0) * 0.9,
 	       NVL(pm.estimated_value,0) * 0.9) * NVL(pd.county_avg,pd.state_tax_rate),2)	                              AS "Estimated_Taxes__c",

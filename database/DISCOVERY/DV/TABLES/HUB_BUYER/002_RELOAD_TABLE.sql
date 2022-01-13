@@ -40,6 +40,8 @@ WITH dtls AS (
     SELECT 'Wedgewood'       AS buyer_name, NULL     AS buyer_type, buyer_name AS buyer_id, buyer_name AS hash_diff, false as mls, true  as swift, false as other 
     UNION ALL
     SELECT 'Zillow'          AS buyer_name, NULL     AS buyer_type, buyer_name AS buyer_id, buyer_name AS hash_diff, false as mls, true  as swift, false as other 
+    UNION ALL
+    SELECT 'Fortress NC'     AS buyer_name, 'Rental' AS buyer_type, buyer_name AS buyer_id, buyer_name AS hash_diff, true as mls, false  as swift, true as other
 )
 SELECT SHA1(UPPER(buyer_id))        AS BUYER_KEY 
         ,buyer_id  
