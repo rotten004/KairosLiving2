@@ -10,4 +10,4 @@
 #
 ################################################# 
 
-database/DISCOVERY/UTILITY/FUNCTIONS/FN_VALID_EMAIL.sql
+database/DISCOVERY/DV/VIEWS/VW_PRE_OFFER.sql

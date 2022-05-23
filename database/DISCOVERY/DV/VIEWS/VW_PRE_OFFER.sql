@@ -84,8 +84,8 @@ WITH ROOT AS (
                 + LOAN_COSTS_AMT + OTHER_COSTS_FLAT_AMT + SOURCING_FEE_AMT 
                 + (LIST_PRICE * OTHER_COSTS_PCT) 
                 + IFF(UPPER(LEAD_SOURCE) = 'AUCTION', AUCTION_COSTS_AMT, 0)                                 AS ACQUISITION_FEES_AMT
-            ,REHAB_BUDGET_AMT * (1 + REHAB_FEE_PCT)                                                         AS REHAB_FEE_AMT 
-            ,REHAB_FEE_AMT + 800 + ACQUISITION_FEES_AMT                                                     AS ACQUISITION_REHAB_TOTAL_AMT 
+            ,REHAB_BUDGET_AMT * (REHAB_FEE_PCT)                                                             AS REHAB_FEE_AMT 
+            ,REHAB_BUDGET_AMT + REHAB_FEE_AMT + MARKETING_AND_TECH_AMT + ACQUISITION_FEES_AMT               AS ACQUISITION_REHAB_TOTAL_AMT 
             ,LIST_PRICE + ACQUISITION_FEES_AMT                                                              AS COST_BASIS_ROOT_AMT 
             ,DATEADD(DAY,LEAST(((REHAB_FEE_AMT / 1000) + 7),21), PROJECTED_ACQUISITION_DATE)                AS PROJECTED_LIST_DATE 
             ,DATEADD(DAY,DAYS_ON_MARKET,PROJECTED_LIST_DATE)                                                AS PROJECTED_DISPOSITION_DATE 
@@ -109,11 +109,11 @@ WITH ROOT AS (
     SELECT OFFER_KEY 
             ,BUYER_KEY
             ,LEAD_KEY 
-            ,GREATEST(
+            ,LEAST(
                 (NET_OPERATING_INCOME_AMT / REQUIRED_CAP_RATE_MIN_PCT)
                ,(ESTIMATED_ARV_AMT * (1 - REQUIRED_DISCOUNT_PCT))
-             ) - ACQUISITION_REHAB_TOTAL_AMT                                                AS MAX_OFFER_PRICE_RENTAL 
-            ,COST_BASIS_ROOT_AMT + MARKETING_AND_TECH_AMT + REHAB_FEE_AMT                   AS COST_BASIS_AMT_RENTAL 
+             ) - ACQUISITION_REHAB_TOTAL_AMT                                                                 AS MAX_OFFER_PRICE_RENTAL 
+            ,COST_BASIS_ROOT_AMT + MARKETING_AND_TECH_AMT + REHAB_FEE_AMT + REHAB_BUDGET_AMT                 AS COST_BASIS_AMT_RENTAL 
     FROM LEVEL1 
     WHERE BUYER_TYPE = 'RENTAL'
 )
