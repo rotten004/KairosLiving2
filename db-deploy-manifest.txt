@@ -10,4 +10,4 @@
 #
 ################################################# 
 
-database/DISCOVERY/DV/VIEWS/VW_PRE_OFFER.sql
+database/DISCOVERY/ONE_OFF/VIEWS/VW_SWIFT.sql
