@@ -1,0 +1,231 @@
+--remove [non] for execution-level objects as needed 
+
+AZURE CLI 
+--- Log in to Azure and set client 
+az login 
+az account set -s '5e49b377-b25d-4587-be26-f7ab29b58ffe'  ##nonprod 
+az account set -s 'da80c784-9eb3-4230-809a-8376fae548c0'  ##prod 
+
+#### objects already exist  
+--- Create resource group (or use existing) 
+az group create \
+    --name rg-dataservices-[non]prod \
+    --location eastus2 
+
+
+--- Create Gen2 storage account (or use existing) to capture log data and the queue events 
+az storage account create \
+    --name sakldataservices[non]prod \
+    --resource-group rg-dataservices-[non]prod \
+    --location eastus2 \
+    --sku Standard_LRS \
+    --kind StorageV2 
+
+
+--- Create storage queue to collect event messages 
+az storage queue create \
+    --name sq-df-kl-dataservices-logs \
+    --account-name sakldataservices[non]prod 
+
+
+--- Get the storage account and queue ID for reference 
+az storage account show --name sakldataservices[non]prod --resource-group rg-dataservices-[non]prod --query id --output tsv
+--result is ##StorageAccountID##
+--##StorageQueueID## is ##StorageAccountID##/queueservices/default/queues/sq-df-kl-dataservices-logs
+
+
+--- Create blob storage container inside storage account for activity logs 
+az storage container create \
+    --name df-kl-dataservices-logs \
+    --account-name sakldataservices[non]prod 
+
+
+--- Create eventhub namespace 
+az eventhubs namespace create \
+    --name ehns-df-kl-dataservices-[non]prod-logs \
+    --resource-group rg-dataservices-[non]prod \
+    --location eastus2 \
+    --sku Standard
+
+
+--- Create event hub inside namespace 
+az eventhubs eventhub create \
+    --name eh-df-kl-dataservices-[non]prod-logs \
+    --resource-group rg-dataservices-[non]prod \
+    --namespace-name ehns-df-kl-dataservices-[non]prod-logs \
+    --enable-capture true \
+    --destination-name EventHubArchive.AzureBlockBlob \
+    --archive-name-format "{Namespace}/{EventHub}/{Year}/{Month}/{Day}/{Hour}/{Minute}/{Second}/{PartitionId}" \
+    --storage-account sakldataservices[non]prod \
+    --blob-container df-kl-dataservices-logs \
+    --capture-interval 300 \
+    --partition-count 10 \
+    --skip-empty-archives true \
+    --status Active
+
+
+--- Register Event Grid if not already done 
+az provider register --namespace Microsoft.EventGrid
+az provider show --namespace Microsoft.EventGrid --query "registrationState"
+---     proceed when status is "Registered"
+
+
+--- Create event grid subscription 
+az eventgrid event-subscription create \
+    --name egs-df-kl-dataservices-[non]prod-logs \
+    --source-resource-id ##StorageAccountID## \
+    --endpoint-type storagequeue \
+    --endpoint ##StorageQueueID## \
+    --advanced-filter data.api stringin CopyBlob PutBlob PutBlockList FlushWithClose
+!!!! this isn't working via the script, the error is 400: XML specified is not syntactically valid.
+created via the GUI 
+    Name: egs-df-kl-dataservices-[non]prod-logs 
+    event schema: event grid schema 
+    topic type: event hub namespace 
+    source resource: ehns-df-kl-dataservices-[non]prod-logs
+    system topic name: stn-df-kl-dataservices-[non]prod-logs
+    event types: Capture file created 
+    endpoint type: storage queues 
+    endpoint: stn-df-kl-dataservices-[non]prod-logs
+
+
+
+AZURE GUI IN BROWSER
+-- Create Monitor settings for data factory 
+Monitor -> Diagnostic Settings 
+    Subscription -- Resource group -- Data factories (V2) -- select factory 
+    Add Diagnostic Setting 
+    ActivityRuns, PipelineRuns, TriggerRuns 
+    All Metrics 
+    Stream to an Event Hub -> select eh-df-kl-dataservices-[non]prod-logs
+
+
+SNOWFLAKE 
+--- Switch to sysadmin role
+USE ROLE sysadmin;
+
+--- Create AVRO file format 
+CREATE OR REPLACE FILE FORMAT ##SfFileFormatSchema##.format_avro 
+    type = 'AVRO' 
+    compression = 'NONE' 
+;
+
+--- Switch to ACCOUNTADMIN role 
+USE ROLE ACCOUNTADMIN;
+
+--- Create storage integration pointing to log files 
+CREATE OR REPLACE STORAGE INTEGRATION si_datafactory_logs 
+  TYPE = EXTERNAL_STAGE
+  STORAGE_PROVIDER = AZURE
+  AZURE_TENANT_ID = 'eca3d788-d344-4317-a6f3-83bd58ca7d74'
+  ENABLED = TRUE
+  STORAGE_ALLOWED_LOCATIONS = ('azure://sakldataservices[non]prod.blob.core.windows.net/df-kl-dataservices-logs/')
+; 
+
+--- Get security fields for storage integration 
+DESCRIBE STORAGE INTEGRATION si_datafactory_logs;
+-----get the AZURE_CONSENT_URL and AZURE_MULTI_TENANT_APP_NAME (##StorageTenantAppSI##) field values 
+-----the ##ServicePrincipalSI## is the ##StorageTenantAppSI## value before the underscore
+
+--- Create Notification Integration 
+CREATE OR REPLACE NOTIFICATION INTEGRATION ni_datafactory_logs 
+    ENABLED = TRUE 
+    TYPE = QUEUE 
+    NOTIFICATION_PROVIDER = AZURE_STORAGE_QUEUE 
+    AZURE_STORAGE_QUEUE_PRIMARY_URI = 'https://sakldataservices[non]prod.queue.core.windows.net/sq-df-kl-dataservices-logs' 
+    AZURE_TENANT_ID = 'eca3d788-d344-4317-a6f3-83bd58ca7d74' 
+;
+
+--- Get security fields for notification integration 
+DESCRIBE NOTIFICATION INTEGRATION ni_datafactory_logs;
+-----get the AZURE_CONSENT_URL and AZURE_MULTI_TENANT_APP_NAME (##StorageTenantAppNI##) field values 
+-----the ##ServicePrincipalNI## is the ##StorageTenantAppNI## value before the underscore 
+
+
+--- Grant access to integrations
+GRANT CREATE STAGE ON SCHEMA stage TO ROLE sysadmin;
+GRANT USAGE ON INTEGRATION si_datafactory_logs TO ROLE sysadmin;
+GRANT USAGE ON INTEGRATION ni_datafactory_logs TO ROLE sysadmin;
+
+
+BROWSER 
+--- Navigate to the URL for the ##AzureConsentURLsi## and accept the access 
+    -- enables Snowflake access to Azure for the storage integration 
+    -- only has to be done once for the Azure/Snowflake connection of this type, so may already exist
+    --    will take you right to the Snowflake main page if so  
+
+--- Navigate to the URL for the ##AzureConsentURLni## and accept the access 
+    -- enables Snowflake access to Azure for the notification integration 
+    -- only has to be done once for the Azure/Snowflake connection of this type, so may already exist
+    --    will take you right to the Snowflake main page if so  
+
+
+AZURE BROWSER 
+--- Navigate to Azure Services -> Storage Accounts and select ##AzStorageAccountName##
+    -- Select Access Control (IAM) -> Add Role Assignment 
+    -- Grant the roles of STORAGE BLOB DATA READER and STORAGE BLOB DATA CONTRIBUTOR to ##ServicePrincipalSI## 
+    -- Will need proper security access to do this, and may have to wait a bit for Azure to create the service principal  
+
+--- Navigate to Queues and select ##AzStorageQueueName##
+    -- Select Access Control (IAM) -> Add Role Assignment 
+    -- Grant the roles of STORAGE QUEUE DATA CONTRIBUTOR to ##ServicePrincipalNI##
+    -- Will need proper security access to do this, and may have to wait a bit for Azure to create the service principal  
+
+
+SNOWFLAKE 
+--- Switch to sysadmin role
+USE ROLE sysadmin;
+
+--- Create stage for event grid captured data 
+CREATE OR REPLACE STAGE stage.datafactory_logs 
+    STORAGE_INTEGRATION = si_datafactory_logs
+    URL = 'azure://sakldataservicesnonprod.blob.core.windows.net/df-kl-dataservices-logs/ehns-df-kl-dataservices-nonprod-logs/eh-df-kl-dataservices-nonprod-logs/' 
+    FILE_FORMAT = utility.format_avro 
+;
+
+--- Create external table for data 
+CREATE OR REPLACE EXTERNAL TABLE stage.ext_datafactory_log_data
+    INTEGRATION = 'NI_DATAFACTORY_LOGS'
+    WITH LOCATION = @stage.datafactory_logs/
+    FILE_FORMAT = utility.format_avro
+;
+
+--- Establish sync for metadata 
+ALTER EXTERNAL TABLE stage.ext_datafactory_log_data REFRESH;
+
+
+
+
+
+------ see the data 
+
+WITH cte AS (
+    SELECT metadata$filename                        AS FILEDATA
+          ,PARSE_JSON(HEX_DECODE_STRING(a.$1:Body)) AS bodydata 
+      FROM stage.ext_datafactory_log_data AS a 
+), cte2 AS (
+    SELECT a.FILEDATA       AS filedata  
+          ,t.value          AS rowdata 
+    FROM cte AS a 
+        ,lateral flatten(input=> PARSE_JSON(a.bodydata:records)) AS t
+)
+SELECT UPPER(IFNULL(rowdata:category::STRING,'NONE'))   AS record_type 
+      ,UPPER(rowdata:status)                            AS record_status 
+      ,rowdata 
+FROM cte2  
+WHERE record_type IN ('PIPELINERUNS', 'ACTIVITYRUNS')
+  AND record_status NOT IN ('QUEUED', 'INPROGRESS')
+;
+
+
+Note: hex_decode_string function will be required to view body data 
+
+https://docs.snowflake.com/en/user-guide/data-load-azure-config.html
+
+
+
+
+
+Manually refresh the external table metadata once using ALTER EXTERNAL TABLE stage.ext_datafactory_log_data REFRESH to synchronize the metadata with any changes that occurred since Step 4. Thereafter, the Event Grid notifications trigger the metadata refresh automatically.
+
+Configure Snowflake access control privileges for any additional roles to grant them query access to the external table.

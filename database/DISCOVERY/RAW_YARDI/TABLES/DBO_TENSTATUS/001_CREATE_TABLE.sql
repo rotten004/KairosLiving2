@@ -1,0 +1,12 @@
+/*CHANGE*/
+CREATE OR REPLACE TABLE RAW_YARDI.DBO_TENSTATUS (
+  ISTATUS                                   INT                NOT NULL
+, STATUS                                    VARCHAR            NULL
+, etl_inserted_by                           VARCHAR            NOT NULL DEFAULT CURRENT_USER
+, etl_inserted_dtm                          TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP
+ 
+    ,CONSTRAINT pk_dbo_tenstatus PRIMARY KEY (istatus)
+);
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS RAW_YARDI.DBO_TENSTATUS;

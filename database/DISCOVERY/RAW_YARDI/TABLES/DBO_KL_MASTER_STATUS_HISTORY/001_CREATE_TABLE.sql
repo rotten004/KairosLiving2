@@ -1,0 +1,16 @@
+/*CHANGE*/
+CREATE OR REPLACE TABLE RAW_YARDI.DBO_KL_MASTER_STATUS_HISTORY (
+  HPROPERTY                               NUMBER(18,0) NULL
+, HUNIT                                   NUMBER(18,0) NULL
+, YARDI_ID                                VARCHAR NULL
+, MASTER_STATUS                           VARCHAR NULL
+, START_DATE                              DATETIME NULL
+, END_DATE                                DATETIME NULL
+, etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER
+, etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP
+ 
+    --,CONSTRAINT pk_dbo_kl_master_status_history PRIMARY KEY (hlleasehistory)
+);
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS RAW_YARDI.DBO_KL_MASTER_STATUS_HISTORY;

@@ -1,0 +1,5 @@
+/*CHANGE*/
+CREATE SCHEMA IF NOT EXISTS raw_yardi_etl;
+
+/*ROLLBACK*/
+DROP SCHEMA IF EXISTS raw_yardi_etl;

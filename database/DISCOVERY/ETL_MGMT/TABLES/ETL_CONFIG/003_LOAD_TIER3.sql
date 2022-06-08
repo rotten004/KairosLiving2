@@ -1,10 +1,10 @@
 /*CHANGE*/
 DELETE FROM etl_mgmt.etl_config WHERE area LIKE 'TIER3%'; 
 
-INSERT INTO etl_mgmt.etl_config (area,config_order,configuration) 
-SELECT Column1 AS area, Column2 AS config_order, PARSE_JSON(Column3) AS configuration
+INSERT INTO etl_mgmt.etl_config (area,config_order,active_ind,configuration) 
+SELECT Column1 AS area, Column2 AS config_order, TO_BOOLEAN(Column3) AS active_ind, PARSE_JSON(Column4) AS configuration
 FROM VALUES 
-('TIER3-ZILLOW',1,
+('TIER3-ZILLOW',1,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load ZILLOW.ZESTIMATES"
@@ -30,7 +30,7 @@ FROM VALUES
 ,"NOTE":"LEAVE THIS ONE FIRST, IT MUST COMPLETE BEFORE OFFMARKET RUNS"
 }')
 ,
-('TIER3-ZILLOW',2,
+('TIER3-ZILLOW',2,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load ZILLOW.PUBLIC_PARCEL"
@@ -55,7 +55,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_GET_SWIFTONLY"
 }')
 ,
-('TIER3-ZILLOW',3,
+('TIER3-ZILLOW',3,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load ZILLOW.OFFMARKET"
@@ -81,7 +81,7 @@ FROM VALUES
 ,"NOTE":"LEAVE THIS ONE LAST, IT DEPENDS ON ZESTIMATES TO RUN CORRECTLY"
 }')
 ,
-('TIER3-OTHER',1,
+('TIER3-OTHER',1,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load MELISSA.LOOKUP_PROPERTY"
@@ -107,7 +107,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_GET"
 }')
 ,
-('TIER3-HC',1,
+('TIER3-HC',1,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.CENSUS"
@@ -132,7 +132,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',2,
+('TIER3-HC',2,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.FLOOD"
@@ -157,7 +157,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',3,
+('TIER3-HC',3,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.LTV_DETAILS"
@@ -182,7 +182,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',4,
+('TIER3-HC',4,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.PROPERTY_DETAILS"
@@ -206,7 +206,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',5,
+('TIER3-HC',5,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.RENTAL_VALUE"
@@ -231,7 +231,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',6,
+('TIER3-HC',6,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.SALES_HISTORY"
@@ -256,7 +256,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',7,
+('TIER3-HC',7,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.SCHOOL"
@@ -281,7 +281,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_POST_HC"
 }')
 ,
-('TIER3-HC',8,
+('TIER3-HC',8,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load HOUSECANARY.VALUE"

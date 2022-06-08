@@ -1,10 +1,10 @@
 /*CHANGE*/
 DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER1';
 
-INSERT INTO etl_mgmt.etl_config (area,config_order,configuration) 
-SELECT Column1 AS area, Column2 AS config_order, PARSE_JSON(Column3) AS configuration
+INSERT INTO etl_mgmt.etl_config (area, config_order, active_ind, configuration) 
+SELECT Column1 AS area, Column2 AS config_order, TO_BOOLEAN(Column3) AS active_ind, PARSE_JSON(Column4) AS configuration
 FROM VALUES 
-('TIER1',1,
+('TIER1',1,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.BUYER_FILTER_CRITERIA"
@@ -27,7 +27,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',2,
+('TIER1',2,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.BUYER_GLOBAL_ASSUMPTIONS"
@@ -50,7 +50,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',3,
+('TIER1',3,'TRUE', 
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load ADMIN.BUYER_ZIP_FILTER"
@@ -73,7 +73,7 @@ FROM VALUES
 ,"MergeType":"TYPE1"
 }')
 ,
-('TIER1',4,
+('TIER1',4,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.COUNTY_TAX"
@@ -96,7 +96,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',5,
+('TIER1',5,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.FLOOD_INSURANCE"
@@ -119,7 +119,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',6,
+('TIER1',6,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.HOA"
@@ -142,7 +142,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
- ('TIER1',7,
+ ('TIER1',7,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.MSA"
@@ -165,7 +165,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',8,
+('TIER1',8,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.REHAB_MATRIX"
@@ -188,7 +188,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',9,
+('TIER1',9,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADMIN.STATE"
@@ -211,7 +211,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',10,
+('TIER1',10,'TRUE',
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load ADMIN.ZIP_CODE_AMI"
@@ -234,7 +234,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',11,
+('TIER1',11,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.ADDRESS_VALIDATOR"
@@ -257,7 +257,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',12,
+('TIER1',12,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.DEAL_UPLOAD"
@@ -280,7 +280,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',13,
+('TIER1',13,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.BUSTOFFER"
@@ -303,7 +303,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',14,
+('TIER1',14,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.DIRECT_MAIL"
@@ -326,7 +326,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',15,
+('TIER1',15,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.EXPRESS_OFFERS"
@@ -349,7 +349,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',16,
+('TIER1',16,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FACEBOOK_ACQ"
@@ -372,7 +372,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',17,
+('TIER1',17,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FACEBOOK_RETARGETING"
@@ -395,7 +395,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',18,
+('TIER1',18,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FSBO"
@@ -418,7 +418,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',19,
+('TIER1',19,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.GOOGLE_NON_BRAND"
@@ -441,7 +441,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',20,
+('TIER1',20,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.GOOGLE_RETARGETING"
@@ -464,7 +464,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',21,
+('TIER1',21,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.HOMELIGHT"
@@ -487,7 +487,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',22,
+('TIER1',22,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.IBUYER"
@@ -510,7 +510,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',23,
+('TIER1',23,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.INBOUND_CALL"
@@ -533,7 +533,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',24,
+('TIER1',24,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.KELLER_OFFERS"
@@ -556,7 +556,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',25,
+('TIER1',25,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MAIN_SITE"
@@ -579,7 +579,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',26,
+('TIER1',26,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MARK_SPAIN"
@@ -602,7 +602,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',27,
+('TIER1',27,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MISC"
@@ -625,7 +625,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',28,
+('TIER1',28,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.OPENDOOR"
@@ -648,7 +648,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',29,
+('TIER1',29,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.OUTBOUND_CALL"
@@ -671,7 +671,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',30,
+('TIER1',30,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.SHARE_GROUP"
@@ -694,7 +694,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',31,
+('TIER1',31,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.SOLD_COM"
@@ -717,7 +717,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',32,
+('TIER1',32,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WE_BUY_HOUSES"
@@ -740,7 +740,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',33,
+('TIER1',33,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WHOLESALE"
@@ -763,7 +763,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',34,
+('TIER1',34,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WIN_WIN"
@@ -786,7 +786,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',35,
+('TIER1',35,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.ZAVVIE"
@@ -809,7 +809,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',50,
+('TIER1',50,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.LEAD"
@@ -830,7 +830,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',51,
+('TIER1',51,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.OFFER"
@@ -849,10 +849,32 @@ FROM VALUES
 ,"SQLContainer":""
 ,"SQLDirectory":""
 ,"SQLInsertFileName":""
-}'),
-('TIER1',52,
+}')
+,
+('TIER1',52,TO_BOOLEAN('FALSE'),
 '{
-"SourceType":"GOOGLE_MULTISHEETS"
+"SourceType":"SALESFORCE"
+,"TaskName":"Load SALESFORCE.OPPORTUNITY"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"SALESFORCE_OPPORTUNITY"
+,"DESTINATION_SCHEMA_NAME":"SALESFORCE"
+,"DESTINATION_TABLE_NAME":"OPPORTUNITY"
+,"MergeType":"TYPE2"
+,"BlobContainer":"source"
+,"SelectColumnSQL": "SELECT Id,AccountId,Acquisition_Fees__c,Actual_Taxes__c,Additional_Broker_Email__c,Additional_Broker_Phone__c,Additional_Seller__c,Additional_Seller_Email_2__c,Additional_Seller_Email__c,Additional_Seller_Phone_2__c,Additional_Seller_Phone__c,Address__c,After_Rehab_BPO_Value__c,Agreed_Credit_at_Closing__c,Amount,Approval_Comments__c,Approval_Status__c,As_Is_Broker_Price_Opinion__c,Assigned_Contract_Entity__c,Automated_Communication_Type__c,Bad_Debt_and_Vacancy__c,Baths__c,Beds__c,Best_and_Final_Price__c,Blind_House_Canary_AVM__c,BPO_Vendor_Email__c,Broker_Name__c,BrokerUSReal__c,Budget_Confirmed__c,Buy_Box__c,Buyer_Inspection_Checkbox__c,Buyer_Inspection_Date_Stamp__c,Buyer_Inspector_Name__c,Buyers_Inspection_Date__c,CampaignId,CapEx__c,Cap_Rate__c,Checked_Out_By_Dialer__c,City__c,Closed_Checkbox__c,Closed_Date_Stamp__c,CloseDate,ClosingDatePDFButler__c,Closing_Checkbox__c,Closing_Closing_Date__c,Closing_Date__c,Closing_Date_Stamp__c,Closing_Extension_Sent__c,Closing_for_Alerts_and_Tasks__c,Closing_Preparation_Checkbox__c,Closing_Preparation_Date_Stamp__c,Closing_Swift_Offer_Fee__c,Closing_Type__c,Closing_Walkthrough_Date__c,Closing_Wire_Instructions__c,Construction_Estimate__c,Contract_Amendment__c,Contract_Approved__c,Contract_Closing_Date__c,Contract_Contract_Expiration_Date__c,Contract_Credit_at_Closing__c,Contract_Earnest_Money__c,Contract_Execution_Checkbox__c,Contract_Execution_Date_Stamp__c,Contract_Expiration_Date__c,Contract_Insp_Diligence_Objection_Date__c,Contract_Negotiation_Checkbox__c,Contract_Negotiation_Date_Stamp__c,Contract_Price__c,Contract_Review_Checkbox__c,Contract_Review_Date_Stamp__c,Contract_Signed_Date__c,Contract_Signing_Checkbox__c,Contract_Signing_Date_Stamp__c,Contract_Surv_Diligence_Objection_Date__c,Contract_Title_Diligence_Objection_Date__c,Counter_Offer_Price__c,Counter_Price__c,County__c,created_from_Lead__c,CreatedById,CreatedDate,Credit_at_Closing__c,Credit_Negotiation_Checkbox__c,Credit_Negotiation_Date_Stamp__c,Current_Offer__c,Daily_Update__c,Date_Submitted_to_Fortress_for_Approval__c,Days_in_Closed__c,Days_in_Closing__c,Days_in_Contract_Negotiation__c,Days_in_Contract_Review__c,Days_in_Contract_Signing__c,Days_in_Credit_Negotiation__c,Days_in_Deal_Lost__c,Days_in_Due_Diligence__c,Days_in_Initial_Offer__c,Days_in_Initial_Underwriting__c,Days_in_Review_Approval__c,Days_in_Unassigned__c,Deal_Approval_Needed__c,Deal_Approval_Submission_Comments__c,Deal_Color__c,Deal_Lost_Checkbox__c,Deal_Lost_Date_Stamp__c,Deal_Name_Portfolio_Tag__c,Debt__c,Deal_Outcome__c,Deal_Type__c,Description,Diligence_Approval_Needed__c,Diligence_Approval_Submission_Comments__c,Diligence_Extension_Sent__c,Discovery_Completed__c,Dual_Track__c,Due_Diligence_Checkbox__c,Due_Diligence_Date_Stamp__c,Due_Diligence_for_Alerts_and_Tasks__c,Earnest_Money__c,End_Buyer__c,Entity__c,Estimated_ARV__c,Estimated_As_Is_Value__c,Estimated_HOA_Fees__c,Estimated_HOA__c,Estimated_Rent__c,Estimated_Taxes__c,ExpectedRevenue,External_ID_1__c,External_ID_2__c,External_ID_3__c,Final_Rehab_Budget__c,Fiscal,FiscalQuarter,FiscalYear,Flood_Certificate_Yes_No__c,ForecastCategory,ForecastCategoryName,Fortress_Approval_Date__c,Fortress_Approver__c,Google_Search_Link__c,HasOpenActivity,HasOpportunityLineItem,HasOverdueTask,HOA_Assessments_Annualized__c,HOA_Input_Annual__c,HOA_Rental_Rules__c,HOA_Vendor_Email__c,HOA_Yes_No__c,Hold_Date__c,House_Canary_Link__c,House_Canary_Rent__c,House_Canary_Value__c,HS_Primary_Contact_Name__c,HSLatestAction__c,Initial_Bid_Price__c,Initial_Offer_Sent_Checkbox__c,Initial_Offer_Sent_Date_Stamp__c,Initial_Underwriting_Checkbox__c,Initial_Underwriting_Date_Stamp__c,Inspection_Diligence_Objection_Date__c,Inspection_Report__c,Inspection_Report_Link__c,Inspection_Vendor_Email__c,Insurance__c,In_Place_Lease_End_Date__c,In_Place_Rent__c,IsClosed,IsDeleted,isPortfolioOpp__c,IsPrivate,IsWon,Items_Left_at_Closing__c,Kairos_Approval_Date__c,Kairos_Approver__c,Landing_URL__c,LastActivityDate,LastModifiedById,LastModifiedDate,Last_Inbound_Call__c,Last_Inbound_Email__c,Lead_Source__c,LeadID__c,Lead_Mapping_Type__c,LeadSource,Leasing_Email__c,Leasing_Fee__c,Licensing_Requirements__c,Link_to_Underwriting_Tool_UI__c,List_Price__c,List_Price_0_90__c,List_Price_80__c,List_Price_85__c,List_Price_95__c,Lockbox_Keys_Instructions__c,Lockbox_Ordered__c,Long_Term_Followup_Date_Stamp__c,Loss_Reason__c,Market_Viable__c,Marketing_and_Tech__c,Max_Bid_of_List__c,Max_Flip_Bid_Model__c,Max_Offer_Price__c,Max_Rental_Bid__c,Max_Rental_Bid_Model__c,Melissa_Value__c,MSA__c,Name,Net_Operating_Income__c,Net_Price_Submitted_for_Approval__c,Net_Purchase_Price__c,New_Construction_Fast_Track__c,NextStep,Off_Market_Zestimate__c,Offer_ARV__c,Opportunity_Record_Name__c,Original_Contract_Entity__c,Owner_Occupied_Yes_No__c,OwnerId,Parcel_PIN__c,Partner_Name__c,Partner_Offer_Amount__c,Partner_Offer_Link__c,Pending_Offer_Checkbox__c,Pending_Offer_Timestamp__c,Portfolio_Home_Count__c,Post_Closing_for_Alerts_and_Tasks_1__c,Post_Closing_for_Alerts_and_Tasks_2__c,Post_Closing_Possession_Expiration_Date__c,Post_Inspection_Rehab_Estimate__c,Pre_Opportunity_Offer_Amount__c,Presenting_Offers_Checkbox__c,Presenting_Offers_Date_Stamp__c,Pricebook2Id,Primary_Contact_Email__c,Primary_Contact_Name__c,Primary_Contact_Phone__c,Probability,Property_Management_Email__c,Property_Management_Fee__c,Ready_To_Order_Title__c,Ready_to_Submit_Checkbox__c,Ready_to_Submit_Timestamp__c,RecordTypeId,Referral_URL__c,Rehab_Budget__c,Rehab_Fee__c,Reject_Reason__c,Rent_Comp_1__c,Rent_Comp_1_Comments__c,Rent_Comp_2__c,Rent_Comp_2_Comments__c,Rent_Comp_3__c,Rent_Comp_3_Comments__c,Rent_Input__c,Rental_Requirements__c,Repair_Credit_Signing_Checkbox__c,Repair_Credit_Signing_Date_Stamp__c,Repairs_and_Maintenance__c,Restricted_Source__c,Review_Approval_Checkbox__c,Review_Approval_Date_Stamp__c,ROI_Analysis_Completed__c,Selected_Offer__c,Seller_Closing_Credit_1__c,Seller_Closing_Credit_2__c,Seller_Closing_Date__c,Seller_Contract_Expiration_Date__c,Seller_Counter_Offer__c,Seller_Counter_Offer_2__c,Seller_Disposition__c,Seller_Document_Requirements__c,Seller_Earnest_Money_Request__c,Seller_First_Name__c,Seller_Information_Received__c,Seller_Insp_Diligence_Objection_Date__c,Seller_Name__c,Seller_Name_full__c,Seller_Other_Contract_Terms__c,Seller_Photo_Link__c,Seller_Response_Type__c,Seller_Surv_Diligence_Objection_Date__c,Seller_Title_Diligence_Objection_Date__c,Send_Closing_Emails__c,Send_SMS_Timing__c,Send_SMS_Timing_Modified_date__c,Send_Title_Instructions__c,Sent_Letter_of_Intent_to_Seller__c,Sign2Email__c,Sign2Firstname__c,Sign2ID__c,Sign2LastName__c,SMS__c,SMScheckbox__c,Soliciting_Offers_Checkbox__c,Soliciting_Offers_Post_Contract_Checkbox__c,Soliciting_Offers_Post_Contract_Timestam__c,Soliciting_Offers_Pre_Contract_Checkbox__c,Soliciting_Offers_Pre_Contract_Timestamp__c,Solicting_Offers_Date_Stamp__c,Square_Footage__c,StageName,State__c,Substatus__c,Subtype__c,Survey_Diligence_Objection_Date__c,Swift_Credit_to_End_Buyer__c,Swift_Fee__c,Swift_Net_Offer__c,Swift_Salesperson__c,Swift_Seller_Requirements__c,Tax_Input__c,Tax_Report_Vendor__c,Tax_Vendor_Email__c,Tenanted_Yes_No__c,Terms_Agreed_Date__c,Title_Agent_Direct_Number__c,Title_Agent_Name__c,Title_Company__c,Title_Diligence_Objection_Date__c,Title_Email__c,Title_Email_Contact__c,Title_Phone_Number__c,Transaction_Coordinator__c,Turn__c,Type,Unassigned_Checkbox__c,Unassigned_Date_Stamp__c,Underwriting_Decision__c,Unique_ID__c,Updated_Closing_Date__c,Updated_Insp_Diligence_Objection_Date__c,Updated_Offer_Closing_Credit__c,Updated_Offer_Closing_Date__c,Updated_Offer_Credit_at_Closing__c,Updated_Offer_Earnest_Money__c,Updated_Offer_Expiration_Date__c,Updated_Offer_Inspection_Diligence__c,Updated_Offer_Other_Contract_Terms__c,Updated_Offer_Price__c,Updated_Offer_Survey_Diligence__c,Updated_Offer_Title_Diligence__c,USRealty__c,USRealtyBroker__c,USRealtyContact__c,Value_Comp_1__c,Value_Comp_1_Comments__c,Value_Comp_2__c,Value_Comp_2_Comments__c,Value_Comp_3__c,Value_Comp_3_Comments__c,Value_Input__c,Walkthrough_Instructions__c,X3rd_Party_Appraisal_Date__c,Year_Built__c,Zestimate__c,Zillow_Link__c,Zillow_Rent__c,Zip__c FROM Opportunity"
+,"CDCType":"0"
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_VIEW_NAME":""
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SQLContainer":""
+,"SQLDirectory":""
+,"SQLInsertFileName":""
+}')
+,
+('TIER1',53,'TRUE',
+'{
+"SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load EZINTAKE"
 ,"TaskGroup":"Load Discovery"
 ,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
@@ -873,6 +895,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ;
+
 
 /*ROLLBACK*/
 DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER1';

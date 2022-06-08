@@ -1,10 +1,10 @@
 /*CHANGE*/
 DELETE FROM etl_mgmt.etl_config WHERE area = 'DATAHUB';
 
-INSERT INTO etl_mgmt.etl_config (area,config_order,configuration) 
-SELECT Column1 AS area, Column2 AS config_order, PARSE_JSON(Column3) AS configuration
+INSERT INTO etl_mgmt.etl_config (area,config_order,active_ind,configuration) 
+SELECT Column1 AS area, Column2 AS config_order, TO_BOOLEAN(Column3) AS active_ind, PARSE_JSON(Column4) AS configuration
 FROM VALUES 
-('DATAHUB',1,
+('DATAHUB',1,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.HUB_CONTACT",
@@ -25,7 +25,7 @@ FROM VALUES
    "StageFilter": ""
 }')
 ,
-('DATAHUB',2,
+('DATAHUB',2,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.HUB_PROPERTY",
@@ -45,7 +45,7 @@ FROM VALUES
    "MergeType": "TYPE1",
    "StageFilter": ""
 }'),
-('DATAHUB',3,
+('DATAHUB',3,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_CONTACT",
@@ -66,7 +66,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',4,
+('DATAHUB',4,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_PROPERTY_SOURCE",
@@ -87,7 +87,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',5,
+('DATAHUB',5,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_PROPERTY_DETAILS",
@@ -108,7 +108,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',6,
+('DATAHUB',6,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_PROPERTY_METRICS",
@@ -129,7 +129,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',7,
+('DATAHUB',7,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_FILTERS",
@@ -150,7 +150,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',8,
+('DATAHUB',8,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_MODEL",
@@ -171,7 +171,7 @@ FROM VALUES
    "StageFilter": "WHERE is_current = true"
 }')
 ,
-('DATAHUB',9,
+('DATAHUB',9,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_BUYER_ZIP_CODES",
@@ -192,7 +192,7 @@ FROM VALUES
    "StageFilter": ""
 }')
 ,
-('DATAHUB',10,
+('DATAHUB',10,'TRUE',
 '{
    "SourceType":"Snowflake",
    "TaskName":"Load DV.SAT_ADDRESS_VALIDATOR",
