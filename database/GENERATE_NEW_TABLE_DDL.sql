@@ -17,6 +17,8 @@
 4) Run the stored procedure calls created in (3) 
     Make sure you are using the SYSADMIN role when doing so 
 
+--- for individual tables
+
 5) Get pipeline_key records from etl_mgmt.pipeline for new tables 
     SELECT * FROM etl_mgmt.pipeline where source_object in ([list tables]);
 
@@ -26,3 +28,8 @@
 
 7) Create repository entries for new tables in appropriate folder 
     DDL can be found in ETL_MGMT.PIPELINE_TARGET_DDL for the table(s) in question where PIPELINE_KEY = table name(s)
+
+--- for entire systems 
+
+5) Run ADF -- Grand Parent - Run Cycle 
+    make sure the keys are still set to run a batch 
