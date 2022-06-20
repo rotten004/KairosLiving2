@@ -1,0 +1,9 @@
+/*CHANGE*/
+CREATE OR REPLACE TABLE ETL_MGMT.PIPELINE_TARGET_DDL (
+  PIPELINE_KEY VARCHAR NOT NULL --Uniquely defined key that will be used to refer to this process, must tie back to Metadata.Process.ProcessKey
+, TARGET_DDL_SCRIPT VARCHAR NULL
+, PRIMARY KEY (PIPELINE_KEY)
+);
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS ETL_MGMT.PIPELINE_TARGET_DDL;
