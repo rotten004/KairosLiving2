@@ -2,7 +2,7 @@
 CREATE OR REPLACE TABLE raw_rently_etl.vendor_access(
     id                  NUMBER,
     name                VARCHAR,
-    call_in_date        TIMSTAMP_TZ,
+    call_in_date        TIMESTAMP_TZ,
     phone               VARCHAR,
     property            VARCHAR,
     lockbox             NUMBER,
