@@ -1,0 +1,5 @@
+/*CHANGE*/
+CREATE SCHEMA IF NOT EXISTS raw_rently;
+
+/*ROLLBACK*/
+DROP SCHEMA IF EXISTS raw_rently;

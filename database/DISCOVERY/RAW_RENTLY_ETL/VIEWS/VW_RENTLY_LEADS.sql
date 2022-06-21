@@ -1,0 +1,18 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_leads AS (
+    SELECT TRY_TO_NUMBER($1)        AS id,	
+        $2                          AS fullname,
+        $3                          AS status,	
+        TRY_TO_NUMBER($4)           AS phone,	
+        $5                          AS email,	
+        $6                          AS assigned_agent,	
+        $7                          AS creditcard,	
+        TRY_TO_TIMESTAMP_TZ($8)     AS lead_created_at,	
+        $9                          AS comments,
+        $10                         AS account,
+        TRY_TO_TIMESTAMP_TZ($11)    AS updated_at
+    FROM @STAGE.AZSTAGE/RENTLY/leads.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+)
+;
+/*ROLLBACK*/
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_leads;
