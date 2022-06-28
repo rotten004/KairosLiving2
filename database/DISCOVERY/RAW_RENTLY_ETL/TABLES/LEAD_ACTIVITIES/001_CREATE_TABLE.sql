@@ -1,6 +1,35 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_rently_etl.lead_activities (
-	id                      NUMBER,
+	id                      VARCHAR,
+	activity_created_at     VARCHAR,
+	access                  VARCHAR,
+	property_id             VARCHAR,
+	fullname                VARCHAR,
+	phone                   VARCHAR,
+	email                   VARCHAR,
+	agent_name              VARCHAR,
+	credit_card             VARCHAR,
+	lead_id                 VARCHAR,
+	lead_created_date       VARCHAR,
+	lead_status             VARCHAR,
+	account                 VARCHAR,
+	source                  VARCHAR,
+	total_viewings          VARCHAR,
+	address                 VARCHAR,
+	tag                     VARCHAR,
+	rating                  VARCHAR,
+	feedback                VARCHAR,
+	pcode                   VARCHAR,
+	is_viewing              VARCHAR,
+	account_id              VARCHAR,
+	time_zone               VARCHAR,
+    etl_inserted_by 		VARCHAR 		NOT NULL DEFAULT CURRENT_USER, 
+	etl_inserted_dtm 		TIMESTAMP_NTZ 	NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+/*ROLLBACK*/
+CREATE OR REPLACE TABLE raw_rently_etl.lead_activities (
+	id                      ,
 	activity_created_at     TIMESTAMP_TZ,
 	access                  VARCHAR,
 	property_id             NUMBER,
@@ -26,6 +55,3 @@ CREATE OR REPLACE TABLE raw_rently_etl.lead_activities (
     etl_inserted_by 		VARCHAR 		NOT NULL DEFAULT CURRENT_USER, 
 	etl_inserted_dtm 		TIMESTAMP_NTZ 	NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
-/*ROLLBACK*/
-DROP TABLE IF EXISTS raw_rently_etl.lead_activities
