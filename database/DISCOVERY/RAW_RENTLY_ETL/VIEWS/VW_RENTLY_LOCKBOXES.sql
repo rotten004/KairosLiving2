@@ -12,7 +12,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lockboxes AS (
         TRY_TO_NUMBER($10)	        AS	manager_id,
         $11	                        AS	last_unshackle_agent,
         $12	                        AS	extended_codes,
-        $13	                        AS	is_lockbox
+        $13	                        AS	is_lockbox,
+        CURRENT_USER                AS  etl_inserted_by, 
+	    CURRENT_TIMESTAMP           AS  etl_inserted_dtm
     FROM @STAGE.AZSTAGE/RENTLY/lockboxes.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;

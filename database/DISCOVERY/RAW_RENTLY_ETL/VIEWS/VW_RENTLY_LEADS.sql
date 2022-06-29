@@ -10,7 +10,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_leads AS (
         TRY_TO_TIMESTAMP_TZ($8)     AS lead_created_at,	
         $9                          AS comments,
         $10                         AS account,
-        TRY_TO_TIMESTAMP_TZ($11)    AS updated_at
+        TRY_TO_TIMESTAMP_TZ($11)    AS updated_at,
+        CURRENT_USER                AS etl_inserted_by, 
+	    CURRENT_TIMESTAMP           AS etl_inserted_dtm
     FROM @STAGE.AZSTAGE/RENTLY/leads.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;

@@ -6,7 +6,8 @@
     this will refresh metadata from SQL Server system tables to source_field_info in Snowflake 
     NOTE: existing records for provided system key will be deleted first (e.g. all of Yardi replaced)
 
-2) Add data to SOURCE_OBJECT_SELECTION using script in database/DISCOVERY/ETL_MGMT/TABLES/SOURCE_OBJECT_SELECTION/002_LOAD_TABLE.sql
+2) Add data to SOURCE_OBJECT_SELECTION using script in database/DISCOVERY/ETL_MGMT/TABLES/SOURCE_OBJECT_SELECTION/002_LOAD_TABLE_*.sql
+    Should be one file per source system 
     Add tables to existing list if applicable 
 
 3) Create the stored procedure calls using script in database/GENERATE_PROC_CALL_STMTS.sql

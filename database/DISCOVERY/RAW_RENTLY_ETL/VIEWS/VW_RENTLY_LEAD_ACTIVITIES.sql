@@ -22,7 +22,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lead_activities AS (
         $20	                        AS	pcode,
         $21	                        AS	is_viewing,
         TRY_TO_NUMBER($22)	        AS	account_id,
-        $23	                        AS	time_zone
+        $23	                        AS	time_zone,
+        CURRENT_USER                AS  etl_inserted_by, 
+	    CURRENT_TIMESTAMP           AS  etl_inserted_dtm
     FROM @STAGE.AZSTAGE/RENTLY/lead_activities.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
