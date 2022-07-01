@@ -1,6 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_rently.lead_activities (
-	lead_activities_key		VARCHAR,
+	lead_activities_key		VARCHAR(40),
 	id                      NUMBER,
 	activity_created_at     TIMESTAMP_TZ,
 	access                  VARCHAR,
