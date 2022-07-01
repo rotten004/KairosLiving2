@@ -54,8 +54,8 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_properties AS (
         $52	                        AS	pcode,
         $53	                        AS	manager_app_access_allowed,
         $54	                        AS	manager_app_access_blocked_reason,
-        CURRENT_USER                AS  etl_inserted_by, 
-	    CURRENT_TIMESTAMP           AS  etl_inserted_dtm
+	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
+        CURRENT_USER                AS  etl_inserted_by 
     FROM @STAGE.AZSTAGE/RENTLY/properties.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;

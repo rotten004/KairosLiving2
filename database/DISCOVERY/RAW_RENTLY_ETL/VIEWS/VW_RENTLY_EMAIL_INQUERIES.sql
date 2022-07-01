@@ -9,8 +9,8 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_email_inqueries AS (
         $7	                        AS	source,
         $8	                        AS	visitor_fullname,
         $9	                        AS	visitor_phone,
-        CURRENT_USER                AS  etl_inserted_by, 
-	    CURRENT_TIMESTAMP           AS  etl_inserted_dtm
+	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
+        CURRENT_USER                AS  etl_inserted_by
     FROM @STAGE.AZSTAGE/RENTLY/email_inqueries.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;

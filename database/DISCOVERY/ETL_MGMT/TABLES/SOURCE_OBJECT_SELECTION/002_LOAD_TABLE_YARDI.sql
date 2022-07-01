@@ -1,4 +1,6 @@
 /*CHANGE*/
+DELETE FROM etl_mgmt.source_object_selection WHERE system_key = 'Yardi';
+
 INSERT OVERWRITE INTO ETL_MGMT.SOURCE_OBJECT_SELECTION (SYSTEM_KEY, DATABASE_NAME, SCHEMA_NAME, OBJECT_NAME, SELECTED, SELECTED_COMMENT)
 SELECT DISTINCT 
   SYSTEM_KEY
@@ -10,7 +12,7 @@ SELECT DISTINCT
       ,'Referenced by Key Yardi Views and/or functions'
 	    ,'Listed in Key Yardi Tables and Views') AS SELECTED_COMMENT
 FROM ETL_MGMT.SOURCE_FIELD_INFO
-WHERE SCHEMA_NAME = 'dbo'
+WHERE SYSTEM_KEY = 'Yardi' 
 AND OBJECT_NAME IN
 (
   'ACCT'
@@ -90,7 +92,9 @@ AND OBJECT_NAME IN
 , 'WOHistory'
 , 'WOVendorProposal'
 , 'ySignature'
-);
+)
+ORDER BY object_name 
+;
 
 /*ROLLBACK*/
-TRUNCATE TABLE ETL_MGMT.SOURCE_OBJECT_SELECTION;
+SELECT 1;

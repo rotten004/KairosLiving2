@@ -4,7 +4,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lead_activities AS (
         TRY_TO_TIMESTAMP_TZ($2)	    AS	activity_created_at,
         $3	                        AS	access,
         TRY_TO_NUMBER($4)	        AS	property_id,
-        $5	                        AS	name,
+        $5	                        AS	fullname,
         TRY_TO_NUMBER($6)	        AS	phone,
         $7	                        AS	email,
         $8	                        AS	agent_name,
@@ -23,8 +23,8 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lead_activities AS (
         $21	                        AS	is_viewing,
         TRY_TO_NUMBER($22)	        AS	account_id,
         $23	                        AS	time_zone,
-        CURRENT_USER                AS  etl_inserted_by, 
-	    CURRENT_TIMESTAMP           AS  etl_inserted_dtm
+	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
+        CURRENT_USER                AS  etl_inserted_by
     FROM @STAGE.AZSTAGE/RENTLY/lead_activities.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;

@@ -1,15 +1,15 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_rently.phone_inqueries(
     phone_inqueries_key		VARCHAR,
-	id 						VARCHAR,
-	property_id 			VARCHAR,
+    id 						NUMBER,
+	property_id 			NUMBER,
 	address 				VARCHAR,
-	fullname 				VARCHAR,
-	record_date 			VARCHAR,
-	visitor_phone 			VARCHAR,
-	etl_inserted_date      	TIMESTAMP_NTZ(9) NOT NULL,
-	etl_inserted_by        	VARCHAR(100) NOT NULL,
-  	etl_task_key           	NUMBER(38,0) NOT NULL,
+	fullname 				NUMBER,
+	record_date 			TIMESTAMP_TZ,
+	visitor_phone 			NUMBER,
+	etl_inserted_date      	TIMESTAMP_NTZ(9)	NOT NULL,
+	etl_inserted_by        	VARCHAR(100) 		NOT NULL,
+  	etl_task_key           	NUMBER(38,0) 		NOT NULL,
  	hash_diff_key          	VARCHAR(40),
 
 	CONSTRAINT pk_phone_inqueries PRIMARY KEY (phone_inqueries_key),
@@ -18,4 +18,4 @@ CREATE OR REPLACE TABLE raw_rently.phone_inqueries(
 ;
 
 /*ROLLBACK*/
-DROP TABLE IF EXISTS raw_rently.phone_inqueries;
+SELECT 1;

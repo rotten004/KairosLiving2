@@ -4,7 +4,7 @@ SELECT 'Discovery', 'Snowflake Discovery Database Development', 'Development', '
 UNION ALL
 SELECT 'Yardi', 'Yardi SQL Server Replica in Google Cloud', 'Production Replica', 'SQL Server Database', '35.226.24.177', 'ytwkhkkxj_live', FALSE, FALSE
 UNION ALL
-SELECT 'Rently History', 'Rently History SQL Server in Google Cloud', 'Legacy History', 'SQL Server Database', '35.226.24.177', 'CustomRentlyDatabase', FALSE, FALSE
+SELECT 'Rently_History', 'Rently History SQL Server in Google Cloud', 'Legacy History', 'SQL Server Database', '35.226.24.177', 'CustomRentlyDatabase', FALSE, FALSE
 ;
 
 /*ROLLBACK*/

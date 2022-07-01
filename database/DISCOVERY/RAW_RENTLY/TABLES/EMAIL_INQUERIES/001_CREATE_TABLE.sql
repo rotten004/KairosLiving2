@@ -1,11 +1,11 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_rently.email_inqueries(
     email_inqueries_key		VARCHAR,
-	id                  	VARCHAR,
-	property_id         	VARCHAR,
+    id                  	NUMBER,
+	property_id         	NUMBER,
 	address             	VARCHAR,
-	fullname            	VARCHAR,
-	record_date         	VARCHAR,
+	name            		NUMBER,
+	record_date         	TIMESTAMP_TZ,
 	visitor_name        	VARCHAR,
 	source              	VARCHAR,
 	visitor_phone       	VARCHAR,

@@ -1,65 +1,5 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_rently_etl.properties (
-    id                                  VARCHAR,
-    lockbox                             VARCHAR,
-    showing_hour_name                   VARCHAR,
-    address                             VARCHAR,
-    summary                             VARCHAR,
-    headline                            VARCHAR,
-    description                         VARCHAR,
-    price                               VARCHAR,
-    previous_rent                       VARCHAR,
-    rent_updated_at                     VARCHAR,
-    status_title                        VARCHAR,
-    created_at                          VARCHAR,
-    active                              VARCHAR,
-    previous_lockbox                    VARCHAR,
-    rent_ready_date                     VARCHAR,
-    lb_unassign_date                    VARCHAR,
-    inactive_date                       VARCHAR,
-    archive_date                        VARCHAR,
-    unit_number                         VARCHAR,
-    stardard_address                    VARCHAR,
-    url                                 VARCHAR,
-    assigned_agents                     VARCHAR,
-    lb_assigned_date                    VARCHAR,
-    autoshowing_date                    VARCHAR,
-    agentshowing_date                   VARCHAR,
-    prelease_date                       VARCHAR,
-    agent_inactive_date                 VARCHAR,
-    total_showings                      VARCHAR,
-    current_week_showings               VARCHAR,
-    prelease_preshow_signups            VARCHAR,
-    total_calls                         VARCHAR,
-    current_week_calls                  VARCHAR,
-    total_inquiries                     VARCHAR,
-    current_week_inquiries              VARCHAR,
-    last_7_days_leads                   VARCHAR,
-    last_8_to_14_days_leads             VARCHAR,
-    last_15_to_30_days_leads            VARCHAR,
-    greater_than_30_days_leads          VARCHAR,
-    last_7_days_showings                VARCHAR,
-    last_8_to_14_days_showings          VARCHAR,
-    last_15_to_30_days_showings         VARCHAR,
-    greater_than_30_days_showings       VARCHAR,
-    interested                          VARCHAR,
-    claimed_leads                       VARCHAR,
-    unclaimed_leads                     VARCHAR,
-    tenant_name                         VARCHAR,
-    tenant_phone                        VARCHAR,
-    access_start_date                   VARCHAR,
-    access_end_date                     VARCHAR,
-    move_in_move_out_type               VARCHAR,
-    hub                                 VARCHAR,
-    pcode                               VARCHAR,
-    manager_app_access_allowed          VARCHAR,
-    manager_app_access_blocked_reason   VARCHAR,
-    etl_inserted_by 	                VARCHAR 		NOT NULL DEFAULT CURRENT_USER, 
-	etl_inserted_dtm 	                TIMESTAMP_NTZ 	NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-/*ROLLBACK*/
-CREATE OR REPLACE TABLE raw_rently_etl.properties (
     id                                  NUMBER,
     lockbox                             NUMBER,
     showing_hour_name                   VARCHAR,
@@ -114,6 +54,9 @@ CREATE OR REPLACE TABLE raw_rently_etl.properties (
     pcode                               VARCHAR,
     manager_app_access_allowed          VARCHAR,
     manager_app_access_blocked_reason   VARCHAR,
-    etl_inserted_by 	                VARCHAR 		NOT NULL DEFAULT CURRENT_USER, 
-	etl_inserted_dtm 	                TIMESTAMP_NTZ 	NOT NULL DEFAULT CURRENT_TIMESTAMP
+	etl_inserted_date 	                TIMESTAMP_NTZ 	NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    etl_inserted_by 	                VARCHAR 		NOT NULL DEFAULT CURRENT_USER
 );
+
+/*ROLLBACK*/
+SELECT 1;

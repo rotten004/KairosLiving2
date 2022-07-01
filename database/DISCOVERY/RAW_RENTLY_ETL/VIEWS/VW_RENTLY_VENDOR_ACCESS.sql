@@ -10,8 +10,8 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_vendor_access AS (
         $8	                        AS	accesstype,
         $9	                        AS	vendor_phone,
         $10	                        AS	vendor_email,
-        CURRENT_USER                AS  etl_inserted_by, 
-	    CURRENT_TIMESTAMP           AS  etl_inserted_dtm
+	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
+        CURRENT_USER                AS  etl_inserted_by 
     FROM @STAGE.AZSTAGE/RENTLY/vendor_access.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
