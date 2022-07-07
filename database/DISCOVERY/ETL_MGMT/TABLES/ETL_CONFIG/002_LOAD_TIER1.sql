@@ -4,6 +4,7 @@ DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER1';
 INSERT INTO etl_mgmt.etl_config (area, config_order, active_ind, configuration) 
 SELECT Column1 AS area, Column2 AS config_order, TO_BOOLEAN(Column3) AS active_ind, PARSE_JSON(Column4) AS configuration
 FROM VALUES 
+
 ('TIER1',1,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
@@ -50,6 +51,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
+
 ('TIER1',3,'TRUE', 
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
@@ -280,7 +282,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',13,'TRUE',
+('TIER1',13,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.BUSTOFFER"
@@ -303,7 +305,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',14,'TRUE',
+('TIER1',14,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.DIRECT_MAIL"
@@ -326,7 +328,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',15,'TRUE',
+('TIER1',15,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.EXPRESS_OFFERS"
@@ -349,7 +351,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',16,'TRUE',
+('TIER1',16,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FACEBOOK_ACQ"
@@ -372,7 +374,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',17,'TRUE',
+('TIER1',17,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FACEBOOK_RETARGETING"
@@ -395,7 +397,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',18,'TRUE',
+('TIER1',18,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.FSBO"
@@ -418,7 +420,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',19,'TRUE',
+('TIER1',19,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.GOOGLE_NON_BRAND"
@@ -441,7 +443,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',20,'TRUE',
+('TIER1',20,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.GOOGLE_RETARGETING"
@@ -464,7 +466,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',21,'TRUE',
+('TIER1',21,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.HOMELIGHT"
@@ -487,7 +489,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',22,'TRUE',
+('TIER1',22,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.IBUYER"
@@ -510,7 +512,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',23,'TRUE',
+('TIER1',23,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.INBOUND_CALL"
@@ -533,7 +535,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',24,'TRUE',
+('TIER1',24,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.KELLER_OFFERS"
@@ -556,7 +558,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',25,'TRUE',
+('TIER1',25,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MAIN_SITE"
@@ -579,7 +581,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',26,'TRUE',
+('TIER1',26,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MARK_SPAIN"
@@ -602,7 +604,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',27,'TRUE',
+('TIER1',27,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.MISC"
@@ -625,7 +627,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',28,'TRUE',
+('TIER1',28,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.OPENDOOR"
@@ -648,7 +650,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',29,'TRUE',
+('TIER1',29,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.OUTBOUND_CALL"
@@ -671,7 +673,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',30,'TRUE',
+('TIER1',30,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.SHARE_GROUP"
@@ -694,7 +696,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',31,'TRUE',
+('TIER1',31,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.SOLD_COM"
@@ -717,7 +719,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',32,'TRUE',
+('TIER1',32,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WE_BUY_HOUSES"
@@ -740,7 +742,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',33,'TRUE',
+('TIER1',33,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WHOLESALE"
@@ -763,7 +765,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',34,'TRUE',
+('TIER1',34,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.WIN_WIN"
@@ -786,7 +788,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',35,'TRUE',
+('TIER1',35,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ONE_OFF.ZAVVIE"
@@ -809,7 +811,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',40,'TRUE'
+('TIER1',40,'TRUE',
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load EZINTAKE"
@@ -832,6 +834,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
+
 ('TIER1',50,'TRUE', '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.LEAD"
@@ -917,8 +920,7 @@ FROM VALUES
 ,
 ('TIER1',54,'TRUE',
 '{
-"SourceType":"SALESFORCE"
-,"TaskName":"Load SALESFORCE.ACCOUNT"
+"SourceType":"SALESFORCE""TaskName":"Load SALESFORCE.ACCOUNT"
 ,"TaskGroup":"Load Discovery"
 ,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
 ,"PRIMARY_SOURCE_TABLE_NAME":"SALESFORCE_ACCOUNT"
