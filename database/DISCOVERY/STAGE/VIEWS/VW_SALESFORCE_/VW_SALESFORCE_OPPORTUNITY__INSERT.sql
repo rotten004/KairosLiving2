@@ -1,30 +1,31 @@
---create or replace view DISCOVERY_DEV.STAGE.VW_SALESFORCE_OPPORTUNITY__INSERT as 
+/*CHANGE*/
+CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_OPPORTUNITY__INSERT AS 
 WITH CTE AS (
-        SELECT NULLIF(t.$1::STRING,'')                          AS ID 
-                ,NULLIF(t.$2::STRING,'')                        AS AccountId
-                ,TRY_TO_NUMBER(NULLIF(t.$3::STRING,''),18,2)    AS Acquisition_Fees__c
-                ,TRY_TO_NUMBER(NULLIF(t.$4::STRING,''),18,2)    AS Actual_Taxes__c
-				,NULLIF(t.$5::STRING,'')                        AS Additional_Broker_Email__c
-                ,NULLIF(t.$6::STRING,'')                        AS Additional_Broker_Phone__c
-                ,NULLIF(t.$7::STRING,'')                        AS Additional_Seller__c
-                ,NULLIF(t.$8::STRING,'')                        AS Additional_Seller_Email_2__c
-                ,NULLIF(t.$9::STRING,'')                        AS Additional_Seller_Email__c
-                ,NULLIF(t.$10::STRING,'')                       AS Additional_Seller_Phone_2__c
-                ,NULLIF(t.$11::STRING,'')                       AS Additional_Seller_Phone__c
-				,NULLIF(t.$12::STRING,'')                       AS Address__c
-                ,TRY_TO_NUMBER(NULLIF(t.$13::STRING,''),18,2)   AS After_Rehab_BPO_Value__c
-                ,TRY_TO_NUMBER(NULLIF(t.$14::STRING,''),18,2)   AS Agreed_Credit_at_Closing__c
-                ,TRY_TO_NUMBER(NULLIF(t.$15::STRING,''),18,2)   AS Amount
-                ,NULLIF(t.$16::STRING,'')                       AS Approval_Comments__c
-                ,NULLIF(t.$17::STRING,'')                       AS Approval_Status__c
-                ,TRY_TO_NUMBER(NULLIF(t.$18::STRING,''),18,2)   AS As_Is_Broker_Price_Opinion__c
-                ,NULLIF(t.$19::STRING,'')                       AS Assigned_Contract_Entity__c
-                ,NULLIF(t.$20::STRING,'')                       AS Automated_Communication_Type__c
-                ,TRY_TO_NUMBER(NULLIF(t.$21::STRING,''),18,2)   AS Bad_Debt_and_Vacancy__c
-                ,TRY_TO_NUMBER(NULLIF(t.$22::STRING,''),18,2)   AS Baths__c
-                ,TRY_TO_NUMBER(NULLIF(t.$23::STRING,''),18,2)   AS Beds__c
-				,TRY_TO_NUMBER(NULLIF(t.$24::STRING,''),18,2)   AS Best_and_Final_Price__c
-                ,TRY_TO_NUMBER(NULLIF(t.$25::STRING,''),18,2)   AS Blind_House_Canary_AVM__c
+        SELECT NULLIF(t.$1::STRING,'')                           AS ID 
+                ,NULLIF(t.$2::STRING,'')                         AS AccountId
+                ,TRY_TO_NUMBER(NULLIF(t.$3::STRING,''),18,2)     AS Acquisition_Fees__c
+                ,TRY_TO_NUMBER(NULLIF(t.$4::STRING,''),18,2)     AS Actual_Taxes__c
+				,NULLIF(t.$5::STRING,'')                         AS Additional_Broker_Email__c
+                ,NULLIF(t.$6::STRING,'')                         AS Additional_Broker_Phone__c
+                ,NULLIF(t.$7::STRING,'')                         AS Additional_Seller__c
+                ,NULLIF(t.$8::STRING,'')                         AS Additional_Seller_Email_2__c
+                ,NULLIF(t.$9::STRING,'')                         AS Additional_Seller_Email__c
+                ,NULLIF(t.$10::STRING,'')                        AS Additional_Seller_Phone_2__c
+                ,NULLIF(t.$11::STRING,'')                        AS Additional_Seller_Phone__c
+				,NULLIF(t.$12::STRING,'')                        AS Address__c
+                ,TRY_TO_NUMBER(NULLIF(t.$13::STRING,''),18,2)    AS After_Rehab_BPO_Value__c
+                ,TRY_TO_NUMBER(NULLIF(t.$14::STRING,''),18,2)    AS Agreed_Credit_at_Closing__c
+                ,TRY_TO_NUMBER(NULLIF(t.$15::STRING,''),18,2)    AS Amount
+                ,NULLIF(t.$16::STRING,'')                        AS Approval_Comments__c
+                ,NULLIF(t.$17::STRING,'')                        AS Approval_Status__c
+                ,TRY_TO_NUMBER(NULLIF(t.$18::STRING,''),18,2)    AS As_Is_Broker_Price_Opinion__c
+                ,NULLIF(t.$19::STRING,'')                        AS Assigned_Contract_Entity__c
+                ,NULLIF(t.$20::STRING,'')                        AS Automated_Communication_Type__c
+                ,TRY_TO_NUMBER(NULLIF(t.$21::STRING,''),18,2)    AS Bad_Debt_and_Vacancy__c
+                ,TRY_TO_NUMBER(NULLIF(t.$22::STRING,''),18,2)    AS Baths__c
+                ,TRY_TO_NUMBER(NULLIF(t.$23::STRING,''),18,2)    AS Beds__c
+				,TRY_TO_NUMBER(NULLIF(t.$24::STRING,''),18,2)    AS Best_and_Final_Price__c
+                ,TRY_TO_NUMBER(NULLIF(t.$25::STRING,''),18,2)    AS Blind_House_Canary_AVM__c
                 ,NULLIF(t.$26::STRING,'')                       AS BPO_Vendor_Email__c
 				,NULLIF(t.$27::STRING,'')                       AS Broker_Name__c
                 ,NULLIF(t.$28::STRING,'')                       AS BrokerUSReal__c
@@ -49,7 +50,7 @@ WITH CTE AS (
                 ,NULLIF(t.$47::STRING,'')                       AS Closing_Date_Stamp__c
                 ,NULLIF(t.$48::STRING,'')                       AS Closing_Extension_Sent__c
                 ,NULLIF(t.$49::STRING,'')                       AS Closing_for_Alerts_and_Tasks__c
-				,NULLIF(t.$51::STRING,'')                       AS Closing_Preparation_Checkbox__c
+				,NULLIF(t.$50::STRING,'')                       AS Closing_Preparation_Checkbox__c
                 ,NULLIF(t.$51::STRING,'')                       AS Closing_Preparation_Date_Stamp__c
                 ,TRY_TO_NUMBER(NULLIF(t.$52::STRING,''),18,2)   AS Closing_Swift_Offer_Fee__c
                 ,NULLIF(t.$53::STRING,'')                       AS Closing_Type__c
@@ -360,9 +361,11 @@ WITH CTE AS (
                 ,NULLIF(t.$358::STRING,'')                       AS Zillow_Link__c
                 ,TRY_TO_NUMBER(NULLIF(t.$359::STRING,''),18,2)   AS Zillow_Rent__c
                 ,NULLIF(t.$360::STRING,'')                       AS Zip__c
-				  FROM @STAGE.AZSTAGE/SALESFORCE/OPPORTUNITY/ (file_format => 'STAGE.CSV_FORMAT') AS t 
+				  FROM @STAGE.AZSTAGE/SALESFORCE/OPPORTUNITY/OPPORTUNITY.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
     WHERE ID IS NOT NULL AND Name IS NOT NULL AND RecordTypeId IS NOT NULL
 )
+
+
 SELECT Id
         ,AccountId
         ,Acquisition_Fees__c
@@ -729,3 +732,6 @@ SELECT Id
     FROM CTE 
  QUALIFY ROW_NUMBER() OVER (PARTITION BY Name, RecordTypeId ORDER BY ID DESC) = 1
 ;
+
+/*ROLLBACK*/
+SELECT 1;

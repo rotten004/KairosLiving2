@@ -1,63 +1,68 @@
-/*CHANGE*/
-CREATE TABLE SALESFORCE.ACCOUNT (
-	TABLE_KEY VARCHAR(40)
-	,ID VARCHAR(50) NOT NULL
-	,MASTERRECORDID VARCHAR(50)
-	,NAME VARCHAR(255)
-	,TYPE VARCHAR(40)
-	,RECORDTYPEID VARCHAR(50)
-	,PARENTID VARCHAR(50)
-	,BILLINGSTREET VARCHAR(100)
-	,BILLINGCITY VARCHAR(75)
-	,BILLINGSTATE VARCHAR(50)
-	,BILLINGPOSTALCODE VARCHAR(25)
-	,BILLINGCOUNTRY VARCHAR(75)
-	,BILLINGLATITUDE NUMBER(12,9)
-	,BILLINGLONGITUDE NUMBER(12,9)
-	,SHIPPINGSTREET VARCHAR(100)
-	,SHIPPINGCITY VARCHAR(75)
-	,SHIPPINGSTATE VARCHAR(50)
-	,SHIPPINGPOSTALCODE VARCHAR(25)
-	,SHIPPINGCOUNTRY VARCHAR(75)
-	,SHIPPINGLATITUDE NUMBER(12,9)
-	,SHIPPINGLONGITUDE NUMBER(12,9)
-	,PHONE VARCHAR(40)
-	,WEBSITE VARCHAR(255)
-	,PHOTOURL VARCHAR(255)
-	,INDUSTRY VARCHAR(40)
-	,NUMBEROFEMPLOYEES NUMBER(38,0)
-	,DESCRIPTION VARCHAR(32000)
-	,OWNERID VARCHAR(50)
-	,CREATEDDATE TIMESTAMP_NTZ(9)
-	,CREATEDBYID VARCHAR(50)
-	,LASTMODIFIEDDATE TIMESTAMP_NTZ(9)
-	,LASTMODIFIEDBYID VARCHAR(50)
-	,SYSTEMMODSTAMP TIMESTAMP_NTZ(9)
-	,LASTACTIVITYDATE DATE
-	,LASTVIEWEDDATE TIMESTAMP_NTZ(9)
-	,LASTREFERENCEDDATE TIMESTAMP_NTZ(9)
-	,JIGSAW VARCHAR(20)
-	,JIGSAWCOMPANYID VARCHAR(50)
-	,ACCOUNTSOURCE VARCHAR(40)
-	,SICDESC VARCHAR(80)
-	,SUBTYPE__C VARCHAR(255)
-	,UNIQUE_ID__C VARCHAR(255)
-	,ADDRESS__C VARCHAR(255)
-	,CITY__C VARCHAR(255)
-	,STATE__C VARCHAR(255)
-	,ZIP__C VARCHAR(255)
-	,PRIMARY_EMAIL__C VARCHAR(80)
-	,PRIMARY_PHONE__C VARCHAR(40)
-	,CLOSING_DATE__C DATE
-	,LAST_INBOUND_EMAIL__C DATE
-	,OPPORTUNITY__C VARCHAR(50)
-	,ETL_TASK_KEY NUMBER(38,0) NOT NULL
-	,ETL_INSERTED_DATE TIMESTAMP_NTZ(9) NOT NULL
-	,ETL_INSERTED_BY VARCHAR(100) NOT NULL
-	,IS_CURRENT BOOLEAN NOT NULL
-	,HASH_DIFF_KEY VARCHAR(40)
-);
+/*CHANGE*/ 
+ 
+CREATE OR REPLACE TABLE SALESFORCE.ACCOUNT (
+	TABLE_KEY              VARCHAR(50) NOT NULL
+	,Id                    VARCHAR(18)
+	,IsDeleted                    BOOLEAN
+	,MasterRecordId                    VARCHAR(18)
+	,Name                    VARCHAR(255)
+	,Type                    VARCHAR(255)
+	,RecordTypeId                    VARCHAR(18)
+	,ParentId                    VARCHAR(18)
+	,BillingStreet                    VARCHAR(255)
+	,BillingCity                    VARCHAR(40)
+	,BillingState                    VARCHAR(80)
+	,BillingPostalCode                    VARCHAR(20)
+	,BillingCountry                    VARCHAR(80)
+	,BillingLatitude                    NUMBER(18,15)
+	,BillingLongitude                    NUMBER(18,15)
+	,BillingGeocodeAccuracy                    VARCHAR(40)
+	,ShippingStreet                    VARCHAR(255)
+	,ShippingCity                    VARCHAR(40)
+	,ShippingState                    VARCHAR(80)
+	,ShippingPostalCode                    VARCHAR(20)
+	,ShippingCountry                    VARCHAR(80)
+	,ShippingLatitude                    NUMBER(18,15)
+	,ShippingLongitude                    NUMBER(18,15)
+	,ShippingGeocodeAccuracy                    VARCHAR(40)
+	,Phone                    VARCHAR(40)
+	,Website                    VARCHAR(255)
+	,PhotoUrl                    VARCHAR(255)
+	,Industry                    VARCHAR(255)
+	,NumberOfEmployees                    VARCHAR(255)
+	,Description                    VARCHAR(32000)
+	,OwnerId                    VARCHAR(18)
+	,CreatedDate                    DATE
+	,CreatedById                    VARCHAR(18)
+	,LastModifiedDate                    DATE
+	,LastModifiedById                    VARCHAR(18)
+	,SystemModstamp                    DATE
+	,LastActivityDate                    DATE
+	,LastViewedDate                    DATE
+	,LastReferencedDate                    DATE
+	,Jigsaw                    VARCHAR(20)
+	,JigsawCompanyId                    VARCHAR(20)
+	,AccountSource                    VARCHAR(255)
+	,SicDesc                    VARCHAR(80)
+	,Subtype__c                    VARCHAR(255)
+	,Unique_ID__c                    VARCHAR(255)
+	,Address__c                    VARCHAR(255)
+	,City__c                    VARCHAR(255)
+	,State__c                    VARCHAR(255)
+	,Zip__c                    VARCHAR(255)
+	,Primary_Email__c                    VARCHAR(80)
+	,Primary_Phone__c                    VARCHAR(40)
+	,Closing_Date__c                    DATE
+	,Last_Inbound_Email__c                    DATE
+	,Opportunity__c                    VARCHAR(18)
+	,ETL_INSERTED_DATE                    TIMESTAMP_NTZ(9) NOT NULL 
+	,ETL_INSERTED_BY                      VARCHAR(100) NOT NULL 
+	,IS_CURRENT                           BOOLEAN NOT NULL 
+	,ETL_TASK_KEY                         NUMBER(38,0) NOT NULL 
+	,HASH_DIFF_KEY                        VARCHAR(40) NOT NULL 
+	,CONSTRAINT PK_SALESFORCE_ACCOUNT  PRIMARY KEY(TABLE_KEY)
+	,CONSTRAINT AK1_SALESFORCE_ACCOUNT  UNIQUE(ID, ETL_INSERTED_DATE))
+; 
 
-/*ROLLBACK*/
-DROP TABLE IF EXISTS SALESFORCE.ACCOUNT 
-;
+ /*ROLLBACK*/ 
+DROP TABLE IF EXISTS SALESFORCE.ACCOUNT;

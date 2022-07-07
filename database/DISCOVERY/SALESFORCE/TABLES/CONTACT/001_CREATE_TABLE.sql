@@ -1,57 +1,67 @@
-/*CHANGE*/
-CREATE TABLE SALESFORCE.CONTACT (
-	TABLE_KEY                   VARCHAR(40)
-	,ID                         VARCHAR(50) NOT NULL
-	,ISDELETED                  BOOLEAN
-	,MASTERRECORDID             VARCHAR(50)
-	,ACCOUNTID                  VARCHAR(50)
-	,NAME                       VARCHAR(121)
-	,MAILINGSTREET              VARCHAR(100)
-	,MAILINGCITY                VARCHAR(75)
-	,MAILINGSTATE               VARCHAR(50)
-	,MAILINGPOSTALCODE          VARCHAR(25)
-	,MAILINGCOUNTRY             VARCHAR(75)
-	,MAILINGLATITUDE            NUMBER(12,9)
-	,MAILINGLONGITUDE           NUMBER(12,9)
-	,PHONE                      VARCHAR(40)
-	,FAX                        VARCHAR(40)
-	,MOBILEPHONE                VARCHAR(40)
-	,REPORTSTOID                VARCHAR(50)
-	,EMAIL                      VARCHAR(80)
-	,TITLE                      VARCHAR(128)
-	,DEPARTMENT                 VARCHAR(80)
-	,OWNERID                    VARCHAR(50)
-	,CREATEDDATE                TIMESTAMP_NTZ(9)
-	,CREATEDBYID                VARCHAR(50)
-	,LASTMODIFIEDDATE           TIMESTAMP_NTZ(9)
-	,LASTMODIFIEDBYID           VARCHAR(50)
-	,SYSTEMMODSTAMP             TIMESTAMP_NTZ(9)
-	,LASTACTIVITYDATE           DATE
-	,LASTCUREQUESTDATE          TIMESTAMP_NTZ(9)
-	,LASTCUUPDATEDATE           TIMESTAMP_NTZ(9)
-	,LASTVIEWEDDATE             TIMESTAMP_NTZ(9)
-	,LASTREFERENCEDDATE         TIMESTAMP_NTZ(9)
-	,EMAILBOUNCEDREASON         VARCHAR(255)
-	,EMAILBOUNCEDDATE           TIMESTAMP_NTZ(9)
-	,ISEMAILBOUNCED             BOOLEAN
-	,PHOTOURL                   VARCHAR(255)
-	,JIGSAW                     VARCHAR(20)
-	,JIGSAWCONTACTID            VARCHAR(50)
-	,INDIVIDUALID               VARCHAR(50)
-	,DEAL__C                    VARCHAR(50)
-	,ADDITIONAL_SELLER__C       BOOLEAN
-	,ADDITIONAL_SELLER_2__C     BOOLEAN
-	,ADDITIONAL_BROKER__C       BOOLEAN
-	,REGION__C                  VARCHAR(255)
-	,CONTACT_TYPE__C            VARCHAR(255)
-	,CONTACT_SUBTYPE__C         VARCHAR(255)
-	,ETL_TASK_KEY               NUMBER(38,0) NOT NULL
-	,ETL_INSERTED_DATE          TIMESTAMP_NTZ(9) NOT NULL
-	,ETL_INSERTED_BY            VARCHAR(100) NOT NULL
-	,IS_CURRENT                 BOOLEAN NOT NULL
-	,HASH_DIFF_KEY              VARCHAR(40)
-);
+/*CHANGE*/ 
+ 
+CREATE OR REPLACE TABLE SALESFORCE.CONTACT (
+	TABLE_KEY              VARCHAR(50) NOT NULL
+	,Id                    VARCHAR(18)
+	,IsDeleted                    BOOLEAN
+	,MasterRecordId                    VARCHAR(18)
+	,AccountId                    VARCHAR(18)
+	,LastName                    VARCHAR(80)
+	,FirstName                    VARCHAR(40)
+	,Salutation                    VARCHAR(40)
+	,MiddleName                    VARCHAR(40)
+	,Suffix                    VARCHAR(40)
+	,Name                    VARCHAR(121)
+	,MailingStreet                    VARCHAR(255)
+	,MailingCity                    VARCHAR(40)
+	,MailingState                    VARCHAR(80)
+	,MailingPostalCode                    VARCHAR(20)
+	,MailingCountry                    VARCHAR(80)
+	,MailingLatitude                    NUMBER(18,15)
+	,MailingLongitude                    NUMBER(18,15)
+	,MailingGeocodeAccuracy                    VARCHAR(40)
+	,Phone                    VARCHAR(40)
+	,Fax                    VARCHAR(40)
+	,MobilePhone                    VARCHAR(40)
+	,ReportsToId                    VARCHAR(18)
+	,Email                    VARCHAR(80)
+	,Title                    VARCHAR(128)
+	,Department                    VARCHAR(80)
+	,OwnerId                    VARCHAR(18)
+	,CreatedDate                    DATE
+	,CreatedById                    VARCHAR(18)
+	,LastModifiedDate                    DATE
+	,LastModifiedById                    VARCHAR(18)
+	,SystemModstamp                    DATE
+	,LastActivityDate                    DATE
+	,LastCURequestDate                    DATE
+	,LastCUUpdateDate                    DATE
+	,LastViewedDate                    DATE
+	,LastReferencedDate                    DATE
+	,EmailBouncedReason                    VARCHAR(255)
+	,EmailBouncedDate                    DATE
+	,IsEmailBounced                    BOOLEAN
+	,PhotoUrl                    VARCHAR(255)
+	,Jigsaw                    VARCHAR(20)
+	,JigsawContactId                    VARCHAR(20)
+	,IndividualId                    VARCHAR(18)
+	,Deal__c                    VARCHAR(18)
+	,Additional_Seller__c                    BOOLEAN
+	,Additional_Seller_2__c                    BOOLEAN
+	,Additional_Broker__c                    BOOLEAN
+	,Region__c                    VARCHAR(255)
+	,Contact_Type__c                    VARCHAR(255)
+	,Contact_Subtype__c                    VARCHAR(255)
+	,Primary_Contact_Phone__c                    VARCHAR(40)
+	,smagicinteract__SMSOptOut__c                    BOOLEAN
+	,ETL_INSERTED_DATE                    TIMESTAMP_NTZ(9) NOT NULL 
+	,ETL_INSERTED_BY                      VARCHAR(100) NOT NULL 
+	,IS_CURRENT                           BOOLEAN NOT NULL 
+	,ETL_TASK_KEY                         NUMBER(38,0) NOT NULL 
+	,HASH_DIFF_KEY                        VARCHAR(40) NOT NULL 
+	,CONSTRAINT PK_SALESFORCE_CONTACT  PRIMARY KEY(TABLE_KEY)
+	,CONSTRAINT AK1_SALESFORCE_CONTACT  UNIQUE(ID, ETL_INSERTED_DATE))
+; 
 
-/*ROLLBACK*/
-DROP TABLE IF EXISTS SALESFORCE.CONTACT
-;
+ /*ROLLBACK*/ 
+DROP TABLE IF EXISTS SALESFORCE.CONTACT;
