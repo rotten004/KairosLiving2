@@ -42,16 +42,31 @@ CREATE OR REPLACE TABLE ONE_OFF.ZAVVIE                      CLONE discovery_prod
 --truncate table one_off.zavvie;
 
 CREATE OR REPLACE TABLE SALESFORCE.ACCOUNT                  CLONE discovery_prod.SALESFORCE.ACCOUNT;
+CREATE OR REPLACE TABLE SALESFORCE.CASE                     CLONE discovery_prod.SALESFORCE.CASE;
 CREATE OR REPLACE TABLE SALESFORCE.CONTACT                  CLONE discovery_prod.SALESFORCE.CONTACT;
-CREATE OR REPLACE TABLE SALESFORCE.LEAD                     CLONE discovery_prod.SALESFORCE.LEAD;
-truncate table salesforce.lead;             -- Salesforce ID's don't match between dev and prod
+CREATE OR REPLACE TABLE SALESFORCE.HOMES                    CLONE discovery_prod.SALESFORCE.HOMES;
+CREATE OR REPLACE TABLE SALESFORCE.INSPECTION               CLONE discovery_prod.SALESFORCE.INSPECTION;
+CREATE OR REPLACE TABLE SALESFORCE.LEAD                     CLONE discovery_prod.SALESFORCE.LEAD;         
 CREATE OR REPLACE TABLE SALESFORCE.LEADSTATUS               CLONE discovery_prod.SALESFORCE.LEADSTATUS;
 CREATE OR REPLACE TABLE SALESFORCE.OFFER                    CLONE DISCOVERY_PROD.SALESFORCE.OFFER;
-truncate table salesforce.offer;            -- Salesforce ID's don't match between dev and prod
 CREATE OR REPLACE TABLE SALESFORCE.OPPORTUNITY              CLONE discovery_prod.SALESFORCE.OPPORTUNITY;
 CREATE OR REPLACE TABLE SALESFORCE.TASK                     CLONE discovery_prod.SALESFORCE.TASK;
 CREATE OR REPLACE TABLE SALESFORCE.TASKRELATION             CLONE discovery_prod.SALESFORCE.TASKRELATION;
 CREATE OR REPLACE TABLE SALESFORCE.TASKSTATUS               CLONE discovery_prod.SALESFORCE.TASKSTATUS;
+
+ -- Salesforce ID's don't match between dev and prod, so truncation is required
+truncate table salesforce.account;
+truncate table salesforce.case;
+truncate table salesforce.contact;
+truncate table salesforce.homes;
+truncate table salesforce.inspection;     
+truncate table salesforce.lead;   
+truncate table salesforce.leadstatus; 
+truncate table salesforce.offer;
+truncate table salesforce.opportunity;
+truncate table salesforce.task;
+truncate table salesforce.taskrelation;
+truncate table salesforce.taskstatus;    
 
 CREATE OR REPLACE TABLE GOOGLE.CLEAN_ADDRESS                CLONE discovery_prod.GOOGLE.CLEAN_ADDRESS;
 
@@ -86,9 +101,11 @@ CREATE OR REPLACE TABLE DV.SAT_PROPERTY_SOURCE              CLONE discovery_prod
 CREATE OR REPLACE TABLE DV.LINK_LEAD                        CLONE discovery_prod.DV.LINK_LEAD;
 CREATE OR REPLACE TABLE DV.LINK_OFFER                       CLONE discovery_prod.DV.LINK_OFFER;
 CREATE OR REPLACE TABLE DV.SAT_LEAD_SALESFORCE              CLONE discovery_prod.DV.SAT_LEAD_SALESFORCE;
-truncate table dv.sat_lead_salesforce;      -- Salesforce ID's don't match between dev and prod
 CREATE OR REPLACE TABLE DV.SAT_OFFER_SALESFORCE             CLONE discovery_prod.DV.SAT_OFFER_SALESFORCE;
-truncate table dv.sat_offer_salesforce;     -- Salesforce ID's don't match between dev and prod
+
+-- Salesforce ID's don't match between dev and prod
+truncate table dv.sat_lead_salesforce;      
+truncate table dv.sat_offer_salesforce;
 
 TRUNCATE TABLE UTILITY.MERGE_CONTROL;
 

@@ -811,7 +811,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',40,'TRUE',
+('TIER1',40,'FALSE',
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load EZINTAKE"
