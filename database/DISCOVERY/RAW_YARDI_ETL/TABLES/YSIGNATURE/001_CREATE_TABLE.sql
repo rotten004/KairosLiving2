@@ -1,8 +1,5 @@
 /*CHANGE*/
-DROP TABLE IF EXISTS raw_yardi_etl.dbo_ysignature;
-
-CREATE OR REPLACE TABLE raw_yardi_etl.ysignature
-(
+CREATE OR REPLACE TABLE raw_yardi_etl.ysignature (
   HMY NUMBER(18,0) NULL
 , IOBJECTTYPE INT NULL
 , HOBJECT NUMBER(18,0) NULL
@@ -33,6 +30,8 @@ CREATE OR REPLACE TABLE raw_yardi_etl.ysignature
 
     ,CONSTRAINT pk_ysignature PRIMARY KEY (hmy)
 );
+
+---note: if this table changes, database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_FIELD/002_UPDATE_TABLE.sql must be included
 
 /*ROLLBACK*/
 DROP TABLE IF EXISTS raw_yardi_etl.ysignature;

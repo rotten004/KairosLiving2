@@ -1,6 +1,4 @@
 /*CHANGE*/
-DROP TABLE IF EXISTS raw_yardi_etl.dbo_notificationsent;
-
 CREATE OR REPLACE TABLE raw_yardi_etl.NOTIFICATIONSENT (
   HMY NUMBER(18,0) NULL
 , HNOTIFICATION NUMBER(9,0) NULL
@@ -32,6 +30,8 @@ CREATE OR REPLACE TABLE raw_yardi_etl.NOTIFICATIONSENT (
  
     ,CONSTRAINT pk_notificationsent PRIMARY KEY (hmy)
 );
+
+---note: if this table changes, database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_FIELD/002_UPDATE_TABLE.sql must be included
 
 /*ROLLBACK*/
 DROP TABLE IF EXISTS raw_yardi_etl.notificationsent;
