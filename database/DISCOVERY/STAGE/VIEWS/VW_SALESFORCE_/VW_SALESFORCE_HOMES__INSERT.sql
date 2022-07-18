@@ -329,8 +329,8 @@ WITH CTE AS (
 		,NULLIF(t.$325::STRING,'')                                AS Construction_Type__c
 		,TRY_TO_NUMBER(NULLIF(t.$326::STRING,''),18,2)                                AS Effective_Rent__c
 		,TRY_TO_NUMBER(NULLIF(t.$327::STRING,''),18,2)                                AS Final_Purchase_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$328::STRING,''),5,2)                                AS Geolocation__Latitude__s
-		,TRY_TO_NUMBER(NULLIF(t.$329::STRING,''),5,2)                                AS Geolocation__Longitude__s
+		,TRY_TO_NUMBER(NULLIF(t.$328::STRING,''),15,12)                                AS Geolocation__Latitude__s
+		,TRY_TO_NUMBER(NULLIF(t.$329::STRING,''),15,12)                                AS Geolocation__Longitude__s
 		,TRY_TO_NUMBER(NULLIF(t.$330::STRING,''),18,2)                                AS Gross_Yield__c
 		,NULLIF(t.$331::STRING,'')                                AS Investment_Type__c
 		,NULLIF(t.$332::STRING,'')                                AS Number_of_Levels__c
