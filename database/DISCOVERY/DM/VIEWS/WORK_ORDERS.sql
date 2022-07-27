@@ -10,7 +10,7 @@ SELECT WORK_ORDER_ID AS "Work Order ID"
       ,WORK_ORDER_STATUS_CLASS AS "Work Order Status Class"
       ,WORK_ORDER_STATUS_SIMPLE AS "Work Order Status Simple"
       ,WORK_ORDER_CATEGORY AS "Work Order Category"
-      ,WORK_ORDER_SUB_CATEGORY AS "Work Order Sub Category"
+      ,WORK_ORDER_SUBCATEGORY AS "Work Order Subcategory"
       ,WORK_ORDER_SIMPLE_CATEGORY AS "Work Order Simple Category"
       ,WORK_ORDER_TEAM AS "Work Order Team"
       ,WORK_ORDER_PRIORITY_YARDI AS "Work Order Priority Yardi"
@@ -54,12 +54,12 @@ FROM DM.FACT_WORK_ORDERS;
 
 /*ROLLBACK*/
 CREATE OR REPLACE VIEW DM."Work Orders" AS 
-SELECT WORK_ORDER_ID AS "Work Order Id"
+SELECT WORK_ORDER_ID AS "Work Order ID"
       ,PROPERTY_KEY AS "Property Key"
-      ,PROPERTY_ID AS "Property Id"
-      ,UNIT_ID AS "Unit Id"
-      ,RESIDENT_ID AS "Resident Id"
-      ,VENDOR_ID AS "Vendor Id"
+      ,PROPERTY_ID AS "Property ID"
+      ,UNIT_ID AS "Unit ID"
+      ,RESIDENT_ID AS "Resident ID"
+      ,VENDOR_ID AS "Vendor ID"
       ,WORK_ORDER_STATUS_YARDI AS "Work Order Status Yardi"
       ,WORK_ORDER_STATUS_CLASS AS "Work Order Status Class"
       ,WORK_ORDER_STATUS_SIMPLE AS "Work Order Status Simple"
@@ -104,5 +104,4 @@ SELECT WORK_ORDER_ID AS "Work Order Id"
       ,NUMBER_OF_TIMES_WORK_COMPLETED_WOHISTORY AS "Number Of Times Work Completed Wohistory"
       ,NUMBER_OF_TIMES_UNRESPONSIVE_RESIDENT_WOHISTORY AS "Number Of Times Unresponsive Resident Wohistory"
       ,REPEAT_WORK_ORDERS AS "Repeat Work Orders" 
-FROM DM.FACT_WORK_ORDERS
-;
+FROM DM.FACT_WORK_ORDERS;
