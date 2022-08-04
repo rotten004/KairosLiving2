@@ -18,7 +18,7 @@ SELECT NULLIF(address,'null')	                        AS address
 	  ,CURRENT_TIMESTAMP                                AS etl_inserted_date
       ,CURRENT_USER                                     AS etl_inserted_by 
   FROM raw_rently_history_etl.custom_surveyfeedback    
- WHERE address IS NOT NULL AND created_at IS NOT NULL 
+ WHERE NULLIF(address,'null') IS NOT NULL AND TRY_TO_TIMESTAMP(NULLIF(created_at,'null')) IS NOT NULL 
 ;
 
 /*ROLLBACK*/

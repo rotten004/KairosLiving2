@@ -16,7 +16,7 @@ SELECT TRY_TO_NUMBER(NULLIF(lockbox,'null'))	        AS lockbox
 	  ,CURRENT_TIMESTAMP                                AS etl_inserted_date
       ,CURRENT_USER                                     AS etl_inserted_by 
   FROM raw_rently_history_etl.custom_lockboxes 
- WHERE lockbox IS NOT NULL 
+ WHERE TRY_TO_NUMBER(NULLIF(lockbox,'null')) IS NOT NULL 
 ;
 
 /*ROLLBACK*/

@@ -14,7 +14,7 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))                      AS id
 	  ,CURRENT_TIMESTAMP                                     AS etl_inserted_date
       ,CURRENT_USER                                          AS etl_inserted_by
   FROM raw_rently_history_etl.custom_leads 
- WHERE id IS NOT NULL 
+ WHERE TRY_TO_NUMBER(NULLIF(id,'null')) IS NOT NULL 
 ;
 /*ROLLBACK*/
 DROP VIEW IF EXISTS raw_rently_history_etl.vw_leads;
