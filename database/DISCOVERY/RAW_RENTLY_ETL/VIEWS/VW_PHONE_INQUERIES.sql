@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_phone_inqueries AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_phone_inqueries;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_phone_inqueries AS (
     SELECT TRY_TO_NUMBER($1)	    AS	id,
         TRY_TO_NUMBER($2)	        AS	property_id,
         $3	                        AS	address,
@@ -8,7 +9,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_phone_inqueries AS (
         TRY_TO_NUMBER($6)	        AS	visitor_phone,
 	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by 
-    FROM @STAGE.AZSTAGE/RENTLY/phone_inqueries.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/phone_inqueries/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 

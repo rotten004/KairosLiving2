@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lead_activities AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_lead_activities;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_lead_activities AS (
     SELECT TRY_TO_NUMBER($1)	    AS	id,
         TRY_TO_TIMESTAMP_TZ($2)	    AS	activity_created_at,
         $3	                        AS	access,
@@ -25,9 +26,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lead_activities AS (
         $23	                        AS	time_zone,
 	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by
-    FROM @STAGE.AZSTAGE/RENTLY/lead_activities.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/lead_activities/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_etl.vw_rently_lead_activities;
+DROP VIEW IF EXISTS raw_rently_etl.vw_lead_activities;

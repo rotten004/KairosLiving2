@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_vendor_access AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_vendor_access;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_vendor_access AS (
     SELECT TRY_TO_NUMBER($1)	    AS	id,
         $2	                        AS	name,
         TRY_TO_TIMESTAMP_TZ($3)	    AS	call_in_date,
@@ -12,9 +13,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_vendor_access AS (
         $10	                        AS	vendor_email,
 	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by 
-    FROM @STAGE.AZSTAGE/RENTLY/vendor_access.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/vendor_access/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_etl.vw_rently_vendor_access
+DROP VIEW IF EXISTS raw_rently_etl.vw_vendor_access;

@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_survey_feedback AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_survey_feedback;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_survey_feedback AS (
     SELECT $1	                AS	address,
         TRY_TO_NUMBER($2)	    AS	name,
         $3	                    AS	rating,
@@ -17,9 +18,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_survey_feedback AS (
         $15	                    AS	property_problem,
 	    CURRENT_TIMESTAMP       AS  etl_inserted_date,
         CURRENT_USER            AS  etl_inserted_by 
-    FROM @STAGE.AZSTAGE/RENTLY/survey_feedback.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/survey_feedback/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_etl.vw_rently_survey_feedback;
+DROP VIEW IF EXISTS raw_rently_etl.vw_survey_feedback;

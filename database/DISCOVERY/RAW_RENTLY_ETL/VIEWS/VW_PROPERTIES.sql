@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_properties AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_properties;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_properties AS (
     SELECT TRY_TO_NUMBER($1)	    AS	id,
         TRY_TO_NUMBER($2)	        AS	lockbox,
         $3	                        AS	showing_hour_name,
@@ -56,9 +57,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_properties AS (
         $54	                        AS	manager_app_access_blocked_reason,
 	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by 
-    FROM @STAGE.AZSTAGE/RENTLY/properties.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/properties/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_etl.vw_rently_properties;
+DROP VIEW IF EXISTS raw_rently_etl.vw_properties;

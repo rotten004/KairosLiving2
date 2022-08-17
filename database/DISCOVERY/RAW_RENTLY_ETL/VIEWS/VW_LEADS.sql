@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_leads AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_leads;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_leads AS (
     SELECT TRY_TO_NUMBER($1)        AS id,	
         $2                          AS fullname,
         $3                          AS status,	
@@ -13,8 +14,8 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_leads AS (
         TRY_TO_TIMESTAMP_TZ($11)    AS updated_at,
 	    CURRENT_TIMESTAMP           AS etl_inserted_date,
         CURRENT_USER                AS etl_inserted_by
-    FROM @STAGE.AZSTAGE/RENTLY/leads.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/leads/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_etl.vw_rently_leads;
+DROP VIEW IF EXISTS raw_rently_etl.vw_leads;

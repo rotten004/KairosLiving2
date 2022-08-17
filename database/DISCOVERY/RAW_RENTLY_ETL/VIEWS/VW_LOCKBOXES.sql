@@ -1,5 +1,6 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lockboxes AS (
+DROP VIEW IF EXISTS raw_rently_etl.vw_rently_lockboxes;
+CREATE OR REPLACE VIEW raw_rently_etl.vw_lockboxes AS (
     SELECT TRY_TO_NUMBER($1)	    AS	lockbox,
         $2	                        AS	address,
         TRY_TO_NUMBER($3)	        AS	unit_number,
@@ -15,9 +16,9 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_rently_lockboxes AS (
         $13	                        AS	is_lockbox,
 	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by 
-    FROM @STAGE.AZSTAGE/RENTLY/lockboxes.csv (file_format => 'STAGE.CSV_FORMAT_OLD') t
+    FROM @STAGE.AZSTAGE/RENTLY/lockboxes/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_etl.vw_rently_lockboxes;
+DROP VIEW IF EXISTS raw_rently_etl.vw_lockboxes;
