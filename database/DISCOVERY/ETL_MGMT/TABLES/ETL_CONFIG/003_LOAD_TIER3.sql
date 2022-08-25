@@ -73,7 +73,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"s/AKfycbwHQXX6pXrqkGV5jthQIwi4scdNdBpMj7RzIHVzZEa6jRnAwQE/exec"
+,"RelativeURL":"s/AKfycbwpoAQBhA4pdjoLk6eRqXNd0oz1c1qi2urA4EU055x9dhuvztX1dNK4Drtr2o88gHKQ/exec"
 ,"BaseURL":"https://script.google.com/macros/"
 ,"MergeType":"TYPE2"
 ,"ExtractType":"POST"

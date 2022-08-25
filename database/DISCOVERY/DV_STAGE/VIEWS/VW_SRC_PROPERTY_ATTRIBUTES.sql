@@ -135,6 +135,7 @@ SELECT SHA1(P.FORMATTED_ADDRESS_ID)                         AS PROPERTY_KEY
         ,ZO.CORE_LOGIC                                      AS ZILLOW_OFFMARKET_CORE_LOGIC
         ,ZO.FEMA_ZONE                                       AS FEMA_ZONE_CODE 
         ,ZO.FLOOD_FACTOR_SCORE                              AS ZILLOW_OFFMARKET_FLOOD_FACTOR_SCORE
+        ,ZO.HOME_STATUS                                     AS ZILLOW_OFFMARKET_HOME_STATUS 
         ,ZO.LOCAL_NOISE                                     AS ZILLOW_OFFMARKET_LOCAL_NOISE_CODE
         ,ZO.OFFMARKET_ZESTIMATE                             AS ZESTIMATE_OFFMARKET_AMT
         ,ZO.QUANTARIUM                                      AS ZILLOW_OFFMARKET_QUANTARIUM

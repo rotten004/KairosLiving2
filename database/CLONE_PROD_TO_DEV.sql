@@ -107,6 +107,8 @@ CREATE OR REPLACE TABLE DV.SAT_OFFER_SALESFORCE             CLONE discovery_prod
 truncate table dv.sat_lead_salesforce;      
 truncate table dv.sat_offer_salesforce;
 
+CREATE OR REPLACE TABLE ETL_MGMT.ETL_CONFIG                 CLONE discovery_prod.ETL_MGMT.ETL_CONFIG;
+
 TRUNCATE TABLE UTILITY.MERGE_CONTROL;
 
 
