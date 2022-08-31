@@ -16,8 +16,9 @@ SELECT TO_VARCHAR(dt,'YYYYMMDD')::NUMBER            AS dt_key,
        LAST_DAY(dt)                                 AS last_day_of_month,
        DAY(last_day_of_month)                       AS days_in_month,
        EXTRACT(dayofyear FROM LAST_DAY(dt,'year'))  AS days_in_year,
+       date_Trunc('week',dt )                       AS first_day_of_week,
+       'Week of ' || monthname(date_Trunc('week',dt )) || ' ' || day(date_Trunc('week',dt )) AS week_of,
        CURRENT_DATE                                 AS etl_inserted_dtm
-
   FROM TABLE(utility.fn_gen_dates('2015-01-01', 5475));
 
 /*ROLLBACK*/
