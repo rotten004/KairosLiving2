@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_properties AS 
+drop view if exists raw_rently_history_etl.vw_properties;
+
+CREATE OR REPLACE VIEW raw_rently.vw_properties_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                            AS id
       ,TRY_TO_NUMBER(NULLIF(lockbox,'null'))	                    AS lockbox
       ,NULLIF(showing_hour_name,'null')	                            AS showing_hour_name
@@ -61,4 +63,4 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                            AS id
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_properties;
+DROP VIEW IF EXISTS raw_rently.vw_properties_history;

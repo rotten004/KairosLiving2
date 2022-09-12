@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_survey_feedback AS 
+drop view if exists raw_rently_history_etl.vw_survey_feedback;
+
+CREATE OR REPLACE VIEW raw_rently.vw_survey_feedback_history AS 
 SELECT NULLIF(address,'null')	                        AS address
       ,TRY_TO_NUMBER(NULLIF(fullname,'null'))	        AS name
       ,NULLIF(rating,'null')	                        AS rating
@@ -22,4 +24,4 @@ SELECT NULLIF(address,'null')	                        AS address
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_survey_feedback;
+DROP VIEW IF EXISTS raw_rently.vw_survey_feedback_history;

@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_vendor_access AS 
+drop view if exists raw_rently_history_etl.vw_vendor_access;
+
+CREATE OR REPLACE VIEW raw_rently.vw_vendor_access_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                AS id
       ,NULLIF(vendor,'null')	                        AS name
       ,TRY_TO_TIMESTAMP_TZ(NULLIF(call_in_date,'null')) AS call_in_date
@@ -17,4 +19,4 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                AS id
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_vendor_access;
+DROP VIEW IF EXISTS raw_rently.vw_vendor_access_history;

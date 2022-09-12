@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_phone_inqueries AS 
+DROP VIEW IF EXISTS raw_rently_history_etl.vw_phone_inqueries;
+
+CREATE OR REPLACE VIEW raw_rently.vw_phone_inqueries_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                AS id
       ,TRY_TO_NUMBER(NULLIF(property_id,'null'))	    AS property_id
       ,NULLIF(address,'null')	                        AS address
@@ -13,4 +15,4 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                AS id
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_phone_inqueries;
+DROP VIEW IF EXISTS raw_rently.vw_phone_inqueries_history;

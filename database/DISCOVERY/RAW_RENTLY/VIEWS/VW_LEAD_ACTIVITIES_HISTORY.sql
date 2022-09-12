@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_lead_activities AS 
+DROP VIEW IF EXISTS raw_rently_history_etl.vw_lead_activities;
+
+CREATE OR REPLACE VIEW raw_rently.vw_lead_activities_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                        AS id
       ,TRY_TO_TIMESTAMP_TZ(NULLIF(activity_created_at,'null'))  AS activity_created_at
       ,NULLIF(access,'null')                                    AS access 
@@ -30,4 +32,4 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                        AS id
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_lead_activities;
+DROP VIEW IF EXISTS raw_rently.vw_lead_activities_history;

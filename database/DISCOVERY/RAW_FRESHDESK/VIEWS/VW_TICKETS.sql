@@ -1,0 +1,48 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW raw_freshdesk.vw_tickets AS 
+SELECT ID 
+      ,AGENT_RESPONDED_AT 
+      ,ASSOCIATED_TICKETS_COUNT 
+      ,ASSOCIATION_TYPE 
+      ,CC_EMAILS 
+      ,CF_FSM_APPOINTMENT_END_TIME 
+      ,CF_FSM_APPOINTMENT_START_TIME 
+      ,CF_POSTSHOWING_FOLLOW_UP_STATUS 
+      ,CLOSED_AT 
+      ,COMPANY_ID 
+      ,CREATED_AT 
+      ,DUE_BY 
+      ,EMAIL_CONFIG_ID 
+      ,FIRST_RESPONDED_AT 
+      ,FR_DUE_BY 
+      ,FR_ESCALATED 
+      ,FWD_EMAILS 
+      ,GROUP_ID 
+      ,IS_ESCALATED 
+      ,PENDING_SINCE 
+      ,PRIORITY 
+      ,PRODUCT_ID 
+      ,REOPENED_AT 
+      ,REPLY_CC_EMAILS 
+      ,REQUESTER_ID 
+      ,REQUESTER_RESPONDED_AT 
+      ,RESOLVED_AT 
+      ,RESPONDER_ID 
+      ,SOURCE 
+      ,SPAM
+      ,STATUS 
+      ,STATUS_UPDATED_AT 
+      ,SUBJECT 
+      ,SUPPORT_EMAIL 
+      ,TAGS 
+      ,TICKET_CC_EMAILS 
+      ,TO_EMAILS 
+      ,TYPE 
+      ,UPDATED_AT 
+      ,ETL_INSERTED_DATE 
+      ,ETL_INSERTED_BY 
+FROM raw_freshdesk_etl.tickets 
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS raw_freshdesk.vw_tickets;

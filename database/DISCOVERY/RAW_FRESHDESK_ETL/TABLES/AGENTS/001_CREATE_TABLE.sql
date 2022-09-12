@@ -5,7 +5,7 @@ CREATE OR REPLACE TABLE raw_freshdesk_etl.agents (
     ,AVAILABLE_SINCE                    TIMESTAMP_NTZ(9)
     ,CONTACT_ACTIVE                     BOOLEAN 
     ,CONTACT_CREATED_AT                 TIMESTAMP_NTZ(9)
-    ,CONTACT_EMAI                       VARCHAR
+    ,CONTACT_EMAIL                      VARCHAR
     ,CONTACT_JOB_TITLE                  VARCHAR
     ,CONTACT_LANGUAGE                   VARCHAR
     ,CONTACT_LAST_LOGIN_AT              TIMESTAMP_NTZ(9) 

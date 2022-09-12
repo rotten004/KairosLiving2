@@ -11,7 +11,7 @@ CREATE OR REPLACE TABLE raw_rently_etl.leads (
 	comments            VARCHAR,
 	account             VARCHAR,
 	updated_at          TIMESTAMP_TZ,
-	etl_inserted_dtm 	TIMESTAMP_NTZ(9) 	NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	etl_inserted_date 	TIMESTAMP_NTZ(9) 	NOT NULL DEFAULT CURRENT_TIMESTAMP,
     etl_inserted_by 	VARCHAR 			NOT NULL DEFAULT CURRENT_USER
 );
 

@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_leads AS 
+DROP VIEW IF EXISTS raw_rently_history_etl.vw_leads;
+
+CREATE OR REPLACE VIEW raw_rently.vw_leads_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(id,'null'))                      AS id
       ,NULLIF(fullname,'null')                               AS fullname
       ,NULLIF(status,'null')                                 AS status
@@ -17,4 +19,4 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))                      AS id
  WHERE TRY_TO_NUMBER(NULLIF(id,'null')) IS NOT NULL 
 ;
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_leads;
+DROP VIEW IF EXISTS raw_rently.vw_leads_history;

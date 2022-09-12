@@ -1,5 +1,7 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW raw_rently_history_etl.vw_lockboxes AS 
+DROP VIEW IF EXISTS raw_rently_history_etl.vw_lockboxes;
+
+CREATE OR REPLACE VIEW raw_rently.vw_lockboxes_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(lockbox,'null'))	        AS lockbox
       ,NULLIF(address,'null')	                        AS address
       ,TRY_TO_NUMBER(NULLIF(unit_nbr,'null'))	        AS unit_number
@@ -20,4 +22,4 @@ SELECT TRY_TO_NUMBER(NULLIF(lockbox,'null'))	        AS lockbox
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS raw_rently_history_etl.vw_lockboxes;
+DROP VIEW IF EXISTS raw_rently.vw_lockboxes_history;

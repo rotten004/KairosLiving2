@@ -1,0 +1,29 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW raw_freshdesk.vw_agents  AS 
+SELECT ID 
+      ,AGENT_LEVEL_ID 
+      ,AVAILABLE_SINCE 
+      ,CONTACT_ACTIVE
+      ,CONTACT_CREATED_AT 
+      ,CONTACT_EMAIL 
+      ,CONTACT_JOB_TITLE 
+      ,CONTACT_LANGUAGE 
+      ,CONTACT_LAST_LOGIN_AT 
+      ,CONTACT_MOBILE 
+      ,CONTACT_NAME 
+      ,CONTACT_TIME_ZONE 
+      ,CONTACT_UPDATED_AT 
+      ,CREATED_AT 
+      ,LAST_ACTIVE_AT 
+      ,OCCASIONAL 
+      ,SIGNATURE 
+      ,TICKET_SCOPE 
+      ,TYPE 
+      ,UPDATED_AT 
+      ,ETL_INSERTED_DATE 
+      ,ETL_INSERTED_BY 
+FROM raw_freshdesk_etl.agents 
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS raw_freshdesk.vw_agents;
