@@ -1,5 +1,4 @@
 /*CHANGE*/
-
 CREATE OR REPLACE TABLE STAGE.SALESFORCE_OPPORTUNITY (
     ID										VARCHAR(50) NOT NULL 
     ,AccountId                              VARCHAR(50) NOT NULL
