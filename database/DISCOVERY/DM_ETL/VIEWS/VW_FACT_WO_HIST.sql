@@ -1,0 +1,22 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW DM_ETL.VW_FACT_WO_HIST AS 
+WITH cte AS (
+    SELECT HWO              AS wo_id
+          ,SSTATUS          AS wo_status
+          ,DTUSERMODIFIED   AS wo_date
+      FROM RAW_YARDI.WOHISTORY
+     WHERE SSTATUS IS NOT NULL
+
+    UNION ALL
+
+    SELECT HMY AS WORK_ORDER_ID
+          ,'Created'
+          ,DTDATEIN
+      FROM RAW_YARDI.MM2WO
+)
+SELECT * 
+  FROM cte
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS DM_ETL.VW_FACT_WO_HIST;
