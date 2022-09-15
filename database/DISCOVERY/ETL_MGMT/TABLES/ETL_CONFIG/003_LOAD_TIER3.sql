@@ -55,7 +55,7 @@ FROM VALUES
 ,"DataSourceView":"STAGE.VW_GOOGLE_UNPROCESSED_LEAD_GET_SWIFTONLY"
 }')
 ,
-('TIER3-ZILLOW',3,'FALSE',
+('TIER3-ZILLOW',3,'TRUE',
 '{
 "SourceType":"JSON"
 ,"TaskName":"Load ZILLOW.OFFMARKET"
@@ -73,7 +73,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 ,"BlobContainer":"source"
 ,"GoogleSheetID":"nan"
-,"RelativeURL":"s/AKfycby4yKMqyUKKWwJkeOqNdJF7e2GoPQ0qTqZ9R7H_EHDd_TAS7E0Kl9Yfm__kEikKq4lK/exec"
+,"RelativeURL":"s/AKfycbwHQXX6pXrqkGV5jthQIwi4scdNdBpMj7RzIHVzZEa6jRnAwQE/exec"
 ,"BaseURL":"https://script.google.com/macros/"
 ,"MergeType":"TYPE2"
 ,"ExtractType":"POST"

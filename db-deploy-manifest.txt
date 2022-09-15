@@ -9,4 +9,4 @@
 #null-build
 #
 ################################################# 
-database/DISCOVERY/DM/TABLES/DATA_DICTIONARY/002_LOAD_TABLE_PROPERTY_LIFE_CYCLE.sql
+database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/003_LOAD_TIER3.sql
