@@ -8,3 +8,9 @@ once it's in master, click publish
 when you're ready to push to prod, go to pipelines - releases 
     create release 
     execute the adf deployment 
+
+If you add a data service connection, it's possible you may have to modify the parameters file for it
+    use the adf_publish branch of the repository 
+    compare the two ARMTemplateParametersForFactory
+        non-prod gets used in dev 
+        when we do prod, we use the PROD one, so we have to make sure the values in non-prod exist in prod

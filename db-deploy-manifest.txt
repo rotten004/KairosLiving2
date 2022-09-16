@@ -9,4 +9,9 @@
 #null-build
 #
 ################################################# 
-database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/003_LOAD_TIER3.sql
+## install pipeline changes 
+
+database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_SYSTEM/002_LOAD_TABLE.sql
+
+## run Get SQL Server Metadata stored procedure 
+## then run database/DISCOVERY/ETL_MGMT/TABLES/SOURCE_OBJECT_SELECTION/002_LOAD_TABLE_YARDI.sql
