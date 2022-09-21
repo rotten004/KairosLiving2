@@ -221,7 +221,7 @@ SELECT l.salesforce_lead_id                         AS "Id",
   LEFT JOIN dv.hub_contact c
        ON l.contact_key = c.contact_key      
 
-   --QUALIFY ROW_NUMBER() OVER (PARTITION BY l.lead_key ORDER BY ps.etl_inserted_date) = 1
+   QUALIFY ROW_NUMBER() OVER (PARTITION BY l.lead_key ORDER BY ps.etl_inserted_date) = 1
 ;
 
 /*ROLLBACK*/
