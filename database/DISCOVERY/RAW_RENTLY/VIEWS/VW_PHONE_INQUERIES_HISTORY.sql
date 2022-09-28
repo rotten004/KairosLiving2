@@ -6,9 +6,9 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                AS id
       ,TRY_TO_NUMBER(NULLIF(property_id,'null'))	    AS property_id
       ,NULLIF(address,'null')	                        AS address
       ,TRY_TO_NUMBER(NULLIF(fullname,'null'))	        AS name
-      ,TRY_TO_TIMESTAMP_TZ(NULLIF(record_date,'null'))  AS record_date
+      ,TRY_TO_TIMESTAMP_NTZ(NULLIF(record_date,'null'))  AS record_date
       ,TRY_TO_NUMBER(NULLIF(visitor_phone,'null'))	    AS visitor_phone
-	  ,CURRENT_TIMESTAMP                                AS etl_inserted_date
+	  ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                AS etl_inserted_date
       ,CURRENT_USER                                     AS etl_inserted_by 
   FROM raw_rently_history_etl.custom_phoneinqueries  
  WHERE TRY_TO_NUMBER(NULLIF(id,'null')) IS NOT NULL

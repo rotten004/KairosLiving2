@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_rently_etl.lead_activities (
 	id                      NUMBER,
-	activity_created_at     TIMESTAMP_TZ,
+	activity_created_at     TIMESTAMP_NTZ,
 	access                  VARCHAR,
 	property_id             NUMBER,
 	fullname                VARCHAR,
@@ -10,7 +10,7 @@ CREATE OR REPLACE TABLE raw_rently_etl.lead_activities (
 	agent_name              VARCHAR,
 	credit_card             VARCHAR,
 	lead_id                 NUMBER,
-	lead_created_date       TIMESTAMP_TZ,
+	lead_created_date       TIMESTAMP_NTZ(9),
 	lead_status             VARCHAR,
 	account                 VARCHAR,
 	source                  VARCHAR,

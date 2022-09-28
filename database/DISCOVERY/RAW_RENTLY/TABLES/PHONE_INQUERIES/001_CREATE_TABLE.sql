@@ -5,7 +5,7 @@ CREATE OR REPLACE TABLE raw_rently.phone_inqueries(
 	property_id 			NUMBER,
 	address 				VARCHAR,
 	fullname 				NUMBER,
-	record_date 			TIMESTAMP_TZ,
+	record_date 			TIMESTAMP_NTZ(9),
 	visitor_phone 			NUMBER,
 	etl_inserted_date      	TIMESTAMP_NTZ(9)	NOT NULL,
 	etl_inserted_by        	VARCHAR(100) 		NOT NULL,

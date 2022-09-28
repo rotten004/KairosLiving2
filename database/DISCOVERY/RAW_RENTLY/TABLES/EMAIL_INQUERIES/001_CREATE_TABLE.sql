@@ -5,7 +5,7 @@ CREATE OR REPLACE TABLE raw_rently.email_inqueries(
 	property_id         	NUMBER,
 	address             	VARCHAR,
 	name            		NUMBER,
-	record_date         	TIMESTAMP_TZ,
+	record_date         	TIMESTAMP_NTZ(9),
 	visitor_name        	VARCHAR,
 	source              	VARCHAR,
 	visitor_fullname    	VARCHAR,

@@ -16,7 +16,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_survey_feedback AS (
         $13	                    AS	interest2,
         $14	                    AS	access_problem,
         $15	                    AS	property_problem,
-	    CURRENT_TIMESTAMP       AS  etl_inserted_date,
+	    CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)        AS  etl_inserted_date,
         CURRENT_USER            AS  etl_inserted_by 
     FROM @STAGE.AZSTAGE/RENTLY/survey_feedback/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )

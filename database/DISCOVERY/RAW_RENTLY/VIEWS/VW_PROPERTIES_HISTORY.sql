@@ -11,14 +11,14 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                            AS id
       ,NULLIF(description,'null')                                   AS description
       ,TRY_TO_DECIMAL(NULLIF(price,'null'))	                        AS price
       ,TRY_TO_DECIMAL(NULLIF(previous_rent,'null'))	                AS previous_rent
-      ,TRY_TO_TIMESTAMP_TZ(NULLIF(rent_updated_at,'null'))	        AS rent_updated_at
+      ,TRY_TO_TIMESTAMP_NTZ(NULLIF(rent_updated_at,'null'))	        AS rent_updated_at
       ,NULLIF(status_title,'null')                 	                AS status_title
-      ,TRY_TO_TIMESTAMP_TZ(NULLIF(created_at,'null'))	            AS created_at
+      ,TRY_TO_TIMESTAMP_NTZ(NULLIF(created_at,'null'))	            AS created_at
       ,NULLIF(active,'null')	                                    AS active
       ,TRY_TO_NUMBER(NULLIF(previous_lockbox,'null'))	            AS previous_lockbox
       ,TRY_TO_DATE(NULLIF(rent_ready_date,'null'))	                AS rent_ready_date
       ,NULLIF(lb_unassign_date,'null')	                            AS lb_unassign_date
-      ,TRY_TO_TIMESTAMP_TZ(NULLIF(inactive_date,'null'))	        AS inactive_date
+      ,TRY_TO_TIMESTAMP_NTZ(NULLIF(inactive_date,'null'))	        AS inactive_date
       ,NULLIF(archive_date,'null')	                                AS archive_date
       ,NULLIF(unit_nbr,'null')	                                    AS unit_number
       ,NULLIF(stardard_address,'null')	                            AS stardard_address
@@ -56,7 +56,7 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                            AS id
       ,NULLIF(pcode,'null')	                                        AS pcode
       ,NULL                                                         AS manager_app_access_allowed
       ,NULL                                                         AS manager_app_access_blocked_reason
-	  ,CURRENT_TIMESTAMP                                            AS etl_inserted_date
+	  ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                            AS etl_inserted_date
       ,CURRENT_USER                                                 AS etl_inserted_by 
   FROM raw_rently_history_etl.custom_properties   
  WHERE TRY_TO_NUMBER(NULLIF(id,'null')) IS NOT NULL

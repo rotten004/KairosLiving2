@@ -10,14 +10,14 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_properties AS (
         $7	                        AS	description,
         TRY_TO_DECIMAL($8)	        AS	price,
         TRY_TO_DECIMAL($9)	        AS	previous_rent,
-        TRY_TO_TIMESTAMP_TZ($10)	AS	rent_updated_at,
+        TRY_TO_TIMESTAMP_NTZ($10)	AS	rent_updated_at,
         $11                 	    AS	status_title,
-        TRY_TO_TIMESTAMP_TZ($12)	AS	created_at,
+        TRY_TO_TIMESTAMP_NTZ($12)	AS	created_at,
         $13	                        AS	active,
         TRY_TO_NUMBER($14)	        AS	previous_lockbox,
         TRY_TO_DATE($15)	        AS	rent_ready_date,
         $16	                        AS	lb_unassign_date,
-        TRY_TO_TIMESTAMP_TZ($17)	AS	inactive_date,
+        TRY_TO_TIMESTAMP_NTZ($17)	AS	inactive_date,
         $18	                        AS	archive_date,
         $19	                        AS	unit_number,
         $20	                        AS	stardard_address,
@@ -55,7 +55,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_properties AS (
         $52	                        AS	pcode,
         $53	                        AS	manager_app_access_allowed,
         $54	                        AS	manager_app_access_blocked_reason,
-	    CURRENT_TIMESTAMP           AS  etl_inserted_date,
+	    CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by 
     FROM @STAGE.AZSTAGE/RENTLY/properties/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )

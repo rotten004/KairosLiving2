@@ -17,7 +17,7 @@ SELECT NULLIF(address,'null')	                        AS address
       ,NULLIF(interest2,'null')	                        AS interest2
       ,NULLIF(access_problem,'null')	                AS access_problem
       ,NULLIF(property_problem,'null')	                AS property_problem
-	  ,CURRENT_TIMESTAMP                                AS etl_inserted_date
+	  ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                AS etl_inserted_date
       ,CURRENT_USER                                     AS etl_inserted_by 
   FROM raw_rently_history_etl.custom_surveyfeedback    
  WHERE NULLIF(address,'null') IS NOT NULL AND TRY_TO_TIMESTAMP(NULLIF(created_at,'null')) IS NOT NULL 

@@ -8,11 +8,11 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_leads AS (
         $5                          AS email,	
         $6                          AS assigned_agent,	
         $7                          AS creditcard,	
-        TRY_TO_TIMESTAMP_TZ($8)     AS lead_created_at,	
+        TRY_TO_TIMESTAMP_NTZ($8)     AS lead_created_at,	
         $9                          AS comments,
         $10                         AS account,
-        TRY_TO_TIMESTAMP_TZ($11)    AS updated_at,
-	    CURRENT_TIMESTAMP           AS etl_inserted_date,
+        TRY_TO_TIMESTAMP_NTZ($11)    AS updated_at,
+	    CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)            AS etl_inserted_date,
         CURRENT_USER                AS etl_inserted_by
     FROM @STAGE.AZSTAGE/RENTLY/leads/ (file_format => 'STAGE.CSV_FORMAT_OLD') t
 )

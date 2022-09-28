@@ -3,7 +3,7 @@ CREATE OR REPLACE TABLE raw_rently.vendor_access(
     vendor_access_key   VARCHAR,
     id                  NUMBER,
     name                VARCHAR,
-    call_in_date        TIMESTAMP_TZ,
+    call_in_date        TIMESTAMP_NTZ(9),
     phone               VARCHAR,
     property            VARCHAR,
     lockbox             NUMBER,
