@@ -1,6 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE raw_freshdesk.tickets (
-     TICKETS_KEY						VARCHAR(40)			NOT NULL 
+     TICKETS_KEY                        VARCHAR(40)			NOT NULL 
     ,ID                                 NUMBER(38,0)		NOT NULL 
     ,AGENT_RESPONDED_AT                 TIMESTAMP_NTZ(9) 
     ,ASSOCIATED_TICKETS_COUNT           NUMBER(18,0)
@@ -25,7 +25,11 @@ CREATE OR REPLACE TABLE raw_freshdesk.tickets (
     ,PRODUCT_ID                         NUMBER(38,0)
     ,REOPENED_AT                        TIMESTAMP_NTZ(9)
     ,REPLY_CC_EMAILS                    VARIANT 
+    ,REQUESTER_EMAIL                    VARCHAR 
     ,REQUESTER_ID                       NUMBER(38,0)
+    ,REQUESTER_MOBILE                   NUMBER(10,0)
+    ,REQUESTER_NAME                     VARCHAR
+    ,REQUESTER_PHONE                    NUMBER(10,0)
     ,REQUESTER_RESPONDED_AT             TIMESTAMP_NTZ(9)
     ,RESOLVED_AT                        TIMESTAMP_NTZ(9)
     ,RESPONDER_ID                       NUMBER(38,0)
@@ -40,10 +44,10 @@ CREATE OR REPLACE TABLE raw_freshdesk.tickets (
     ,TO_EMAILS                          VARIANT 
     ,TYPE                               VARCHAR 
     ,UPDATED_AT                         TIMESTAMP_NTZ(9)
-	,ETL_INSERTED_DATE 	                TIMESTAMP_NTZ(9)	NOT NULL DEFAULT CURRENT_TIMESTAMP
-    ,ETL_INSERTED_BY 	                VARCHAR 			NOT NULL DEFAULT CURRENT_USER 
-  	,ETL_TASK_KEY						NUMBER(38,0) 		NOT NULL DEFAULT 1
- 	,HASH_DIFF_KEY						VARCHAR(40)			NOT NULL
+    ,ETL_INSERTED_DATE                  TIMESTAMP_NTZ(9)	NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ,ETL_INSERTED_BY                    VARCHAR 			NOT NULL DEFAULT CURRENT_USER 
+    ,ETL_TASK_KEY                       NUMBER(38,0) 		NOT NULL DEFAULT 1
+    ,HASH_DIFF_KEY                      VARCHAR(40)			NOT NULL
 
 	,CONSTRAINT pk_tickets	PRIMARY KEY (tickets_key)
 	,CONSTRAINT uk_tickets 	UNIQUE (id)

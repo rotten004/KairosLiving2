@@ -29,8 +29,12 @@ SELECT TRY_TO_NUMBER(ROWDATA:id::STRING,38,0)                           AS ID
       ,TRY_TO_NUMBER(ROWDATA:product_id::STRING,38,0)                   AS PRODUCT_ID 
       ,TRY_TO_TIMESTAMP(ROWDATA:stats:reopened_at::STRING)              AS REOPENED_AT 
       ,PARSE_JSON(ROWDATA:reply_cc_emails)                              AS REPLY_CC_EMAILS 
-      ,TRY_TO_NUMBER(ROWDATA:requester_id::STRING,38,0)                 AS REQUESTER_ID 
-      ,TRY_TO_TIMESTAMP(ROWDATA:stats:requester_responded_at::STRING)   AS REQUESTER_RESPONDED_AT 
+      ,ROWDATA:requester:email::STRING                                          AS REQUESTER_EMAIL
+      ,TRY_TO_NUMBER(ROWDATA:requester:id::STRING,38,0)                         AS REQUESTER_ID 
+      ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(ROWDATA:requester:mobile::STRING)     AS REQUESTER_MOBILE
+      ,ROWDATA:requester:name::STRING                                           AS REQUESTER_NAME
+      ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(ROWDATA:requester:phone::STRING)      AS REQUESTER_PHONE
+      ,TRY_TO_TIMESTAMP(ROWDATA:stats:requester_responded_at::STRING)           AS REQUESTER_RESPONDED_AT 
       ,TRY_TO_TIMESTAMP(ROWDATA:stats:resolved_at::STRING)              AS RESOLVED_AT 
       ,TRY_TO_NUMBER(ROWDATA:responder_id::STRING,38,0)                 AS RESPONDER_ID 
       ,TRY_TO_NUMBER(ROWDATA:source::STRING,4,0)                        AS SOURCE 

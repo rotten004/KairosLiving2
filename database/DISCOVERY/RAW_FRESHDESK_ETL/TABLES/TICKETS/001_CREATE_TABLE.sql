@@ -24,7 +24,11 @@ CREATE OR REPLACE TABLE raw_freshdesk_etl.tickets (
     ,PRODUCT_ID                         NUMBER(38,0)
     ,REOPENED_AT                        TIMESTAMP_NTZ(9)
     ,REPLY_CC_EMAILS                    VARIANT 
+    ,REQUESTER_EMAIL                    VARCHAR 
     ,REQUESTER_ID                       NUMBER(38,0)
+    ,REQUESTER_MOBILE                   NUMBER(10,0)
+    ,REQUESTER_NAME                     VARCHAR 
+    ,REQUESTER_PHONE                    NUMBER(10,0)
     ,REQUESTER_RESPONDED_AT             TIMESTAMP_NTZ(9)
     ,RESOLVED_AT                        TIMESTAMP_NTZ(9)
     ,RESPONDER_ID                       NUMBER(38,0)
