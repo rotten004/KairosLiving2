@@ -5,34 +5,34 @@ WITH cte AS (
           ,PARSE_JSON(PARSE_JSON(a.$1):completedContacts)   AS ROWDATA 
       FROM @STAGE.AZSTAGE/incontact/incontact_completed/ (FILE_FORMAT => 'STAGE.JSON_FORMAT') AS a 
 )
-SELECT TRY_TO_NUMBER(t.value:contactId::STRING,38,0)        AS CONTACTID
-      ,t.value:contactStart::TIMESTAMP_NTZ(9)               AS CONTACTSTART
-      ,TRY_TO_BOOLEAN(t.value:abandoned::STRING)            AS ABANDONED 
-      ,TRY_TO_NUMBER(t.value:abandonSeconds::STRING,18,0)   AS ABANDONSECONDS
-      ,TRY_TO_NUMBER(t.value:ACWSeconds::STRING,18,0)       AS ACWSECONDS
-      ,TRY_TO_NUMBER(t.value:agentId::STRING,38,0)          AS AGENTID
-      ,TRY_TO_NUMBER(t.value:agentSeconds::STRING,18,0)     AS AGENTSECONDS
-      ,TRY_TO_NUMBER(t.value:callbackTime::STRING,18,0)     AS CALLBACKTIME
-      ,TRY_TO_NUMBER(t.value:campaignId::STRING,38,0)       AS CAMPAIGNID
-      ,t.value:campaignName::STRING                         AS CAMPAIGNNAME
-      ,TRY_TO_NUMBER(t.value:confSeconds::STRING,18,0)      AS CONFSECONDS
-      ,t.value:dateACWWarehoused::TIMESTAMP_NTZ(9)          AS DATEACWWAREHOUSED
-      ,t.value:dateContactWarehoused::TIMESTAMP_NTZ(9)      AS DATECONTACTWAREHOUSED
-      ,t.value:dispositionNotes::STRING                     AS DISPOSITIONNOTES
-      ,t.value:firstName::STRING                            AS FIRSTNAME
-      ,TRY_TO_NUMBER(t.value:FROMADDR::STRING,38,0)         AS FROMADDR
-      ,TRY_TO_NUMBER(t.value:holdCount::STRING,18,0)        AS HOLDCOUNT
-      ,TRY_TO_NUMBER(t.value:holdSeconds::STRING,18,0)      AS HOLDSECONDS
-      ,TRY_TO_NUMBER(t.value:inQueueSeconds::STRING,18,0)   AS INQUEUESECONDS
-      ,TRY_TO_BOOLEAN(t.value:isLogged::STRING)             AS ISLOGGED
-      ,TRY_TO_BOOLEAN(t.value:isOutbound::STRING)           AS ISOUTBOUND
-      ,TRY_TO_BOOLEAN(t.value:isRefused::STRING)            AS ISREFUSED 
-      ,TRY_TO_BOOLEAN(t.value:isShortAbandon::STRING)       AS ISSHORTABANDON
-      ,TRY_TO_BOOLEAN(t.value:isTakeover::STRING)           AS ISTAKEOVER
-      ,t.value:lastName::STRING                             AS LASTNAME 
-      ,t.value:lastUpdateTime::TIMESTAMP_NTZ(9)             AS LASTUPDATETIME
-      ,TRY_TO_NUMBER(t.value:masterContactId::STRING,38,0)  AS MASTERCONTACTID
-      ,TRY_TO_NUMBER(t.value:mediaType::STRING,18,0)        AS MEDIATYPE 
+SELECT TRY_TO_NUMBER(t.value:contactId::STRING,38,0)                AS CONTACTID
+      ,t.value:contactStart::TIMESTAMP_NTZ(9)                       AS CONTACTSTART
+      ,TRY_TO_BOOLEAN(t.value:abandoned::STRING)                    AS ABANDONED 
+      ,TRY_TO_NUMBER(t.value:abandonSeconds::STRING,18,0)           AS ABANDONSECONDS
+      ,TRY_TO_NUMBER(t.value:ACWSeconds::STRING,18,0)               AS ACWSECONDS
+      ,TRY_TO_NUMBER(t.value:agentId::STRING,38,0)                  AS AGENTID
+      ,TRY_TO_NUMBER(t.value:agentSeconds::STRING,18,0)             AS AGENTSECONDS
+      ,TRY_TO_NUMBER(t.value:callbackTime::STRING,18,0)             AS CALLBACKTIME
+      ,TRY_TO_NUMBER(t.value:campaignId::STRING,38,0)               AS CAMPAIGNID
+      ,t.value:campaignName::STRING                                 AS CAMPAIGNNAME
+      ,TRY_TO_NUMBER(t.value:confSeconds::STRING,18,0)              AS CONFSECONDS
+      ,t.value:dateACWWarehoused::TIMESTAMP_NTZ(9)                  AS DATEACWWAREHOUSED
+      ,t.value:dateContactWarehoused::TIMESTAMP_NTZ(9)              AS DATECONTACTWAREHOUSED
+      ,t.value:dispositionNotes::STRING                             AS DISPOSITIONNOTES
+      ,t.value:firstName::STRING                                    AS FIRSTNAME
+      ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(t.value:FROMADDR::STRING) AS FROMADDR
+      ,TRY_TO_NUMBER(t.value:holdCount::STRING,18,0)                AS HOLDCOUNT
+      ,TRY_TO_NUMBER(t.value:holdSeconds::STRING,18,0)              AS HOLDSECONDS
+      ,TRY_TO_NUMBER(t.value:inQueueSeconds::STRING,18,0)           AS INQUEUESECONDS
+      ,TRY_TO_BOOLEAN(t.value:isLogged::STRING)                     AS ISLOGGED
+      ,TRY_TO_BOOLEAN(t.value:isOutbound::STRING)                   AS ISOUTBOUND
+      ,TRY_TO_BOOLEAN(t.value:isRefused::STRING)                    AS ISREFUSED 
+      ,TRY_TO_BOOLEAN(t.value:isShortAbandon::STRING)               AS ISSHORTABANDON
+      ,TRY_TO_BOOLEAN(t.value:isTakeover::STRING)                   AS ISTAKEOVER
+      ,t.value:lastName::STRING                                     AS LASTNAME 
+      ,t.value:lastUpdateTime::TIMESTAMP_NTZ(9)                     AS LASTUPDATETIME
+      ,TRY_TO_NUMBER(t.value:masterContactId::STRING,38,0)          AS MASTERCONTACTID
+      ,TRY_TO_NUMBER(t.value:mediaType::STRING,18,0)                AS MEDIATYPE 
       ,t.value:mediaTypeName::STRING                                AS MEDIATYPENAME 
       ,TRY_TO_NUMBER(t.value:pointOfContactId::STRING,38,0)         AS POINTOFCONTACTID
       ,t.value:pointOfContactName::STRING                           AS POINTOFCONTACTNAME
@@ -49,7 +49,7 @@ SELECT TRY_TO_NUMBER(t.value:contactId::STRING,38,0)        AS CONTACTID
       ,t.value:skillName::STRING                                    AS SKILLNAME
       ,TRY_TO_NUMBER(t.value:teamId::STRING,38,0)                   AS TEAMID
       ,t.value:teamName::STRING                                     AS TEAMNAME
-      ,TRY_TO_NUMBER(t.value:toAddr::STRING,38,0)                   AS TOADDR
+      ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(t.value:toAddr::STRING)   AS TOADDR
       ,TRY_TO_NUMBER(t.value:totalDurationSeconds::STRING,18,0)     AS TOTALDURATIONSECONDS
       ,TRY_TO_NUMBER(t.value:transferIndicatorId::STRING,38,0)      AS TRANSFERINDICATORID
       ,t.value:transferIndicatorName::STRING                        AS TRANSFERINDICATORNAME
@@ -62,7 +62,7 @@ SELECT TRY_TO_NUMBER(t.value:contactId::STRING,38,0)        AS CONTACTID
       ,CURRENT_TIMESTAMP                                            AS etl_inserted_date
   FROM cte
       ,LATERAL FLATTEN(input => PARSE_JSON(ROWDATA)) AS t
-WHERE CONTACTID IS NOT NULL AND CONTACTSTART IS NOT NULL AND MEDIATYPE IN (3,4,5)
+WHERE CONTACTID IS NOT NULL AND CONTACTSTART IS NOT NULL AND TRY_TO_NUMBER(t.value:mediaType::STRING,18,0) IN (3,4,5)
 QUALIFY ROW_NUMBER() OVER (PARTITION BY CONTACTID, CONTACTSTART ORDER BY MEDIATYPE DESC, ETL_INSERTED_DATE DESC) = 1
 ;
 
