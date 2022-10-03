@@ -56,7 +56,9 @@ SELECT WORK_ORDER_ID AS "Work Order ID"
       ,WORK_ORDER_REPAIR_STAGE AS "Work Order Repair Stage"
       ,WORK_ORDER_TECH_NOTES AS "Work Order Tech Notes"
       ,WORK_ORDER_FULL_LOG AS "Work Order Full Log"
-      ,WORK_ORDER_LAST_VENDOR_NOTE AS "Work Order Last Vendor Note" 
+      ,WORK_ORDER_LAST_VENDOR_NOTE AS "Work Order Last Vendor Note"
+      ,DAYS_SINCE_LAST_UPDATE AS "Days Since Last Update"
+      ,YARDI_WORK_ORDER_URL AS "Yardi Work Order Url" 
 FROM DM.FACT_WORK_ORDERS;
 
 /*ROLLBACK*/
