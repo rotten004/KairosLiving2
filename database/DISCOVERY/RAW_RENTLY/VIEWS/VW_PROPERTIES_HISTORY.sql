@@ -18,7 +18,7 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                            AS id
       ,NULLIF(lb_unassign_date,'null')	                            AS lb_unassign_date
       ,TRY_TO_TIMESTAMP_NTZ(NULLIF(inactive_date,'null'))	        AS inactive_date
       ,NULLIF(archive_date,'null')	                                AS archive_date
-      ,NULLIF(unit_nbr,'null')	                                    AS unit_number
+      ,NULLIF(unit,'null')	                                        AS unit_number
       ,NULLIF(stardard_address,'null')	                            AS stardard_address
       ,NULLIF(url,'null')	                                        AS url
       ,NULLIF(assigned_agents,'null')	                            AS assigned_agents

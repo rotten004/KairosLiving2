@@ -8,7 +8,7 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                AS id
       ,NULLIF(phone,'null')	                            AS phone
       ,NULLIF(property,'null')	                        AS property
       ,TRY_TO_NUMBER(NULLIF(lockbox,'null'))	        AS lockbox
-      ,TRY_TO_NUMBER(NULLIF(unit_nbr,'null'))	        AS unit_number
+      ,TRY_TO_NUMBER(NULLIF(unit,'null'))	            AS unit_number
       ,NULLIF(accesstype,'null')	                    AS accesstype
       ,NULL                                             AS vendor_phone
       ,NULL	                                            AS vendor_email

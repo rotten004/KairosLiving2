@@ -20,6 +20,7 @@ WHERE SYSTEM_KEY = 'Rently_History'
    ,'Custom_Properties'
    ,'Custom_SurveyFeedback'
    ,'Custom_VendorAccess'
+   ,'RentlyDailyStatus'
 )
 ORDER BY object_name 
 ;

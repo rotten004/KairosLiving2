@@ -4,7 +4,7 @@ DROP VIEW IF EXISTS raw_rently_history_etl.vw_lockboxes;
 CREATE OR REPLACE VIEW raw_rently.vw_lockboxes_history AS 
 SELECT TRY_TO_NUMBER(NULLIF(lockbox,'null'))	        AS lockbox
       ,NULLIF(address,'null')	                        AS address
-      ,TRY_TO_NUMBER(NULLIF(unit_nbr,'null'))	        AS unit_number
+      ,TRY_TO_NUMBER(NULLIF(unit,'null'))	            AS unit_number
       ,NULLIF(account,'null')	                        AS account
       ,NULLIF(memo,'null')	                            AS memo
       ,TRY_TO_TIMESTAMP_NTZ(NULLIF(last_activity,'null')) AS last_activity
