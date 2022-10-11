@@ -118,6 +118,7 @@ CREATE OR REPLACE TABLE RAW_INCONTACT_ETL.AGENTS (
       ,custom5                              VARCHAR
       ,etl_inserted_by                      VARCHAR             NOT NULL 
       ,etl_inserted_date                    TIMESTAMP_NTZ(9)    NOT NULL 
+      ,ETL_TASK_KEY                         NUMBER(38,0)        NOT NULL
 )
 ;
 

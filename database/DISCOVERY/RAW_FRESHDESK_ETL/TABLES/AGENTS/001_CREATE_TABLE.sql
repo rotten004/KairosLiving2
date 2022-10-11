@@ -22,6 +22,7 @@ CREATE OR REPLACE TABLE raw_freshdesk_etl.agents (
     ,UPDATED_AT                         TIMESTAMP_NTZ(9)
 	,ETL_INSERTED_DATE 	                TIMESTAMP_NTZ(9)	NOT NULL DEFAULT CURRENT_TIMESTAMP
     ,ETL_INSERTED_BY 	                VARCHAR 			NOT NULL DEFAULT CURRENT_USER 
+    ,ETL_TASK_KEY                       NUMBER(38,0)        NOT NULL
 )
 ;
 
