@@ -37,7 +37,7 @@ WITH root AS (
             ,l.etl_inserted_date                                AS lead_date
             ,l.etl_inserted_date
             ,l.etl_inserted_by
-    FROM one_off.deal_upload  AS l
+    FROM raw_one_off.deal_upload  AS l
     JOIN google.clean_address AS c ON c.original_address_id = l.address_full_id
     WHERE l.is_current = TRUE 
 
@@ -58,8 +58,8 @@ WITH root AS (
             ,l.etl_inserted_date                                    AS lead_date
             ,l.etl_inserted_date
             ,l.etl_inserted_by
-    FROM one_off.vw_swift     AS l
-    JOIN google.clean_address AS c ON c.original_address_id = l.address_full_id
+    FROM dv_stage.vw_src_swift AS l
+    JOIN google.clean_address  AS c ON c.original_address_id = l.address_full_id
     WHERE l.is_current = TRUE 
 )
 , rawLeads AS (
@@ -174,7 +174,7 @@ WITH root AS (
             ,b.accepts_other_ind 
             ,f.*
     FROM dv.hub_buyer AS b
-    LEFT JOIN dv.sat_buyer_filters AS f ON f.buyer_key = b.buyer_key AND f.is_current = TRUE 
+    LEFT JOIN dv.sat_buyer_filters AS f ON f.buyer_key = b.buyer_key AND f.is_current = TRUE AND f.is_active = TRUE 
 )
 , AllLinkOffers AS (
     SELECT l.property_key 
@@ -245,7 +245,7 @@ WITH root AS (
             ,l.etl_inserted_by
     FROM potentialLeads              AS l 
     LEFT JOIN buyers                 AS b ON b.accepts_mls_ind = l.accepts_mls_ind OR b.accepts_swift_ind = l.accepts_swift_ind OR b.accepts_other_ind = l.accepts_other_ind 
-    LEFT JOIN dv.sat_buyer_zip_codes AS z ON b.buyer_key = z.buyer_key AND l.zip = z.zip 
+    LEFT JOIN dv.sat_buyer_zip_codes AS z ON b.buyer_key = z.buyer_key AND l.zip = z.zip AND z.is_current = TRUE AND z.is_active = TRUE 
 )
 SELECT * 
         ,CASE WHEN accepts_mls_ind   = TRUE AND zip_match_ind = TRUE AND passed_filters_ind = TRUE   THEN TRUE 
@@ -260,4 +260,4 @@ FROM AllLinkOffers
 ;
 
 /*ROLLBACK*/
-DROP TABLE IF EXISTS DV_STAGE.VW_SRC_LEADS_OFFERS;
+DROP VIEW IF EXISTS DV_STAGE.VW_SRC_LEADS_OFFERS

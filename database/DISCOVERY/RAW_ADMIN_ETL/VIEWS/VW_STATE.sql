@@ -1,0 +1,14 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW RAW_ADMIN_ETL.VW_STATE AS
+SELECT a.$3:state_code                                                      AS state_code
+        ,a.$3:tax_rate                                                      AS tax_rate
+        ,a.$3:insurance_rate                                                AS insurance_rate
+        ,CASE WHEN a.$3:gross_yield = '' THEN 0 ELSE a.$3:gross_yield END   AS gross_yield
+        ,CURRENT_TIMESTAMP::timestamp_ntz(9)                                AS etl_inserted_date
+        ,CURRENT_USER()                                                     AS etl_inserted_by
+        ,TRUE                                                               AS is_current 
+FROM RAW_ADMIN_ETL.STATE_JSON AS a 
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS RAW_ADMIN_ETL.VW_STATE;

@@ -57,6 +57,7 @@ CREATE OR REPLACE TABLE dv.sat_buyer_filters (
     ,Z_Rent_Max                 NUMBER(38,0)
     ,Zestimate_Min              NUMBER(38,0)
     ,Zestimate_Max              NUMBER(38,0)
+    ,IS_ACTIVE                  BOOLEAN 
     ,etl_inserted_date          TIMESTAMP_NTZ(9)    NOT NULL
     ,etl_inserted_by            VARCHAR(100)        NOT NULL
     ,is_current                 BOOLEAN             NOT NULL

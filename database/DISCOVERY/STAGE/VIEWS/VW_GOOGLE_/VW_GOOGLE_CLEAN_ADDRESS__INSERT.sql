@@ -1,7 +1,46 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW stage.vw_google_clean_address__insert AS
 /*** This selects records that have run through the Google API for insertion into the google.clean_address table */
-WITH base AS (
+WITH buyer_superfilters AS (
+    SELECT MIN(NVL(AMI_Min,0.0))::NUMBER(38,1)                      AS AMI_Min
+        ,MAX(NVL(AMI_Max,9999999999.9))::NUMBER(38,1)               AS AMI_Max
+        ,MIN(NVL(Avg_AVM_Min,0.0))::NUMBER(38,1)                    AS Avg_AVM_Min 
+        ,MAX(NVL(Avg_AVM_Max,9999999999.9))::NUMBER(38,1)           AS Avg_AVM_Max 
+        ,MIN(NVL(Avg_AVM_Rent_Min,0.0))::NUMBER(38,1)               AS Avg_AVM_Rent_Min 
+        ,MAX(NVL(Avg_AVM_Rent_Max,9999999999.9))::NUMBER(38,1)      AS Avg_AVM_Rent_Max 
+        ,MIN(NVL(Baths_Min,0.0))::NUMBER(38,1)                      AS Baths_Min 
+        ,MAX(NVL(Baths_Max,999.9))::NUMBER(38,1)                    AS Baths_Max 
+        ,MIN(NVL(Beds_Min,0.0))::NUMBER(38,1)                       AS Beds_Min 
+        ,MAX(NVL(Beds_Max,999.9))::NUMBER(38,1)                     AS Beds_Max 
+        ,MAX(NVL(Crime_Score_Max,9999999999.9))::NUMBER(38,1)       AS Crime_Score_Max 
+        ,MIN(NVL(Garage_Spots_Min,0.0))::NUMBER(38,1)               AS Garage_Spots_Min 
+        ,MAX(NVL(Garage_Spots_Max,9999999.9))::NUMBER(38,1)         AS Garage_Spots_Max 
+        ,MIN(NVL(HC_Rent_Min,0.0))::NUMBER(38,1)                    AS HC_Rent_Min 
+        ,MAX(NVL(HC_Rent_Max,999999999.9))::NUMBER(38,1)            AS HC_Rent_Max 
+        ,MIN(NVL(HC_Val_Min,0.0))::NUMBER(38,1)                     AS HC_Val_Min 
+        ,MAX(NVL(HC_Val_Max,999999999.9))::NUMBER(38,1)             AS HC_Val_Max 
+        ,MIN(NVL(HPA_Min,0.0))::NUMBER(38,1)                        AS HPA_Min 
+        ,MAX(NVL(HPA_Max,999999999.9))::NUMBER(38,1)                AS HPA_Max 
+        ,MIN(NVL(Lot_Size_Min,0.0))::NUMBER(38,1)                   AS Lot_Size_Min 
+        ,MAX(NVL(Lot_Size_Max,999999999.9))::NUMBER(38,1)           AS Lot_Size_Max 
+        ,MIN(NVL(Max_Bid_Min,0.0))::NUMBER(38,1)                    AS Max_Bid_Min 
+        ,MAX(NVL(Max_Bid_Max,999999999.9))::NUMBER(38,1)            AS Max_Bid_Max 
+        ,MIN(NVL(Purchase_Price_Min,0.0))::NUMBER(38,1)             AS Purchase_Price_Min 
+        ,MAX(NVL(Purchase_Price_Max,999999999.9))::NUMBER(38,1)     AS Purchase_Price_Max 
+        ,MIN(NVL(School_Score_Min,0.0))::NUMBER(38,1)               AS School_Score_Min 
+        ,MIN(NVL(Sq_Ft_Min,0.0))::NUMBER(38,1)                      AS Sq_Ft_Min 
+        ,MAX(NVL(Sq_Ft_Max,999999999.9))::NUMBER(38,1)              AS Sq_Ft_Max 
+        ,MIN(NVL(Yr_Built_Min,0.0))::NUMBER(38,1)                   AS Yr_Built_Min 
+        ,MAX(NVL(Yr_Built_Max,9999.9))::NUMBER(38,1)                AS Yr_Built_Max 
+        ,MIN(NVL(Z_Rent_Min,0.0))::NUMBER(38,1)                     AS Z_Rent_Min 
+        ,MAX(NVL(Z_Rent_Max,999999999.9))::NUMBER(38,1)             AS Z_Rent_Max 
+        ,MIN(NVL(Zestimate_Min,0.0))::NUMBER(38,1)                  AS Zestimate_Min 
+        ,MAX(NVL(Zestimate_Max,999999999.9))::NUMBER(38,1)          AS Zestimate_Max 
+    FROM raw_admin.buyer_filter_criteria AS b 
+    JOIN dv.hub_buyer AS h ON h.buyer_name = b.buyer 
+    WHERE b.is_current = TRUE AND b.is_active = TRUE AND h.accepts_mls_ind = TRUE
+)
+, base AS (
     SELECT NULLIF(t.VALUE:place_id, '')                                     AS place_id
            ,split_part(split_part(metadata$filename, '/', 3), '_', 1)       AS original_address_id
            ,NULLIF( replace(t.VALUE:formatted_address, ', USA', ''), '' )   AS formatted_address
@@ -114,7 +153,7 @@ Value is pulled from one of four possible labels depending on which other labels
             ,false                              AS is_processed
             ,1                                  AS priority 
     FROM housecanary.lead_feed AS l 
-    JOIN admin.vw_buyer_superfilters AS sf ON 1=1
+    JOIN buyer_superfilters AS sf ON 1=1
     WHERE l.is_current = true
       AND UPPER(l.mls_state) IN ('ACTIVE','MATCHED BUY BOX') 
       AND (NULLIF(TRY_TO_NUMBER(l.list_price::STRING,38,1),0) IS NULL OR l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max) 
@@ -125,7 +164,7 @@ Value is pulled from one of four possible labels depending on which other labels
       AND (NULLIF(TRY_TO_NUMBER(l.beds::STRING,38,1),0) IS NULL       OR l.beds BETWEEN sf.Beds_Min AND sf.Beds_Max)
       AND (NULLIF(TRY_TO_NUMBER(l.baths::STRING,38,1),0) IS NULL      OR l.baths BETWEEN sf.Baths_Min AND sf.Baths_Max)
       AND (NULLIF(TRY_TO_NUMBER(l.year_built::STRING,38,1),0) IS NULL OR l.year_built BETWEEN sf.Yr_Built_Min AND sf.Yr_Built_Max)
-      AND (NULLIF(l.zip,'') IS NULL                                   OR l.zip IN (SELECT zip FROM admin.buyer_zip_filter WHERE is_current = true)) 
+      AND (NULLIF(l.zip,'') IS NULL                                   OR l.zip IN (SELECT zip FROM raw_admin.buyer_zip_filter WHERE is_current = TRUE AND is_active = TRUE)) 
    
     UNION
 
@@ -175,4 +214,4 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY original_address_id ORDER BY priority) =
 ;
 
 /*ROLLBACK*/
-SELECT 1;
+DROP VIEW IF EXISTS stage.vw_google_clean_address__insert;

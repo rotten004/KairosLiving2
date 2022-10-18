@@ -10,7 +10,7 @@ WITH dtls AS (
             ,etl_inserted_date                                          AS etl_inserted_date
             ,CURRENT_USER()                                             AS etl_inserted_by
             ,true                                                       AS is_current 
-      FROM one_off.deal_upload 
+      FROM raw_one_off.deal_upload 
      WHERE is_current = true
 
     UNION ALL
@@ -39,7 +39,7 @@ WITH dtls AS (
             ,etl_inserted_date                                      AS etl_inserted_date
             ,CURRENT_USER()                                         AS etl_inserted_by
             ,true                                                   AS is_current 
-    FROM one_off.vw_swift 
+    FROM dv_stage.vw_src_swift 
     WHERE is_current = true 
 
     UNION ALL
@@ -57,7 +57,6 @@ SELECT DISTINCT listing_office_name,
        etl_inserted_date,
        etl_inserted_by,
        is_current
-    
   FROM dtls
  QUALIFY ROW_NUMBER() OVER (PARTITION BY listing_office_name, contact_name, contact_phone, contact_email, source_name ORDER BY etl_inserted_date DESC) = 1
 ;

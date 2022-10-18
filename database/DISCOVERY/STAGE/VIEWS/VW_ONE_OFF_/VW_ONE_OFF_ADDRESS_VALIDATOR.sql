@@ -1,0 +1,29 @@
+/*CHANGE*/
+drop view if exists stage.vw_one_off_address_validator__insert;
+CREATE OR REPLACE VIEW STAGE.VW_ONE_OFF_ADDRESS_VALIDATOR
+AS 
+WITH CTE AS (
+    SELECT UNIQUE_ID 
+            ,PARSE_JSON($3) AS VAL
+    FROM STAGE.ONE_OFF_ADDRESS_VALIDATOR_JSON 
+)
+, ROOT AS (
+    SELECT UTILITY.FN_FORMAT_ADDRESS_PIECES(NULLIF(TRIM(VAL:address::STRING),''))   AS ADDRESS
+            ,UTILITY.FN_FORMAT_ADDRESS_PIECES(NULLIF(TRIM(VAL:city::STRING),''))    AS CITY
+            ,NULLIF(TRIM(VAL:state_code::STRING),'')                                AS STATE_CODE
+            ,UTILITY.FN_VALIDATE_ZIP_CODE(NULLIF(TRIM(VAL:zip::STRING),''))         AS ZIP
+            ,NULLIF(TRIM(VAL:portfolio_tag::STRING),'')                             AS PORTFOLIO_TAG
+    FROM CTE 
+    WHERE ADDRESS IS NOT NULL AND CITY IS NOT NULL AND STATE_CODE IS NOT NULL AND ZIP IS NOT NULL 
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(ADDRESS)), UPPER(TRIM(CITY)), UPPER(TRIM(STATE_CODE)), UPPER(TRIM(ZIP)) ORDER BY UNIQUE_ID DESC) = 1
+)
+SELECT UTILITY.FN_BUILD_ADDRESS_ID(ADDRESS, NULL, CITY, STATE_CODE, ZIP)        AS ADDRESS_FULL_ID 
+        ,*
+        ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                    AS ETL_INSERTED_DATE
+        ,CURRENT_USER()                                                         AS ETL_INSERTED_BY
+        ,TRUE                                                                   AS IS_CURRENT 
+FROM ROOT 
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS STAGE.VW_ONE_OFF_ADDRESS_VALIDATOR;

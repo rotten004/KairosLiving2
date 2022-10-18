@@ -1,8 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv_stage.vw_sat_buyer_filters AS
-SELECT 
-        SHA1(UPPER(TRIM(buyer)))        AS buyer_key
-        ,buyer                          AS buyer_id
+SELECT SHA1(UPPER(TRIM(buyer)))        AS buyer_key
+        ,buyer                         AS buyer_id
         ,AMI_Min
         ,AMI_Max
         ,Avg_AVM_Min
@@ -55,11 +54,14 @@ SELECT
         ,Z_Rent_Max
         ,Zestimate_Min
         ,Zestimate_Max
+        ,IS_ACTIVE 
         ,etl_inserted_date
         ,etl_inserted_by
         ,is_current
         ,hash_diff_key
-FROM admin.buyer_filter_criteria;
+FROM raw_admin.buyer_filter_criteria 
+WHERE is_current = TRUE 
+;
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS dv_stage.vw_sat_buyer_filters;

@@ -6,6 +6,7 @@ CREATE OR REPLACE TABLE DV.SAT_BUYER_ZIP_CODES (
     ,EFFECTIVE_TO_DATE          TIMESTAMP_NTZ(9)    NOT NULL
     ,BUYER_ID                   VARCHAR(255)        NOT NULL
     ,ZIP                        VARCHAR(10)         NOT NULL
+    ,IS_ACTIVE                  BOOLEAN             NOT NULL 
     ,ETL_INSERTED_DATE          TIMESTAMP_NTZ(9)    NOT NULL
     ,ETL_INSERTED_BY            VARCHAR(100)        NOT NULL
     ,IS_CURRENT                 BOOLEAN             NOT NULL 

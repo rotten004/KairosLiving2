@@ -1,0 +1,25 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW RAW_ADMIN.VW_COUNTY_TAX AS 
+SELECT COUNTY  
+	,AVG_RATE 
+	,ETL_INSERTED_DATE 
+	,ETL_INSERTED_BY
+	,TRUE AS IS_CURRENT  
+      ,TRUE AS IS_ACTIVE 
+  FROM RAW_ADMIN_ETL.COUNTY_TAX
+
+UNION 
+
+SELECT o.COUNTY  
+	,o.AVG_RATE 
+    ,CURRENT_TIMESTAMP::timestamp_ntz(9)                                                    AS ETL_INSERTED_DATE
+    ,CURRENT_USER()                                                                         AS ETL_INSERTED_BY
+ 	,o.IS_CURRENT  
+      ,FALSE AS IS_ACTIVE 
+  FROM RAW_ADMIN.COUNTY_TAX AS o 
+  LEFT JOIN RAW_ADMIN_ETL.COUNTY_TAX AS n ON n.county = o.county 
+WHERE o.IS_CURRENT = TRUE AND n.county IS NULL 
+;
+
+/*ROLLBACK*/
+SELECT 1;

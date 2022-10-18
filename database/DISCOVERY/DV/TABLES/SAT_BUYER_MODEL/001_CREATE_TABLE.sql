@@ -66,6 +66,7 @@ CREATE OR REPLACE TABLE DV.SAT_BUYER_MODEL (
     ,TURN_AMT	                                          NUMBER(38,0)
     ,VACANCY_LOSS_PCT	                                  NUMBER(6,5)
     ,ZILLOW_PREMIUM_PCT	                                NUMBER(6,5)
+    ,IS_ACTIVE                                          BOOLEAN 
     ,ETL_INSERTED_DATE                                  TIMESTAMP_NTZ(9)    NOT NULL
     ,ETL_INSERTED_BY                                    VARCHAR(100)        NOT NULL
     ,IS_CURRENT                                         BOOLEAN             NOT NULL

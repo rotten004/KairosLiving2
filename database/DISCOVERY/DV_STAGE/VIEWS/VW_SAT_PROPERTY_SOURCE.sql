@@ -78,13 +78,14 @@ WITH CTE AS (
         ,l.etl_inserted_date                                AS etl_inserted_date
         ,l.etl_inserted_by                                  AS etl_inserted_by
         ,l.is_current::BOOLEAN                              AS is_current 
-     FROM one_off.deal_upload  AS l 
+     FROM raw_one_off.deal_upload  AS l 
      JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 
-     LEFT JOIN admin.hoa h
+     LEFT JOIN raw_admin.hoa h
        ON h.frequency = REPLACE(l.hoa_frequency,'Annual','Annually')
        AND h.is_current = true 
+       AND h.is_active = true 
      LEFT JOIN housecanary.property_details AS d 
        ON c.original_address_id = d.address_full
        and d.is_current = TRUE 
@@ -173,9 +174,10 @@ WITH CTE AS (
      JOIN google.clean_address  AS c 
        ON c.original_address_id = l.id
        AND c.is_processed = true 
-     LEFT JOIN admin.hoa h
+     LEFT JOIN raw_admin.hoa h
        ON h.frequency = l.hoa_frequency
-       AND h.is_current = true
+       AND h.is_current = true 
+       AND h.is_active = true 
      WHERE l.address not like '%+-%' and l.is_current = true 
 
      UNION ALL
@@ -257,13 +259,14 @@ WITH CTE AS (
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current                       AS is_current 
-     FROM one_off.vw_swift    AS l 
+     FROM dv_stage.vw_src_swift    AS l 
      JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 
-     LEFT JOIN admin.hoa h
+     LEFT JOIN raw_admin.hoa h
        ON h.frequency = l.hoa_frequency
        AND h.is_current = true 
+       AND h.is_active = true 
      LEFT JOIN housecanary.property_details AS d 
        ON c.original_address_id = d.address_full
        and d.is_current = TRUE 
@@ -349,7 +352,7 @@ WITH CTE AS (
         ,l.etl_inserted_date                AS etl_inserted_date
         ,l.etl_inserted_by                  AS etl_inserted_by
         ,l.is_current                       AS is_current 
-     FROM one_off.address_validator AS l 
+     FROM raw_one_off.address_validator AS l 
      JOIN google.clean_address AS c 
        ON c.original_address_id = l.address_full_id 
        AND c.is_processed = true 

@@ -1,0 +1,12 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW RAW_ADMIN_ETL.VW_HOA AS
+SELECT NULLIF(a.$3:frequency, '')               AS frequency
+        ,NULLIF(a.$3:multiplier, '')            AS multiplier
+        ,CURRENT_TIMESTAMP::timestamp_ntz(9)    AS etl_inserted_date
+        ,CURRENT_USER()                         AS etl_inserted_by
+        ,TRUE                                   AS is_current 
+FROM RAW_ADMIN_ETL.HOA_JSON AS a
+;
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS RAW_ADMIN_ETL.VW_HOA;

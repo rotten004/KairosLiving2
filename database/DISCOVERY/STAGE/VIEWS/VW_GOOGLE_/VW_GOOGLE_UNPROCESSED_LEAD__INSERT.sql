@@ -9,7 +9,7 @@ SELECT DISTINCT
         ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                        AS ETL_INSERTED_DATE
         ,CURRENT_USER()                                             AS ETL_INSERTED_BY
 FROM google.clean_address  AS c 
-LEFT JOIN one_off.vw_swift AS s ON s.address_full_id = c.original_address_id  
+LEFT JOIN dv_stage.vw_src_swift AS s ON s.address_full_id = c.original_address_id  
 WHERE c.is_processed = false AND street_address IS NOT NULL 
 QUALIFY ROW_NUMBER() OVER (ORDER BY c.place_id) < 5000
 ;
