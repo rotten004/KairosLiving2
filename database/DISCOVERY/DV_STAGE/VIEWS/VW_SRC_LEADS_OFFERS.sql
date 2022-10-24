@@ -249,7 +249,7 @@ WITH root AS (
 )
 SELECT * 
         ,CASE WHEN accepts_mls_ind   = TRUE AND zip_match_ind = TRUE AND passed_filters_ind = TRUE   THEN TRUE 
-              WHEN accepts_swift_ind = TRUE                                                          THEN TRUE 
+              WHEN accepts_swift_ind = TRUE AND zip_match_ind = TRUE AND passed_filters_ind = TRUE   THEN TRUE 
               WHEN accepts_other_ind = TRUE                                                          THEN TRUE 
               ELSE FALSE END                                       AS SEND_LEAD_IND 
         ,CASE WHEN accepts_mls_ind   = TRUE AND zip_match_ind = TRUE AND passed_filters_ind = TRUE   THEN TRUE 
