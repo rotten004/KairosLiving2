@@ -1065,6 +1065,48 @@ FROM VALUES
 ,"SQLDirectory":""
 ,"SQLInsertFileName":""
 }')
+,
+('TIER1',61,'FALSE',
+'{
+"SourceType":"SALESFORCE"
+,"TaskName":"Load SALESFORCE.YARDI_PROPERTY"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"SALESFORCE_YARDI_PROPERTY"
+,"DESTINATION_SCHEMA_NAME":"SALESFORCE"
+,"DESTINATION_TABLE_NAME":"YARDI_PROPERTY"
+,"MergeType":"TYPE2"
+,"BlobContainer":"source"
+,"SelectColumnSQL":"SELECT Id, Acquisition_Date__c, Active_Leads__c, Active_Yardi_Guest_Cards__c, Address__c, Bathrooms__c, Bedrooms__c, City__c, CreatedById, CreatedDate, Homes__c, IsDeleted, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Market_MSA__c, Name, OwnerId, Square_feet__c, State__c, SystemModstamp, Type__c, Yardi_Master_Status__c, Yardi_Property_Code__c, Yardi_Property_Status__c, Zip__c FROM Yardi_Property__c WHERE LastModifiedDate >= @CDCDATE"
+,"CDCType":"0"
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_VIEW_NAME":""
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SQLContainer":""
+,"SQLDirectory":""
+,"SQLInsertFileName":""
+}')
+,
+('TIER1',62,'FALSE',
+'{
+"SourceType":"SALESFORCE"
+,"TaskName":"Load SALESFORCE.YARDI_PROSPECTS"
+,"TaskGroup":"Load Discovery"
+,"PRIMARY_SOURCE_SCHEMA_NAME":"STAGE"
+,"PRIMARY_SOURCE_TABLE_NAME":"SALESFORCE_YARDI_PROSPECTS"
+,"DESTINATION_SCHEMA_NAME":"SALESFORCE"
+,"DESTINATION_TABLE_NAME":"YARDI_PROSPECTS"
+,"MergeType":"TYPE2"
+,"BlobContainer":"source"
+,"SelectColumnSQL":"SELECT Id, Application_Date__c, Approval_Date__c, Canceled_Date__c, Cell_Phone__c, CreatedById, CreatedDate, Denied_Date__c, Guest_Card_Status__c, Email__c, Home_Phone__c, IsDeleted, Is_Primary_Applicant__c, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Last_Yardi_Contact_Note__c, Lead__c, Name, Other_Phone__c, OwnerId, Selected_Property_Address__c, Selected_Property_Code__c, SystemModstamp, Yardi_Property__c, Yardi_Prospect_Code__c FROM Yardi_Prospects__c WHERE LastModifiedDate >= @CDCDATE"
+,"CDCType":"0"
+,"SYS_CHANGE_VERSION_START":"0"
+,"DESTINATION_VIEW_NAME":""
+,"PRIMARY_SOURCE_JOIN_KEYS":""
+,"SQLContainer":""
+,"SQLDirectory":""
+,"SQLInsertFileName":""
+}')
 ;
 
 
