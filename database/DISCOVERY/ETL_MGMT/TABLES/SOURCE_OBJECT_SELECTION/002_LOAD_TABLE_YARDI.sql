@@ -72,6 +72,7 @@ AND OBJECT_NAME IN
 , 'PROPBUT_VALUATIONS'
 , 'PROPERTY'
 , 'prospect'
+, 'prospect_history'
 , 'ROOM'
 , 'SFHHome'
 , 'SFHMarket'
