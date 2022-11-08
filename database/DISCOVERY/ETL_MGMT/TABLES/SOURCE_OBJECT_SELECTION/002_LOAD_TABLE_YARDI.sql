@@ -16,9 +16,12 @@ WHERE SYSTEM_KEY = 'Yardi'
 AND OBJECT_NAME IN
 (
   'ACCT'
+, 'AcctTree'
+, 'AcctTreeDetail'
 , 'ADDR'
 , 'AttributeName'
 , 'ATTRIBUTES'
+, 'Books'
 , 'CAMRULE'
 , 'CamRule_Proposals'
 , 'CHARGTYP'
@@ -32,10 +35,13 @@ AND OBJECT_NAME IN
 , 'itypes'
 , 'KL_ACCOUNT_MAP'
 , 'KL_CHARGE_MAP'
+, 'KL_CITY_STATE_MAP'
 , 'KL_COST_CENTERS'
 , 'KL_CURRENT_STATUS'
 , 'KL_DEV_DEALS'
+, 'KL_FORTRESS_ENDING_BASIS'
 , 'KL_LEASE_HISTORY'
+, 'KL_LEASE_HISTORY_TEMP'
 , 'KL_MASTER_STATUS_HISTORY'
 , 'KL_PROPERTY'
 , 'KL_PROSPECT'
@@ -95,8 +101,7 @@ AND OBJECT_NAME IN
 , 'WOHistory'
 , 'WOVendorProposal'
 , 'ySignature'
-)
-ORDER BY object_name 
+) ORDER BY object_name 
 ;
 
 /*ROLLBACK*/
