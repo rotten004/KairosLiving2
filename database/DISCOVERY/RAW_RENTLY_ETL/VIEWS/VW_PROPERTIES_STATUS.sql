@@ -54,6 +54,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_properties_status AS (
         $52	                        AS	pcode,
         $53	                        AS	manager_app_access_allowed,
         $54	                        AS	manager_app_access_blocked_reason,
+        $55                         AS  secondary_external_id,
 	    CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)           AS  etl_inserted_date,
         CURRENT_USER                AS  etl_inserted_by 
     FROM @STAGE.AZSTAGE/RENTLY/properties/ (file_format => 'STAGE.CSV_FORMAT_OLD') t

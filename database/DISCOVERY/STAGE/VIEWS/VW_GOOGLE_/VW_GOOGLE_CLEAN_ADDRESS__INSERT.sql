@@ -154,8 +154,12 @@ Value is pulled from one of four possible labels depending on which other labels
             ,1                                  AS priority 
     FROM housecanary.lead_feed AS l 
     JOIN buyer_superfilters AS sf ON 1=1
+    LEFT JOIN (SELECT *
+              FROM google.clean_address
+              WHERE etl_inserted_date >= current_date() - 15) gca on gca.formatted_address_id = UTILITY.FN_BUILD_ADDRESS_ID(l.address,NULL,l.city,l.state,l.zip)
     WHERE l.is_current = true
       AND UPPER(l.mls_state) IN ('ACTIVE','MATCHED BUY BOX') 
+      AND gca.place_id is NULL
       AND (NULLIF(TRY_TO_NUMBER(l.list_price::STRING,38,1),0) IS NULL OR l.list_price BETWEEN sf.Purchase_Price_Min AND sf.Purchase_Price_Max) 
       AND (NULLIF(TRY_TO_NUMBER(l.rental_avm::STRING,38,1),0) IS NULL OR l.rental_avm BETWEEN sf.HC_Rent_Min AND sf.HC_Rent_Max)
       AND (NULLIF(TRY_TO_NUMBER(l.avm::STRING,38,1),0) IS NULL        OR l.avm BETWEEN sf.HC_Val_Min AND sf.HC_Val_Max) 

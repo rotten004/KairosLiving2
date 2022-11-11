@@ -55,6 +55,7 @@ CREATE OR REPLACE TABLE raw_rently.properties (
     pcode                               VARCHAR,
     manager_app_access_allowed          VARCHAR,
     manager_app_access_blocked_reason   VARCHAR,
+    secondary_external_id               VARCHAR,
     etl_inserted_date      	            TIMESTAMP_NTZ(9) NOT NULL,
 	etl_inserted_by        	            VARCHAR(100) NOT NULL,
   	etl_task_key           	            NUMBER(38,0) NOT NULL,

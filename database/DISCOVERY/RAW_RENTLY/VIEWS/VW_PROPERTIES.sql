@@ -54,7 +54,8 @@ SELECT 	id,
         pcode,
         manager_app_access_allowed,
         manager_app_access_blocked_reason,
-	    etl_inserted_date,
+        secondary_external_id,
+	etl_inserted_date,
         etl_inserted_by 
    FROM raw_rently_etl.properties
 ;
