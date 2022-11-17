@@ -89,8 +89,8 @@ WITH root AS (
             ,lead_date 
             ,id
             ,status
-    FROM salesforce.lead
-    WHERE is_current = true 
+    FROM stage.salesforce_lead
+    WHERE is_current = true and isdeleted = false
     QUALIFY ROW_NUMBER() OVER (PARTITION BY property_key, contact_key, lead_source ORDER BY lead_date DESC) = 1
 )
 ,filteredLeads AS (
