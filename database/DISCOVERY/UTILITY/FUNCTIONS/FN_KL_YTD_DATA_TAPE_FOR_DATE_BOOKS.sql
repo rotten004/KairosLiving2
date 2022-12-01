@@ -1,7 +1,7 @@
 /*CHANGE*/
 
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_YTD_DATA_TAPE_FOR_DATE_BOOKS (CalculationPeriod date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number)    
-    RETURNS TABLE ("Calculation Period" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Address" varchar, "Legal Entity" varchar, "Deal Name" varchar, "Acquisition Source" varchar, "Acquisition Status" varchar, "Acquisition Date" datetime, "Months Since Acquisition" number, "Stabilization Date" datetime, "Placed In Service Date" datetime, "County" varchar, "City" varchar, "State" varchar, "Zipcode" varchar, "MSA" varchar, "Property Type" varchar, "Year Built" number, "Square Feet" number, "Bedrooms" number, "Bathrooms" number, "Pool" varchar, "Actual Purchase Price" number, "Actual Acquisition Costs" number, "Prior Periods Holding Costs" number, "Current Period Holding Costs" number, "Actual Total Cost Basis (Pre-Rehab)" number, "Prior Periods CapEx" number, "Current Period CapEx" number, "Prior Periods Nonqualified Rehab Spend" number, "Current Period Nonqualified Rehab Spend" number, "Prior Periods Qualified Rehab Spend" number, "Current Period Qualified Rehab Spend" number, "Prior Periods Construction Management Fee" number, "Current Period Construction Management Fee" number, "Actual Total Investment Basis" number, "Cash Paid at Closing" number, "Total Rehab Spend" number, "Est Rehab Budget" number, "Rehab Variance to Budget" number, "Security Deposit Balance" number, "Pet Deposit Balance" number, "Last Months Rent Balance" number, "Utility Deposit Balance" number, "Occupancy Status" varchar, "Last Move Out (Vacant Properties)" datetime, "Organic or Inherited" varchar, "Subsidy or Market" varchar, "Rent (Per Month)" number, "Additional Recurring Charges (Per Month)" number, "Total Recurring Charges (Per Month)" number, "Upcoming Move Out Date" datetime, "Lease Start" datetime, "Lease End" datetime, "Lease Term (Months)" number, "Remaining Term (Months)" number, "Renewal or Original Lease" varchar, "MTM" varchar, "MTM Charges (Per Month)" number, "STL Charges (Per Month)" number, "Lease Renewal Date" datetime, "Delinquent" varchar, "In Eviction" varchar, "Rent" number, "Additional Rent" number, "Rent Adjustments and Credits" number, "Early Termination Rent" number, "Gross Rent" number, "Owner Ancillary Fees" number, "Manager Ancillary Fees" number, "Owner Ancillary Fees - Utility Income" number, "Manager Ancillary Fees - Utility Income" number, "Damages Income" number, "Other Income" number, "Gross Income" number, "Bad Debt" number, "Bad Debt (Excluded from Management Fee)" number, "Total Bad Debt" number, "Total Revenue" number, "Repairs and Maintenance" number, "Turnover" number, "Property Management Fees" number, "Lease Fees" number, "Renewal Fees" number, "Manager Ancillary Fee Expense" number, "Insurance" number, "HOA" number, "Utilities" number, "Taxes" number, "Marketing" number, "Broker Fees" number, "Administrative" number, "Other Expenses" number, "Total Property Expenses" number, "Net Operating Income" number, "Asset Management Fee" number, "Interest Income" number, "Bank Charges" number, "Misc Fund Expenses" number, "Debt Expense" number, "Net Income" number)
+    RETURNS TABLE ("Calculation Period" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Address" varchar, "Legal Entity" varchar, "Deal Name" varchar, "Acquisition Source" varchar, "Acquisition Status" varchar, "Acquisition Date" datetime, "Months Since Acquisition" number(38,2), "Stabilization Date" datetime, "Placed In Service Date" datetime, "County" varchar, "City" varchar, "State" varchar, "Zipcode" varchar, "MSA" varchar, "Property Type" varchar, "Year Built" number(38,0), "Square Feet" number(38,2), "Bedrooms" number(38,2), "Bathrooms" number(38,2), "Pool" varchar, "Actual Purchase Price" number(38,2), "Actual Acquisition Costs" number(38,2), "Prior Periods Holding Costs" number(38,2), "Current Period Holding Costs" number(38,2), "Actual Total Cost Basis (Pre-Rehab)" number(38,2), "Prior Periods CapEx" number(38,2), "Current Period CapEx" number(38,2), "Prior Periods Nonqualified Rehab Spend" number(38,2), "Current Period Nonqualified Rehab Spend" number(38,2), "Prior Periods Qualified Rehab Spend" number(38,2), "Current Period Qualified Rehab Spend" number(38,2), "Prior Periods Construction Management Fee" number(38,2), "Current Period Construction Management Fee" number(38,2), "Actual Total Investment Basis" number(38,2), "Cash Paid at Closing" number(38,2), "Total Rehab Spend" number(38,2), "Est Rehab Budget" number(38,2), "Rehab Variance to Budget" number(38,2), "Security Deposit Balance" number(38,2), "Pet Deposit Balance" number(38,2), "Last Months Rent Balance" number(38,2), "Utility Deposit Balance" number(38,2), "Occupancy Status" varchar, "Last Move Out (Vacant Properties)" datetime, "Organic or Inherited" varchar, "Subsidy or Market" varchar, "Rent (Per Month)" number(38,2), "Additional Recurring Charges (Per Month)" number(38,2), "Total Recurring Charges (Per Month)" number(38,2), "Upcoming Move Out Date" datetime, "Lease Start" datetime, "Lease End" datetime, "Lease Term (Months)" number(38,2), "Remaining Term (Months)" number(38,2), "Renewal or Original Lease" varchar, "MTM" varchar, "MTM Charges (Per Month)" number(38,2), "STL Charges (Per Month)" number(38,2), "Lease Renewal Date" datetime, "Delinquent" varchar, "In Eviction" varchar, "Rent" number(38,2), "Additional Rent" number(38,2), "Rent Adjustments and Credits" number(38,2), "Early Termination Rent" number(38,2), "Gross Rent" number(38,2), "Owner Ancillary Fees" number(38,2), "Manager Ancillary Fees" number(38,2), "Owner Ancillary Fees - Utility Income" number(38,2), "Manager Ancillary Fees - Utility Income" number(38,2), "Damages Income" number(38,2), "Other Income" number(38,2), "Gross Income" number(38,2), "Bad Debt" number(38,2), "Bad Debt (Excluded from Management Fee)" number(38,2), "Total Bad Debt" number(38,2), "Total Revenue" number(38,2), "Repairs and Maintenance" number(38,2), "Turnover" number(38,2), "Property Management Fees" number(38,2), "Lease Fees" number(38,2), "Renewal Fees" number(38,2), "Manager Ancillary Fee Expense" number(38,2), "Insurance" number(38,2), "HOA" number(38,2), "Utilities" number(38,2), "Taxes" number(38,2), "Marketing" number(38,2), "Broker Fees" number(38,2), "Administrative" number(38,2), "Other Expenses" number(38,2), "Total Property Expenses" number(38,2), "Net Operating Income" number(38,2), "Asset Management Fee" number(38,2), "Interest Income" number(38,2), "Bank Charges" number(38,2), "Misc Fund Expenses" number(38,2), "Debt Expense" number(38,2), "Net Income" number(38,2))
     
 /*  SET CalculationPeriod = TO_DATE('10/31/2022','AUTO');
     SET Book1 = 1;
@@ -24,7 +24,7 @@ SELECT
 	,KL_PROPERTY."ACQUISITION_SOURCE" AS "Acquisition Source"
 	,KL_PROPERTY."ACQUISITION_STATUS" AS "Acquisition Status"
 	,KL_PROPERTY."ACQUISITION_DATE" AS "Acquisition Date"
-	,ROUND(DATEDIFF(DAY,KL_PROPERTY."ACQUISITION_DATE", CalculationPeriod)/30,0) AS "Months Since Acquisition"
+	,ROUND(DATEDIFF(DAY,KL_PROPERTY."ACQUISITION_DATE", CalculationPeriod)/30,0.00) AS "Months Since Acquisition"
 	,KL_PROPERTY."STABILIZATION_DATE" AS "Stabilization Date"
 	,KL_PROPERTY."IN_SERVICE_DATE" AS "Placed In Service Date"
 	,KL_PROPERTY."COUNTY" AS "County"
@@ -34,9 +34,9 @@ SELECT
 	,KL_PROPERTY."MARKET_MSA" AS "MSA"
 	,KL_PROPERTY."PROPERTY_TYPE" AS "Property Type"
 	,IFNULL(KL_PROPERTY."YEAR_BUILT",0) AS "Year Built"
-	,IFNULL(KL_PROPERTY."SQUARE_FEET",0) AS "Square Feet"
-	,IFNULL(KL_PROPERTY."BEDROOMS",0) AS "Bedrooms"
-	,IFNULL(KL_PROPERTY."BATHROOMS",0) AS "Bathrooms"
+	,IFNULL(KL_PROPERTY."SQUARE_FEET",0.00) AS "Square Feet"
+	,IFNULL(KL_PROPERTY."BEDROOMS",0.00) AS "Bedrooms"
+	,IFNULL(ROUND(KL_PROPERTY."BATHROOMS",1),0.00) AS "Bathrooms"
 	,KL_PROPERTY."POOL" AS "Pool"
 	,KL_INVESTMENT_BASIS."Actual Purchase Price"
 	,KL_INVESTMENT_BASIS."Actual Acquisition Costs"
@@ -64,14 +64,14 @@ SELECT
 	,PastTenants."Last Move Out" AS "Last Move Out (Vacant Properties)"
 	,KL_RENT_ROLL."Organic or Inherited"
 	,KL_RENT_ROLL."Subsidy or Market"
-	,IFNULL(KL_RENT_ROLL."Rent (Per Month)",0) AS "Rent (Per Month)"
-	,IFNULL(KL_RENT_ROLL."Additional Recurring Charges (Per Month)",0) + IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0) + IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0) AS "Additional Recurring Charges (Per Month)"
-	,IFNULL(KL_RENT_ROLL."Rent (Per Month)",0) + IFNULL(KL_RENT_ROLL."Additional Recurring Charges (Per Month)",0) + IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0) + IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0)  "Total Recurring Charges (Per Month)"
+	,IFNULL(KL_RENT_ROLL."Rent (Per Month)",0.00) AS "Rent (Per Month)"
+	,IFNULL(KL_RENT_ROLL."Additional Recurring Charges (Per Month)",0.00) + IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0.00) + IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0.00) AS "Additional Recurring Charges (Per Month)"
+	,IFNULL(KL_RENT_ROLL."Rent (Per Month)",0.00) + IFNULL(KL_RENT_ROLL."Additional Recurring Charges (Per Month)",0.00) + IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0.00) + IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0.00)  "Total Recurring Charges (Per Month)"
 	,KL_RENT_ROLL."Upcoming Move Out Date"
 	,KL_RENT_ROLL."Lease Start"
 	,KL_RENT_ROLL."Lease End"
-	,IFNULL(KL_RENT_ROLL."Lease Term (Months)",0) AS "Lease Term (Months)"
-	,IFNULL(KL_RENT_ROLL."Remaining Term (Months)",0) AS "Remaining Term (Months)"
+	,IFNULL(KL_RENT_ROLL."Lease Term (Months)",0.00) AS "Lease Term (Months)"
+	,IFNULL(KL_RENT_ROLL."Remaining Term (Months)",0.00) AS "Remaining Term (Months)"
 	,CASE WHEN KL_RENT_ROLL."Occupancy Status" = 'Vacant' THEN NULL 
 		 WHEN KL_RENT_ROLL."Occupancy Status" IS NULL THEN NULL 	
 		  WHEN KL_RENT_ROLL."Lease Start" IS NULL THEN 'Month to Month'
@@ -79,8 +79,8 @@ SELECT
 		  ELSE 'Original Lease' END AS "Renewal or Original Lease"
 	,CASE WHEN KL_RENT_ROLL."Occupancy Status" = 'Vacant' THEN NULL 
 		  ELSE KL_RENT_ROLL."MTM" END AS "MTM"
-	,IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0) AS "MTM Charges (Per Month)"
-	,IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0) AS "STL Charges (Per Month)"
+	,IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0.00) AS "MTM Charges (Per Month)"
+	,IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0.00) AS "STL Charges (Per Month)"
 	,KL_RENT_ROLL."Lease Renewal Date"
 	,Balance.Delqinquent AS "Delinquent" --KL_RENT_ROLL."Delinquent"
 	,CASE WHEN m3.SACTIVITY = 'Evictions' THEN 'Yes' ELSE NULL END AS "In Eviction" --,KL_RENT_ROLL."In Eviction"
@@ -98,7 +98,7 @@ SELECT
 	,KL_FINANCIAL_PERFORMANCE."Gross Income"
 	,KL_FINANCIAL_PERFORMANCE."Bad Debt"
 	,KL_FINANCIAL_PERFORMANCE."Bad Debt (Excluded from Management Fee)" -- Added 10.13.2021
-	,IFNULL(KL_FINANCIAL_PERFORMANCE."Bad Debt",0) + IFNULL(KL_FINANCIAL_PERFORMANCE."Bad Debt (Excluded from Management Fee)",0) AS "Total Bad Debt" -- Added 11.10.2021
+	,IFNULL(KL_FINANCIAL_PERFORMANCE."Bad Debt",0.00) + IFNULL(KL_FINANCIAL_PERFORMANCE."Bad Debt (Excluded from Management Fee)",0.00) AS "Total Bad Debt" -- Added 11.10.2021
 	,KL_FINANCIAL_PERFORMANCE."Total Revenue"
 	,KL_FINANCIAL_PERFORMANCE."Repairs and Maintenance"
 	,KL_FINANCIAL_PERFORMANCE."Turnover"
@@ -125,7 +125,7 @@ SELECT
 
 
 FROM RAW_YARDI.KL_PROPERTY 
-LEFT OUTER JOIN TABLE(UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS(date_trunc('YEAR', CalculationPeriod)::date,CalculationPeriod::date,Book1::number,Book2::number,Book3::number,Book4::number,Book4::number)) KL_INVESTMENT_BASIS ON KL_PROPERTY.Yardi_ID = KL_INVESTMENT_BASIS."Yardi ID"
+LEFT OUTER JOIN TABLE(UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS(date_trunc('YEAR', CalculationPeriod)::date,CalculationPeriod::date,Book1::number,Book2::number,Book3::number,Book4::number,Book5::number)) KL_INVESTMENT_BASIS ON KL_PROPERTY.Yardi_ID = KL_INVESTMENT_BASIS."Yardi ID"
 LEFT OUTER JOIN TABLE(UTILITY.FN_KL_RENT_ROLL_FOR_DATE((CalculationPeriod)::date)) KL_RENT_ROLL ON KL_PROPERTY.Yardi_ID = KL_RENT_ROLL."Yardi ID"
 LEFT OUTER JOIN TABLE(UTILITY.FN_KL_FINANCIAL_PERFORMANCE_FOR_DATES_BOOKS(date_trunc('YEAR', CalculationPeriod)::date,CalculationPeriod::date,Book1::number,Book2::number,Book3::number,Book4::number,Book5::number)) KL_FINANCIAL_PERFORMANCE ON KL_PROPERTY.Yardi_ID = KL_FINANCIAL_PERFORMANCE."Yardi ID"
 LEFT OUTER JOIN 

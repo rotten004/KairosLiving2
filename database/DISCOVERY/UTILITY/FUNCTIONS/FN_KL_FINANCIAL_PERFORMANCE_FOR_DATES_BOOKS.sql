@@ -1,6 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_FINANCIAL_PERFORMANCE_FOR_DATES_BOOKS (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number)
-    RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Rent" number, "Additional Rent" number, "Rent Adjustments and Credits" number, "Early Termination Rent" number, "Gross Rent" number, "Owner Ancillary Fees" number, "Owner Ancillary Fees - Utility Income" number, "Manager Ancillary Fees" number, "Manager Ancillary Fees - Utility Income" number, "Damages Income" number, "Other Income" number, "Gross Income" number, "Bad Debt" number, "Bad Debt (Excluded from Management Fee)" number, "Total Revenue" number, "Repairs and Maintenance" number, "Turnover" number, "Property Management Fees" number, "Lease Fees" number, "Renewal Fees" number, "Manager Ancillary Fee Expense" number, "Insurance" number, "HOA" number, "Utilities" number, "Taxes" number, "Marketing" number, "Broker Fees" number, "Administrative" number, "Other Expenses" number, "Total Property Expenses" number, "Net Operating Income" number, "Asset Management Fee" number, "Interest Income" number, "Bank Charges" number, "Misc Fund Expenses" number, "Debt Expense" number, "Net Income" number)
+    RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Rent" number(38,2), "Additional Rent" number(38,2), "Rent Adjustments and Credits" number(38,2), "Early Termination Rent" number(38,2), "Gross Rent" number(38,2), "Owner Ancillary Fees" number(38,2), "Owner Ancillary Fees - Utility Income" number(38,2), "Manager Ancillary Fees" number(38,2), "Manager Ancillary Fees - Utility Income" number(38,2), "Damages Income" number(38,2), "Other Income" number(38,2), "Gross Income" number(38,2), "Bad Debt" number(38,2), "Bad Debt (Excluded from Management Fee)" number(38,2), "Total Revenue" number(38,2), "Repairs and Maintenance" number(38,2), "Turnover" number(38,2), "Property Management Fees" number(38,2), "Lease Fees" number(38,2), "Renewal Fees" number(38,2), "Manager Ancillary Fee Expense" number(38,2), "Insurance" number(38,2), "HOA" number(38,2), "Utilities" number(38,2), "Taxes" number(38,2), "Marketing" number(38,2), "Broker Fees" number(38,2), "Administrative" number(38,2), "Other Expenses" number(38,2), "Total Property Expenses" number(38,2), "Net Operating Income" number(38,2), "Asset Management Fee" number(38,2), "Interest Income" number(38,2), "Bank Charges" number(38,2), "Misc Fund Expenses" number(38,2), "Debt Expense" number(38,2), "Net Income" number(38,2))
 
 /*  SET StartDate = TO_DATE('10/01/2022','AUTO');
     SET EndDate = TO_DATE('10/31/2022','AUTO');
@@ -20,68 +20,68 @@ SELECT
 	,TO_TIMESTAMP_NTZ(DataRefresh.LAST_ALTERED) AS "Last Data Refresh" 
     ,CONCAT(Book1.BOOKNAME,Book2.BOOKNAME,Book3.BOOKNAME,Book4.BOOKNAME,Book5.BOOKNAME) AS "Books Selected"
     ,PROPERTY.SCODE AS "Yardi ID"
-	,IFNULL(a."Rent",0) AS "Rent"
-	,IFNULL(b."Additional Rent",0) AS "Additional Rent"
-	,IFNULL(c."Rent Adjustments and Credits",0) AS "Rent Adjustments and Credits"
-	,IFNULL(cc."Early Termination Rent",0) AS "Early Termination Rent"
-	,IFNULL(a."Rent",0) + IFNULL(b."Additional Rent",0) + IFNULL(c."Rent Adjustments and Credits",0) + IFNULL(cc."Early Termination Rent",0) AS "Gross Rent"
-	,IFNULL(d."Owner Ancillary Fees",0) AS "Owner Ancillary Fees"
-	,IFNULL(aa."Owner Utility Chargeback",0) AS "Owner Ancillary Fees - Utility Income"
-	,IFNULL(e."Manager Ancillary Fees",0) AS "Manager Ancillary Fees"
-	,IFNULL(bb."Manager Utility Chargeback",0) AS "Manager Ancillary Fees - Utility Income"
-	,IFNULL(dd."Catch All Damages",0) AS "Damages Income" -- Added Damages in its own bucket 10.13.2021, -- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es. 
-	,IFNULL(z."Catch All Other Income",0)
-			- IFNULL(dd."Catch All Damages",0)-- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es.
-			- IFNULL(e."Manager Ancillary Fees",0) 
-			- IFNULL(d."Owner Ancillary Fees",0) 
-			- IFNULL(a."Rent",0)
-			- IFNULL(b."Additional Rent",0) 
-			- IFNULL(c."Rent Adjustments and Credits",0) 
-			- IFNULL(cc."Early Termination Rent",0)
-			- IFNULL(aa."Owner Utility Chargeback",0)
-			- IFNULL(bb."Manager Utility Chargeback",0) 
-			--- IFNULL(x."Damages Income",0) -- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es.
-			- IFNULL("Market Value Adjustment",0) AS "Other Income" --Adding in MVA for Reconiling Purposes  -- Catch all other income to capture income that doesn't flow through ledgers
-	,IFNULL(z."Catch All Other Income",0) - IFNULL("Market Value Adjustment",0) AS "Gross Income"
-	,IFNULL(f."Bad Debt",0) AS "Bad Debt"
-	,IFNULL(ff."Excluded Bad Debt",0) AS "Bad Debt (Excluded from Management Fee)"
-	,IFNULL(z."Catch All Other Income",0) + IFNULL(f."Bad Debt",0) + IFNULL(ff."Excluded Bad Debt",0) - IFNULL("Market Value Adjustment",0) AS "Total Revenue"
-	,IFNULL(g."RandM",0) AS "Repairs and Maintenance"
-	,IFNULL(h."Turnover",0) AS "Turnover"
-	,IFNULL(i."Property Management Fees",0) AS "Property Management Fees"
-	,IFNULL(j."Lease Fees",0) AS "Lease Fees"
-	,IFNULL(k."Renewal Fees",0) AS "Renewal Fees"
-	,IFNULL(y."Manager Ancillary Expense",0) AS "Manager Ancillary Fee Expense"
-	,IFNULL(l."Insurance",0) AS "Insurance"
-	,IFNULL(m."HOA",0) AS "HOA"
-	,IFNULL(o."Utilities",0) AS "Utilities"
-	,IFNULL(p."Taxes",0) AS "Taxes"
-	,IFNULL(q."Marketing",0) AS "Marketing"
-	,IFNULL(brokerfee."Broker Fee",0) AS "Broker Fees"
-	,IFNULL(r."Administrative",0) AS "Administrative"
-	,IFNULL(tt."Other Expenses",0) AS "Other Expenses" -- Added 11.22.2021
-	,IFNULL(g."RandM",0) + IFNULL(h."Turnover",0) + IFNULL(i."Property Management Fees",0) + IFNULL(j."Lease Fees",0) + IFNULL(k."Renewal Fees",0) + 
-		IFNULL(y."Manager Ancillary Expense",0) + IFNULL(l."Insurance",0) + 
-		IFNULL(m."HOA",0) + IFNULL(o."Utilities",0) +  IFNULL(p."Taxes",0) + IFNULL(q."Marketing",0) + IFNULL(brokerfee."Broker Fee",0) +  IFNULL(r."Administrative",0) 
-		+ IFNULL(tt."Other Expenses",0) -- Added 11.22.2021
+	,IFNULL(a."Rent",0.00) AS "Rent"
+	,IFNULL(b."Additional Rent",0.00) AS "Additional Rent"
+	,IFNULL(c."Rent Adjustments and Credits",0.00) AS "Rent Adjustments and Credits"
+	,IFNULL(cc."Early Termination Rent",0.00) AS "Early Termination Rent"
+	,IFNULL(a."Rent",0.00) + IFNULL(b."Additional Rent",0.00) + IFNULL(c."Rent Adjustments and Credits",0.00) + IFNULL(cc."Early Termination Rent",0.00) AS "Gross Rent"
+	,IFNULL(d."Owner Ancillary Fees",0.00) AS "Owner Ancillary Fees"
+	,IFNULL(aa."Owner Utility Chargeback",0.00) AS "Owner Ancillary Fees - Utility Income"
+	,IFNULL(e."Manager Ancillary Fees",0.00) AS "Manager Ancillary Fees"
+	,IFNULL(bb."Manager Utility Chargeback",0.00) AS "Manager Ancillary Fees - Utility Income"
+	,IFNULL(dd."Catch All Damages",0.00) AS "Damages Income" -- Added Damages in its own bucket 10.13.2021, -- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es. 
+	,IFNULL(z."Catch All Other Income",0.00)
+			- IFNULL(dd."Catch All Damages",0.00)-- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es.
+			- IFNULL(e."Manager Ancillary Fees",0.00) 
+			- IFNULL(d."Owner Ancillary Fees",0.00) 
+			- IFNULL(a."Rent",0.00)
+			- IFNULL(b."Additional Rent",0.00) 
+			- IFNULL(c."Rent Adjustments and Credits",0.00) 
+			- IFNULL(cc."Early Termination Rent",0.00)
+			- IFNULL(aa."Owner Utility Chargeback",0.00)
+			- IFNULL(bb."Manager Utility Chargeback",0.00) 
+			--- IFNULL(x."Damages Income",0.00) -- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es.
+			- IFNULL("Market Value Adjustment",0.00) AS "Other Income" --Adding in MVA for Reconiling Purposes  -- Catch all other income to capture income that doesn't flow through ledgers
+	,IFNULL(z."Catch All Other Income",0.00) - IFNULL("Market Value Adjustment",0.00) AS "Gross Income"
+	,IFNULL(f."Bad Debt",0.00) AS "Bad Debt"
+	,IFNULL(ff."Excluded Bad Debt",0.00) AS "Bad Debt (Excluded from Management Fee)"
+	,IFNULL(z."Catch All Other Income",0.00) + IFNULL(f."Bad Debt",0.00) + IFNULL(ff."Excluded Bad Debt",0.00) - IFNULL("Market Value Adjustment",0.00) AS "Total Revenue"
+	,IFNULL(g."RandM",0.00) AS "Repairs and Maintenance"
+	,IFNULL(h."Turnover",0.00) AS "Turnover"
+	,IFNULL(i."Property Management Fees",0.00) AS "Property Management Fees"
+	,IFNULL(j."Lease Fees",0.00) AS "Lease Fees"
+	,IFNULL(k."Renewal Fees",0.00) AS "Renewal Fees"
+	,IFNULL(y."Manager Ancillary Expense",0.00) AS "Manager Ancillary Fee Expense"
+	,IFNULL(l."Insurance",0.00) AS "Insurance"
+	,IFNULL(m."HOA",0.00) AS "HOA"
+	,IFNULL(o."Utilities",0.00) AS "Utilities"
+	,IFNULL(p."Taxes",0.00) AS "Taxes"
+	,IFNULL(q."Marketing",0.00) AS "Marketing"
+	,IFNULL(brokerfee."Broker Fee",0.00) AS "Broker Fees"
+	,IFNULL(r."Administrative",0.00) AS "Administrative"
+	,IFNULL(tt."Other Expenses",0.00) AS "Other Expenses" -- Added 11.22.2021
+	,IFNULL(g."RandM",0.00) + IFNULL(h."Turnover",0.00) + IFNULL(i."Property Management Fees",0.00) + IFNULL(j."Lease Fees",0.00) + IFNULL(k."Renewal Fees",0.00) + 
+		IFNULL(y."Manager Ancillary Expense",0.00) + IFNULL(l."Insurance",0.00) + 
+		IFNULL(m."HOA",0.00) + IFNULL(o."Utilities",0.00) +  IFNULL(p."Taxes",0.00) + IFNULL(q."Marketing",0.00) + IFNULL(brokerfee."Broker Fee",0.00) +  IFNULL(r."Administrative",0.00) 
+		+ IFNULL(tt."Other Expenses",0.00) -- Added 11.22.2021
 		AS "Total Property Expenses"
-	,IFNULL(z."Catch All Other Income",0) + IFNULL(f."Bad Debt",0) + IFNULL(ff."Excluded Bad Debt",0) + 
-		IFNULL(g."RandM",0) + IFNULL(h."Turnover",0) + IFNULL(i."Property Management Fees",0) + IFNULL(j."Lease Fees",0) + IFNULL(k."Renewal Fees",0) + 
-		IFNULL(y."Manager Ancillary Expense",0) + IFNULL(l."Insurance",0) + 
-		IFNULL(m."HOA",0) + IFNULL(o."Utilities",0) +  IFNULL(p."Taxes",0) + IFNULL(q."Marketing",0)+ IFNULL(brokerfee."Broker Fee",0) +  IFNULL(r."Administrative",0) -- + IFNULL(x."Other Income",0) removing this 6.30.2021
-		+ IFNULL(tt."Other Expenses",0) -- Added 11.22.2021
-		- IFNULL("Market Value Adjustment",0) AS "Net Operating Income"
-	,IFNULL(u."Asset Management Fee",0) AS "Asset Management Fee"
-	,IFNULL(w."Interest Income",0) AS "Interest Income"
-	,IFNULL(v."Bank Charges",0) AS "Bank Charges"
-	,IFNULL(s."Misc Fund Expenses",0) AS "Misc Fund Expenses"
-	,IFNULL(t."Interest",0) AS "Debt Expense"
-	,IFNULL(z."Catch All Other Income",0) + IFNULL(f."Bad Debt",0) + IFNULL(ff."Excluded Bad Debt",0) + 
-		IFNULL(g."RandM",0) + IFNULL(h."Turnover",0) + IFNULL(i."Property Management Fees",0) + IFNULL(j."Lease Fees",0) + 
-		IFNULL(k."Renewal Fees",0) + IFNULL(y."Manager Ancillary Expense",0) + IFNULL(l."Insurance",0) + 		IFNULL(m."HOA",0) + IFNULL(o."Utilities",0) +  
-		IFNULL(p."Taxes",0) + IFNULL(q."Marketing",0) + IFNULL(brokerfee."Broker Fee",0) +  IFNULL(r."Administrative",0) + IFNULL(s."Misc Fund Expenses",0) + 
-		IFNULL(t."Interest",0) + IFNULL(u."Asset Management Fee",0) + IFNULL(v."Bank Charges",0) + IFNULL(w."Interest Income",0) - IFNULL("Market Value Adjustment",0) 
-		+ IFNULL(tt."Other Expenses",0) -- Added 11.22.2021
+	,IFNULL(z."Catch All Other Income",0.00) + IFNULL(f."Bad Debt",0.00) + IFNULL(ff."Excluded Bad Debt",0.00) + 
+		IFNULL(g."RandM",0.00) + IFNULL(h."Turnover",0.00) + IFNULL(i."Property Management Fees",0.00) + IFNULL(j."Lease Fees",0.00) + IFNULL(k."Renewal Fees",0.00) + 
+		IFNULL(y."Manager Ancillary Expense",0.00) + IFNULL(l."Insurance",0.00) + 
+		IFNULL(m."HOA",0.00) + IFNULL(o."Utilities",0.00) +  IFNULL(p."Taxes",0.00) + IFNULL(q."Marketing",0.00)+ IFNULL(brokerfee."Broker Fee",0.00) +  IFNULL(r."Administrative",0.00) -- + IFNULL(x."Other Income",0.00) removing this 6.30.2021
+		+ IFNULL(tt."Other Expenses",0.00) -- Added 11.22.2021
+		- IFNULL("Market Value Adjustment",0.00) AS "Net Operating Income"
+	,IFNULL(u."Asset Management Fee",0.00) AS "Asset Management Fee"
+	,IFNULL(w."Interest Income",0.00) AS "Interest Income"
+	,IFNULL(v."Bank Charges",0.00) AS "Bank Charges"
+	,IFNULL(s."Misc Fund Expenses",0.00) AS "Misc Fund Expenses"
+	,IFNULL(t."Interest",0.00) AS "Debt Expense"
+	,IFNULL(z."Catch All Other Income",0.00) + IFNULL(f."Bad Debt",0.00) + IFNULL(ff."Excluded Bad Debt",0.00) + 
+		IFNULL(g."RandM",0.00) + IFNULL(h."Turnover",0.00) + IFNULL(i."Property Management Fees",0.00) + IFNULL(j."Lease Fees",0.00) + 
+		IFNULL(k."Renewal Fees",0.00) + IFNULL(y."Manager Ancillary Expense",0.00) + IFNULL(l."Insurance",0.00) + 		IFNULL(m."HOA",0.00) + IFNULL(o."Utilities",0.00) +  
+		IFNULL(p."Taxes",0.00) + IFNULL(q."Marketing",0.00) + IFNULL(brokerfee."Broker Fee",0.00) +  IFNULL(r."Administrative",0.00) + IFNULL(s."Misc Fund Expenses",0.00) + 
+		IFNULL(t."Interest",0.00) + IFNULL(u."Asset Management Fee",0.00) + IFNULL(v."Bank Charges",0.00) + IFNULL(w."Interest Income",0.00) - IFNULL("Market Value Adjustment",0.00) 
+		+ IFNULL(tt."Other Expenses",0.00) -- Added 11.22.2021
 		AS "Net Income"
 
 FROM RAW_YARDI.PROPERTY

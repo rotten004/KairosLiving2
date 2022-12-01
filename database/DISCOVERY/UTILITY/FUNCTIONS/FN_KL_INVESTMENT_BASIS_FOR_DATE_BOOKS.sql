@@ -1,7 +1,7 @@
 /*CHANGE*/
 
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number)
-    RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Actual Purchase Price" number, "Actual Acquisition Costs" number, "Prior Periods Holding Costs" number, "Current Period Holding Costs" number, "Actual Total Cost Basis (Pre-Rehab)" number, "Prior Periods CapEx" number, "Current Period CapEx" number, "Prior Periods Nonqualified Rehab Spend" number, "Current Period Nonqualified Rehab Spend" number, "Prior Periods Qualified Rehab Spend" number, "Current Period Qualified Rehab Spend" number, "Prior Periods Construction Management Fee" number, "Current Period Construction Management Fee" number, "Actual Total Investment Basis" number, "Cash Paid at Closing" number, "Total Rehab Spend" number, "Rehab Complete Date" datetime, "Est Rehab Budget" number, "Rehab Variance to Budget" number, "Security Deposit Balance" number, "Pet Deposit Balance" number, "Last Months Rent Balance" number, "Utility Deposit Balance" number, "Bad Debt Reserve" number, "Debt Outstanding" number, "Financed" varchar)
+    RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Actual Purchase Price" number(38,2), "Actual Acquisition Costs" number(38,2), "Prior Periods Holding Costs" number(38,2), "Current Period Holding Costs" number(38,2), "Actual Total Cost Basis (Pre-Rehab)" number(38,2), "Prior Periods CapEx" number(38,2), "Current Period CapEx" number(38,2), "Prior Periods Nonqualified Rehab Spend" number(38,2), "Current Period Nonqualified Rehab Spend" number(38,2), "Prior Periods Qualified Rehab Spend" number(38,2), "Current Period Qualified Rehab Spend" number(38,2), "Prior Periods Construction Management Fee" number(38,2), "Current Period Construction Management Fee" number(38,2), "Actual Total Investment Basis" number(38,2), "Cash Paid at Closing" number(38,2), "Total Rehab Spend" number(38,2), "Rehab Complete Date" datetime, "Est Rehab Budget" number(38,2), "Rehab Variance to Budget" number(38,2), "Security Deposit Balance" number(38,2), "Pet Deposit Balance" number(38,2), "Last Months Rent Balance" number(38,2), "Utility Deposit Balance" number(38,2), "Bad Debt Reserve" number(38,2), "Debt Outstanding" number(38,2), "Financed" varchar)
 
 
 
@@ -23,67 +23,67 @@ SELECT
     ,CONCAT(Book1.BOOKNAME,Book2.BOOKNAME,Book3.BOOKNAME,Book4.BOOKNAME,Book5.BOOKNAME) AS "Books Selected"
 	,PROPERTY.SCODE AS "Yardi ID"
 
-	,IFNULL(EndingBalance."Purchase Price",0) AS "Actual Purchase Price"
-	,IFNULL(EndingBalance."Acquisition Costs",0) AS "Actual Acquisition Costs"
+	,IFNULL(EndingBalance."Purchase Price",0.00) AS "Actual Purchase Price"
+	,IFNULL(EndingBalance."Acquisition Costs",0.00) AS "Actual Acquisition Costs"
     
-	,IFNULL(BeginingBalance."Holding Costs",0) AS "Prior Periods Holding Costs"
-	,IFNULL(EndingBalance."Holding Costs",0) - IFNULL(BeginingBalance."Holding Costs",0) AS "Current Period Holding Costs"
+	,IFNULL(BeginingBalance."Holding Costs",0.00) AS "Prior Periods Holding Costs"
+	,IFNULL(EndingBalance."Holding Costs",0.00) - IFNULL(BeginingBalance."Holding Costs",0.00) AS "Current Period Holding Costs"
     
-	,IFNULL(EndingBalance."Purchase Price",0) 
-		+ IFNULL(EndingBalance."Acquisition Costs",0) 
-		+ IFNULL(EndingBalance."Holding Costs",0) 
+	,IFNULL(EndingBalance."Purchase Price",0.00) 
+		+ IFNULL(EndingBalance."Acquisition Costs",0.00) 
+		+ IFNULL(EndingBalance."Holding Costs",0.00) 
 		AS "Actual Total Cost Basis (Pre-Rehab)"
 
-	,IFNULL(BeginingBalance."CapEx",0) AS "Prior Periods CapEx"
-	,IFNULL(EndingBalance."CapEx",0) - IFNULL(BeginingBalance."CapEx",0) AS "Current Period CapEx"
+	,IFNULL(BeginingBalance."CapEx",0.00) AS "Prior Periods CapEx"
+	,IFNULL(EndingBalance."CapEx",0.00) - IFNULL(BeginingBalance."CapEx",0.00) AS "Current Period CapEx"
 
 	
-	,IFNULL(BeginingBalance."Non Qaulified Renovation",0) AS "Prior Periods Nonqualified Rehab Spend"
-	,IFNULL(EndingBalance."Non Qaulified Renovation",0) - IFNULL(BeginingBalance."Non Qaulified Renovation",0) AS "Current Period Nonqualified Rehab Spend"
+	,IFNULL(BeginingBalance."Non Qaulified Renovation",0.00) AS "Prior Periods Nonqualified Rehab Spend"
+	,IFNULL(EndingBalance."Non Qaulified Renovation",0.00) - IFNULL(BeginingBalance."Non Qaulified Renovation",0.00) AS "Current Period Nonqualified Rehab Spend"
 
 
-	,IFNULL(BeginingBalance."Qualified Renovation",0) AS "Prior Periods Qualified Rehab Spend"
-	,IFNULL(EndingBalance."Qualified Renovation",0) - IFNULL(BeginingBalance."Qualified Renovation",0) AS "Current Period Qualified Rehab Spend"
+	,IFNULL(BeginingBalance."Qualified Renovation",0.00) AS "Prior Periods Qualified Rehab Spend"
+	,IFNULL(EndingBalance."Qualified Renovation",0.00) - IFNULL(BeginingBalance."Qualified Renovation",0.00) AS "Current Period Qualified Rehab Spend"
 
 
-	,IFNULL(BeginingBalance."Construction Management Fee",0) AS "Prior Periods Construction Management Fee"
-	,IFNULL(EndingBalance."Construction Management Fee",0) - IFNULL(BeginingBalance."Construction Management Fee",0) AS "Current Period Construction Management Fee"
+	,IFNULL(BeginingBalance."Construction Management Fee",0.00) AS "Prior Periods Construction Management Fee"
+	,IFNULL(EndingBalance."Construction Management Fee",0.00) - IFNULL(BeginingBalance."Construction Management Fee",0.00) AS "Current Period Construction Management Fee"
 
-	,IFNULL(EndingBalance."Purchase Price",0) 
-		+ IFNULL(EndingBalance."Acquisition Costs",0) 
-		+ IFNULL(EndingBalance."Holding Costs",0)
-		+ IFNULL(EndingBalance."CapEx",0)
-		+ IFNULL(EndingBalance."Non Qaulified Renovation",0)
-		+ IFNULL(EndingBalance."Qualified Renovation",0)
-		+ IFNULL(EndingBalance."Construction Management Fee",0)
+	,IFNULL(EndingBalance."Purchase Price",0.00) 
+		+ IFNULL(EndingBalance."Acquisition Costs",0.00) 
+		+ IFNULL(EndingBalance."Holding Costs",0.00)
+		+ IFNULL(EndingBalance."CapEx",0.00)
+		+ IFNULL(EndingBalance."Non Qaulified Renovation",0.00)
+		+ IFNULL(EndingBalance."Qualified Renovation",0.00)
+		+ IFNULL(EndingBalance."Construction Management Fee",0.00)
 		AS "Actual Total Investment Basis"
 
-	,IFNULL(PROPBUT_Underwriting.CashPaid,0) AS "Cash Paid at Closing"
+	,IFNULL(PROPBUT_Underwriting.CashPaid,0.00) AS "Cash Paid at Closing"
 
-	,IFNULL(EndingBalance."Non Qaulified Renovation",0)
-		+ IFNULL(EndingBalance."Qualified Renovation",0)
-		+ IFNULL(EndingBalance."Construction Management Fee",0)
+	,IFNULL(EndingBalance."Non Qaulified Renovation",0.00)
+		+ IFNULL(EndingBalance."Qualified Renovation",0.00)
+		+ IFNULL(EndingBalance."Construction Management Fee",0.00)
 		 AS "Total Rehab Spend"
 
 	,KL_PROPERTY.Initial_Rehab_Completion AS "Rehab Complete Date"
-	,IFNULL(PROPBUT_UNDERWRITING."REHABBUDGET",0) 
-		+ IFNULL(PROPBUT_UNDERWRITING."CONSTRUCTIONFEE",0) 
-		+ IFNULL(PROPBUT_UNDERWRITING."MARKETINGTECHCOSTS",0) 
+	,IFNULL(PROPBUT_UNDERWRITING."REHABBUDGET",0.00) 
+		+ IFNULL(PROPBUT_UNDERWRITING."CONSTRUCTIONFEE",0.00) 
+		+ IFNULL(PROPBUT_UNDERWRITING."MARKETINGTECHCOSTS",0.00) 
 		AS "Est Rehab Budget"
-	,IFNULL(PROPBUT_UNDERWRITING."REHABBUDGET",0) 
-		+ IFNULL(PROPBUT_UNDERWRITING."CONSTRUCTIONFEE",0) 
-		+ IFNULL(PROPBUT_UNDERWRITING."MARKETINGTECHCOSTS",0)  
-		- IFNULL(EndingBalance."Non Qaulified Renovation",0)
-		- IFNULL(EndingBalance."Qualified Renovation",0)
-		- IFNULL(EndingBalance."Construction Management Fee",0)		
+	,IFNULL(PROPBUT_UNDERWRITING."REHABBUDGET",0.00) 
+		+ IFNULL(PROPBUT_UNDERWRITING."CONSTRUCTIONFEE",0.00) 
+		+ IFNULL(PROPBUT_UNDERWRITING."MARKETINGTECHCOSTS",0.00)  
+		- IFNULL(EndingBalance."Non Qaulified Renovation",0.00)
+		- IFNULL(EndingBalance."Qualified Renovation",0.00)
+		- IFNULL(EndingBalance."Construction Management Fee",0.00)		
 		AS "Rehab Variance to Budget"
 
-	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Security Deposit",0) END AS "Security Deposit Balance" -- Updated 7.7.2021 to make entities = 0  
-	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Pet Deposit",0) END AS "Pet Deposit Balance" -- Updated 7.7.2021 to make entities = 0 
-	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Last Months Rent",0) END  AS "Last Months Rent Balance" -- Updated 7.7.2021 to make entities = 0 
-	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Utility Deposit",0) END AS "Utility Deposit Balance" -- Updated 7.7.2021 to make entities = 0 
-	,IFNULL(EndingBalance."Allowance for Doubtful Accounts",0) AS "Bad Debt Reserve"
-	,IFNULL(EndingBalance."Debt Outstanding",0) AS "Debt Outstanding"
+	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Security Deposit",0.00) END AS "Security Deposit Balance" -- Updated 7.7.2021 to make entities = 0  
+	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Pet Deposit",0.00) END AS "Pet Deposit Balance" -- Updated 7.7.2021 to make entities = 0 
+	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Last Months Rent",0.00) END  AS "Last Months Rent Balance" -- Updated 7.7.2021 to make entities = 0 
+	,CASE WHEN LEFT(PROPERTY.SCODE,1) NOT IN('h','u') THEN 0 ELSE IFNULL(EndingBalance."Utility Deposit",0.00) END AS "Utility Deposit Balance" -- Updated 7.7.2021 to make entities = 0 
+	,IFNULL(EndingBalance."Allowance for Doubtful Accounts",0.00) AS "Bad Debt Reserve"
+	,IFNULL(EndingBalance."Debt Outstanding",0.00) AS "Debt Outstanding"
 	,CASE WHEN LINE.HMY IS NULL THEN 'Not Financed' ELSE 'Financed' END AS "Financed"
 FROM RAW_YARDI.PROPERTY
 LEFT OUTER JOIN RAW_YARDI.UNIT ON PROPERTY.HMY = UNIT.HPROPERTY
@@ -115,7 +115,7 @@ LEFT OUTER JOIN
 					,GLTOTAL.HACCT
 					,KL_ACCOUNT_MAP.Financials_Category
 					,KL_ACCOUNT_MAP.Financials_Subcategory
-					,(IFNULL(SUM(SBEGIN),0) + IFNULL(SUM(SMTD),0)) * MAX(KL_ACCOUNT_MAP.Balance) AS Balance
+					,(IFNULL(SUM(SBEGIN),0.00) + IFNULL(SUM(SMTD),0.00)) * MAX(KL_ACCOUNT_MAP.Balance) AS Balance
 				FROM RAW_YARDI.GLTOTAL
 				LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
 				WHERE IBOOK IN (Book1, Book2, Book3, Book4, Book5)
@@ -152,7 +152,7 @@ LEFT OUTER JOIN
 					,GLTOTAL.HACCT
 					,KL_ACCOUNT_MAP.Financials_Category
 					,KL_ACCOUNT_MAP.Financials_Subcategory
-					,(IFNULL(SUM(SBEGIN),0) + IFNULL(SUM(SMTD),0)) * MAX(KL_ACCOUNT_MAP.Balance) AS Balance
+					,(IFNULL(SUM(SBEGIN),0.00) + IFNULL(SUM(SMTD),0.00)) * MAX(KL_ACCOUNT_MAP.Balance) AS Balance
 				FROM RAW_YARDI.GLTOTAL
 				LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
 				WHERE IBOOK IN (Book1, Book2, Book3, Book4, Book5)

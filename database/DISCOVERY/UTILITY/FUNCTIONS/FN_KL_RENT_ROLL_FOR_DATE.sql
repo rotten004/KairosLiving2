@@ -1,6 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_RENT_ROLL_FOR_DATE (CalculationPeriod date)
-    RETURNS TABLE ("Calculation Period" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Address" varchar, "City" varchar, "State" varchar, "Zip Code" varchar, "Deal Name" varchar, "Occupancy Status" varchar, "Resident ID" varchar, "Resident Name" varchar, "Organic or Inherited" varchar, "Subsidy or Market" varchar, "Move In Date" datetime, "Upcoming Move Out Date" datetime, "Lease Start" datetime, "Lease End" datetime, "Lease Term (Months)" number, "Remaining Term (Months)" number, "Lease Renewal Date" datetime, "Responsibility Date" datetime, "MTM" varchar, "Rent (Per Month)" number, "MTM Charges (Per Month)" number, "STL Charges (Per Month)" number, "Additional Recurring Charges (Per Month)" number, "Security Deposit" number, "Pet Deposit" number, "Last Months Rent" number, "Jetty Deposit" number, "Rhino Deposit" number, "Lease Lock Deposit" number, "Total Days Occupied" number)
+    RETURNS TABLE ("Calculation Period" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Address" varchar, "City" varchar, "State" varchar, "Zip Code" varchar, "Deal Name" varchar, "Occupancy Status" varchar, "Resident ID" varchar, "Resident Name" varchar, "Organic or Inherited" varchar, "Subsidy or Market" varchar, "Move In Date" datetime, "Upcoming Move Out Date" datetime, "Lease Start" datetime, "Lease End" datetime, "Lease Term (Months)" number(38,2), "Remaining Term (Months)" number(38,2), "Lease Renewal Date" datetime, "Responsibility Date" datetime, "MTM" varchar, "Rent (Per Month)" number(38,2), "MTM Charges (Per Month)" number(38,2), "STL Charges (Per Month)" number(38,2), "Additional Recurring Charges (Per Month)" number(38,2), "Security Deposit" number(38,2), "Pet Deposit" number(38,2), "Last Months Rent" number(38,2), "Jetty Deposit" number(38,2), "Rhino Deposit" number(38,2), "Lease Lock Deposit" number(38,2), "Total Days Occupied" number(38,2))
 
 
 /*11.01.2022 - BO Created based on KL_RENT_ROLL
@@ -43,14 +43,14 @@ SELECT
 		
 
 	,CASE WHEN "Tenant ID" IS NULL THEN NULL 
-		  WHEN LeaseAtDate."Lease Start" IS NOT NULL THEN ROUND((DATEDIFF(DAY,LeaseAtDate."Lease Start",LeaseAtDate."Lease End")/30),0)  -- Updated 8.05.2021 to include lease terms for MTM tenants 
-		  ELSE  ROUND((DATEDIFF(DAY,MostRecentLease.dtLeaseFrom,MostRecentLease.dtLeaseTo)/30),0) END AS  "Lease Term (Months)"
+		  WHEN LeaseAtDate."Lease Start" IS NOT NULL THEN ROUND((DATEDIFF(DAY,LeaseAtDate."Lease Start",LeaseAtDate."Lease End")/30),0.00)  -- Updated 8.05.2021 to include lease terms for MTM tenants 
+		  ELSE  ROUND((DATEDIFF(DAY,MostRecentLease.dtLeaseFrom,MostRecentLease.dtLeaseTo)/30),0.00) END AS  "Lease Term (Months)"
 
 		  		   		   
 	,CASE WHEN "Tenant ID" IS NULL THEN NULL
 		WHEN LeaseAtDate."Lease End" < CalculationPeriod THEN 0
 		WHEN LeaseAtDate."Lease End" IS NULL THEN 0 -- Updated 8.05.2021 to include lease terms for MTM tenants  
-		ELSE ROUND((DATEDIFF(DAY,LAST_DAY(CalculationPeriod),LeaseAtDate."Lease End")/30),0)  
+		ELSE ROUND((DATEDIFF(DAY,LAST_DAY(CalculationPeriod),LeaseAtDate."Lease End")/30),0.00)  
 		END AS "Remaining Term (Months)"
 	
 	
@@ -61,32 +61,32 @@ SELECT
 		  WHEN LeaseAtDate."Lease Start" IS NULL AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes' 
 		  WHEN LeaseAtDate."Lease End" < DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod))) AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes'
 		  ELSE 'No' END AS "MTM"
-	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentCharges."Rent",0)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0)  
-		  ELSE 0 END AS "Rent (Per Month)"
-	,CASE WHEN IFNULL(MTMCharges."MTM Charges",0) < 0 THEN 0 -- Added 7.7.2021 
-		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(MTMCharges."MTM Charges",0)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0)  
-		  ELSE 0 END AS "MTM Charges (Per Month)"	
-	,CASE WHEN IFNULL(STLCharges."STL Charges",0) < 0 THEN 0 -- Added 7.7.2021 
-		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(STLCharges."STL Charges",0)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0)  
-		  ELSE 0 END AS "STL Charges (Per Month)"	
-	,CASE WHEN IFNULL(LeaseMonthAdditionalCharges."Additional Rent",0) < 0 THEN 0 -- Added 7.7.2021 
-		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthAdditionalCharges."Additional Rent",0)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0)  
-		  ELSE 0 END AS "Additional Recurring Charges (Per Month)"
-	,IFNULL(sd."Security Deposit",0) AS "Security Deposit"
-	,IFNULL(pd."Pet Deposit",0) AS "Pet Deposit"
-	,IFNULL(lmr."Last Months Rent",0) AS "Last Months Rent"
+	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentCharges."Rent",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+		  ELSE 0.00 END AS "Rent (Per Month)"
+	,CASE WHEN IFNULL(MTMCharges."MTM Charges",0.00) < 0 THEN 0 -- Added 7.7.2021 
+		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(MTMCharges."MTM Charges",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+		  ELSE 0.00 END AS "MTM Charges (Per Month)"	
+	,CASE WHEN IFNULL(STLCharges."STL Charges",0.00) < 0 THEN 0 -- Added 7.7.2021 
+		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(STLCharges."STL Charges",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+		  ELSE 0.00 END AS "STL Charges (Per Month)"	
+	,CASE WHEN IFNULL(LeaseMonthAdditionalCharges."Additional Rent",0.00) < 0 THEN 0 -- Added 7.7.2021 
+		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthAdditionalCharges."Additional Rent",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+		  ELSE 0.00 END AS "Additional Recurring Charges (Per Month)"
+	,IFNULL(sd."Security Deposit",0.00) AS "Security Deposit"
+	,IFNULL(pd."Pet Deposit",0.00) AS "Pet Deposit"
+	,IFNULL(lmr."Last Months Rent",0.00) AS "Last Months Rent"
 	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Jetty Bond','Multiple') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Jetty Bond' THEN GUESTCARD_APPROVAL.sd_actual
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' THEN GUESTCARD_APPROVAL.sd_actual
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Multiple' THEN GUESTCARD_APPROVAL.sd_actual
-		  ELSE 0 END AS "Jetty Deposit"
+		  ELSE 0.00 END AS "Jetty Deposit"
 	,CASE WHEN GUESTCARD_APPROVAL.deposit_type = 'Rhino' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Rhino' THEN GUESTCARD_APPROVAL.sd_actual
-		  ELSE 0 END AS "Rhino Deposit"
+		  ELSE 0.00 END AS "Rhino Deposit"
 	,CASE WHEN GUESTCARD_APPROVAL.deposit_type = 'Lease Lock' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Lease Lock' THEN GUESTCARD_APPROVAL.sd_actual
-		  ELSE 0 END AS "Lease Lock Deposit"
+		  ELSE 0.00 END AS "Lease Lock Deposit"
 
 		  ,"Total Days Occupied"
             
@@ -241,7 +241,7 @@ LEFT OUTER JOIN
 							WHEN SFIELDS9 IN ('Inherited', 'Potential CFK') AND DTMOVEOUT IS NULL AND DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) < dtPurchase AND DTMOVEIN > dtPurchase THEN DATEDIFF(DAY,DTMOVEIN,DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))) + 1
 							WHEN SFIELDS9 IN ('Inherited', 'Potential CFK') AND DTMOVEOUT IS NULL AND DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) >= dtPurchase AND DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) >= DTMOVEIN THEN DATEDIFF(DAY,DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod))))
 							WHEN SFIELDS9 IN ('Inherited', 'Potential CFK') AND DTMOVEOUT IS NULL AND DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) >= dtPurchase AND DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) < DTMOVEIN THEN DATEDIFF(DAY,DTMOVEIN,DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))) + 1
-							ELSE 0 END AS "Days Occupied"
+							ELSE 0.00 END AS "Days Occupied"
 			FROM RAW_YARDI.TENANT 
 			LEFT OUTER JOIN RAW_YARDI.SFHHome on TENANT.HPROPERTY = SFHHome.hProperty
 			JOIN  -- This is for when there are two tenants occupying the property in the same month
