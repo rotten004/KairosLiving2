@@ -38,8 +38,8 @@ SELECT
 	,IFNULL(EndingBalance."CapEx",0.00) - IFNULL(BeginingBalance."CapEx",0.00) AS "Current Period CapEx"
 
 	
-	,IFNULL(BeginingBalance."Non Qaulified Renovation",0.00) AS "Prior Periods Nonqualified Rehab Spend"
-	,IFNULL(EndingBalance."Non Qaulified Renovation",0.00) - IFNULL(BeginingBalance."Non Qaulified Renovation",0.00) AS "Current Period Nonqualified Rehab Spend"
+	,IFNULL(BeginingBalance."Non Qualified Renovation",0.00) AS "Prior Periods Nonqualified Rehab Spend"
+	,IFNULL(EndingBalance."Non Qualified Renovation",0.00) - IFNULL(BeginingBalance."Non Qualified Renovation",0.00) AS "Current Period Nonqualified Rehab Spend"
 
 
 	,IFNULL(BeginingBalance."Qualified Renovation",0.00) AS "Prior Periods Qualified Rehab Spend"
@@ -53,14 +53,14 @@ SELECT
 		+ IFNULL(EndingBalance."Acquisition Costs",0.00) 
 		+ IFNULL(EndingBalance."Holding Costs",0.00)
 		+ IFNULL(EndingBalance."CapEx",0.00)
-		+ IFNULL(EndingBalance."Non Qaulified Renovation",0.00)
+		+ IFNULL(EndingBalance."Non Qualified Renovation",0.00)
 		+ IFNULL(EndingBalance."Qualified Renovation",0.00)
 		+ IFNULL(EndingBalance."Construction Management Fee",0.00)
 		AS "Actual Total Investment Basis"
 
 	,IFNULL(PROPBUT_Underwriting.CashPaid,0.00) AS "Cash Paid at Closing"
 
-	,IFNULL(EndingBalance."Non Qaulified Renovation",0.00)
+	,IFNULL(EndingBalance."Non Qualified Renovation",0.00)
 		+ IFNULL(EndingBalance."Qualified Renovation",0.00)
 		+ IFNULL(EndingBalance."Construction Management Fee",0.00)
 		 AS "Total Rehab Spend"
@@ -73,7 +73,7 @@ SELECT
 	,IFNULL(PROPBUT_UNDERWRITING."REHABBUDGET",0.00) 
 		+ IFNULL(PROPBUT_UNDERWRITING."CONSTRUCTIONFEE",0.00) 
 		+ IFNULL(PROPBUT_UNDERWRITING."MARKETINGTECHCOSTS",0.00)  
-		- IFNULL(EndingBalance."Non Qaulified Renovation",0.00)
+		- IFNULL(EndingBalance."Non Qualified Renovation",0.00)
 		- IFNULL(EndingBalance."Qualified Renovation",0.00)
 		- IFNULL(EndingBalance."Construction Management Fee",0.00)		
 		AS "Rehab Variance to Budget"
@@ -98,7 +98,7 @@ LEFT OUTER JOIN
 			,SUM(CASE WHEN a.Financials_Category = 'Acquisition Cost' THEN a.Balance ELSE 0 END) AS "Acquisition Costs"
 			,SUM(CASE WHEN a.Financials_Category = 'Holding Costs' THEN a.Balance ELSE 0 END) AS "Holding Costs"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Qualified Renovation' THEN a.Balance ELSE 0 END) AS "Qualified Renovation"
-			,SUM(CASE WHEN a.Financials_Subcategory = 'Non Qaulified Renovation' THEN a.Balance ELSE 0 END) AS "Non Qaulified Renovation"
+			,SUM(CASE WHEN a.Financials_Subcategory = 'Non Qualified Renovation' THEN a.Balance ELSE 0 END) AS "Non Qualified Renovation"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Construction Management Fee' THEN a.Balance ELSE 0 END) AS "Construction Management Fee"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Security Deposit' THEN a.Balance ELSE 0 END) AS "Security Deposit"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Pet Deposit' THEN a.Balance ELSE 0 END) AS "Pet Deposit"
@@ -135,7 +135,7 @@ LEFT OUTER JOIN
 			,SUM(CASE WHEN a.Financials_Category = 'Acquisition Cost' THEN a.Balance ELSE 0 END) AS "Acquisition Costs"
 			,SUM(CASE WHEN a.Financials_Category = 'Holding Costs' THEN a.Balance ELSE 0 END) AS "Holding Costs"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Qualified Renovation' THEN a.Balance ELSE 0 END) AS "Qualified Renovation"
-			,SUM(CASE WHEN a.Financials_Subcategory = 'Non Qaulified Renovation' THEN a.Balance ELSE 0 END) AS "Non Qaulified Renovation"
+			,SUM(CASE WHEN a.Financials_Subcategory = 'Non Qualified Renovation' THEN a.Balance ELSE 0 END) AS "Non Qualified Renovation"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Construction Management Fee' THEN a.Balance ELSE 0 END) AS "Construction Management Fee"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Security Deposit' THEN a.Balance ELSE 0 END) AS "Security Deposit"
 			,SUM(CASE WHEN a.Financials_Subcategory = 'Pet Deposit' THEN a.Balance ELSE 0 END) AS "Pet Deposit"
