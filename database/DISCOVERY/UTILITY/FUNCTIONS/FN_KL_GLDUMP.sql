@@ -1,0 +1,77 @@
+/*CHANGE*/
+
+CREATE OR REPLACE FUNCTION UTILITY.FN_KL_GLDUMP ("StartDate" DATE, "EndDate" DATE)
+RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216))
+
+
+/*  SET StartDate = TO_DATE('12/01/2022','AUTO');
+    SET EndDate = TO_DATE('12/12/2022','AUTO'); */
+
+    AS
+    $$    
+
+SELECT 
+ACCT.SCODE AS "Account_Number",
+ACCT.SDESC AS "Account_Description",
+KL_ACCOUNT_MAP.Financials_Category AS "Financials_Category",
+PROPERTY.SCODE AS "Property",
+PROPERTY.SADDR1 AS "Property_Name",
+TO_DATE(GLDETAIL.DTDATE) AS "Date",
+TO_DATE(GLDETAIL.DTPost) AS "Period",
+CASE WHEN PER.personname is not null THEN per.personname
+	ELSE TRANS.SNOTES END AS "Person",
+per.personcode AS "Person_ID",
+GLDETAIL.strannum AS "Control",
+REPLACE(GLDETAIL.sref,',','_') AS "Reference",
+CASE WHEN GLDETAIL.DAMOUNT >= 0 THEN GLDETAIL.DAMOUNT ELSE 0 END AS "Debit",
+CASE WHEN GLDETAIL.DAMOUNT <= 0 THEN -1 * GLDETAIL.DAMOUNT ELSE 0 END AS "Credit",
+GLDETAIL.DAMOUNT AS "Amount",
+GLDETAIL.SNOTES AS "Remarks",
+TRANS.SNOTES AS "Notes",
+--REPLACE(REPLACE(REPLACE(REPLACE(GLDETAIL.snotes,',',''),'''',''),'-',''),'\','') AS Remarks,
+--REPLACE(REPLACE(REPLACE(REPLACE(TRANS.snotes,',',''),'''',''),'-',''),'\','') AS Notes,
+BOOKS.BookName AS "Book",
+RTRIM(GLDETAIL.SSEGMENT4) AS "Cost_Center",
+KL_Cost_Centers.Description  AS "Cost_Center_Description",
+GLDETAIL.SSEGMENT1 AS "DNU_Intercompany_Segment",
+GLDETAIL.SSEGMENT3 AS "Intercompany_Segment",
+RTRIM(GLDETAIL.SSEGMENT5) AS "Dev_Deal",
+KL_DEV_DEALS.Description AS "Dev_Deal_Description",
+TO_TIMESTAMP(TRANS.SDATECREATED) AS "Created_Date",
+created.SCODE AS "Created_By",
+TO_TIMESTAMP(TRANS.SDATEMODIFIED) AS "Modified_Date",
+modified.SCODE AS "Modified_By"
+
+FROM RAW_YARDI.GLDETAIL
+LEFT OUTER JOIN RAW_YARDI.TRANS ON GLDETAIL.HTRAN = TRANS.hmy
+LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLDETAIL.hprop = PROPERTY.hmy
+LEFT OUTER JOIN (SELECT PERSON.hmy,
+			        CASE WHEN vendor.SCONTACT IS NOT null THEN vendor.ulAStname
+				        WHEN tenant.SCODE IS NOT null THEN tenant.SLASTNAME
+				    ELSE '' END AS personname,
+			        CASE WHEN vendor.scontact IS NOT null THEN rtrim(vendor.ucode)
+				        WHEN tenant.SCODE IS NOT null THEN tenant.SCODE 
+				        ELSE '' END AS personcode
+				    FROM RAW_YARDI.PERSON
+			    LEFT OUTER JOIN RAW_YARDI.VENDOR ON VENDOR.hmyperson = PERSON.HMY
+			    LEFT OUTER JOIN RAW_YARDI.TENANT ON TENANT.hmyperson = PERSON.HMY) per ON GLDETAIL.hperson = per.hmy
+LEFT OUTER JOIN RAW_YARDI.ACCT ON GLDETAIL.hACCT = ACCT.hmy
+LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON KL_ACCOUNT_MAP.HACCT = ACCT.HMY
+LEFT OUTER JOIN RAW_YARDI.BOOKS ON BOOKS.BOOK = GLDETAIL.IBOOK
+LEFT OUTER JOIN RAW_YARDI.KL_COST_CENTERS ON KL_COST_CENTERS.Cost_Center = RTRIM(GLDETAIL.ssegment4)
+LEFT OUTER JOIN RAW_YARDI.KL_DEV_DEALS ON KL_DEV_DEALS.Dev_Deal = RTRIM(GLDETAIL.ssegment5)
+LEFT OUTER JOIN RAW_YARDI.PMUSER created ON created.HMY = TRANS.HUSERCREATEDBY
+LEFT OUTER JOIN RAW_YARDI.PMUSER modified ON modified.HMY = TRANS.HUSERMODIFIEDBY
+ 
+WHERE GLDETAIL.IBOOK NOT IN (0)
+AND GLDETAIL.DTPost >= StartDate
+AND GLDETAIL.DTPost < EndDate
+
+
+    $$
+
+    ;
+            
+
+/*ROLLBACK*/
+DROP FUNCTION IF EXISTS UTILITY.FN_KL_GLDUMP (StartDate date, EndDate date);

@@ -81,7 +81,7 @@ SELECT
 	,IFNULL(KL_RENT_ROLL."MTM Charges (Per Month)",0.00) AS "MTM Charges (Per Month)"
 	,IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0.00) AS "STL Charges (Per Month)"
 	,KL_RENT_ROLL."Lease Renewal Date"
-	,Balance.Delqinquent AS "Delinquent" --KL_RENT_ROLL."Delinquent"
+	,CASE WHEN Balance.Balance > 500 THEN 'Yes' ELSE 'No' END AS "Delinquent" --KL_RENT_ROLL."Delinquent"
 	,CASE WHEN m3.SACTIVITY = 'Evictions' THEN 'Yes' ELSE NULL END AS "In Eviction" --,KL_RENT_ROLL."In Eviction"
 	,KL_FINANCIAL_PERFORMANCE."Rent"
 	,KL_FINANCIAL_PERFORMANCE."Additional Rent"
@@ -143,8 +143,10 @@ LEFT OUTER JOIN
 			,SUM(cAmountOwed) AS Balance
 			,'Yes' AS Delqinquent 
 		FROM RAW_YARDI.tenantaging_charge
+		LEFT OUTER JOIN RAW_YARDI.KL_CHARGE_MAP_TEMP ON KL_CHARGE_MAP_TEMP.hCharge = tenantaging_charge.hChargeCode
 		WHERE MONTH(dtPeriod) = MONTH(CalculationPeriod) AND YEAR(dtperiod) = YEAR(CalculationPeriod)
-		AND cAmountOwed > 0
+		AND iAgingDays > 30 
+		AND KL_CHARGE_MAP_TEMP.Category = 'Base Rent'
 		GROUP BY hPerson, dtPeriod) Balance ON Balance.hPerson = TENANT.HMYPERSON
 LEFT OUTER JOIN 
 	(select m.hmy, 
