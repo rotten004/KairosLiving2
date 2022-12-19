@@ -70,10 +70,10 @@ FROM RAW_YARDI.GLDETAIL
 LEFT OUTER JOIN RAW_YARDI.TRANS ON GLDETAIL.HTRAN = TRANS.hmy
 LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLDETAIL.hprop = PROPERTY.hmy
 LEFT OUTER JOIN (SELECT PERSON.hmy,
-			        CASE WHEN vendor.SCONTACT IS NOT null THEN vendor.ulAStname
+			        CASE WHEN vendor.UCODE IS NOT null THEN vendor.ulAStname
 				        WHEN tenant.SCODE IS NOT null THEN tenant.SLASTNAME
 				    ELSE '' END AS personname,
-			        CASE WHEN vendor.scontact IS NOT null THEN rtrim(vendor.ucode)
+			        CASE WHEN vendor.UCODE IS NOT null THEN rtrim(vendor.ucode)
 				        WHEN tenant.SCODE IS NOT null THEN tenant.SCODE 
 				        ELSE '' END AS personcode
 				    FROM RAW_YARDI.PERSON
