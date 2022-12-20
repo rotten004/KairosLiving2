@@ -12,7 +12,7 @@ SELECT property_key
         ,buyer_type
         ,etl_inserted_date
         ,etl_inserted_by 
-FROM DV_STAGE.VW_SRC_LEADS_OFFERS
+FROM DV_STAGE.LEADS_OFFERS
 WHERE SEND_OFFER_IND = TRUE 
 ; 
 
