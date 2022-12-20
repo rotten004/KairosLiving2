@@ -857,7 +857,7 @@ FROM VALUES
 }')
 ,
 
-('TIER1',50,'TRUE', '{
+('TIER1-SALESFORCE-LEADS',50,'TRUE', '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.LEAD"
 ,"TaskGroup":"Load Discovery"
@@ -877,7 +877,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',51,'TRUE',
+('TIER1-SALESFORCE-OFFERS',51,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.OFFER"

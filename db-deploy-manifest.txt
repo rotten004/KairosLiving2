@@ -8,7 +8,10 @@
 #----null build example------00-----
 #null-build
 #
-################################################# 
+#################################################
+database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/002_LOAD_TIER1.sql
+
+database/DISCOVERY/DV_STAGE/VIEWS/VW_LEADS_OFFERS.sql
 database/DISCOVERY/DV_STAGE/TABLES/LEADS_OFFERS/001_CREATE_TABLE.sql
 
 database/DISCOVERY/DV_STAGE/VIEWS/VW_LINK_LEAD.sql
