@@ -49,7 +49,7 @@ WITH ROOT AS (
             ,DATEADD(DAY,30,CURRENT_DATE())                     AS PROJECTED_ACQUISITION_DATE
             ,NVL(BM.PROJECTED_HPA_PCT,1.0)                      AS PROJECTED_HPA_PCT
             ,BM.PROPERTY_MANAGEMENT_FEE_PCT                     AS PROPERTY_MANAGEMENT_FEE_PCT
-            ,LD.REHAB_BUDGET__C                                 AS REHAB_BUDGET_AMT 
+            ,IFF(LO.BUYER_ID = 'Fortress NC',1500,LD.REHAB_BUDGET__C)      AS REHAB_BUDGET_AMT 
             ,NVL(PD.REHAB_AUCTION_PSF_AMT,30)                   AS REHAB_ESTIMATE_PSF_AUCTION_AMT  
             ,BM.REHAB_FEE_PCT                                   AS REHAB_FEE_PCT
             ,NVL(PD.REHAB_MLS_PSF_AMT,20)                       AS REHAB_ESTIMATE_PSF_MLS_AMT                            
@@ -75,7 +75,7 @@ WITH ROOT AS (
 , LEVEL1 AS (           --FIRST-LEVEL CALCULATIONS 
     SELECT ROOT.* 
             ,IFF(DEAL_SOURCE = 'HOUSE CANARY', 1500, 0)                                                     AS EARNEST_MONEY_AMT
-            ,ESTIMATED_RENT_AMT * 12                                                                        AS GROSS_RENT_AMT
+            ,IFF(BUYER_ID = 'Fortress NC' AND ESTIMATED_RENT_AMT <= 1,SQUARE_FOOTAGE_TOT * 1.1 * 12,ESTIMATED_RENT_AMT * 12)             AS GROSS_RENT_AMT
             ,GROSS_RENT_AMT * BAD_DEBT_PCT                                                                  AS BAD_DEBT_AMT 
             ,GROSS_RENT_AMT * VACANCY_LOSS_PCT                                                              AS VACANCY_AMT 
             ,GROSS_RENT_AMT - (BAD_DEBT_AMT + VACANCY_AMT)                                                  AS ESTIMATED_GROSS_INCOME_AMT 
@@ -111,7 +111,7 @@ WITH ROOT AS (
             ,LEAD_KEY 
             ,LEAST(
                 (NET_OPERATING_INCOME_AMT / REQUIRED_CAP_RATE_MIN_PCT)
-               ,(ESTIMATED_ARV_AMT * (1 - REQUIRED_DISCOUNT_PCT))
+               ,(IFF(BUYER_ID = 'Fortress NC' AND ESTIMATED_ARV_AMT <=25,LIST_PRICE,ESTIMATED_ARV_AMT) * (1 - REQUIRED_DISCOUNT_PCT))
              ) - ACQUISITION_REHAB_TOTAL_AMT                                                                 AS MAX_OFFER_PRICE_RENTAL 
             ,COST_BASIS_ROOT_AMT + MARKETING_AND_TECH_AMT + REHAB_FEE_AMT + REHAB_BUDGET_AMT                 AS COST_BASIS_AMT_RENTAL 
     FROM LEVEL1 
@@ -137,7 +137,7 @@ WITH ROOT AS (
     SELECT LEVEL1.* 
             ,NVL(COST_BASIS_AMT_RENTAL,COST_BASIS_AMT_FLIP)                                                 AS COST_BASIS_AMT 
             ,NVL(MAX_OFFER_PRICE_RENTAL,MAX_OFFER_PRICE_FLIP)                                               AS MAX_OFFER_PRICE                        
-            ,1 - (DIV0((MAX_OFFER_PRICE + ACQUISITION_REHAB_TOTAL_AMT),NVL(ESTIMATED_ARV_AMT,0)))           AS DISCOUNT_AT_MAX_BID_PCT
+            ,1 - (DIV0((MAX_OFFER_PRICE + ACQUISITION_REHAB_TOTAL_AMT),NVL((IFF(BUYER_ID = 'Fortress NC' AND ESTIMATED_ARV_AMT <=25,LIST_PRICE,ESTIMATED_ARV_AMT)),0)))           AS DISCOUNT_AT_MAX_BID_PCT
             ,FLIP.ANNUALIZED_RETURN_AMT
             ,FLIP.PROJECTED_PROFIT_AMT
             ,FLIP.PROJECTED_RETURN_AMT
