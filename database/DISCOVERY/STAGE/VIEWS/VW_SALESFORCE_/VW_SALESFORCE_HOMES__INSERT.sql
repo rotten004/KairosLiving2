@@ -474,6 +474,10 @@ WITH CTE AS (
 		,NULLIF(t.$470::STRING,'')                                AS Mailbox_Key_Location__c
 		,NULLIF(t.$471::STRING,'')                                AS House_Key_Location__c
 		,NULLIF(t.$472::STRING,'')                                AS House_Key_Mailing_Instuctions__c
+		,NULLIF(t.$473::STRING,'')								  AS Mailbox_Number__c
+		,NULLIF(t.$474::STRING,'')  							  AS Builder_HomePro__c
+		,NULLIF(t.$475::STRING,'') 								  AS Under_HomePro_Warranty__c
+		,NULLIF(t.$476::STRING,'')								  AS Entity__c 
 	FROM @STAGE.AZSTAGE/SALESFORCE/HOMES/HOMES.csv (file_format => 'STAGE.CSV_FORMAT') AS t
 	WHERE Id IS NOT NULL AND Name IS NOT NULL
 )

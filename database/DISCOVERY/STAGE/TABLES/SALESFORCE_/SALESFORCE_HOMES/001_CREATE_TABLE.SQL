@@ -473,6 +473,10 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_HOMES (
 	,Mailbox_Key_Location__c                    VARCHAR(255)
 	,House_Key_Location__c                    VARCHAR(255)
 	,House_Key_Mailing_Instuctions__c                    VARCHAR(255)
+	,Mailbox_Number__c					VARCHAR(255)
+	,Builder_HomePro__c					VARCHAR(255)
+	,Under_HomePro_Warranty__c					VARCHAR(255)
+	,Entity__c 					VARCHAR(255)
 	,ETL_INSERTED_DATE                    TIMESTAMP_NTZ(9) NOT NULL 
 	,ETL_INSERTED_BY                      VARCHAR(100) NOT NULL 
 	,IS_CURRENT                           BOOLEAN NOT NULL 
