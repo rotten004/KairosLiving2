@@ -2,28 +2,28 @@
 
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_ACCOUNT__INSERT AS
 WITH CTE AS (
-			SELECT NULLIF(t.$1::STRING,'')                                AS Id
-			,NULLIF(t.$2::STRING,'')                                AS IsDeleted
-			,NULLIF(t.$3::STRING,'')                                AS MasterRecordId
-			,NULLIF(t.$4::STRING,'')                                AS Name
-			,NULLIF(t.$5::STRING,'')                                AS Type
-			,NULLIF(t.$6::STRING,'')                                AS RecordTypeId
-			,NULLIF(t.$7::STRING,'')                                AS ParentId
-			,NULLIF(t.$8::STRING,'')                                AS BillingStreet
-			,NULLIF(t.$9::STRING,'')                                AS BillingCity
+			SELECT NULLIF(t.$1::STRING,'')                           AS Id
+			,NULLIF(t.$2::STRING,'')                                 AS IsDeleted
+			,NULLIF(t.$3::STRING,'')                                 AS MasterRecordId
+			,NULLIF(t.$4::STRING,'')                                 AS Name
+			,NULLIF(t.$5::STRING,'')                                 AS Type
+			,NULLIF(t.$6::STRING,'')                                 AS RecordTypeId
+			,NULLIF(t.$7::STRING,'')                                 AS ParentId
+			,NULLIF(t.$8::STRING,'')                                 AS BillingStreet
+			,NULLIF(t.$9::STRING,'')                                 AS BillingCity
 			,NULLIF(t.$10::STRING,'')                                AS BillingState
 			,NULLIF(t.$11::STRING,'')                                AS BillingPostalCode
 			,NULLIF(t.$12::STRING,'')                                AS BillingCountry
-			,TRY_TO_NUMBER(NULLIF(t.$13::STRING,''),18,15)                                AS BillingLatitude
-			,TRY_TO_NUMBER(NULLIF(t.$14::STRING,''),18,15)                                AS BillingLongitude
+			,TRY_TO_NUMBER(NULLIF(t.$13::STRING,''),18,15)           AS BillingLatitude
+			,TRY_TO_NUMBER(NULLIF(t.$14::STRING,''),18,15)           AS BillingLongitude
 			,NULLIF(t.$15::STRING,'')                                AS BillingGeocodeAccuracy
 			,NULLIF(t.$16::STRING,'')                                AS ShippingStreet
 			,NULLIF(t.$17::STRING,'')                                AS ShippingCity
 			,NULLIF(t.$18::STRING,'')                                AS ShippingState
 			,NULLIF(t.$19::STRING,'')                                AS ShippingPostalCode
 			,NULLIF(t.$20::STRING,'')                                AS ShippingCountry
-			,TRY_TO_NUMBER(NULLIF(t.$21::STRING,''),18,15)                                AS ShippingLatitude
-			,TRY_TO_NUMBER(NULLIF(t.$22::STRING,''),18,15)                                AS ShippingLongitude
+			,TRY_TO_NUMBER(NULLIF(t.$21::STRING,''),18,15)           AS ShippingLatitude
+			,TRY_TO_NUMBER(NULLIF(t.$22::STRING,''),18,15)           AS ShippingLongitude
 			,NULLIF(t.$23::STRING,'')                                AS ShippingGeocodeAccuracy
 			,NULLIF(t.$24::STRING,'')                                AS Phone
 			,NULLIF(t.$25::STRING,'')                                AS Website

@@ -2,263 +2,263 @@
 
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_HOMES__INSERT AS
 WITH CTE AS (
-        SELECT NULLIF(t.$1::STRING,'')                                AS Id
-		,NULLIF(t.$2::STRING,'')                                AS OwnerId
-		,NULLIF(t.$3::STRING,'')                                AS IsDeleted
-		,NULLIF(t.$4::STRING,'')                                AS Name
-		,NULLIF(t.$5::STRING,'')                                AS RecordTypeId
-		,NULLIF(t.$6::STRING,'')                                AS CreatedDate
-		,NULLIF(t.$7::STRING,'')                                AS CreatedById
-		,NULLIF(t.$8::STRING,'')                                AS LastModifiedDate
-		,NULLIF(t.$9::STRING,'')                                AS LastModifiedById
-		,NULLIF(t.$10::STRING,'')                                AS SystemModstamp
-		,NULLIF(t.$11::STRING,'')                                AS LastActivityDate
-		,NULLIF(t.$12::STRING,'')                                AS LastViewedDate
-		,NULLIF(t.$13::STRING,'')                                AS LastReferencedDate
-		,TRY_TO_NUMBER(NULLIF(t.$14::STRING,''),18,2)                                AS AMI_Rent_Variance__c
-		,TRY_TO_NUMBER(NULLIF(t.$15::STRING,''),18,2)                                AS AVM_Standard_Deviation__c
-		,NULLIF(t.$16::STRING,'')                                AS AVM_Variance_Check__c
-		,TRY_TO_NUMBER(NULLIF(t.$17::STRING,''),18,0)                                AS Acquisition_Fees__c
-		,NULLIF(t.$18::STRING,'')                                AS Builder_Completion_Date__c
-		,NULLIF(t.$19::STRING,'')                                AS Opportunity_Stage__c
-		,NULLIF(t.$20::STRING,'')                                AS Rently_Installer__c
-		,NULLIF(t.$21::STRING,'')                                AS Rently_Installation_Status__c
-		,NULLIF(t.$22::STRING,'')                                AS Rently_Access_Code__c
-		,NULLIF(t.$23::STRING,'')                                AS Access_Information__c
-		,NULLIF(t.$24::STRING,'')                                AS Inspection_Coordinator_Name__c
-		,NULLIF(t.$25::STRING,'')                                AS Inspection_Coordinator_Contact_Informati__c
-		,NULLIF(t.$26::STRING,'')                                AS Report_Contact_Name__c
-		,NULLIF(t.$27::STRING,'')                                AS Report_Contact_Information__c
-		,NULLIF(t.$28::STRING,'')                                AS Report_Contact_2_Name__c
-		,NULLIF(t.$29::STRING,'')                                AS Report_Contact_2_Information__c
-		,NULLIF(t.$30::STRING,'')                                AS AddressFormula__c
-		,NULLIF(t.$31::STRING,'')                                AS Address__c
-		,TRY_TO_NUMBER(NULLIF(t.$32::STRING,''),18,0)                                AS Amortization_Months__c
-		,TRY_TO_NUMBER(NULLIF(t.$33::STRING,''),18,0)                                AS Annual_Revenue__c
-		,TRY_TO_NUMBER(NULLIF(t.$34::STRING,''),18,2)                                AS Annual_Vacant_Utilities__c
-		,TRY_TO_NUMBER(NULLIF(t.$35::STRING,''),18,0)                                AS Annualized_Flip_Return__c
-		,NULLIF(t.$36::STRING,'')                                AS Approval_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$37::STRING,''),18,2)                                AS Area_Median_Income_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$38::STRING,''),18,2)                                AS Area_Median_Income__c
-		,TRY_TO_NUMBER(NULLIF(t.$39::STRING,''),18,0)                                AS Assessed_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$40::STRING,''),18,1)                                AS Assessment_Baths__c
-		,TRY_TO_NUMBER(NULLIF(t.$41::STRING,''),18,0)                                AS Assessment_Beds__c
-		,TRY_TO_NUMBER(NULLIF(t.$42::STRING,''),18,0)                                AS Assessment_Square_Feet__c
-		,TRY_TO_NUMBER(NULLIF(t.$43::STRING,''),18,0)                                AS Assessment_Year_Built__c
-		,TRY_TO_NUMBER(NULLIF(t.$44::STRING,''),18,2)                                AS Assumed_Exit_Cap__c
-		,TRY_TO_NUMBER(NULLIF(t.$45::STRING,''),18,3)                                AS Bad_Debt_Percent__c
-		,TRY_TO_NUMBER(NULLIF(t.$46::STRING,''),18,2)                                AS Bad_Debt_and_Vacancy__c
-		,TRY_TO_NUMBER(NULLIF(t.$47::STRING,''),18,0)                                AS Basis__c
-		,TRY_TO_NUMBER(NULLIF(t.$48::STRING,''),18,2)                                AS Baths__c
-		,TRY_TO_NUMBER(NULLIF(t.$49::STRING,''),18,0)                                AS Beds__c
-		,TRY_TO_NUMBER(NULLIF(t.$50::STRING,''),18,0)                                AS Best_and_Final_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$51::STRING,''),18,0)                                AS Blind_House_Canary_AVM__c
-		,NULLIF(t.$52::STRING,'')                                AS Report_Contact_3_Name__c
-		,NULLIF(t.$53::STRING,'')                                AS Report_Contact_3_Information__c
-		,TRY_TO_NUMBER(NULLIF(t.$54::STRING,''),18,0)                                AS CapEx__c
-		,TRY_TO_NUMBER(NULLIF(t.$55::STRING,''),18,2)                                AS Cap_Rate__c
-		,TRY_TO_NUMBER(NULLIF(t.$56::STRING,''),18,2)                                AS Cash_Flow__c
-		,TRY_TO_NUMBER(NULLIF(t.$57::STRING,''),18,2)                                AS Census_Tract_Code__c
-		,TRY_TO_NUMBER(NULLIF(t.$58::STRING,''),18,2)                                AS Census_Tract_Income__c
-		,TRY_TO_NUMBER(NULLIF(t.$59::STRING,''),18,2)                                AS Census_Tract_Rent__c
-		,NULLIF(t.$60::STRING,'')                                AS City__c
-		,NULLIF(t.$61::STRING,'')                                AS Closing_Date__c
-		,NULLIF(t.$62::STRING,'')                                AS Company__c
-		,TRY_TO_NUMBER(NULLIF(t.$63::STRING,''),18,0)                                AS Construction_Estimate__c
-		,NULLIF(t.$64::STRING,'')                                AS Contract_Expiration_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$65::STRING,''),18,0)                                AS Cost_Basis_Flip__c
-		,TRY_TO_NUMBER(NULLIF(t.$66::STRING,''),18,0)                                AS Cost_Basis_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$67::STRING,''),18,0)                                AS Counter_Offer_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$68::STRING,''),18,0)                                AS County_Code__c
-		,NULLIF(t.$69::STRING,'')                                AS County__c
-		,TRY_TO_NUMBER(NULLIF(t.$70::STRING,''),18,2)                                AS Credit_at_Closing__c
-		,TRY_TO_NUMBER(NULLIF(t.$71::STRING,''),18,0)                                AS Days_on_Market_Flip__c
-		,TRY_TO_NUMBER(NULLIF(t.$72::STRING,''),18,0)                                AS Days_on_Market_Rent__c
-		,NULLIF(t.$73::STRING,'')                                AS First_Kairos_Inspection_Completed__c
-		,NULLIF(t.$74::STRING,'')                                AS Deal_Name_Portfolio_Tag__c
-		,TRY_TO_NUMBER(NULLIF(t.$75::STRING,''),18,0)                                AS Debt__c
-		,NULLIF(t.$76::STRING,'')                                AS Description__c
-		,TRY_TO_NUMBER(NULLIF(t.$77::STRING,''),18,2)                                AS Discount_at_Max_Bid__c
-		,NULLIF(t.$78::STRING,'')                                AS DoNotCall__c
-		,NULLIF(t.$79::STRING,'')                                AS Dual_Track__c
-		,TRY_TO_NUMBER(NULLIF(t.$80::STRING,''),18,0)                                AS Earnest_Money__c
-		,NULLIF(t.$81::STRING,'')                                AS Email__c
-		,NULLIF(t.$82::STRING,'')                                AS Inspection_Report_Sent_Date__c
-		,NULLIF(t.$83::STRING,'')                                AS Punch_List_Items__c
-		,NULLIF(t.$84::STRING,'')                                AS Second_Kairos_Inspection_Notes__c
-		,NULLIF(t.$85::STRING,'')                                AS Builder_Complete__c
-		,NULLIF(t.$86::STRING,'')                                AS Rently_Tracking_Number__c
-		,TRY_TO_NUMBER(NULLIF(t.$87::STRING,''),18,2)                                AS Equity_Contribution__c
-		,TRY_TO_NUMBER(NULLIF(t.$88::STRING,''),18,2)                                AS Equity_Multiple__c
-		,TRY_TO_NUMBER(NULLIF(t.$89::STRING,''),18,0)                                AS Estimated_ARV__c
-		,TRY_TO_NUMBER(NULLIF(t.$90::STRING,''),18,0)                                AS Estimated_As_Is_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$91::STRING,''),18,0)                                AS Estimated_Gross_Income__c
-		,TRY_TO_NUMBER(NULLIF(t.$92::STRING,''),18,2)                                AS Estimated_HOA__c
-		,TRY_TO_NUMBER(NULLIF(t.$93::STRING,''),18,2)                                AS Estimated_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$94::STRING,''),18,2)                                AS Estimated_Taxes__c
-		,TRY_TO_NUMBER(NULLIF(t.$95::STRING,''),18,2)                                AS Exit_Costs_Flip__c
-		,TRY_TO_NUMBER(NULLIF(t.$96::STRING,''),18,2)                                AS Exit_Costs_Rental__c
-		,TRY_TO_NUMBER(NULLIF(t.$97::STRING,''),18,2)                                AS Exit_Value_Cap_Rate__c
-		,TRY_TO_NUMBER(NULLIF(t.$98::STRING,''),18,2)                                AS Exit_Value_HPA_Adjusted_ARV__c
-		,NULLIF(t.$99::STRING,'')                                AS Exit_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$100::STRING,''),18,3)                                AS Expense_Growth__c
+        SELECT NULLIF(t.$1::STRING,'')                            AS Id
+		,NULLIF(t.$2::STRING,'')                                  AS OwnerId
+		,NULLIF(t.$3::STRING,'')                                  AS IsDeleted
+		,NULLIF(t.$4::STRING,'')                                  AS Name
+		,NULLIF(t.$5::STRING,'')                                  AS RecordTypeId
+		,NULLIF(t.$6::STRING,'')                                  AS CreatedDate
+		,NULLIF(t.$7::STRING,'')                                  AS CreatedById
+		,NULLIF(t.$8::STRING,'')                                  AS LastModifiedDate
+		,NULLIF(t.$9::STRING,'')                                  AS LastModifiedById
+		,NULLIF(t.$10::STRING,'')                                 AS SystemModstamp
+		,NULLIF(t.$11::STRING,'')                                 AS LastActivityDate
+		,NULLIF(t.$12::STRING,'')                                 AS LastViewedDate
+		,NULLIF(t.$13::STRING,'')                                 AS LastReferencedDate
+		,TRY_TO_NUMBER(NULLIF(t.$14::STRING,''),18,2)             AS AMI_Rent_Variance__c
+		,TRY_TO_NUMBER(NULLIF(t.$15::STRING,''),18,2)             AS AVM_Standard_Deviation__c
+		,NULLIF(t.$16::STRING,'')                                 AS AVM_Variance_Check__c
+		,TRY_TO_NUMBER(NULLIF(t.$17::STRING,''),18,0)             AS Acquisition_Fees__c
+		,NULLIF(t.$18::STRING,'')                                 AS Builder_Completion_Date__c
+		,NULLIF(t.$19::STRING,'')                                 AS Opportunity_Stage__c
+		,NULLIF(t.$20::STRING,'')                                 AS Rently_Installer__c
+		,NULLIF(t.$21::STRING,'')                                 AS Rently_Installation_Status__c
+		,NULLIF(t.$22::STRING,'')                                 AS Rently_Access_Code__c
+		,NULLIF(t.$23::STRING,'')                                 AS Access_Information__c
+		,NULLIF(t.$24::STRING,'')                                 AS Inspection_Coordinator_Name__c
+		,NULLIF(t.$25::STRING,'')                                 AS Inspection_Coordinator_Contact_Informati__c
+		,NULLIF(t.$26::STRING,'')                                 AS Report_Contact_Name__c
+		,NULLIF(t.$27::STRING,'')                                 AS Report_Contact_Information__c
+		,NULLIF(t.$28::STRING,'')                                 AS Report_Contact_2_Name__c
+		,NULLIF(t.$29::STRING,'')                                 AS Report_Contact_2_Information__c
+		,NULLIF(t.$30::STRING,'')                                 AS AddressFormula__c
+		,NULLIF(t.$31::STRING,'')                                 AS Address__c
+		,TRY_TO_NUMBER(NULLIF(t.$32::STRING,''),18,0)             AS Amortization_Months__c
+		,TRY_TO_NUMBER(NULLIF(t.$33::STRING,''),18,0)             AS Annual_Revenue__c
+		,TRY_TO_NUMBER(NULLIF(t.$34::STRING,''),18,2)             AS Annual_Vacant_Utilities__c
+		,TRY_TO_NUMBER(NULLIF(t.$35::STRING,''),18,0)             AS Annualized_Flip_Return__c
+		,NULLIF(t.$36::STRING,'')                                 AS Approval_Comments__c
+		,TRY_TO_NUMBER(NULLIF(t.$37::STRING,''),18,2)             AS Area_Median_Income_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$38::STRING,''),18,2)             AS Area_Median_Income__c
+		,TRY_TO_NUMBER(NULLIF(t.$39::STRING,''),18,0)             AS Assessed_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$40::STRING,''),18,1)             AS Assessment_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$41::STRING,''),18,0)             AS Assessment_Beds__c
+		,TRY_TO_NUMBER(NULLIF(t.$42::STRING,''),18,0)             AS Assessment_Square_Feet__c
+		,TRY_TO_NUMBER(NULLIF(t.$43::STRING,''),18,0)             AS Assessment_Year_Built__c
+		,TRY_TO_NUMBER(NULLIF(t.$44::STRING,''),18,2)             AS Assumed_Exit_Cap__c
+		,TRY_TO_NUMBER(NULLIF(t.$45::STRING,''),18,3)             AS Bad_Debt_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$46::STRING,''),18,2)             AS Bad_Debt_and_Vacancy__c
+		,TRY_TO_NUMBER(NULLIF(t.$47::STRING,''),18,0)             AS Basis__c
+		,TRY_TO_NUMBER(NULLIF(t.$48::STRING,''),18,2)             AS Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$49::STRING,''),18,0)             AS Beds__c
+		,TRY_TO_NUMBER(NULLIF(t.$50::STRING,''),18,0)             AS Best_and_Final_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$51::STRING,''),18,0)             AS Blind_House_Canary_AVM__c
+		,NULLIF(t.$52::STRING,'')                                 AS Report_Contact_3_Name__c
+		,NULLIF(t.$53::STRING,'')                                 AS Report_Contact_3_Information__c
+		,TRY_TO_NUMBER(NULLIF(t.$54::STRING,''),18,0)             AS CapEx__c
+		,TRY_TO_NUMBER(NULLIF(t.$55::STRING,''),18,2)             AS Cap_Rate__c
+		,TRY_TO_NUMBER(NULLIF(t.$56::STRING,''),18,2)             AS Cash_Flow__c
+		,TRY_TO_NUMBER(NULLIF(t.$57::STRING,''),18,2)             AS Census_Tract_Code__c
+		,TRY_TO_NUMBER(NULLIF(t.$58::STRING,''),18,2)             AS Census_Tract_Income__c
+		,TRY_TO_NUMBER(NULLIF(t.$59::STRING,''),18,2)             AS Census_Tract_Rent__c
+		,NULLIF(t.$60::STRING,'')                                 AS City__c
+		,NULLIF(t.$61::STRING,'')                                 AS Closing_Date__c
+		,NULLIF(t.$62::STRING,'')                                 AS Company__c
+		,TRY_TO_NUMBER(NULLIF(t.$63::STRING,''),18,0)             AS Construction_Estimate__c
+		,NULLIF(t.$64::STRING,'')                                 AS Contract_Expiration_Date__c
+		,TRY_TO_NUMBER(NULLIF(t.$65::STRING,''),18,0)             AS Cost_Basis_Flip__c
+		,TRY_TO_NUMBER(NULLIF(t.$66::STRING,''),18,0)             AS Cost_Basis_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$67::STRING,''),18,0)             AS Counter_Offer_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$68::STRING,''),18,0)             AS County_Code__c
+		,NULLIF(t.$69::STRING,'')                                 AS County__c
+		,TRY_TO_NUMBER(NULLIF(t.$70::STRING,''),18,2)             AS Credit_at_Closing__c
+		,TRY_TO_NUMBER(NULLIF(t.$71::STRING,''),18,0)             AS Days_on_Market_Flip__c
+		,TRY_TO_NUMBER(NULLIF(t.$72::STRING,''),18,0)             AS Days_on_Market_Rent__c
+		,NULLIF(t.$73::STRING,'')                                 AS First_Kairos_Inspection_Completed__c
+		,NULLIF(t.$74::STRING,'')                                 AS Deal_Name_Portfolio_Tag__c
+		,TRY_TO_NUMBER(NULLIF(t.$75::STRING,''),18,0)             AS Debt__c
+		,NULLIF(t.$76::STRING,'')                                 AS Description__c
+		,TRY_TO_NUMBER(NULLIF(t.$77::STRING,''),18,2)             AS Discount_at_Max_Bid__c
+		,NULLIF(t.$78::STRING,'')                                 AS DoNotCall__c
+		,NULLIF(t.$79::STRING,'')                                 AS Dual_Track__c
+		,TRY_TO_NUMBER(NULLIF(t.$80::STRING,''),18,0)             AS Earnest_Money__c
+		,NULLIF(t.$81::STRING,'')                                 AS Email__c
+		,NULLIF(t.$82::STRING,'')                                 AS Inspection_Report_Sent_Date__c
+		,NULLIF(t.$83::STRING,'')                                 AS Punch_List_Items__c
+		,NULLIF(t.$84::STRING,'')                                 AS Second_Kairos_Inspection_Notes__c
+		,NULLIF(t.$85::STRING,'')                                 AS Builder_Complete__c
+		,NULLIF(t.$86::STRING,'')                                 AS Rently_Tracking_Number__c
+		,TRY_TO_NUMBER(NULLIF(t.$87::STRING,''),18,2)             AS Equity_Contribution__c
+		,TRY_TO_NUMBER(NULLIF(t.$88::STRING,''),18,2)             AS Equity_Multiple__c
+		,TRY_TO_NUMBER(NULLIF(t.$89::STRING,''),18,0)             AS Estimated_ARV__c
+		,TRY_TO_NUMBER(NULLIF(t.$90::STRING,''),18,0)             AS Estimated_As_Is_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$91::STRING,''),18,0)             AS Estimated_Gross_Income__c
+		,TRY_TO_NUMBER(NULLIF(t.$92::STRING,''),18,2)             AS Estimated_HOA__c
+		,TRY_TO_NUMBER(NULLIF(t.$93::STRING,''),18,2)             AS Estimated_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$94::STRING,''),18,2)             AS Estimated_Taxes__c
+		,TRY_TO_NUMBER(NULLIF(t.$95::STRING,''),18,2)             AS Exit_Costs_Flip__c
+		,TRY_TO_NUMBER(NULLIF(t.$96::STRING,''),18,2)             AS Exit_Costs_Rental__c
+		,TRY_TO_NUMBER(NULLIF(t.$97::STRING,''),18,2)             AS Exit_Value_Cap_Rate__c
+		,TRY_TO_NUMBER(NULLIF(t.$98::STRING,''),18,2)             AS Exit_Value_HPA_Adjusted_ARV__c
+		,NULLIF(t.$99::STRING,'')                                 AS Exit_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$100::STRING,''),18,3)            AS Expense_Growth__c
 		,NULLIF(t.$101::STRING,'')                                AS External_ID_1__c
 		,NULLIF(t.$102::STRING,'')                                AS External_ID_2__c
 		,NULLIF(t.$103::STRING,'')                                AS External_ID_3__c
 		,NULLIF(t.$104::STRING,'')                                AS First_Loan_Payment_Securitization__c
 		,NULLIF(t.$105::STRING,'')                                AS First_Loan_Payment_Warehouse__c
 		,NULLIF(t.$106::STRING,'')                                AS First_Name__c
-		,TRY_TO_NUMBER(NULLIF(t.$107::STRING,''),18,0)                                AS Flip_Project_Return__c
-		,TRY_TO_NUMBER(NULLIF(t.$108::STRING,''),18,4)                                AS Flood_Insurance_Rate__c
+		,TRY_TO_NUMBER(NULLIF(t.$107::STRING,''),18,0)            AS Flip_Project_Return__c
+		,TRY_TO_NUMBER(NULLIF(t.$108::STRING,''),18,4)            AS Flood_Insurance_Rate__c
 		,NULLIF(t.$109::STRING,'')                                AS Flood_Zone__c
 		,NULLIF(t.$110::STRING,'')                                AS Google_Maps_URL__c
 		,NULLIF(t.$111::STRING,'')                                AS Google_Search_Link__c
-		,TRY_TO_NUMBER(NULLIF(t.$112::STRING,''),18,0)                                AS Gross_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$113::STRING,''),18,2)                                AS HOA_Input_Annual__c
+		,TRY_TO_NUMBER(NULLIF(t.$112::STRING,''),18,0)            AS Gross_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$113::STRING,''),18,2)            AS HOA_Input_Annual__c
 		,NULLIF(t.$114::STRING,'')                                AS Rently_Online__c
 		,NULLIF(t.$115::STRING,'')                                AS Planomatic_Order_Date__c
 		,NULLIF(t.$116::STRING,'')                                AS Hold__c
-		,TRY_TO_NUMBER(NULLIF(t.$117::STRING,''),18,0)                                AS Holding_Costs_Flip__c
-		,TRY_TO_NUMBER(NULLIF(t.$118::STRING,''),18,0)                                AS Holding_Costs_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$119::STRING,''),18,1)                                AS House_Canary_Baths__c
-		,TRY_TO_NUMBER(NULLIF(t.$120::STRING,''),18,0)                                AS House_Canary_Beds__c
-		,TRY_TO_NUMBER(NULLIF(t.$121::STRING,''),18,0)                                AS House_Canary_Census_Tract__c
-		,TRY_TO_NUMBER(NULLIF(t.$122::STRING,''),18,0)                                AS House_Canary_Debt__c
-		,TRY_TO_NUMBER(NULLIF(t.$123::STRING,''),18,2)                                AS House_Canary_HOA_Fee__c
-		,TRY_TO_NUMBER(NULLIF(t.$124::STRING,''),18,0)                                AS House_Canary_HOA_Frequency__c
+		,TRY_TO_NUMBER(NULLIF(t.$117::STRING,''),18,0)            AS Holding_Costs_Flip__c
+		,TRY_TO_NUMBER(NULLIF(t.$118::STRING,''),18,0)            AS Holding_Costs_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$119::STRING,''),18,1)            AS House_Canary_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$120::STRING,''),18,0)            AS House_Canary_Beds__c
+		,TRY_TO_NUMBER(NULLIF(t.$121::STRING,''),18,0)            AS House_Canary_Census_Tract__c
+		,TRY_TO_NUMBER(NULLIF(t.$122::STRING,''),18,0)            AS House_Canary_Debt__c
+		,TRY_TO_NUMBER(NULLIF(t.$123::STRING,''),18,2)            AS House_Canary_HOA_Fee__c
+		,TRY_TO_NUMBER(NULLIF(t.$124::STRING,''),18,0)            AS House_Canary_HOA_Frequency__c
 		,NULLIF(t.$125::STRING,'')                                AS House_Canary_Link__c
 		,NULLIF(t.$126::STRING,'')                                AS House_Canary_Rent_CMA_Link__c
-		,TRY_TO_NUMBER(NULLIF(t.$127::STRING,''),18,2)                                AS House_Canary_Rent_High__c
-		,TRY_TO_NUMBER(NULLIF(t.$128::STRING,''),18,2)                                AS House_Canary_Rent_Low__c
-		,TRY_TO_NUMBER(NULLIF(t.$129::STRING,''),18,2)                                AS House_Canary_Rent_Std_Dev__c
-		,TRY_TO_NUMBER(NULLIF(t.$130::STRING,''),18,0)                                AS House_Canary_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$131::STRING,''),18,0)                                AS House_Canary_Square_Feet__c
-		,TRY_TO_NUMBER(NULLIF(t.$132::STRING,''),18,2)                                AS House_Canary_Standard_Deviation__c
-		,TRY_TO_NUMBER(NULLIF(t.$133::STRING,''),18,0)                                AS House_Canary_Tax_Year__c
-		,TRY_TO_NUMBER(NULLIF(t.$134::STRING,''),18,2)                                AS House_Canary_Taxes__c
-		,TRY_TO_NUMBER(NULLIF(t.$135::STRING,''),18,0)                                AS House_Canary_Value_High__c
-		,TRY_TO_NUMBER(NULLIF(t.$136::STRING,''),18,0)                                AS House_Canary_Value_Low__c
-		,TRY_TO_NUMBER(NULLIF(t.$137::STRING,''),18,0)                                AS House_Canary_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$138::STRING,''),18,0)                                AS House_Canary_Year_Built__c
-		,TRY_TO_NUMBER(NULLIF(t.$139::STRING,''),18,0)                                AS I_O_Period_Months__c
+		,TRY_TO_NUMBER(NULLIF(t.$127::STRING,''),18,2)            AS House_Canary_Rent_High__c
+		,TRY_TO_NUMBER(NULLIF(t.$128::STRING,''),18,2)            AS House_Canary_Rent_Low__c
+		,TRY_TO_NUMBER(NULLIF(t.$129::STRING,''),18,2)            AS House_Canary_Rent_Std_Dev__c
+		,TRY_TO_NUMBER(NULLIF(t.$130::STRING,''),18,0)            AS House_Canary_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$131::STRING,''),18,0)            AS House_Canary_Square_Feet__c
+		,TRY_TO_NUMBER(NULLIF(t.$132::STRING,''),18,2)            AS House_Canary_Standard_Deviation__c
+		,TRY_TO_NUMBER(NULLIF(t.$133::STRING,''),18,0)            AS House_Canary_Tax_Year__c
+		,TRY_TO_NUMBER(NULLIF(t.$134::STRING,''),18,2)            AS House_Canary_Taxes__c
+		,TRY_TO_NUMBER(NULLIF(t.$135::STRING,''),18,0)            AS House_Canary_Value_High__c
+		,TRY_TO_NUMBER(NULLIF(t.$136::STRING,''),18,0)            AS House_Canary_Value_Low__c
+		,TRY_TO_NUMBER(NULLIF(t.$137::STRING,''),18,0)            AS House_Canary_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$138::STRING,''),18,0)            AS House_Canary_Year_Built__c
+		,TRY_TO_NUMBER(NULLIF(t.$139::STRING,''),18,0)            AS I_O_Period_Months__c
 		,NULLIF(t.$140::STRING,'')                                AS In_Place_Lease_End_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$141::STRING,''),18,2)                                AS In_Place_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$141::STRING,''),18,2)            AS In_Place_Rent__c
 		,NULLIF(t.$142::STRING,'')                                AS Industry__c
-		,TRY_TO_NUMBER(NULLIF(t.$143::STRING,''),18,0)                                AS Initial_Bid_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$143::STRING,''),18,0)            AS Initial_Bid_Price__c
 		,NULLIF(t.$144::STRING,'')                                AS Initial_Vacancy__c
 		,NULLIF(t.$145::STRING,'')                                AS Inspection_Diligence_Objection_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$146::STRING,''),18,0)                                AS Insurance__c
-		,TRY_TO_NUMBER(NULLIF(t.$147::STRING,''),18,3)                                AS Interest_Expense_Flip_Percent__c
-		,TRY_TO_NUMBER(NULLIF(t.$148::STRING,''),18,3)                                AS Interest_Expense_Rent_Percent__c
-		,TRY_TO_NUMBER(NULLIF(t.$149::STRING,''),18,2)                                AS Interest_Expense_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$150::STRING,''),18,3)                                AS Interest_Rate_Spread__c
+		,TRY_TO_NUMBER(NULLIF(t.$146::STRING,''),18,0)            AS Insurance__c
+		,TRY_TO_NUMBER(NULLIF(t.$147::STRING,''),18,3)            AS Interest_Expense_Flip_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$148::STRING,''),18,3)            AS Interest_Expense_Rent_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$149::STRING,''),18,2)            AS Interest_Expense_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$150::STRING,''),18,3)            AS Interest_Rate_Spread__c
 		,NULLIF(t.$151::STRING,'')                                AS Jigsaw__c
-		,TRY_TO_NUMBER(NULLIF(t.$152::STRING,''),18,3)                                AS LTV_Securitization__c
-		,TRY_TO_NUMBER(NULLIF(t.$153::STRING,''),18,3)                                AS LTV_Underwriting__c
+		,TRY_TO_NUMBER(NULLIF(t.$152::STRING,''),18,3)            AS LTV_Securitization__c
+		,TRY_TO_NUMBER(NULLIF(t.$153::STRING,''),18,3)            AS LTV_Underwriting__c
 		,NULLIF(t.$154::STRING,'')                                AS Landing_URL__c
 		,NULLIF(t.$155::STRING,'')                                AS Last_Name__c
 		,NULLIF(t.$156::STRING,'')                                AS Last_Transfer_Date__c
 		,NULLIF(t.$157::STRING,'')                                AS Punchlist__c
 		,NULLIF(t.$158::STRING,'')                                AS Lead_Source__c
-		,TRY_TO_NUMBER(NULLIF(t.$159::STRING,''),18,2)                                AS Lease_Days_2020__c
-		,TRY_TO_NUMBER(NULLIF(t.$160::STRING,''),18,3)                                AS Leasing_Fee_Percent__c
-		,TRY_TO_NUMBER(NULLIF(t.$161::STRING,''),18,2)                                AS Leasing_Fee__c
-		,TRY_TO_NUMBER(NULLIF(t.$162::STRING,''),18,2)                                AS Levered_Equity__c
-		,TRY_TO_NUMBER(NULLIF(t.$163::STRING,''),18,4)                                AS Libor_Rate__c
-		,TRY_TO_NUMBER(NULLIF(t.$164::STRING,''),18,0)                                AS List_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$165::STRING,''),18,2)                                AS Loan_Amount_Securitization__c
-		,TRY_TO_NUMBER(NULLIF(t.$166::STRING,''),18,2)                                AS Loan_Amount_Warehouse__c
-		,TRY_TO_NUMBER(NULLIF(t.$167::STRING,''),18,0)                                AS Loan_Fees__c
-		,TRY_TO_NUMBER(NULLIF(t.$168::STRING,''),18,2)                                AS Loan_Refinance__c
-		,TRY_TO_NUMBER(NULLIF(t.$169::STRING,''),18,0)                                AS Lot_Size__c
+		,TRY_TO_NUMBER(NULLIF(t.$159::STRING,''),18,2)            AS Lease_Days_2020__c
+		,TRY_TO_NUMBER(NULLIF(t.$160::STRING,''),18,3)            AS Leasing_Fee_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$161::STRING,''),18,2)            AS Leasing_Fee__c
+		,TRY_TO_NUMBER(NULLIF(t.$162::STRING,''),18,2)            AS Levered_Equity__c
+		,TRY_TO_NUMBER(NULLIF(t.$163::STRING,''),18,4)            AS Libor_Rate__c
+		,TRY_TO_NUMBER(NULLIF(t.$164::STRING,''),18,0)            AS List_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$165::STRING,''),18,2)            AS Loan_Amount_Securitization__c
+		,TRY_TO_NUMBER(NULLIF(t.$166::STRING,''),18,2)            AS Loan_Amount_Warehouse__c
+		,TRY_TO_NUMBER(NULLIF(t.$167::STRING,''),18,0)            AS Loan_Fees__c
+		,TRY_TO_NUMBER(NULLIF(t.$168::STRING,''),18,2)            AS Loan_Refinance__c
+		,TRY_TO_NUMBER(NULLIF(t.$169::STRING,''),18,0)            AS Lot_Size__c
 		,NULLIF(t.$170::STRING,'')                                AS MSA__c
-		,TRY_TO_NUMBER(NULLIF(t.$171::STRING,''),18,0)                                AS Marketing_and_Tech__c
-		,TRY_TO_NUMBER(NULLIF(t.$172::STRING,''),18,2)                                AS Max_Bid_of_List_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$173::STRING,''),18,0)                                AS Max_Flip_Bid_Model__c
-		,TRY_TO_NUMBER(NULLIF(t.$174::STRING,''),18,0)                                AS Max_Offer_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$175::STRING,''),18,2)                                AS Max_Offer_to_List__c
-		,TRY_TO_NUMBER(NULLIF(t.$176::STRING,''),18,0)                                AS Max_Rental_Bid_Model__c
-		,TRY_TO_NUMBER(NULLIF(t.$177::STRING,''),18,0)                                AS Melissa_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$171::STRING,''),18,0)            AS Marketing_and_Tech__c
+		,TRY_TO_NUMBER(NULLIF(t.$172::STRING,''),18,2)            AS Max_Bid_of_List_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$173::STRING,''),18,0)            AS Max_Flip_Bid_Model__c
+		,TRY_TO_NUMBER(NULLIF(t.$174::STRING,''),18,0)            AS Max_Offer_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$175::STRING,''),18,2)            AS Max_Offer_to_List__c
+		,TRY_TO_NUMBER(NULLIF(t.$176::STRING,''),18,0)            AS Max_Rental_Bid_Model__c
+		,TRY_TO_NUMBER(NULLIF(t.$177::STRING,''),18,0)            AS Melissa_Value__c
 		,NULLIF(t.$178::STRING,'')                                AS MobilePhone__c
-		,TRY_TO_NUMBER(NULLIF(t.$179::STRING,''),18,0)                                AS Net_Operating_Income__c
-		,TRY_TO_NUMBER(NULLIF(t.$180::STRING,''),18,0)                                AS NumberOfEmployees__c
-		,TRY_TO_NUMBER(NULLIF(t.$181::STRING,''),18,0)                                AS Off_Market_Zestimate__c
-		,TRY_TO_NUMBER(NULLIF(t.$182::STRING,''),18,0)                                AS Offer_ARV__c
+		,TRY_TO_NUMBER(NULLIF(t.$179::STRING,''),18,0)            AS Net_Operating_Income__c
+		,TRY_TO_NUMBER(NULLIF(t.$180::STRING,''),18,0)            AS NumberOfEmployees__c
+		,TRY_TO_NUMBER(NULLIF(t.$181::STRING,''),18,0)            AS Off_Market_Zestimate__c
+		,TRY_TO_NUMBER(NULLIF(t.$182::STRING,''),18,0)            AS Offer_ARV__c
 		,NULLIF(t.$183::STRING,'')                                AS Owner_Occupied_Yes_No__c
-		,TRY_TO_NUMBER(NULLIF(t.$184::STRING,''),18,2)                                AS P_I_Payment_Securitization__c
-		,TRY_TO_NUMBER(NULLIF(t.$185::STRING,''),18,2)                                AS P_I_Payment_Warehouse__c
+		,TRY_TO_NUMBER(NULLIF(t.$184::STRING,''),18,2)            AS P_I_Payment_Securitization__c
+		,TRY_TO_NUMBER(NULLIF(t.$185::STRING,''),18,2)            AS P_I_Payment_Warehouse__c
 		,NULLIF(t.$186::STRING,'')                                AS Parcel_PIN__c
 		,NULLIF(t.$187::STRING,'')                                AS Phone__c
 		,NULLIF(t.$188::STRING,'')                                AS Portfolio_Opportunity__c
-		,TRY_TO_NUMBER(NULLIF(t.$189::STRING,''),18,0)                                AS Pre_Opportunity_Offer_Amount__c
+		,TRY_TO_NUMBER(NULLIF(t.$189::STRING,''),18,0)            AS Pre_Opportunity_Offer_Amount__c
 		,NULLIF(t.$190::STRING,'')                                AS Pre_Secur_Period__c
 		,NULLIF(t.$191::STRING,'')                                AS Primary_Contact_Email__c
 		,NULLIF(t.$192::STRING,'')                                AS Primary_Contact_Phone__c
 		,NULLIF(t.$193::STRING,'')                                AS Private_Remarks__c
 		,NULLIF(t.$194::STRING,'')                                AS Projected_Acquisition_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$195::STRING,''),18,0)                                AS Projected_Flip_Profit__c
-		,TRY_TO_NUMBER(NULLIF(t.$196::STRING,''),18,0)                                AS Projected_HPA__c
+		,TRY_TO_NUMBER(NULLIF(t.$195::STRING,''),18,0)            AS Projected_Flip_Profit__c
+		,TRY_TO_NUMBER(NULLIF(t.$196::STRING,''),18,0)            AS Projected_HPA__c
 		,NULLIF(t.$197::STRING,'')                                AS Projected_Lease_Date__c
 		,NULLIF(t.$198::STRING,'')                                AS Projected_List_Date__c
 		,NULLIF(t.$199::STRING,'')                                AS Projected_Sale_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$200::STRING,''),18,3)                                AS Property_Management_Fee_Percent__c
-		,TRY_TO_NUMBER(NULLIF(t.$201::STRING,''),18,2)                                AS Property_Management_Fee__c
+		,TRY_TO_NUMBER(NULLIF(t.$200::STRING,''),18,3)            AS Property_Management_Fee_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$201::STRING,''),18,2)            AS Property_Management_Fee__c
 		,NULLIF(t.$202::STRING,'')                                AS Public_Remarks__c
 		,NULLIF(t.$203::STRING,'')                                AS Rating__c
 		,NULLIF(t.$204::STRING,'')                                AS Raw_Address__c
 		,NULLIF(t.$205::STRING,'')                                AS Ready_for_Offer__c
 		,NULLIF(t.$206::STRING,'')                                AS Referral_URL__c
-		,TRY_TO_NUMBER(NULLIF(t.$207::STRING,''),18,2)                                AS Rehab_Auction_PSF__c
-		,TRY_TO_NUMBER(NULLIF(t.$208::STRING,''),18,0)                                AS Rehab_Budget__c
-		,TRY_TO_NUMBER(NULLIF(t.$209::STRING,''),18,3)                                AS Rehab_Fee_Percent__c
-		,TRY_TO_NUMBER(NULLIF(t.$210::STRING,''),18,0)                                AS Rehab_Fee__c
-		,TRY_TO_NUMBER(NULLIF(t.$211::STRING,''),18,2)                                AS Rehab_MLS_PSF__c
+		,TRY_TO_NUMBER(NULLIF(t.$207::STRING,''),18,2)            AS Rehab_Auction_PSF__c
+		,TRY_TO_NUMBER(NULLIF(t.$208::STRING,''),18,0)            AS Rehab_Budget__c
+		,TRY_TO_NUMBER(NULLIF(t.$209::STRING,''),18,3)            AS Rehab_Fee_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$210::STRING,''),18,0)            AS Rehab_Fee__c
+		,TRY_TO_NUMBER(NULLIF(t.$211::STRING,''),18,2)            AS Rehab_MLS_PSF__c
 		,NULLIF(t.$212::STRING,'')                                AS Reject_Reason__c
-		,TRY_TO_NUMBER(NULLIF(t.$213::STRING,''),18,2)                                AS Rent_AVM_Standard_Deviation__c
+		,TRY_TO_NUMBER(NULLIF(t.$213::STRING,''),18,2)            AS Rent_AVM_Standard_Deviation__c
 		,NULLIF(t.$214::STRING,'')                                AS Rent_Comp_1_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$215::STRING,''),18,0)                                AS Rent_Comp_1__c
+		,TRY_TO_NUMBER(NULLIF(t.$215::STRING,''),18,0)            AS Rent_Comp_1__c
 		,NULLIF(t.$216::STRING,'')                                AS Rent_Comp_2_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$217::STRING,''),18,0)                                AS Rent_Comp_2__c
+		,TRY_TO_NUMBER(NULLIF(t.$217::STRING,''),18,0)            AS Rent_Comp_2__c
 		,NULLIF(t.$218::STRING,'')                                AS Rent_Comp_3_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$219::STRING,''),18,0)                                AS Rent_Comp_3__c
-		,TRY_TO_NUMBER(NULLIF(t.$220::STRING,''),18,3)                                AS Rent_Growth__c
-		,TRY_TO_NUMBER(NULLIF(t.$221::STRING,''),18,0)                                AS Rent_Input__c
-		,TRY_TO_NUMBER(NULLIF(t.$222::STRING,''),18,0)                                AS Repairs_and_Maintenance__c
+		,TRY_TO_NUMBER(NULLIF(t.$219::STRING,''),18,0)            AS Rent_Comp_3__c
+		,TRY_TO_NUMBER(NULLIF(t.$220::STRING,''),18,3)            AS Rent_Growth__c
+		,TRY_TO_NUMBER(NULLIF(t.$221::STRING,''),18,0)            AS Rent_Input__c
+		,TRY_TO_NUMBER(NULLIF(t.$222::STRING,''),18,0)            AS Repairs_and_Maintenance__c
 		,NULLIF(t.$223::STRING,'')                                AS Reprocess_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$224::STRING,''),18,3)                                AS Required_Cap_Rate_Newer__c
-		,TRY_TO_NUMBER(NULLIF(t.$225::STRING,''),14,4)                                AS Required_Cap_Rate_Older__c
-		,TRY_TO_NUMBER(NULLIF(t.$226::STRING,''),18,3)                                AS Required_Discount__c
-		,TRY_TO_NUMBER(NULLIF(t.$227::STRING,''),18,3)                                AS Required_Flip_Profit__c
+		,TRY_TO_NUMBER(NULLIF(t.$224::STRING,''),18,3)            AS Required_Cap_Rate_Newer__c
+		,TRY_TO_NUMBER(NULLIF(t.$225::STRING,''),14,4)            AS Required_Cap_Rate_Older__c
+		,TRY_TO_NUMBER(NULLIF(t.$226::STRING,''),18,3)            AS Required_Discount__c
+		,TRY_TO_NUMBER(NULLIF(t.$227::STRING,''),18,3)            AS Required_Flip_Profit__c
 		,NULLIF(t.$228::STRING,'')                                AS Restricted_Source__c
 		,NULLIF(t.$229::STRING,'')                                AS Seller_Phone__c
-		,TRY_TO_NUMBER(NULLIF(t.$230::STRING,''),18,0)                                AS Square_Footage__c
+		,TRY_TO_NUMBER(NULLIF(t.$230::STRING,''),18,0)            AS Square_Footage__c
 		,NULLIF(t.$231::STRING,'')                                AS Start_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$232::STRING,''),18,0)                                AS State_Code__c
-		,TRY_TO_NUMBER(NULLIF(t.$233::STRING,''),18,4)                                AS State_Insurance_Rate__c
+		,TRY_TO_NUMBER(NULLIF(t.$232::STRING,''),18,0)            AS State_Code__c
+		,TRY_TO_NUMBER(NULLIF(t.$233::STRING,''),18,4)            AS State_Insurance_Rate__c
 		,NULLIF(t.$234::STRING,'')                                AS State__c
 		,NULLIF(t.$235::STRING,'')                                AS Status__c
 		,NULLIF(t.$236::STRING,'')                                AS Subtype__c
 		,NULLIF(t.$237::STRING,'')                                AS Survey_Diligence_Objection_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$238::STRING,''),18,0)                                AS Swift_Fee__c
-		,TRY_TO_NUMBER(NULLIF(t.$239::STRING,''),18,2)                                AS Tax_Input__c
+		,TRY_TO_NUMBER(NULLIF(t.$238::STRING,''),18,0)            AS Swift_Fee__c
+		,TRY_TO_NUMBER(NULLIF(t.$239::STRING,''),18,2)            AS Tax_Input__c
 		,NULLIF(t.$240::STRING,'')                                AS Tenanted_Yes_No__c
 		,NULLIF(t.$241::STRING,'')                                AS Title_Company__c
 		,NULLIF(t.$242::STRING,'')                                AS Title_Diligence_Objection_Date__c
 		,NULLIF(t.$243::STRING,'')                                AS Title_Email__c
 		,NULLIF(t.$244::STRING,'')                                AS Title__c
-		,TRY_TO_NUMBER(NULLIF(t.$245::STRING,''),18,2)                                AS Total_Days_2020__c
-		,TRY_TO_NUMBER(NULLIF(t.$246::STRING,''),18,0)                                AS Turn__c
+		,TRY_TO_NUMBER(NULLIF(t.$245::STRING,''),18,2)            AS Total_Days_2020__c
+		,TRY_TO_NUMBER(NULLIF(t.$246::STRING,''),18,0)            AS Turn__c
 		,NULLIF(t.$247::STRING,'')                                AS Type__c
 		,NULLIF(t.$248::STRING,'')                                AS Unique_ID__c
-		,TRY_TO_NUMBER(NULLIF(t.$249::STRING,''),18,2)                                AS Unlevered_IRR__c
-		,TRY_TO_NUMBER(NULLIF(t.$250::STRING,''),18,3)                                AS Vacancy_Loss_Percent__c
+		,TRY_TO_NUMBER(NULLIF(t.$249::STRING,''),18,2)            AS Unlevered_IRR__c
+		,TRY_TO_NUMBER(NULLIF(t.$250::STRING,''),18,3)            AS Vacancy_Loss_Percent__c
 		,NULLIF(t.$251::STRING,'')                                AS Value_Comp_1_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$252::STRING,''),18,0)                                AS Value_Comp_1__c
+		,TRY_TO_NUMBER(NULLIF(t.$252::STRING,''),18,0)            AS Value_Comp_1__c
 		,NULLIF(t.$253::STRING,'')                                AS Value_Comp_2_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$254::STRING,''),18,0)                                AS Value_Comp_2__c
+		,TRY_TO_NUMBER(NULLIF(t.$254::STRING,''),18,0)            AS Value_Comp_2__c
 		,NULLIF(t.$255::STRING,'')                                AS Value_Comp_3_Comments__c
-		,TRY_TO_NUMBER(NULLIF(t.$256::STRING,''),18,0)                                AS Value_Comp_3__c
-		,TRY_TO_NUMBER(NULLIF(t.$257::STRING,''),18,0)                                AS Value_Input__c
+		,TRY_TO_NUMBER(NULLIF(t.$256::STRING,''),18,0)            AS Value_Comp_3__c
+		,TRY_TO_NUMBER(NULLIF(t.$257::STRING,''),18,0)            AS Value_Input__c
 		,NULLIF(t.$258::STRING,'')                                AS Website__c
 		,NULLIF(t.$259::STRING,'')                                AS X2nd_Floor__c
 		,NULLIF(t.$260::STRING,'')                                AS Basement__c
@@ -294,27 +294,27 @@ WITH CTE AS (
 		,NULLIF(t.$290::STRING,'')                                AS Fenced_In_Yard__c
 		,NULLIF(t.$291::STRING,'')                                AS Countertop_Type__c
 		,NULLIF(t.$292::STRING,'')                                AS Rently_Lockbox__c
-		,TRY_TO_NUMBER(NULLIF(t.$293::STRING,''),4,0)                                AS Year_Built__c
-		,TRY_TO_NUMBER(NULLIF(t.$294::STRING,''),18,0)                                AS Zestimate_High__c
-		,TRY_TO_NUMBER(NULLIF(t.$295::STRING,''),18,0)                                AS Zestimate_Low__c
-		,TRY_TO_NUMBER(NULLIF(t.$296::STRING,''),18,0)                                AS Zestimate__c
-		,TRY_TO_NUMBER(NULLIF(t.$297::STRING,''),18,0)                                AS Zillow_ID__c
+		,TRY_TO_NUMBER(NULLIF(t.$293::STRING,''),4,0)             AS Year_Built__c
+		,TRY_TO_NUMBER(NULLIF(t.$294::STRING,''),18,0)            AS Zestimate_High__c
+		,TRY_TO_NUMBER(NULLIF(t.$295::STRING,''),18,0)            AS Zestimate_Low__c
+		,TRY_TO_NUMBER(NULLIF(t.$296::STRING,''),18,0)            AS Zestimate__c
+		,TRY_TO_NUMBER(NULLIF(t.$297::STRING,''),18,0)            AS Zillow_ID__c
 		,NULLIF(t.$298::STRING,'')                                AS Zillow_Link__c
-		,TRY_TO_NUMBER(NULLIF(t.$299::STRING,''),18,0)                                AS Zillow_Rent_High__c
-		,TRY_TO_NUMBER(NULLIF(t.$300::STRING,''),18,0)                                AS Zillow_Rent_Low__c
-		,TRY_TO_NUMBER(NULLIF(t.$301::STRING,''),18,2)                                AS Zillow_Rent_Standard_Deviation__c
-		,TRY_TO_NUMBER(NULLIF(t.$302::STRING,''),18,0)                                AS Zillow_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$303::STRING,''),18,2)                                AS Zillow_Standard_Deviation__c
-		,TRY_TO_NUMBER(NULLIF(t.$304::STRING,''),18,0)                                AS Zip__c
+		,TRY_TO_NUMBER(NULLIF(t.$299::STRING,''),18,0)            AS Zillow_Rent_High__c
+		,TRY_TO_NUMBER(NULLIF(t.$300::STRING,''),18,0)            AS Zillow_Rent_Low__c
+		,TRY_TO_NUMBER(NULLIF(t.$301::STRING,''),18,2)            AS Zillow_Rent_Standard_Deviation__c
+		,TRY_TO_NUMBER(NULLIF(t.$302::STRING,''),18,0)            AS Zillow_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$303::STRING,''),18,2)            AS Zillow_Standard_Deviation__c
+		,TRY_TO_NUMBER(NULLIF(t.$304::STRING,''),18,0)            AS Zip__c
 		,NULLIF(t.$305::STRING,'')                                AS Zip_formula__c
 		,NULLIF(t.$306::STRING,'')                                AS opportunityflag__c
 		,NULLIF(t.$307::STRING,'')                                AS stateformula__c
-		,TRY_TO_NUMBER(NULLIF(t.$308::STRING,''),18,0)                                AS As_Is_Broker_Price_Opinion__c
-		,TRY_TO_NUMBER(NULLIF(t.$309::STRING,''),18,0)                                AS After_Rehab_BPO_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$308::STRING,''),18,0)            AS As_Is_Broker_Price_Opinion__c
+		,TRY_TO_NUMBER(NULLIF(t.$309::STRING,''),18,0)            AS After_Rehab_BPO_Value__c
 		,NULLIF(t.$310::STRING,'')                                AS Inspection_Report__c
-		,TRY_TO_NUMBER(NULLIF(t.$311::STRING,''),18,0)                                AS Actual_Taxes__c
-		,TRY_TO_NUMBER(NULLIF(t.$312::STRING,''),18,0)                                AS Post_Inspection_Rehab_Estimate__c
-		,TRY_TO_NUMBER(NULLIF(t.$313::STRING,''),18,0)                                AS HOA_Assessments_Annualized__c
+		,TRY_TO_NUMBER(NULLIF(t.$311::STRING,''),18,0)            AS Actual_Taxes__c
+		,TRY_TO_NUMBER(NULLIF(t.$312::STRING,''),18,0)            AS Post_Inspection_Rehab_Estimate__c
+		,TRY_TO_NUMBER(NULLIF(t.$313::STRING,''),18,0)            AS HOA_Assessments_Annualized__c
 		,NULLIF(t.$314::STRING,'')                                AS HOA_Rental_Rules__c
 		,NULLIF(t.$315::STRING,'')                                AS HOA_Yes_No__c
 		,NULLIF(t.$316::STRING,'')                                AS Flood_Certificate_Yes_No__c
@@ -324,40 +324,40 @@ WITH CTE AS (
 		,NULLIF(t.$320::STRING,'')                                AS Lot_Number__c
 		,NULLIF(t.$321::STRING,'')                                AS Floorplan_Model__c
 		,NULLIF(t.$322::STRING,'')                                AS Deal_Source__c
-		,TRY_TO_NUMBER(NULLIF(t.$323::STRING,''),18,2)                                AS Annualized_In_Place_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$324::STRING,''),18,2)                                AS Bad_Debt__c
+		,TRY_TO_NUMBER(NULLIF(t.$323::STRING,''),18,2)            AS Annualized_In_Place_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$324::STRING,''),18,2)            AS Bad_Debt__c
 		,NULLIF(t.$325::STRING,'')                                AS Construction_Type__c
-		,TRY_TO_NUMBER(NULLIF(t.$326::STRING,''),18,2)                                AS Effective_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$327::STRING,''),18,2)                                AS Final_Purchase_Price__c
-		,TRY_TO_NUMBER(NULLIF(t.$328::STRING,''),15,12)                                AS Geolocation__Latitude__s
-		,TRY_TO_NUMBER(NULLIF(t.$329::STRING,''),15,12)                                AS Geolocation__Longitude__s
-		,TRY_TO_NUMBER(NULLIF(t.$330::STRING,''),18,2)                                AS Gross_Yield__c
+		,TRY_TO_NUMBER(NULLIF(t.$326::STRING,''),18,2)            AS Effective_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$327::STRING,''),18,2)            AS Final_Purchase_Price__c
+		,TRY_TO_NUMBER(NULLIF(t.$328::STRING,''),15,12)           AS Geolocation__Latitude__s
+		,TRY_TO_NUMBER(NULLIF(t.$329::STRING,''),15,12)           AS Geolocation__Longitude__s
+		,TRY_TO_NUMBER(NULLIF(t.$330::STRING,''),18,2)            AS Gross_Yield__c
 		,NULLIF(t.$331::STRING,'')                                AS Investment_Type__c
 		,NULLIF(t.$332::STRING,'')                                AS Number_of_Levels__c
 		,NULLIF(t.$333::STRING,'')                                AS Parking__c
 		,NULLIF(t.$334::STRING,'')                                AS Pool_Yes_No__c
-		,TRY_TO_NUMBER(NULLIF(t.$335::STRING,''),18,2)                                AS Pre_Rehab_Basis__c
+		,TRY_TO_NUMBER(NULLIF(t.$335::STRING,''),18,2)            AS Pre_Rehab_Basis__c
 		,NULLIF(t.$336::STRING,'')                                AS Property_Type__c
 		,NULLIF(t.$337::STRING,'')                                AS Septic_Yes_No__c
-		,TRY_TO_NUMBER(NULLIF(t.$338::STRING,''),18,2)                                AS Vacancy__c
-		,TRY_TO_NUMBER(NULLIF(t.$339::STRING,''),18,2)                                AS Vacant_Utility_Expense__c
+		,TRY_TO_NUMBER(NULLIF(t.$338::STRING,''),18,2)            AS Vacancy__c
+		,TRY_TO_NUMBER(NULLIF(t.$339::STRING,''),18,2)            AS Vacant_Utility_Expense__c
 		,NULLIF(t.$340::STRING,'')                                AS X3rd_Party_Appraisal_Date__c
-		,TRY_TO_NUMBER(NULLIF(t.$341::STRING,''),18,2)                                AS Annual_Underwritten_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$341::STRING,''),18,2)            AS Annual_Underwritten_Rent__c
 		,NULLIF(t.$342::STRING,'')                                AS Needs_Rehab_Yes_No__c
 		,NULLIF(t.$343::STRING,'')                                AS Opp_Subtype__c
 		,NULLIF(t.$344::STRING,'')                                AS Lead_ID__c
 		,NULLIF(t.$345::STRING,'')                                AS isPortfolioOpp__c
-		,TRY_TO_NUMBER(NULLIF(t.$346::STRING,''),18,2)                                AS Cold_River_Tax_Estimate_Year_1__c
-		,TRY_TO_NUMBER(NULLIF(t.$347::STRING,''),18,2)                                AS Cold_River_Tax_Estimate_Year_2__c
-		,TRY_TO_NUMBER(NULLIF(t.$348::STRING,''),18,2)                                AS ARV__c
-		,TRY_TO_NUMBER(NULLIF(t.$349::STRING,''),18,2)                                AS Underwritten_Monthly_Rent__c
-		,TRY_TO_NUMBER(NULLIF(t.$350::STRING,''),18,2)                                AS Vacant_Utility_Expense_Annual__c
-		,TRY_TO_NUMBER(NULLIF(t.$351::STRING,''),18,2)                                AS As_Is_BPO_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$352::STRING,''),18,2)                                AS Repair_BPO_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$353::STRING,''),18,2)                                AS Discount_to_Value__c
-		,TRY_TO_NUMBER(NULLIF(t.$354::STRING,''),18,0)                                AS House_Canary_Garage_Car_Count__c
+		,TRY_TO_NUMBER(NULLIF(t.$346::STRING,''),18,2)            AS Cold_River_Tax_Estimate_Year_1__c
+		,TRY_TO_NUMBER(NULLIF(t.$347::STRING,''),18,2)            AS Cold_River_Tax_Estimate_Year_2__c
+		,TRY_TO_NUMBER(NULLIF(t.$348::STRING,''),18,2)            AS ARV__c
+		,TRY_TO_NUMBER(NULLIF(t.$349::STRING,''),18,2)            AS Underwritten_Monthly_Rent__c
+		,TRY_TO_NUMBER(NULLIF(t.$350::STRING,''),18,2)            AS Vacant_Utility_Expense_Annual__c
+		,TRY_TO_NUMBER(NULLIF(t.$351::STRING,''),18,2)            AS As_Is_BPO_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$352::STRING,''),18,2)            AS Repair_BPO_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$353::STRING,''),18,2)            AS Discount_to_Value__c
+		,TRY_TO_NUMBER(NULLIF(t.$354::STRING,''),18,0)            AS House_Canary_Garage_Car_Count__c
 		,NULLIF(t.$355::STRING,'')                                AS House_Canary_Garage_Type__c
-		,TRY_TO_NUMBER(NULLIF(t.$356::STRING,''),18,0)                                AS House_Canary_Last_Sale_Amount__c
+		,TRY_TO_NUMBER(NULLIF(t.$356::STRING,''),18,0)            AS House_Canary_Last_Sale_Amount__c
 		,NULLIF(t.$357::STRING,'')                                AS House_Canary_Last_Sale_Date__c
 		,NULLIF(t.$358::STRING,'')                                AS House_Canary_Last_Sale_Grantee1_Forename__c
 		,NULLIF(t.$359::STRING,'')                                AS House_Canary_Last_Sale_Grantee1__c
@@ -370,23 +370,23 @@ WITH CTE AS (
 		,NULLIF(t.$366::STRING,'')                                AS House_Canary_Last_Sale_Type__c
 		,NULLIF(t.$367::STRING,'')                                AS House_Canary_Property_Condition__c
 		,NULLIF(t.$368::STRING,'')                                AS House_Canary_Property_Quality__c
-		,TRY_TO_NUMBER(NULLIF(t.$369::STRING,''),18,0)                                AS Zillow_Baths__c
-		,TRY_TO_NUMBER(NULLIF(t.$370::STRING,''),18,0)                                AS Zillow_Beds__c
-		,TRY_TO_NUMBER(NULLIF(t.$371::STRING,''),18,0)                                AS Zillow_Calculated_Square_Feet__c
-		,TRY_TO_NUMBER(NULLIF(t.$372::STRING,''),18,0)                                AS Zillow_Full_Baths__c
-		,TRY_TO_NUMBER(NULLIF(t.$373::STRING,''),18,0)                                AS Zillow_Garage_Car_Count__c
+		,TRY_TO_NUMBER(NULLIF(t.$369::STRING,''),18,0)            AS Zillow_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$370::STRING,''),18,0)            AS Zillow_Beds__c
+		,TRY_TO_NUMBER(NULLIF(t.$371::STRING,''),18,0)            AS Zillow_Calculated_Square_Feet__c
+		,TRY_TO_NUMBER(NULLIF(t.$372::STRING,''),18,0)            AS Zillow_Full_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$373::STRING,''),18,0)            AS Zillow_Garage_Car_Count__c
 		,NULLIF(t.$374::STRING,'')                                AS Zillow_Garage_Type__c
-		,TRY_TO_NUMBER(NULLIF(t.$375::STRING,''),18,0)                                AS Zillow_Half_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$375::STRING,''),18,0)            AS Zillow_Half_Baths__c
 		,NULLIF(t.$376::STRING,'')                                AS Zillow_Land_Use__c
 		,NULLIF(t.$377::STRING,'')                                AS Zillow_Property_Condition__c
 		,NULLIF(t.$378::STRING,'')                                AS Zillow_Property_Quality__c
-		,TRY_TO_NUMBER(NULLIF(t.$379::STRING,''),18,0)                                AS Zillow_Quarter_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$379::STRING,''),18,0)            AS Zillow_Quarter_Baths__c
 		,NULLIF(t.$380::STRING,'')                                AS Zillow_Sewer_Type__c
-		,TRY_TO_NUMBER(NULLIF(t.$381::STRING,''),18,0)                                AS Zillow_Square_Feet__c
-		,TRY_TO_NUMBER(NULLIF(t.$382::STRING,''),18,0)                                AS Zillow_Three_Quarter_Baths__c
-		,TRY_TO_NUMBER(NULLIF(t.$383::STRING,''),18,0)                                AS Zillow_Year_Built__c
-		,TRY_TO_NUMBER(NULLIF(t.$384::STRING,''),18,2)                                AS Annual_Underwritten_Taxes__c
-		,TRY_TO_NUMBER(NULLIF(t.$385::STRING,''),13,12)                                AS Underwritten_Cap_Rate__c
+		,TRY_TO_NUMBER(NULLIF(t.$381::STRING,''),18,0)            AS Zillow_Square_Feet__c
+		,TRY_TO_NUMBER(NULLIF(t.$382::STRING,''),18,0)            AS Zillow_Three_Quarter_Baths__c
+		,TRY_TO_NUMBER(NULLIF(t.$383::STRING,''),18,0)            AS Zillow_Year_Built__c
+		,TRY_TO_NUMBER(NULLIF(t.$384::STRING,''),18,2)            AS Annual_Underwritten_Taxes__c
+		,TRY_TO_NUMBER(NULLIF(t.$385::STRING,''),13,12)           AS Underwritten_Cap_Rate__c
 		,NULLIF(t.$386::STRING,'')                                AS LeadSource__c
 		,NULLIF(t.$387::STRING,'')                                AS Rently__c
 		,NULLIF(t.$388::STRING,'')                                AS First_Kairos_Inspection__c
@@ -414,11 +414,11 @@ WITH CTE AS (
 		,NULLIF(t.$410::STRING,'')                                AS Fence_Type_Material__c
 		,NULLIF(t.$411::STRING,'')                                AS HVAC_Type__c
 		,NULLIF(t.$412::STRING,'')                                AS Flooring_A__c
-		,TRY_TO_NUMBER(NULLIF(t.$413::STRING,''),18,0)                                AS Flooring_Carpet_Count__c
+		,TRY_TO_NUMBER(NULLIF(t.$413::STRING,''),18,0)            AS Flooring_Carpet_Count__c
 		,NULLIF(t.$414::STRING,'')                                AS Flooring_C__c
-		,TRY_TO_NUMBER(NULLIF(t.$415::STRING,''),18,0)                                AS Flooring_LVP_Count__c
+		,TRY_TO_NUMBER(NULLIF(t.$415::STRING,''),18,0)            AS Flooring_LVP_Count__c
 		,NULLIF(t.$416::STRING,'')                                AS Filter_Location__c
-		,TRY_TO_NUMBER(NULLIF(t.$417::STRING,''),18,0)                                AS Flooring_Tile_Count__c
+		,TRY_TO_NUMBER(NULLIF(t.$417::STRING,''),18,0)            AS Flooring_Tile_Count__c
 		,NULLIF(t.$418::STRING,'')                                AS Water_Source_Type__c
 		,NULLIF(t.$419::STRING,'')                                AS Garage_Motor__c
 		,NULLIF(t.$420::STRING,'')                                AS Dryer__c
@@ -461,7 +461,7 @@ WITH CTE AS (
 		,NULLIF(t.$457::STRING,'')                                AS Smart_Thermostat_Installer__c
 		,NULLIF(t.$458::STRING,'')                                AS Planomatic_Completed__c
 		,NULLIF(t.$459::STRING,'')                                AS OppRecordtype__c
-		,TRY_TO_NUMBER(NULLIF(t.$460::STRING,''),18,2)                                AS HomeClosingdate7__c
+		,TRY_TO_NUMBER(NULLIF(t.$460::STRING,''),18,2)            AS HomeClosingdate7__c
 		,NULLIF(t.$461::STRING,'')                                AS Homeclosingdate21__c
 		,NULLIF(t.$462::STRING,'')                                AS Homeclsoingdate7__c
 		,NULLIF(t.$463::STRING,'')                                AS HomeClosingdate3a__c
@@ -955,6 +955,10 @@ SELECT Id
 	,Mailbox_Key_Location__c
 	,House_Key_Location__c
 	,House_Key_Mailing_Instuctions__c
+	,Mailbox_Number__c
+	,Builder_HomePro__c
+	,Under_HomePro_Warranty__c
+	,Entity__c 
 	,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
 	,CURRENT_USER()                              AS etl_inserted_by
 	,TRUE              AS is_current

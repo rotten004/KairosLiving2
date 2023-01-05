@@ -2,15 +2,15 @@
 
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_INSPECTION__INSERT AS
 WITH CTE AS (
-        SELECT NULLIF(t.$1::STRING,'')                                AS Id
-        ,NULLIF(t.$2::STRING,'')                                AS OwnerId
-        ,NULLIF(t.$3::STRING,'')                                AS IsDeleted
-        ,NULLIF(t.$4::STRING,'')                                AS Name
-        ,NULLIF(t.$5::STRING,'')                                AS CreatedDate
-        ,NULLIF(t.$6::STRING,'')                                AS CreatedById
-        ,NULLIF(t.$7::STRING,'')                                AS LastModifiedDate
-        ,NULLIF(t.$8::STRING,'')                                AS LastModifiedById
-        ,NULLIF(t.$9::STRING,'')                                AS SystemModstamp
+        SELECT NULLIF(t.$1::STRING,'')                           AS Id
+        ,NULLIF(t.$2::STRING,'')                                 AS OwnerId
+        ,NULLIF(t.$3::STRING,'')                                 AS IsDeleted
+        ,NULLIF(t.$4::STRING,'')                                 AS Name
+        ,NULLIF(t.$5::STRING,'')                                 AS CreatedDate
+        ,NULLIF(t.$6::STRING,'')                                 AS CreatedById
+        ,NULLIF(t.$7::STRING,'')                                 AS LastModifiedDate
+        ,NULLIF(t.$8::STRING,'')                                 AS LastModifiedById
+        ,NULLIF(t.$9::STRING,'')                                 AS SystemModstamp
         ,NULLIF(t.$10::STRING,'')                                AS LastActivityDate
         ,NULLIF(t.$11::STRING,'')                                AS LastViewedDate
         ,NULLIF(t.$12::STRING,'')                                AS LastReferencedDate
@@ -18,7 +18,7 @@ WITH CTE AS (
         ,NULLIF(t.$14::STRING,'')                                AS Inspection_ID__c
         ,NULLIF(t.$15::STRING,'')                                AS Order_ID__c
         ,NULLIF(t.$16::STRING,'')                                AS Inspection_Status__c
-        ,TRY_TO_NUMBER(NULLIF(t.$17::STRING,''),18,0)                                AS Inspection_Price__c
+        ,TRY_TO_NUMBER(NULLIF(t.$17::STRING,''),18,0)            AS Inspection_Price__c
         ,NULLIF(t.$18::STRING,'')                                AS Safety_Deficiencies__c
         ,NULLIF(t.$19::STRING,'')                                AS Inspector_Business_Name__c
         ,NULLIF(t.$20::STRING,'')                                AS Inspection_Type__c
@@ -27,9 +27,9 @@ WITH CTE AS (
         ,NULLIF(t.$23::STRING,'')                                AS Inspected_At__c
         ,NULLIF(t.$24::STRING,'')                                AS Repair_Deficiencies__c
         ,NULLIF(t.$25::STRING,'')                                AS Monitor_Deficiencies__c
-        ,TRY_TO_NUMBER(NULLIF(t.$26::STRING,''),18,0)                                AS Inspectify_Beds__c
-        ,TRY_TO_NUMBER(NULLIF(t.$27::STRING,''),18,0)                                AS Inspectify_Full_Baths__c
-        ,TRY_TO_NUMBER(NULLIF(t.$28::STRING,''),18,0)                                AS Inspectify_Half_Baths__c
+        ,TRY_TO_NUMBER(NULLIF(t.$26::STRING,''),18,0)            AS Inspectify_Beds__c
+        ,TRY_TO_NUMBER(NULLIF(t.$27::STRING,''),18,0)            AS Inspectify_Full_Baths__c
+        ,TRY_TO_NUMBER(NULLIF(t.$28::STRING,''),18,0)            AS Inspectify_Half_Baths__c
         ,NULLIF(t.$29::STRING,'')                                AS Inspectify_Coordinates__c
         ,NULLIF(t.$30::STRING,'')                                AS Inspectify_Water_Source__c
         ,NULLIF(t.$31::STRING,'')                                AS Inspectify_Mailbox_Cluster__c

@@ -2,15 +2,15 @@
 
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_TASK__INSERT AS
 WITH CTE AS (
-        SELECT NULLIF(t.$1::STRING,'')                                AS Id
-        ,NULLIF(t.$2::STRING,'')                                AS WhoId
-        ,NULLIF(t.$3::STRING,'')                                AS WhatId
-        ,NULLIF(t.$4::STRING,'')                                AS WhoCount
-        ,NULLIF(t.$5::STRING,'')                                AS WhatCount
-        ,NULLIF(t.$6::STRING,'')                                AS Subject
-        ,NULLIF(t.$7::STRING,'')                                AS ActivityDate
-        ,NULLIF(t.$8::STRING,'')                                AS Status
-        ,NULLIF(t.$9::STRING,'')                                AS Priority
+        SELECT NULLIF(t.$1::STRING,'')                           AS Id
+        ,NULLIF(t.$2::STRING,'')                                 AS WhoId
+        ,NULLIF(t.$3::STRING,'')                                 AS WhatId
+        ,NULLIF(t.$4::STRING,'')                                 AS WhoCount
+        ,NULLIF(t.$5::STRING,'')                                 AS WhatCount
+        ,NULLIF(t.$6::STRING,'')                                 AS Subject
+        ,NULLIF(t.$7::STRING,'')                                 AS ActivityDate
+        ,NULLIF(t.$8::STRING,'')                                 AS Status
+        ,NULLIF(t.$9::STRING,'')                                 AS Priority
         ,NULLIF(t.$10::STRING,'')                                AS IsHighPriority
         ,NULLIF(t.$11::STRING,'')                                AS OwnerId
         ,NULLIF(t.$12::STRING,'')                                AS Description

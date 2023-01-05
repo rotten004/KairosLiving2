@@ -2,16 +2,16 @@
 
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_CASE__INSERT AS
 WITH CTE AS (
-        SELECT NULLIF(t.$1::STRING,'')                                AS Id
-        ,NULLIF(t.$2::STRING,'')                                AS IsDeleted
+        SELECT NULLIF(t.$1::STRING,'')                           AS Id
+        ,NULLIF(t.$2::STRING,'')                                 AS IsDeleted
 --        ,NULLIF(t.$3::STRING,'')                                AS MasterRecordId
-        ,NULLIF(t.$3::STRING,'')                                AS CaseNumber
-        ,NULLIF(t.$4::STRING,'')                                AS ContactId
-        ,NULLIF(t.$5::STRING,'')                                AS AccountId
-        ,NULLIF(t.$6::STRING,'')                                AS SourceId
-        ,NULLIF(t.$7::STRING,'')                                AS ParentId
-        ,NULLIF(t.$8::STRING,'')                                AS SuppliedName
-        ,NULLIF(t.$9::STRING,'')                                AS SuppliedEmail
+        ,NULLIF(t.$3::STRING,'')                                 AS CaseNumber
+        ,NULLIF(t.$4::STRING,'')                                 AS ContactId
+        ,NULLIF(t.$5::STRING,'')                                 AS AccountId
+        ,NULLIF(t.$6::STRING,'')                                 AS SourceId
+        ,NULLIF(t.$7::STRING,'')                                 AS ParentId
+        ,NULLIF(t.$8::STRING,'')                                 AS SuppliedName
+        ,NULLIF(t.$9::STRING,'')                                 AS SuppliedEmail
         ,NULLIF(t.$10::STRING,'')                                AS SuppliedPhone
         ,NULLIF(t.$11::STRING,'')                                AS SuppliedCompany
         ,NULLIF(t.$12::STRING,'')                                AS Type

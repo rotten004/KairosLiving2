@@ -2,23 +2,23 @@
 
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_CONTACT__INSERT AS
 WITH CTE AS (
-        SELECT NULLIF(t.$1::STRING,'')                                AS Id
-        ,NULLIF(t.$2::STRING,'')                                AS IsDeleted
-        ,NULLIF(t.$3::STRING,'')                                AS MasterRecordId
-        ,NULLIF(t.$4::STRING,'')                                AS AccountId
-        ,NULLIF(t.$5::STRING,'')                                AS LastName
-        ,NULLIF(t.$6::STRING,'')                                AS FirstName
-        ,NULLIF(t.$7::STRING,'')                                AS Salutation
-        ,NULLIF(t.$8::STRING,'')                                AS MiddleName
-        ,NULLIF(t.$9::STRING,'')                                AS Suffix
+        SELECT NULLIF(t.$1::STRING,'')                           AS Id
+        ,NULLIF(t.$2::STRING,'')                                 AS IsDeleted
+        ,NULLIF(t.$3::STRING,'')                                 AS MasterRecordId
+        ,NULLIF(t.$4::STRING,'')                                 AS AccountId
+        ,NULLIF(t.$5::STRING,'')                                 AS LastName
+        ,NULLIF(t.$6::STRING,'')                                 AS FirstName
+        ,NULLIF(t.$7::STRING,'')                                 AS Salutation
+        ,NULLIF(t.$8::STRING,'')                                 AS MiddleName
+        ,NULLIF(t.$9::STRING,'')                                 AS Suffix
         ,NULLIF(t.$10::STRING,'')                                AS Name
         ,NULLIF(t.$11::STRING,'')                                AS MailingStreet
         ,NULLIF(t.$12::STRING,'')                                AS MailingCity
         ,NULLIF(t.$13::STRING,'')                                AS MailingState
         ,NULLIF(t.$14::STRING,'')                                AS MailingPostalCode
         ,NULLIF(t.$15::STRING,'')                                AS MailingCountry
-        ,TRY_TO_NUMBER(NULLIF(t.$16::STRING,''),18,15)                                AS MailingLatitude
-        ,TRY_TO_NUMBER(NULLIF(t.$17::STRING,''),18,15)                                AS MailingLongitude
+        ,TRY_TO_NUMBER(NULLIF(t.$16::STRING,''),18,15)           AS MailingLatitude
+        ,TRY_TO_NUMBER(NULLIF(t.$17::STRING,''),18,15)           AS MailingLongitude
         ,NULLIF(t.$18::STRING,'')                                AS MailingGeocodeAccuracy
         ,NULLIF(t.$19::STRING,'')                                AS Phone
         ,NULLIF(t.$20::STRING,'')                                AS Fax
