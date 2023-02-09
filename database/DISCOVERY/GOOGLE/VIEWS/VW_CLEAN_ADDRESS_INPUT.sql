@@ -9,7 +9,10 @@ WITH CTE AS (
 SELECT UTILITY.FN_CONVERT_ADDRESS_ID(raw_address__c) AS ADDRESS
         ,ETL_INSERTED_DATE 
 FROM salesforce.lead 
-WHERE is_current = TRUE AND isdeleted = FALSE AND UPPER(status) = 'RE-PROCESS'
+WHERE is_current = TRUE 
+  AND isdeleted = FALSE 
+  AND UPPER(status) = 'RE-PROCESS' 
+  AND RecordTypeId NOT IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW')
    
 UNION 
    

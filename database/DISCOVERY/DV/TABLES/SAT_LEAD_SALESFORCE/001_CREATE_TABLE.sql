@@ -185,6 +185,7 @@ CREATE OR REPLACE TABLE DV.SAT_LEAD_SALESFORCE(
     ,Primary_Contact_Email__c	            VARCHAR(255)
     ,Primary_Contact_Phone__c	            VARCHAR(50)
     ,Private_Remarks__c	                    VARCHAR
+    ,Property_of_Interest__c                VARCHAR 
     ,Property_Type__c	                    VARCHAR(255)
     ,Public_Remarks__c	                    VARCHAR
     ,Quantarium__c	                        NUMBER(18,2)
@@ -224,6 +225,7 @@ CREATE OR REPLACE TABLE DV.SAT_LEAD_SALESFORCE(
     ,Street_Number__c                       VARCHAR(255)
     ,Street_Name__c                         VARCHAR(255)
     ,Subtype__c	                            VARCHAR(255)
+    ,Suggested_Offer_Amount__c              NUMBER(38,0)
     ,Survey_Diligence_Objection_Date__c	    DATE
     ,Tax_Input__c	                        NUMBER(18,2)
     ,Tenanted_Yes_No__c	                    VARCHAR(255)
@@ -245,6 +247,7 @@ CREATE OR REPLACE TABLE DV.SAT_LEAD_SALESFORCE(
     ,Value_Input__c	                        NUMBER(38,0)
     ,Walk_Score__c	                        NUMBER(18,2)
     ,Website	                            VARCHAR(255)
+    ,Yardi_Property__c                      VARCHAR 
     ,Year_Built__c	                        NUMBER(4,0)
     ,Zestimate__c	                        NUMBER(38,0)
     ,Zestimate_High__c	                    NUMBER(38,0)

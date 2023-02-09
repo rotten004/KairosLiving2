@@ -1,5 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE TABLE STAGE.SALESFORCE_LEAD (
+    
     ID	                                    VARCHAR(50) NOT NULL
 	,LEAD_KEY								VARCHAR(50) NOT NULL 
 	,PROPERTY_KEY							VARCHAR(50) NOT NULL 
@@ -166,6 +167,7 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_LEAD (
     ,Melissa_Value__c	                    NUMBER(38,0)
     ,Minus_Thirty_Zestimate__c              NUMBER(38,0)
     ,MSA__c	                                VARCHAR(100)
+    ,Move_In_Date__c                        DATE
     ,Name	                                VARCHAR(255)
     ,NumberOfEmployees	                    NUMBER(8,0)
     ,Off_Market_Zestimate__c	            NUMBER(38,0)
@@ -180,7 +182,9 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_LEAD (
     ,Pre_Opportunity_Offer_Amount__c	    NUMBER(38,0)
     ,Primary_Contact_Email__c	            VARCHAR(255)
     ,Primary_Contact_Phone__c	            VARCHAR(50)
+    ,Priority__c                            VARCHAR(255)
     ,Private_Remarks__c	                    VARCHAR
+    ,Property_of_Interest__c                VARCHAR 
     ,Property_Type__c	                    VARCHAR(255)
     ,Public_Remarks__c	                    VARCHAR
     ,Quantarium__c	                        NUMBER(18,2)
@@ -220,6 +224,7 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_LEAD (
     ,Street_Number__c                       VARCHAR(255)
     ,Street_Name__c                         VARCHAR(255)
     ,Subtype__c	                            VARCHAR(255)
+    ,Suggested_Offer_Amount__c              NUMBER(38,0)
     ,Survey_Diligence_Objection_Date__c	    DATE
     ,Tax_Input__c	                        NUMBER(18,2)
     ,Tenanted_Yes_No__c	                    VARCHAR(255)
@@ -241,6 +246,10 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_LEAD (
     ,Value_Input__c	                        NUMBER(38,0)
     ,Walk_Score__c	                        NUMBER(18,2)
     ,Website	                            VARCHAR(255)
+    ,Yardi_Master_Status__c                 VARCHAR
+    ,Yardi_Property__c                      VARCHAR 
+    ,Yardi_Property_Code__c                 VARCHAR
+    ,Yardi_Property_Status__c               VARCHAR 
     ,Year_Built__c	                        NUMBER(4,0)
     ,Zestimate__c	                        NUMBER(38,0)
     ,Zestimate_High__c	                    NUMBER(38,0)

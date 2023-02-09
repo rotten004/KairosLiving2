@@ -89,8 +89,10 @@ WITH root AS (
             ,lead_date 
             ,id
             ,status
-    FROM stage.salesforce_lead
-    WHERE is_current = true and isdeleted = false
+
+    FROM salesforce.lead
+    WHERE is_current = TRUE and isdeleted = false
+      AND RecordTypeId NOT IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW')
     QUALIFY ROW_NUMBER() OVER (PARTITION BY property_key, contact_key, lead_source ORDER BY lead_date DESC) = 1
 )
 ,filteredLeads AS (
@@ -260,4 +262,4 @@ FROM AllLinkOffers
 ;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS DV_STAGE.VW_SRC_LEADS_OFFERS
+DROP VIEW IF EXISTS DV_STAGE.VW_SRC_LEADS_OFFERS;

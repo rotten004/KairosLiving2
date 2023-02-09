@@ -266,15 +266,27 @@ WITH CTE AS (
                 ,NULLIF(t.$261::STRING,'')                      AS House_Canary_Last_Sale_Type__c
                 ,TRY_TO_NUMBER(NULLIF(t.$262::STRING,''),18,4)  AS Forecast_Standard_Deviation__c 
                 ,TRY_TO_NUMBER(NULLIF(t.$263::STRING,''),38,0)  AS Minus_Thirty_Zestimate__c 
-
+                -- Below are newly added fields for the Leasing Project + Suggested Offer Amount
+                ,NULLIF(t.$264::STRING,'')                      AS Property_of_Interest__c
+                ,NULLIF(t.$265::STRING,'')                      AS Yardi_Property__c
+                ,TRY_TO_NUMBER(NULLIF(t.$266::STRING,''),38,0)  AS Suggested_Offer_Amount__c
+                ,NULLIF(t.$267::STRING,'')                      AS Yardi_Property_Code__c 
+                ,NULLIF(t.$268::STRING,'')                      AS Priority__c
+                ,NULLIF(t.$269::STRING,'')                      AS Move_In_Date__c
+                ,NULLIF(t.$270::STRING,'')                      AS Yardi_Property_Status__c
+                ,NULLIF(t.$271::STRING,'')                      AS Yardi_Master_Status__c
     FROM @STAGE.AZSTAGE/SALESFORCE/LEAD/LEAD.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
-    WHERE ID IS NOT NULL AND External_Lead_ID__c IS NOT NULL AND Unique_ID__c IS NOT NULL AND Lead_date__c IS NOT NULL AND Deal_Source__c IS NOT NULL AND Snowflake_Contact_Key__c IS NOT NULL  
 )
-SELECT ID 
-        ,External_Lead_ID__c                                    AS LEAD_KEY 
+SELECT  ID 
+        ,IFF(RecordTypeId IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW')
+            ,NVL(External_Lead_ID__c
+                ,UTILITY.FN_BUILD_LEAD_KEY(Unique_ID__c,Snowflake_Contact_Key__c,NVL(Lead_Source__c,'RENTLY'),Lead_Date__c))
+            ,External_Lead_ID__c)                               AS LEAD_KEY 
         ,Unique_ID__c                                           AS PROPERTY_KEY
         ,Snowflake_Contact_Key__c                               AS CONTACT_KEY 
-        ,Lead_Source__c                                         AS LEAD_SOURCE 
+        ,IFF(RecordTypeId IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW')
+            ,NVL(Lead_Source__c,'RENTLY')
+            ,Lead_Source__c)                                    AS LEAD_SOURCE 
         ,Lead_Date__c                                           AS LEAD_DATE 
 
         ,Additional_Broker_Email__c
@@ -331,7 +343,9 @@ SELECT ID
         ,CreatedById
         ,Credit_at_Closing__c
         ,Deal_Name_Portfolio_Tag__c
-        ,Deal_Source__c
+        ,IFF(RecordTypeId IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW')
+            ,'RENTLY'
+            ,Deal_Source__c)                            AS Deal_Source__c
         ,Debt__c
         ,Discount_at_Max_Bid__c
         ,Dual_Track__c
@@ -436,6 +450,7 @@ SELECT ID
         ,Melissa_Value__c
         ,Minus_Thirty_Zestimate__c 
         ,MSA__c
+        ,Move_In_Date__c
         ,Name
         ,NumberOfEmployees
         ,Off_Market_Zestimate__c
@@ -450,7 +465,9 @@ SELECT ID
         ,Pre_Opportunity_Offer_Amount__c
         ,Primary_Contact_Email__c
         ,Primary_Contact_Phone__c
+        ,Priority__c
         ,Private_Remarks__c
+        ,Property_Of_Interest__c 
         ,Property_Type__c
         ,Public_Remarks__c
         ,quantarium__c
@@ -490,6 +507,7 @@ SELECT ID
         ,Street_Number__c
         ,Street_Name__c
         ,Subtype__c
+        ,Suggested_Offer_Amount__c 
         ,Survey_Diligence_Objection_Date__c
         ,Tax_Input__c
         ,Tenanted_Yes_No__c
@@ -511,6 +529,10 @@ SELECT ID
         ,Value_Input__c
         ,Walk_Score__c
         ,Website
+        ,Yardi_Master_Status__c
+        ,Yardi_Property__c 
+        ,Yardi_Property_Code__c 
+        ,Yardi_Property_Status__c
         ,Year_Built__c
         ,Zestimate__c
         ,Zestimate_High__c
@@ -544,6 +566,12 @@ SELECT ID
         ,CURRENT_USER()                                 AS etl_inserted_by
         ,TRUE                                           AS is_current
 FROM CTE 
+WHERE ID IS NOT NULL 
+  AND LEAD_KEY IS NOT NULL 
+  AND PROPERTY_KEY IS NOT NULL 
+  AND CONTACT_KEY IS NOT NULL  
+  AND LEAD_SOURCE IS NOT NULL 
+  AND LEAD_DATE IS NOT NULL 
 QUALIFY ROW_NUMBER() OVER (PARTITION BY PROPERTY_KEY, CONTACT_KEY, LEAD_SOURCE, LEAD_DATE ORDER BY ID DESC) = 1
 ;
 

@@ -1,0 +1,26 @@
+/*CHANGE*/
+CREATE OR REPLACE TABLE dv_stage.link_yardi_prospects (
+    
+    Email                           VARCHAR
+   ,Yardi_Prospect_Code             VARCHAR
+   ,Is_Primary_Applicant            BOOLEAN
+   ,Cell_Phone                      NUMBER(15,0)
+   ,Home_Phone                      NUMBER(15,0)
+   ,Other_Phone                     NUMBER(15,0)
+   ,Guest_Card_Status               VARCHAR
+   ,Selected_Property_Address       VARCHAR
+   ,Selected_Property_Code          VARCHAR
+   ,Application_Date                DATE
+   ,Approval_Date                   DATE
+   ,Denied_Date                     DATE
+   ,Canceled_Date                   DATE
+   ,Last_Yardi_Contact_Note         VARCHAR
+   ,Yardi_Property                  VARCHAR(40)
+   ,Yardi_Prospect_URL              VARCHAR
+   ,etl_inserted_date               TIMESTAMP_NTZ(9)    NOT NULL 
+   ,etl_inserted_by                 VARCHAR             NOT NULL
+   ,etl_task_key                    NUMBER(38,0)        NOT NULL
+);
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS dv_stage.link_yardi_prospects;

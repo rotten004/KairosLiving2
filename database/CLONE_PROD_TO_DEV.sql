@@ -57,6 +57,8 @@ CREATE OR REPLACE TABLE SALESFORCE.OPPORTUNITY              CLONE discovery_prod
 CREATE OR REPLACE TABLE SALESFORCE.TASK                     CLONE discovery_prod.SALESFORCE.TASK;
 CREATE OR REPLACE TABLE SALESFORCE.TASKRELATION             CLONE discovery_prod.SALESFORCE.TASKRELATION;
 CREATE OR REPLACE TABLE SALESFORCE.TASKSTATUS               CLONE discovery_prod.SALESFORCE.TASKSTATUS;
+--CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROPERTY           CLONE discovery_prod.SALESFORCE.YARDI_PROPERTY;
+--CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROSPECTS          CLONE discovery_prod.SALESFORCE.YARDI_PROSPECTS;
 
  -- Salesforce ID's don't match between dev and prod, so truncation is required
 truncate table salesforce.account;
@@ -70,7 +72,9 @@ truncate table salesforce.offer;
 truncate table salesforce.opportunity;
 truncate table salesforce.task;
 truncate table salesforce.taskrelation;
-truncate table salesforce.taskstatus;    
+truncate table salesforce.taskstatus;   
+--truncate table salesforce.yardi_property;
+--truncate table salesforce.yardi_prospects;
 
 CREATE OR REPLACE TABLE GOOGLE.CLEAN_ADDRESS                CLONE discovery_prod.GOOGLE.CLEAN_ADDRESS;
 
@@ -104,6 +108,10 @@ CREATE OR REPLACE TABLE DV.SAT_PROPERTY_SOURCE              CLONE discovery_prod
 
 CREATE OR REPLACE TABLE DV.LINK_LEAD                        CLONE discovery_prod.DV.LINK_LEAD;
 CREATE OR REPLACE TABLE DV.LINK_OFFER                       CLONE discovery_prod.DV.LINK_OFFER;
+
+--CREATE OR REPLACE TABLE DV.LINK_YARDI_PROPERTY              CLONE discovery_prod.DV.LINK_YARDI_PROPERTY;
+--CREATE OR REPLACE TABLE DV.LINK_YARDI_PROSPECTS             CLONE discovery_prod.DV.LINK_YARDI_PROSPECTS;
+
 CREATE OR REPLACE TABLE DV.SAT_LEAD_SALESFORCE              CLONE discovery_prod.DV.SAT_LEAD_SALESFORCE;
 CREATE OR REPLACE TABLE DV.SAT_OFFER_SALESFORCE             CLONE discovery_prod.DV.SAT_OFFER_SALESFORCE;
 

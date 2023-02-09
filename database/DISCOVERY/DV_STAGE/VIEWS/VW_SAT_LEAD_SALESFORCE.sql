@@ -181,6 +181,7 @@ SELECT LEAD_KEY
         ,Primary_Contact_Email__c
         ,Primary_Contact_Phone__c
         ,Private_Remarks__c
+        ,Property_Of_Interest__c 
         ,Property_Type__c
         ,Public_Remarks__c
         ,quantarium__c
@@ -220,6 +221,7 @@ SELECT LEAD_KEY
         ,Street_Number__c
         ,Street_Name__c
         ,Subtype__c
+        ,Suggested_Offer_Amount__c
         ,Survey_Diligence_Objection_Date__c
         ,Tax_Input__c
         ,Tenanted_Yes_No__c
@@ -241,6 +243,7 @@ SELECT LEAD_KEY
         ,Value_Input__c
         ,Walk_Score__c
         ,Website
+        ,Yardi_Property__c 
         ,Year_Built__c
         ,Zestimate__c
         ,Zestimate_High__c

@@ -1,11 +1,11 @@
 /*CHANGE*/
-DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER1';
+DELETE FROM etl_mgmt.etl_config WHERE area LIKE 'TIER1%';
 
 INSERT INTO etl_mgmt.etl_config (area, config_order, active_ind, configuration) 
 SELECT Column1 AS area, Column2 AS config_order, TO_BOOLEAN(Column3) AS active_ind, PARSE_JSON(Column4) AS configuration
 FROM VALUES 
 
-('TIER1',1,'TRUE', 
+('TIER1-ADMIN',1,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load BUYER_FILTER_CRITERIA"
@@ -28,7 +28,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',2,'TRUE',
+('TIER1-ADMIN',2,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load BUYER_GLOBAL_ASSUMPTIONS"
@@ -52,7 +52,7 @@ FROM VALUES
 }')
 ,
 
-('TIER1',3,'TRUE', 
+('TIER1-ADMIN',3,'TRUE', 
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load BUYER_ZIP_FILTER"
@@ -75,7 +75,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',4,'TRUE', 
+('TIER1-ADMIN',4,'TRUE', 
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load CENSUS"
@@ -98,7 +98,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',5,'TRUE', 
+('TIER1-ADMIN',5,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load COUNTY_TAX"
@@ -120,7 +120,7 @@ FROM VALUES
 ,"BaseURL":"nan"
 ,"MergeType":"TYPE2"
 }'),
-('TIER1',6,'TRUE',
+('TIER1-ADMIN',6,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load FLOOD_INSURANCE"
@@ -143,7 +143,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',7,'TRUE', 
+('TIER1-ADMIN',7,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load HOA"
@@ -166,7 +166,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
- ('TIER1',8,'TRUE', 
+ ('TIER1-ADMIN',8,'TRUE', 
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load MSA"
@@ -189,7 +189,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',9,'TRUE',
+('TIER1-ADMIN',9,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load REHAB_MATRIX"
@@ -212,7 +212,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',10,'TRUE',
+('TIER1-ADMIN',10,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load STATE"
@@ -235,7 +235,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',11,'TRUE',
+('TIER1-ADMIN',11,'TRUE',
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load ZIP_CODE_AMI"
@@ -258,7 +258,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',12,'TRUE',
+('TIER1-ADMIN',12,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ADDRESS_VALIDATOR"
@@ -281,7 +281,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',20,'TRUE',
+('TIER1-DEAL',20,'TRUE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load DEAL_UPLOAD"
@@ -304,7 +304,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',21,'FALSE',
+('TIER1-ONEOFF',21,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load BUSTOFFER"
@@ -327,7 +327,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',22,'FALSE',
+('TIER1-ONEOFF',22,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load DIRECT_MAIL"
@@ -350,7 +350,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',23,'FALSE',
+('TIER1-ONEOFF',23,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load EXPRESS_OFFERS"
@@ -373,7 +373,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',24,'FALSE',
+('TIER1-ONEOFF',24,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load FACEBOOK_ACQ"
@@ -396,7 +396,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',25,'FALSE',
+('TIER1-ONEOFF',25,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load FACEBOOK_RETARGETING"
@@ -419,7 +419,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',26,'FALSE',
+('TIER1-ONEOFF',26,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load FSBO"
@@ -442,7 +442,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',27,'FALSE',
+('TIER1-ONEOFF',27,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load GOOGLE_NON_BRAND"
@@ -465,7 +465,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',28,'FALSE',
+('TIER1-ONEOFF',28,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load GOOGLE_RETARGETING"
@@ -488,7 +488,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',29,'FALSE',
+('TIER1-ONEOFF',29,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load HOMELIGHT"
@@ -511,7 +511,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',30,'FALSE',
+('TIER1-ONEOFF',30,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load IBUYER"
@@ -534,7 +534,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',31,'FALSE',
+('TIER1-ONEOFF',31,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load INBOUND_CALL"
@@ -557,7 +557,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',32,'FALSE',
+('TIER1-ONEOFF',32,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load KELLER_OFFERS"
@@ -580,7 +580,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',33,'FALSE',
+('TIER1-ONEOFF',33,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load MAIN_SITE"
@@ -603,7 +603,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',34,'FALSE',
+('TIER1-ONEOFF',34,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load MARK_SPAIN"
@@ -626,7 +626,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',35,'FALSE',
+('TIER1-ONEOFF',35,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load MISC"
@@ -649,7 +649,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',36,'FALSE',
+('TIER1-ONEOFF',36,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load OPENDOOR"
@@ -672,7 +672,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',37,'FALSE',
+('TIER1-ONEOFF',37,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load OUTBOUND_CALL"
@@ -695,7 +695,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',38,'FALSE',
+('TIER1-ONEOFF',38,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load SHARE_GROUP"
@@ -718,7 +718,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',39,'FALSE',
+('TIER1-ONEOFF',39,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load SOLD_COM"
@@ -741,7 +741,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',40,'FALSE',
+('TIER1-ONEOFF',40,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load WE_BUY_HOUSES"
@@ -764,7 +764,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',41,'FALSE',
+('TIER1-ONEOFF',41,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load WHOLESALE"
@@ -787,7 +787,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',42,'FALSE',
+('TIER1-ONEOFF',42,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load WIN_WIN"
@@ -810,7 +810,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',43,'FALSE',
+('TIER1-ONEOFF',43,'FALSE',
 '{
 "SourceType":"GOOGLE_SHEETS"
 ,"TaskName":"Load ZAVVIE"
@@ -833,7 +833,7 @@ FROM VALUES
 ,"MergeType":"TYPE2"
 }')
 ,
-('TIER1',44,'FALSE',
+('TIER1-EZINTAKE',44,'FALSE',
 '{
 "SourceType":"GOOGLE_MULTISHEETS"
 ,"TaskName":"Load EZINTAKE"
@@ -857,7 +857,8 @@ FROM VALUES
 }')
 ,
 
-('TIER1-SALESFORCE-LEADS',50,'TRUE', '{
+('TIER1-SALESFORCE-LEADS',50,'TRUE',
+'{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.LEAD"
 ,"TaskGroup":"Load Discovery"
@@ -867,7 +868,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"LEAD"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT id, Additional_Broker_Email__c, Additional_Broker_First_Name__c, Additional_Broker_Last_Name__c, Additional_Broker_Phone__c, Additional_Seller_Email__c, Additional_Seller_Email_2__c, Additional_Seller_First_Name__c, Additional_Seller_First_Name_2__c, Additional_Seller_Last_Name__c, Additional_Seller_Last_Name_2__c, Additional_Seller_Phone__c, Additional_Seller_Phone_2__c, Address__c, AddressFormula__c, Airport_Noise__c, AMI_Rent_Variance__c, Approval_Comments__c, Area_Median_Income__c, Area_Median_Income_Rent__c, Assessed_Value__c, Assessment_Baths__c, Assessment_Beds__c, Assessment_Square_Feet__c, Assessment_Year_Built__c, AVM_Standard_Deviation__c, AVM_Variance_Check__c, Baths__c, Beds__c, Best_and_Final_Price__c, Blind_House_Canary_AVM__c, Broker_Company__c, Broker_Name__c, Broker_Phone__c, Census_Tract_Code__c, Census_Tract_Income__c, Census_Tract_Rent__c, City, City__c, City_Formula__c, Closing_Date__c, Closing_date_formula__c, Collateral_analytics__c, Community_Name__c, Company, Construction_Estimate__c, Contract_Expiration_Date__c, Core_logic__c, Counter_Offer_Price__c, Country, County__c, County_Code__c, CreatedById, Credit_at_Closing__c, Deal_Name_Portfolio_Tag__c, Deal_Source__c, Debt__c, Discount_at_Max_Bid__c, Dual_Track__c, Email, Estimated_ARV__c, Estimated_As_Is_Value__c, Estimated_HOA__c, Estimated_Rent__c, Estimated_Taxes__c, External_ID_1__c, External_ID_2__c, External_ID_3__c, External_lead_id__c, Fema_Zone__c, FirstName, Flood_Factor_Score__c, Flood_Insurance_Rate__c, Flood_Zone__c, Floorplan_Model__c, GeocodeAccuracy, Google_Maps_URL__c, Google_Search_Link__c, has_backyard_patio__c, has_carpet__c, has_ceiling_fans__c, has_fenced_in_yard__c, has_finished_basement__c, has_fireplace__c, has_garbage_disposal__c, has_granite_countertops__c, has_hardwood_floors__c, has_high_ceilings__c, has_large_backyard__c, has_master_suite__c, has_open_layout_floorplan__c, has_screened_in_porch__c, has_stainless_steel_appliances__c, has_storm_shelter__c, has_unfinished_basement__c, has_walk_in_closets__c, HOA_Frequency__c, HOA_Input_Annual__c, Home_Warranty_Duration__c, Home_Warranty_Type__c, House_Canary_Baths__c, House_Canary_Beds__c, House_Canary_Census_Tract__c, House_Canary_Debt__c, House_Canary_HOA_Fee__c, House_Canary_HOA_Frequency__c, House_Canary_Link__c, House_Canary_Rent__c, House_Canary_Rent_CMA_Link__c, House_Canary_Rent_High__c, House_Canary_Rent_Low__c, House_Canary_Rent_Std_Dev__c, House_Canary_Square_Feet__c, House_Canary_Standard_Deviation__c, House_Canary_Tax_Year__c, House_Canary_Taxes__c, House_Canary_Value__c, House_Canary_Value_High__c, House_Canary_Value_Low__c, House_Canary_Year_Built__c, iBuyer_Comment__c, In_Place_Lease_End_Date__c, In_Place_Rent__c, Inspection_Diligence_Objection_Date__c, isPortfolioLead__c, Jigsaw, Landing_URL__c, LastModifiedById, LastName, Latitude, Lead_Date__c, Lead_Source__c, LeadID__c, LeadSource, Libor_Rate__c, List_Price__c, Local_Noise_Score__c, Longitude, Lot_Number__c, Lot_Size__c, Melissa_Value__c, MSA__c, Name, NumberOfEmployees, Off_Market_Zestimate__c, Opportunityflag__c, Owner_Occupied_Yes_No__c, OwnerId, Parcel_PIN__c, Phone, PhotoUrl, Portfolio__c, PostalCode, Pre_Opportunity_Offer_Amount__c, Primary_Contact_Email__c, Primary_Contact_Phone__c, Private_Remarks__c, Property_Type__c, Public_Remarks__c, Quantarium__c, Rating, Raw_Address__c, Ready_for_Offer__c, Realtor_URL__c, RecordTypeId, Referral_URL__c, Rehab_Budget__c, Rent_AVM_Standard_Deviation__c, Rent_Comp_1__c, Rent_Comp_1_Comments__c, Rent_Comp_2__c, Rent_Comp_2_Comments__c, Rent_Comp_3__c, Rent_Comp_3_Comments__c, Rent_Input__c, Reprocess_Date__c, Restricted_Source__c, Score_Text__c, Seller_Name__c, seller_name_full__c, Seller_Phone__c, smagicinteract__SMSOptOut__c, Square_Footage__c, Start_Date__c, State, State__c, State_Code__c, State_Insurance_Rate__c, stateformula__c, Status, Street, Street_Number__c, Street_Name__c, Subtype__c, Survey_Diligence_Objection_Date__c, Tax_Input__c, Tenanted_Yes_No__c, Title, Title_Company__c, Title_Diligence_Objection_Date__c, Title_Email__c, Total_Score__c, Traffic_Noise__c, Transit_Score__c, Type__c, Unique_ID__c, Value_Comp_1__c, Value_Comp_1_Comments__c, Value_Comp_2__c, Value_Comp_2_Comments__c, Value_Comp_3__c, Value_Comp_3_Comments__c, Value_Input__c, Walk_Score__c, Website, Year_Built__c, Zestimate__c, Zestimate_High__c, Zestimate_Low__c, Zillow_ID__c, Zillow_Link__c, Zillow_Rent__c, Zillow_Rent_High__c, Zillow_Rent_Low__c, Zillow_Rent_Standard_Deviation__c, Zillow_Standard_Deviation__c, Zip__c, Zipformula__c, isDeleted, Raw_Street_Number__c, Snowflake_Contact_Key__c, Zillow_Square_Feet__c, Zillow_Calculated_Square_Feet__c, Zillow_Year_Built__c, Zillow_Sewer_Type__c, Zillow_Beds__c, Zillow_Baths__c, Zillow_Full_Baths__c,Zillow_Quarter_Baths__c, Zillow_Half_Baths__c, Zillow_Three_Quarter_Baths__c, Zillow_Property_Quality__c, Zillow_Property_Condition__c, Zillow_Garage_Type__c, Zillow_Garage_Car_Count__c, Zillow_Land_Use__c, House_Canary_Garage_Type__c, House_Canary_Garage_Car_Count__c, House_Canary_Property_Quality__c, House_Canary_Property_Condition__c, House_Canary_Last_Sale_Amount__c, House_Canary_Last_Sale_Date__c, House_Canary_Last_Sale_Grantee1__c, House_Canary_Last_Sale_Grantee1_Forename__c, House_Canary_Last_Sale_Grantee2__c, House_Canary_Last_Sale_Grantee2_Forename__c, House_Canary_Last_Sale_Grantor1__c, House_Canary_Last_Sale_Grantor1_Forename__c, House_Canary_Last_Sale_Grantor2__c, House_Canary_Last_Sale_Grantor2_Forename__c, House_Canary_Last_Sale_Type__c, Forecast_Standard_Deviation__c, Minus_Thirty_Zestimate__c FROM Lead"
+,"SelectColumnSQL":"SELECT id, Additional_Broker_Email__c, Additional_Broker_First_Name__c, Additional_Broker_Last_Name__c, Additional_Broker_Phone__c, Additional_Seller_Email__c, Additional_Seller_Email_2__c, Additional_Seller_First_Name__c, Additional_Seller_First_Name_2__c, Additional_Seller_Last_Name__c, Additional_Seller_Last_Name_2__c, Additional_Seller_Phone__c, Additional_Seller_Phone_2__c, Address__c, AddressFormula__c, Airport_Noise__c, AMI_Rent_Variance__c, Approval_Comments__c, Area_Median_Income__c, Area_Median_Income_Rent__c, Assessed_Value__c, Assessment_Baths__c, Assessment_Beds__c, Assessment_Square_Feet__c, Assessment_Year_Built__c, AVM_Standard_Deviation__c, AVM_Variance_Check__c, Baths__c, Beds__c, Best_and_Final_Price__c, Blind_House_Canary_AVM__c, Broker_Company__c, Broker_Name__c, Broker_Phone__c, Census_Tract_Code__c, Census_Tract_Income__c, Census_Tract_Rent__c, City, City__c, City_Formula__c, Closing_Date__c, Closing_date_formula__c, Collateral_analytics__c, Community_Name__c, Company, Construction_Estimate__c, Contract_Expiration_Date__c, Core_logic__c, Counter_Offer_Price__c, Country, County__c, County_Code__c, CreatedById, Credit_at_Closing__c, Deal_Name_Portfolio_Tag__c, Deal_Source__c, Debt__c, Discount_at_Max_Bid__c, Dual_Track__c, Email, Estimated_ARV__c, Estimated_As_Is_Value__c, Estimated_HOA__c, Estimated_Rent__c, Estimated_Taxes__c, External_ID_1__c, External_ID_2__c, External_ID_3__c, External_lead_id__c, Fema_Zone__c, FirstName, Flood_Factor_Score__c, Flood_Insurance_Rate__c, Flood_Zone__c, Floorplan_Model__c, GeocodeAccuracy, Google_Maps_URL__c, Google_Search_Link__c, has_backyard_patio__c, has_carpet__c, has_ceiling_fans__c, has_fenced_in_yard__c, has_finished_basement__c, has_fireplace__c, has_garbage_disposal__c, has_granite_countertops__c, has_hardwood_floors__c, has_high_ceilings__c, has_large_backyard__c, has_master_suite__c, has_open_layout_floorplan__c, has_screened_in_porch__c, has_stainless_steel_appliances__c, has_storm_shelter__c, has_unfinished_basement__c, has_walk_in_closets__c, HOA_Frequency__c, HOA_Input_Annual__c, Home_Warranty_Duration__c, Home_Warranty_Type__c, House_Canary_Baths__c, House_Canary_Beds__c, House_Canary_Census_Tract__c, House_Canary_Debt__c, House_Canary_HOA_Fee__c, House_Canary_HOA_Frequency__c, House_Canary_Link__c, House_Canary_Rent__c, House_Canary_Rent_CMA_Link__c, House_Canary_Rent_High__c, House_Canary_Rent_Low__c, House_Canary_Rent_Std_Dev__c, House_Canary_Square_Feet__c, House_Canary_Standard_Deviation__c, House_Canary_Tax_Year__c, House_Canary_Taxes__c, House_Canary_Value__c, House_Canary_Value_High__c, House_Canary_Value_Low__c, House_Canary_Year_Built__c, iBuyer_Comment__c, In_Place_Lease_End_Date__c, In_Place_Rent__c, Inspection_Diligence_Objection_Date__c, isPortfolioLead__c, Jigsaw, Landing_URL__c, LastModifiedById, LastName, Latitude, Lead_Date__c, Lead_Source__c, LeadID__c, LeadSource, Libor_Rate__c, List_Price__c, Local_Noise_Score__c, Longitude, Lot_Number__c, Lot_Size__c, Melissa_Value__c, MSA__c, Name, NumberOfEmployees, Off_Market_Zestimate__c, Opportunityflag__c, Owner_Occupied_Yes_No__c, OwnerId, Parcel_PIN__c, Phone, PhotoUrl, Portfolio__c, PostalCode, Pre_Opportunity_Offer_Amount__c, Primary_Contact_Email__c, Primary_Contact_Phone__c, Private_Remarks__c, Property_Type__c, Public_Remarks__c, Quantarium__c, Rating, Raw_Address__c, Ready_for_Offer__c, Realtor_URL__c, RecordTypeId, Referral_URL__c, Rehab_Budget__c, Rent_AVM_Standard_Deviation__c, Rent_Comp_1__c, Rent_Comp_1_Comments__c, Rent_Comp_2__c, Rent_Comp_2_Comments__c, Rent_Comp_3__c, Rent_Comp_3_Comments__c, Rent_Input__c, Reprocess_Date__c, Restricted_Source__c, Score_Text__c, Seller_Name__c, seller_name_full__c, Seller_Phone__c, smagicinteract__SMSOptOut__c, Square_Footage__c, Start_Date__c, State, State__c, State_Code__c, State_Insurance_Rate__c, stateformula__c, Status, Street, Street_Number__c, Street_Name__c, Subtype__c, Survey_Diligence_Objection_Date__c, Tax_Input__c, Tenanted_Yes_No__c, Title, Title_Company__c, Title_Diligence_Objection_Date__c, Title_Email__c, Total_Score__c, Traffic_Noise__c, Transit_Score__c, Type__c, Unique_ID__c, Value_Comp_1__c, Value_Comp_1_Comments__c, Value_Comp_2__c, Value_Comp_2_Comments__c, Value_Comp_3__c, Value_Comp_3_Comments__c, Value_Input__c, Walk_Score__c, Website, Year_Built__c, Zestimate__c, Zestimate_High__c, Zestimate_Low__c, Zillow_ID__c, Zillow_Link__c, Zillow_Rent__c, Zillow_Rent_High__c, Zillow_Rent_Low__c, Zillow_Rent_Standard_Deviation__c, Zillow_Standard_Deviation__c, Zip__c, Zipformula__c, isDeleted, Raw_Street_Number__c, Snowflake_Contact_Key__c, Zillow_Square_Feet__c, Zillow_Calculated_Square_Feet__c, Zillow_Year_Built__c, Zillow_Sewer_Type__c, Zillow_Beds__c, Zillow_Baths__c, Zillow_Full_Baths__c,Zillow_Quarter_Baths__c, Zillow_Half_Baths__c, Zillow_Three_Quarter_Baths__c, Zillow_Property_Quality__c, Zillow_Property_Condition__c, Zillow_Garage_Type__c, Zillow_Garage_Car_Count__c, Zillow_Land_Use__c, House_Canary_Garage_Type__c, House_Canary_Garage_Car_Count__c, House_Canary_Property_Quality__c, House_Canary_Property_Condition__c, House_Canary_Last_Sale_Amount__c, House_Canary_Last_Sale_Date__c, House_Canary_Last_Sale_Grantee1__c, House_Canary_Last_Sale_Grantee1_Forename__c, House_Canary_Last_Sale_Grantee2__c, House_Canary_Last_Sale_Grantee2_Forename__c, House_Canary_Last_Sale_Grantor1__c, House_Canary_Last_Sale_Grantor1_Forename__c, House_Canary_Last_Sale_Grantor2__c, House_Canary_Last_Sale_Grantor2_Forename__c, House_Canary_Last_Sale_Type__c, Forecast_Standard_Deviation__c, Minus_Thirty_Zestimate__c, Property_of_Interest__c, Yardi_Property__c, Suggested_Offer_Amount__c, Yardi_Property_Code__c, Priority__c, Move_In_Date__c, Yardi_Property_Status__c, Yardi_Master_Status__c FROM Lead WHERE LastModifiedDate >= @CDCDATE"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
@@ -898,7 +899,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',52,'TRUE',
+('TIER1-SALESFORCE-OTHER',52,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.OPPORTUNITY"
@@ -919,7 +920,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',53,'TRUE',
+('TIER1-SALESFORCE-HOMES',53,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.HOMES"
@@ -930,7 +931,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"HOMES"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, OwnerId, IsDeleted, Name, RecordTypeId, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById, SystemModstamp, LastActivityDate, LastViewedDate, LastReferencedDate, AMI_Rent_Variance__c, AVM_Standard_Deviation__c, AVM_Variance_Check__c, Acquisition_Fees__c, Builder_Completion_Date__c, Opportunity_Stage__c, Rently_Installer__c, Rently_Installation_Status__c, Rently_Access_Code__c, Access_Information__c, Inspection_Coordinator_Name__c, Inspection_Coordinator_Contact_Informati__c, Report_Contact_Name__c, Report_Contact_Information__c, Report_Contact_2_Name__c, Report_Contact_2_Information__c, AddressFormula__c, Address__c, Amortization_Months__c, Annual_Revenue__c, Annual_Vacant_Utilities__c, Annualized_Flip_Return__c, Approval_Comments__c, Area_Median_Income_Rent__c, Area_Median_Income__c, Assessed_Value__c, Assessment_Baths__c, Assessment_Beds__c, Assessment_Square_Feet__c, Assessment_Year_Built__c, Assumed_Exit_Cap__c, Bad_Debt_Percent__c, Bad_Debt_and_Vacancy__c, Basis__c, Baths__c, Beds__c, Best_and_Final_Price__c, Blind_House_Canary_AVM__c, Report_Contact_3_Name__c, Report_Contact_3_Information__c, CapEx__c, Cap_Rate__c, Cash_Flow__c, Census_Tract_Code__c, Census_Tract_Income__c, Census_Tract_Rent__c, City__c, Closing_Date__c, Company__c, Construction_Estimate__c, Contract_Expiration_Date__c, Cost_Basis_Flip__c, Cost_Basis_Rent__c, Counter_Offer_Price__c, County_Code__c, County__c, Credit_at_Closing__c, Days_on_Market_Flip__c, Days_on_Market_Rent__c, First_Kairos_Inspection_Completed__c, Deal_Name_Portfolio_Tag__c, Debt__c, Description__c, Discount_at_Max_Bid__c, DoNotCall__c, Dual_Track__c, Earnest_Money__c, Email__c, Inspection_Report_Sent_Date__c, Punch_List_Items__c, Second_Kairos_Inspection_Notes__c, Builder_Complete__c, Rently_Tracking_Number__c, Equity_Contribution__c, Equity_Multiple__c, Estimated_ARV__c, Estimated_As_Is_Value__c, Estimated_Gross_Income__c, Estimated_HOA__c, Estimated_Rent__c, Estimated_Taxes__c, Exit_Costs_Flip__c, Exit_Costs_Rental__c, Exit_Value_Cap_Rate__c, Exit_Value_HPA_Adjusted_ARV__c, Exit_Value__c, Expense_Growth__c, External_ID_1__c, External_ID_2__c, External_ID_3__c, First_Loan_Payment_Securitization__c, First_Loan_Payment_Warehouse__c, First_Name__c, Flip_Project_Return__c, Flood_Insurance_Rate__c, Flood_Zone__c, Google_Maps_URL__c, Google_Search_Link__c, Gross_Rent__c, HOA_Input_Annual__c, Rently_Online__c, Planomatic_Order_Date__c, Hold__c, Holding_Costs_Flip__c, Holding_Costs_Rent__c, House_Canary_Baths__c, House_Canary_Beds__c, House_Canary_Census_Tract__c, House_Canary_Debt__c, House_Canary_HOA_Fee__c, House_Canary_HOA_Frequency__c, House_Canary_Link__c, House_Canary_Rent_CMA_Link__c, House_Canary_Rent_High__c, House_Canary_Rent_Low__c, House_Canary_Rent_Std_Dev__c, House_Canary_Rent__c, House_Canary_Square_Feet__c, House_Canary_Standard_Deviation__c, House_Canary_Tax_Year__c, House_Canary_Taxes__c, House_Canary_Value_High__c, House_Canary_Value_Low__c, House_Canary_Value__c, House_Canary_Year_Built__c, I_O_Period_Months__c, In_Place_Lease_End_Date__c, In_Place_Rent__c, Industry__c, Initial_Bid_Price__c, Initial_Vacancy__c, Inspection_Diligence_Objection_Date__c, Insurance__c, Interest_Expense_Flip_Percent__c, Interest_Expense_Rent_Percent__c, Interest_Expense_Rent__c, Interest_Rate_Spread__c, Jigsaw__c, LTV_Securitization__c, LTV_Underwriting__c, Landing_URL__c, Last_Name__c, Last_Transfer_Date__c, Punchlist__c, Lead_Source__c, Lease_Days_2020__c, Leasing_Fee_Percent__c, Leasing_Fee__c, Levered_Equity__c, Libor_Rate__c, List_Price__c, Loan_Amount_Securitization__c, Loan_Amount_Warehouse__c, Loan_Fees__c, Loan_Refinance__c, Lot_Size__c, MSA__c, Marketing_and_Tech__c, Max_Bid_of_List_Price__c, Max_Flip_Bid_Model__c, Max_Offer_Price__c, Max_Offer_to_List__c, Max_Rental_Bid_Model__c, Melissa_Value__c, MobilePhone__c, Net_Operating_Income__c, NumberOfEmployees__c, Off_Market_Zestimate__c, Offer_ARV__c, Owner_Occupied_Yes_No__c, P_I_Payment_Securitization__c, P_I_Payment_Warehouse__c, Parcel_PIN__c, Phone__c, Portfolio_Opportunity__c, Pre_Opportunity_Offer_Amount__c, Pre_Secur_Period__c, Primary_Contact_Email__c, Primary_Contact_Phone__c, Private_Remarks__c, Projected_Acquisition_Date__c, Projected_Flip_Profit__c, Projected_HPA__c, Projected_Lease_Date__c, Projected_List_Date__c, Projected_Sale_Date__c, Property_Management_Fee_Percent__c, Property_Management_Fee__c, Public_Remarks__c, Rating__c, Raw_Address__c, Ready_for_Offer__c, Referral_URL__c, Rehab_Auction_PSF__c, Rehab_Budget__c, Rehab_Fee_Percent__c, Rehab_Fee__c, Rehab_MLS_PSF__c, Reject_Reason__c, Rent_AVM_Standard_Deviation__c, Rent_Comp_1_Comments__c, Rent_Comp_1__c, Rent_Comp_2_Comments__c, Rent_Comp_2__c, Rent_Comp_3_Comments__c, Rent_Comp_3__c, Rent_Growth__c, Rent_Input__c, Repairs_and_Maintenance__c, Reprocess_Date__c, Required_Cap_Rate_Newer__c, Required_Cap_Rate_Older__c, Required_Discount__c, Required_Flip_Profit__c, Restricted_Source__c, Seller_Phone__c, Square_Footage__c, Start_Date__c, State_Code__c, State_Insurance_Rate__c, State__c, Status__c, Subtype__c, Survey_Diligence_Objection_Date__c, Swift_Fee__c, Tax_Input__c, Tenanted_Yes_No__c, Title_Company__c, Title_Diligence_Objection_Date__c, Title_Email__c, Title__c, Total_Days_2020__c, Turn__c, Type__c, Unique_ID__c, Unlevered_IRR__c, Vacancy_Loss_Percent__c, Value_Comp_1_Comments__c, Value_Comp_1__c, Value_Comp_2_Comments__c, Value_Comp_2__c, Value_Comp_3_Comments__c, Value_Comp_3__c, Value_Input__c, Website__c, X2nd_Floor__c, Basement__c, Fireplace__c, Ceiling_Fans_Bedroom__c, Driveway__c, Garage__c, Smart_Thermostat__c, Community_Name__c, Range_Type__c, Office__c, Den__c, Shed__c, New_Construction_Fast_Track__c, HCReport__c, Homes_address_Rejected__c, Home_address_Issues__c, Open_Floor_Plan__c, High_Ceilings__c, Over_Range_Microwave__c, Storm_Shelter__c, Backyard_Patio__c, Screened_in_Porch__c, Ceiling_Fans_Living_Room__c, Garbage_Disposal__c, Walk_in_Closet__c, Master_Suite__c, Blinds__c, Towel_Bar__c, Toilet_Paper_Holder__c, Hand_Towel_Ring__c, Has_Dishwasher__c, Fenced_In_Yard__c, Countertop_Type__c, Rently_Lockbox__c, Year_Built__c, Zestimate_High__c, Zestimate_Low__c, Zestimate__c, Zillow_ID__c, Zillow_Link__c, Zillow_Rent_High__c, Zillow_Rent_Low__c, Zillow_Rent_Standard_Deviation__c, Zillow_Rent__c, Zillow_Standard_Deviation__c, Zip__c, Zip_formula__c, opportunityflag__c, stateformula__c, As_Is_Broker_Price_Opinion__c, After_Rehab_BPO_Value__c, Inspection_Report__c, Actual_Taxes__c, Post_Inspection_Rehab_Estimate__c, HOA_Assessments_Annualized__c, HOA_Rental_Rules__c, HOA_Yes_No__c, Flood_Certificate_Yes_No__c, Home_Closing_Date__c, Home_Closing_Status__c, Planomatic_Scheduled_Date__c, Lot_Number__c, Floorplan_Model__c, Deal_Source__c, Annualized_In_Place_Rent__c, Bad_Debt__c, Construction_Type__c, Effective_Rent__c, Final_Purchase_Price__c, Geolocation__Latitude__s, Geolocation__Longitude__s, Gross_Yield__c, Investment_Type__c, Number_of_Levels__c, Parking__c, Pool_Yes_No__c, Pre_Rehab_Basis__c, Property_Type__c, Septic_Yes_No__c, Vacancy__c, Vacant_Utility_Expense__c, X3rd_Party_Appraisal_Date__c, Annual_Underwritten_Rent__c, Needs_Rehab_Yes_No__c, Opp_Subtype__c, Lead_ID__c, isPortfolioOpp__c, Cold_River_Tax_Estimate_Year_1__c, Cold_River_Tax_Estimate_Year_2__c, ARV__c, Underwritten_Monthly_Rent__c, Vacant_Utility_Expense_Annual__c, As_Is_BPO_Value__c, Repair_BPO_Value__c, Discount_to_Value__c, House_Canary_Garage_Car_Count__c, House_Canary_Garage_Type__c, House_Canary_Last_Sale_Amount__c, House_Canary_Last_Sale_Date__c, House_Canary_Last_Sale_Grantee1_Forename__c, House_Canary_Last_Sale_Grantee1__c, House_Canary_Last_Sale_Grantee2_Forename__c, House_Canary_Last_Sale_Grantee2__c, House_Canary_Last_Sale_Grantor1_Forename__c, House_Canary_Last_Sale_Grantor1__c, House_Canary_Last_Sale_Grantor2_Forename__c, House_Canary_Last_Sale_Grantor2__c, House_Canary_Last_Sale_Type__c, House_Canary_Property_Condition__c, House_Canary_Property_Quality__c, Zillow_Baths__c, Zillow_Beds__c, Zillow_Calculated_Square_Feet__c, Zillow_Full_Baths__c, Zillow_Garage_Car_Count__c, Zillow_Garage_Type__c, Zillow_Half_Baths__c, Zillow_Land_Use__c, Zillow_Property_Condition__c, Zillow_Property_Quality__c, Zillow_Quarter_Baths__c, Zillow_Sewer_Type__c, Zillow_Square_Feet__c, Zillow_Three_Quarter_Baths__c, Zillow_Year_Built__c, Annual_Underwritten_Taxes__c, Underwritten_Cap_Rate__c, LeadSource__c, Rently__c, First_Kairos_Inspection__c, Second_Kairos_Inspection__c, Buy_Box__c, Floor_Plan__c, HVAC_Location__c, Washing_Machine__c, Water_Heater_Location__c, Inspectify_Order_ID__c, Builder__c, Builder_Warranty__c, Water_Shutoff_Location__c, Dishwasher__c, Community__c, Countertops_Kitchen__c, Countertops_KitchenDimensions__c, Countertops_Master_Bathroom__c, Countertops_Master_Bathroom_Dimensions__c, Countertops_Non_Master__c, Countertops_Non_Master_Dimensions__c, Large_Backyard__c, Filter_Size__c, Breaker_Box_Location__c, Fence_Type_Material__c, HVAC_Type__c, Flooring_A__c, Flooring_Carpet_Count__c, Flooring_C__c, Flooring_LVP_Count__c, Filter_Location__c, Flooring_Tile_Count__c, Water_Source_Type__c, Garage_Motor__c, Dryer__c, Dryer_Heat_Source__c, Landscaping_Included__c, Internet_Included__c, HVAC__c, Sewage_Source_Tye__c, Kitchen_Cabinets__c, Trash_Type__c, Living_Area_Flooring__c, Master_Bath_Cabinets__c, Heat_Source_Type__c, Master_Bedroom_Flooring__c, Exterior_Wall_Type__c, Microwave__c, Flooring_B__c, Inspectify_Order_Status__c, Non_Master_Bath_Cabinets__c, Flooring_B_Dimensions__c, Paint_Exterior_Doors__c, Flooring_A_Dimensions__c, Paint_Exterior_Trim__c, Flooring_C_Dimensions__c, Paint_Exterior_Walls_Siding__c, Paint_Interior_Ceilings__c, Paint_Interior_Doors__c, Paint_Interior_Trim__c, Paint_Interior_Walls__c, Range__c, Refrigerator__c, Thermostat__c, Vent_Hood__c, Water_Heater__c, Windows_1__c, Windows_2__c, Windows_3__c, Windows_4__c, Windows_5__c, Smart_Thermostat_Installer__c, Planomatic_Completed__c, OppRecordtype__c, HomeClosingdate7__c, Homeclosingdate21__c, Homeclsoingdate7__c, HomeClosingdate3a__c, HomeClosingdate3b__c, HomeClosingdate3c__c, HomeClosingdate3d__c, HomeClosingdate3e__c, HomeClosingdate3f__c, Mailbox_Type__c, Mailbox_Key_Location__c, House_Key_Location__c, House_Key_Mailing_Instuctions__c, Mailbox_Number__c, Builder_HomePro__c, Under_HomePro_Warranty__c, Entity__c FROM Homes__c"
+,"SelectColumnSQL":"SELECT Id, OwnerId, IsDeleted, Name, RecordTypeId, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById, SystemModstamp, LastActivityDate, LastViewedDate, LastReferencedDate, AMI_Rent_Variance__c, AVM_Standard_Deviation__c, AVM_Variance_Check__c, Acquisition_Fees__c, Builder_Completion_Date__c, Opportunity_Stage__c, Rently_Installer__c, Rently_Installation_Status__c, Rently_Access_Code__c, Access_Information__c, Inspection_Coordinator_Name__c, Inspection_Coordinator_Contact_Informati__c, Report_Contact_Name__c, Report_Contact_Information__c, Report_Contact_2_Name__c, Report_Contact_2_Information__c, AddressFormula__c, Address__c, Amortization_Months__c, Annual_Revenue__c, Annual_Vacant_Utilities__c, Annualized_Flip_Return__c, Approval_Comments__c, Area_Median_Income_Rent__c, Area_Median_Income__c, Assessed_Value__c, Assessment_Baths__c, Assessment_Beds__c, Assessment_Square_Feet__c, Assessment_Year_Built__c, Assumed_Exit_Cap__c, Bad_Debt_Percent__c, Bad_Debt_and_Vacancy__c, Basis__c, Baths__c, Beds__c, Best_and_Final_Price__c, Blind_House_Canary_AVM__c, Report_Contact_3_Name__c, Report_Contact_3_Information__c, CapEx__c, Cap_Rate__c, Cash_Flow__c, Census_Tract_Code__c, Census_Tract_Income__c, Census_Tract_Rent__c, City__c, Closing_Date__c, Company__c, Construction_Estimate__c, Contract_Expiration_Date__c, Cost_Basis_Flip__c, Cost_Basis_Rent__c, Counter_Offer_Price__c, County_Code__c, County__c, Credit_at_Closing__c, Days_on_Market_Flip__c, Days_on_Market_Rent__c, First_Kairos_Inspection_Completed__c, Deal_Name_Portfolio_Tag__c, Debt__c, Description__c, Discount_at_Max_Bid__c, DoNotCall__c, Dual_Track__c, Earnest_Money__c, Email__c, Inspection_Report_Sent_Date__c, Punch_List_Items__c, Second_Kairos_Inspection_Notes__c, Builder_Complete__c, Rently_Tracking_Number__c, Equity_Contribution__c, Equity_Multiple__c, Estimated_ARV__c, Estimated_As_Is_Value__c, Estimated_Gross_Income__c, Estimated_HOA__c, Estimated_Rent__c, Estimated_Taxes__c, Exit_Costs_Flip__c, Exit_Costs_Rental__c, Exit_Value_Cap_Rate__c, Exit_Value_HPA_Adjusted_ARV__c, Exit_Value__c, Expense_Growth__c, External_ID_1__c, External_ID_2__c, External_ID_3__c, First_Loan_Payment_Securitization__c, First_Loan_Payment_Warehouse__c, First_Name__c, Flip_Project_Return__c, Flood_Insurance_Rate__c, Flood_Zone__c, Google_Maps_URL__c, Google_Search_Link__c, Gross_Rent__c, HOA_Input_Annual__c, Rently_Online__c, Planomatic_Order_Date__c, Hold__c, Holding_Costs_Flip__c, Holding_Costs_Rent__c, House_Canary_Baths__c, House_Canary_Beds__c, House_Canary_Census_Tract__c, House_Canary_Debt__c, House_Canary_HOA_Fee__c, House_Canary_HOA_Frequency__c, House_Canary_Link__c, House_Canary_Rent_CMA_Link__c, House_Canary_Rent_High__c, House_Canary_Rent_Low__c, House_Canary_Rent_Std_Dev__c, House_Canary_Rent__c, House_Canary_Square_Feet__c, House_Canary_Standard_Deviation__c, House_Canary_Tax_Year__c, House_Canary_Taxes__c, House_Canary_Value_High__c, House_Canary_Value_Low__c, House_Canary_Value__c, House_Canary_Year_Built__c, I_O_Period_Months__c, In_Place_Lease_End_Date__c, In_Place_Rent__c, Industry__c, Initial_Bid_Price__c, Initial_Vacancy__c, Inspection_Diligence_Objection_Date__c, Insurance__c, Interest_Expense_Flip_Percent__c, Interest_Expense_Rent_Percent__c, Interest_Expense_Rent__c, Interest_Rate_Spread__c, Jigsaw__c, LTV_Securitization__c, LTV_Underwriting__c, Landing_URL__c, Last_Name__c, Last_Transfer_Date__c, Punchlist__c, Lead_Source__c, Lease_Days_2020__c, Leasing_Fee_Percent__c, Leasing_Fee__c, Levered_Equity__c, Libor_Rate__c, List_Price__c, Loan_Amount_Securitization__c, Loan_Amount_Warehouse__c, Loan_Fees__c, Loan_Refinance__c, Lot_Size__c, MSA__c, Marketing_and_Tech__c, Max_Bid_of_List_Price__c, Max_Flip_Bid_Model__c, Max_Offer_Price__c, Max_Offer_to_List__c, Max_Rental_Bid_Model__c, Melissa_Value__c, MobilePhone__c, Net_Operating_Income__c, NumberOfEmployees__c, Off_Market_Zestimate__c, Offer_ARV__c, Owner_Occupied_Yes_No__c, P_I_Payment_Securitization__c, P_I_Payment_Warehouse__c, Parcel_PIN__c, Phone__c, Portfolio_Opportunity__c, Pre_Opportunity_Offer_Amount__c, Pre_Secur_Period__c, Primary_Contact_Email__c, Primary_Contact_Phone__c, Private_Remarks__c, Projected_Acquisition_Date__c, Projected_Flip_Profit__c, Projected_HPA__c, Projected_Lease_Date__c, Projected_List_Date__c, Projected_Sale_Date__c, Property_Management_Fee_Percent__c, Property_Management_Fee__c, Public_Remarks__c, Rating__c, Raw_Address__c, Ready_for_Offer__c, Referral_URL__c, Rehab_Auction_PSF__c, Rehab_Budget__c, Rehab_Fee_Percent__c, Rehab_Fee__c, Rehab_MLS_PSF__c, Reject_Reason__c, Rent_AVM_Standard_Deviation__c, Rent_Comp_1_Comments__c, Rent_Comp_1__c, Rent_Comp_2_Comments__c, Rent_Comp_2__c, Rent_Comp_3_Comments__c, Rent_Comp_3__c, Rent_Growth__c, Rent_Input__c, Repairs_and_Maintenance__c, Reprocess_Date__c, Required_Cap_Rate_Newer__c, Required_Cap_Rate_Older__c, Required_Discount__c, Required_Flip_Profit__c, Restricted_Source__c, Seller_Phone__c, Square_Footage__c, Start_Date__c, State_Code__c, State_Insurance_Rate__c, State__c, Status__c, Subtype__c, Survey_Diligence_Objection_Date__c, Swift_Fee__c, Tax_Input__c, Tenanted_Yes_No__c, Title_Company__c, Title_Diligence_Objection_Date__c, Title_Email__c, Title__c, Total_Days_2020__c, Turn__c, Type__c, Unique_ID__c, Unlevered_IRR__c, Vacancy_Loss_Percent__c, Value_Comp_1_Comments__c, Value_Comp_1__c, Value_Comp_2_Comments__c, Value_Comp_2__c, Value_Comp_3_Comments__c, Value_Comp_3__c, Value_Input__c, Website__c, X2nd_Floor__c, Basement__c, Fireplace__c, Ceiling_Fans_Bedroom__c, Driveway__c, Garage__c, Smart_Thermostat__c, Community_Name__c, Range_Type__c, Office__c, Den__c, Shed__c, New_Construction_Fast_Track__c, HCReport__c, Homes_address_Rejected__c, Home_address_Issues__c, Open_Floor_Plan__c, High_Ceilings__c, Over_Range_Microwave__c, Storm_Shelter__c, Backyard_Patio__c, Screened_in_Porch__c, Ceiling_Fans_Living_Room__c, Garbage_Disposal__c, Walk_in_Closet__c, Master_Suite__c, Blinds__c, Towel_Bar__c, Toilet_Paper_Holder__c, Hand_Towel_Ring__c, Has_Dishwasher__c, Fenced_In_Yard__c, Countertop_Type__c, Rently_Lockbox__c, Year_Built__c, Zestimate_High__c, Zestimate_Low__c, Zestimate__c, Zillow_ID__c, Zillow_Link__c, Zillow_Rent_High__c, Zillow_Rent_Low__c, Zillow_Rent_Standard_Deviation__c, Zillow_Rent__c, Zillow_Standard_Deviation__c, Zip__c, Zip_formula__c, opportunityflag__c, stateformula__c, As_Is_Broker_Price_Opinion__c, After_Rehab_BPO_Value__c, Inspection_Report__c, Actual_Taxes__c, Post_Inspection_Rehab_Estimate__c, HOA_Assessments_Annualized__c, HOA_Rental_Rules__c, HOA_Yes_No__c, Flood_Certificate_Yes_No__c, Home_Closing_Date__c, Home_Closing_Status__c, Planomatic_Scheduled_Date__c, Lot_Number__c, Floorplan_Model__c, Deal_Source__c, Annualized_In_Place_Rent__c, Bad_Debt__c, Construction_Type__c, Effective_Rent__c, Final_Purchase_Price__c, Geolocation__Latitude__s, Geolocation__Longitude__s, Gross_Yield__c, Investment_Type__c, Number_of_Levels__c, Parking__c, Pool_Yes_No__c, Pre_Rehab_Basis__c, Property_Type__c, Septic_Yes_No__c, Vacancy__c, Vacant_Utility_Expense__c, X3rd_Party_Appraisal_Date__c, Annual_Underwritten_Rent__c, Needs_Rehab_Yes_No__c, Opp_Subtype__c, Lead_ID__c, isPortfolioOpp__c, Cold_River_Tax_Estimate_Year_1__c, Cold_River_Tax_Estimate_Year_2__c, ARV__c, Underwritten_Monthly_Rent__c, Vacant_Utility_Expense_Annual__c, As_Is_BPO_Value__c, Repair_BPO_Value__c, Discount_to_Value__c, House_Canary_Garage_Car_Count__c, House_Canary_Garage_Type__c, House_Canary_Last_Sale_Amount__c, House_Canary_Last_Sale_Date__c, House_Canary_Last_Sale_Grantee1_Forename__c, House_Canary_Last_Sale_Grantee1__c, House_Canary_Last_Sale_Grantee2_Forename__c, House_Canary_Last_Sale_Grantee2__c, House_Canary_Last_Sale_Grantor1_Forename__c, House_Canary_Last_Sale_Grantor1__c, House_Canary_Last_Sale_Grantor2_Forename__c, House_Canary_Last_Sale_Grantor2__c, House_Canary_Last_Sale_Type__c, House_Canary_Property_Condition__c, House_Canary_Property_Quality__c, Zillow_Baths__c, Zillow_Beds__c, Zillow_Calculated_Square_Feet__c, Zillow_Full_Baths__c, Zillow_Garage_Car_Count__c, Zillow_Garage_Type__c, Zillow_Half_Baths__c, Zillow_Land_Use__c, Zillow_Property_Condition__c, Zillow_Property_Quality__c, Zillow_Quarter_Baths__c, Zillow_Sewer_Type__c, Zillow_Square_Feet__c, Zillow_Three_Quarter_Baths__c, Zillow_Year_Built__c, Annual_Underwritten_Taxes__c, Underwritten_Cap_Rate__c, LeadSource__c, Rently__c, First_Kairos_Inspection__c, Second_Kairos_Inspection__c, Buy_Box__c, Floor_Plan__c, HVAC_Location__c, Washing_Machine__c, Water_Heater_Location__c, Inspectify_Order_ID__c, Builder__c, Builder_Warranty__c, Water_Shutoff_Location__c, Dishwasher__c, Community__c, Countertops_Kitchen__c, Countertops_KitchenDimensions__c, Countertops_Master_Bathroom__c, Countertops_Master_Bathroom_Dimensions__c, Countertops_Non_Master__c, Countertops_Non_Master_Dimensions__c, Large_Backyard__c, Filter_Size__c, Breaker_Box_Location__c, Fence_Type_Material__c, HVAC_Type__c, Flooring_A__c, Flooring_Carpet_Count__c, Flooring_C__c, Flooring_LVP_Count__c, Filter_Location__c, Flooring_Tile_Count__c, Water_Source_Type__c, Garage_Motor__c, Dryer__c, Dryer_Heat_Source__c, Landscaping_Included__c, Internet_Included__c, HVAC__c, Sewage_Source_Tye__c, Kitchen_Cabinets__c, Trash_Type__c, Living_Area_Flooring__c, Master_Bath_Cabinets__c, Heat_Source_Type__c, Master_Bedroom_Flooring__c, Exterior_Wall_Type__c, Microwave__c, Flooring_B__c, Inspectify_Order_Status__c, Non_Master_Bath_Cabinets__c, Flooring_B_Dimensions__c, Paint_Exterior_Doors__c, Flooring_A_Dimensions__c, Paint_Exterior_Trim__c, Flooring_C_Dimensions__c, Paint_Exterior_Walls_Siding__c, Paint_Interior_Ceilings__c, Paint_Interior_Doors__c, Paint_Interior_Trim__c, Paint_Interior_Walls__c, Range__c, Refrigerator__c, Thermostat__c, Vent_Hood__c, Water_Heater__c, Windows_1__c, Windows_2__c, Windows_3__c, Windows_4__c, Windows_5__c, Smart_Thermostat_Installer__c, Planomatic_Completed__c, OppRecordtype__c, HomeClosingdate7__c, Homeclosingdate21__c, Homeclsoingdate7__c, HomeClosingdate3a__c, HomeClosingdate3b__c, HomeClosingdate3c__c, HomeClosingdate3d__c, HomeClosingdate3e__c, HomeClosingdate3f__c, Mailbox_Type__c, Mailbox_Key_Location__c, House_Key_Location__c, House_Key_Mailing_Instuctions__c FROM Homes__c"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
@@ -940,7 +941,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',54,'TRUE',
+('TIER1-SALESFORCE-OTHER',54,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.ACCOUNT"
@@ -961,7 +962,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',55,'TRUE',
+('TIER1-SALESFORCE-OTHER',55,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.CASE"
@@ -982,7 +983,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',56,'TRUE',
+('TIER1-SALESFORCE-OTHER',56,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.INSPECTION"
@@ -1003,7 +1004,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',57,'TRUE',
+('TIER1-SALESFORCE-OTHER',57,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.CONTACT"
@@ -1024,7 +1025,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',58,'TRUE',
+('TIER1-SALESFORCE-OTHER',58,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.TASK"
@@ -1045,7 +1046,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',59,'TRUE',
+('TIER1-SALESFORCE-OTHER',59,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.TASKRELATION"
@@ -1066,7 +1067,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',61,'FALSE',
+('TIER1-SALESFORCE-YARDI-PROPERTY',60,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.YARDI_PROPERTY"
@@ -1077,7 +1078,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"YARDI_PROPERTY"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, Acquisition_Date__c, Active_Leads__c, Active_Yardi_Guest_Cards__c, Address__c, Bathrooms__c, Bedrooms__c, City__c, CreatedById, CreatedDate, Homes__c, IsDeleted, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Market_MSA__c, Name, OwnerId, Square_feet__c, State__c, SystemModstamp, Type__c, Yardi_Master_Status__c, Yardi_Property_Code__c, Yardi_Property_Status__c, Zip__c FROM Yardi_Property__c WHERE LastModifiedDate >= @CDCDATE"
+,"SelectColumnSQL":"SELECT Id, Acquisition_Date__c, Active_Leads__c, Active_Yardi_Guest_Cards__c, Address__c, Bathrooms__c, Bedrooms__c, City__c, CreatedById, CreatedDate, Homes__c, IsDeleted, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Market_MSA__c, Name, OwnerId, Square_feet__c, State__c, SystemModstamp, Type__c, Yardi_Master_Status__c, Yardi_Property_Code__c, Yardi_Property_Status__c, Zip__c, Yardi_Property_URL__c, Days_On_Market__c, Rent_Ready_Date__c, Rently_ID__c, Rently_Marketing_Link__c, YardiGeoloc__Latitude__s, YardiGeoloc__Longitude__s FROM Yardi_Property__c WHERE LastModifiedDate >= @CDCDATE"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
@@ -1087,7 +1088,7 @@ FROM VALUES
 ,"SQLInsertFileName":""
 }')
 ,
-('TIER1',62,'FALSE',
+('TIER1-SALESFORCE-YARDI-PROSPECTS',61,'TRUE',
 '{
 "SourceType":"SALESFORCE"
 ,"TaskName":"Load SALESFORCE.YARDI_PROSPECTS"
@@ -1098,7 +1099,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"YARDI_PROSPECTS"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, Application_Date__c, Approval_Date__c, Canceled_Date__c, Cell_Phone__c, CreatedById, CreatedDate, Denied_Date__c, Guest_Card_Status__c, Email__c, Home_Phone__c, IsDeleted, Is_Primary_Applicant__c, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Last_Yardi_Contact_Note__c, Lead__c, Name, Other_Phone__c, OwnerId, Selected_Property_Address__c, Selected_Property_Code__c, SystemModstamp, Yardi_Property__c, Yardi_Prospect_Code__c FROM Yardi_Prospects__c WHERE LastModifiedDate >= @CDCDATE"
+,"SelectColumnSQL":"SELECT Id, Application_Date__c, Approval_Date__c, Canceled_Date__c, Cell_Phone__c, CreatedById, CreatedDate, Denied_Date__c, Guest_Card_Status__c, Email__c, Home_Phone__c, IsDeleted, Is_Primary_Applicant__c, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Last_Yardi_Contact_Note__c, Lead__c, Name, Other_Phone__c, OwnerId, Selected_Property_Address__c, Selected_Property_Code__c, SystemModstamp, Yardi_Property__c, Yardi_Prospect_Code__c, Yardi_Prospect_URL__c FROM Yardi_Prospects__c WHERE LastModifiedDate >= @CDCDATE"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
@@ -1111,4 +1112,4 @@ FROM VALUES
 
 
 /*ROLLBACK*/
-DELETE FROM etl_mgmt.etl_config WHERE area = 'TIER1';
+DELETE FROM etl_mgmt.etl_config WHERE area like 'TIER1%';;
