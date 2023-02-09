@@ -22,8 +22,8 @@ CREATE OR REPLACE TABLE dv.link_yardi_property (
    ,Rent_Ready_Date             DATE
    ,Rently_ID                   NUMBER(38,0)
    ,Rently_Marketing_Link       VARCHAR
-   ,Latitude                    VARCHAR
-   ,Longitude                   VARCHAR
+   ,Latitude                    NUMBER(16,10)
+   ,Longitude                   NUMBER(16,10)
    ,etl_inserted_date      	    TIMESTAMP_NTZ(9) 	NOT NULL
    ,etl_inserted_by        	    VARCHAR(100) 		NOT NULL
    ,etl_task_key           	    NUMBER(38,0) 		NOT NULL

@@ -45,8 +45,8 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,TO_DATE(unit.dtready)                        AS Rent_Ready_Date
       ,rently.rently_id                             AS Rently_ID
       ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=marketing') AS Rently_Marketing_Link
-      ,kl_prop.latitude      AS Latitude
-      ,kl_prop.longitude      AS Longitude
+      ,0                   AS Latitude
+      ,0                   AS Longitude
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')

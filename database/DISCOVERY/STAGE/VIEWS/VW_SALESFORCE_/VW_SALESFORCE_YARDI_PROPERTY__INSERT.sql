@@ -74,7 +74,12 @@ SELECT Id
       ,Zip__c
       ,Yardi_Property_URL
       ,Days_On_Market__c
-      ,Rent_Ready_Date__c 
+      ,Rent_Ready_Date__c
+      ,Rently_ID__c
+      ,Rently_Marketing_Link__c
+      ,YardiGeoloc__Latitude__s
+      ,YardiGeoloc__Longitude__s
+       
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current
