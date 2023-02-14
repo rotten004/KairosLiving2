@@ -90,9 +90,9 @@ WITH root AS (
             ,id
             ,status
 
-    FROM salesforce.lead
+    FROM stage.salesforce_lead
     WHERE is_current = TRUE and isdeleted = false
-      AND RecordTypeId NOT IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW')
+      AND RecordTypeId NOT IN ('0122h0000007WUWAA2','0123h000000VIukAAG','0122h0000007emFAAQ','0123h000000VJ2PAAW','0122h0000007jc4AAA','0123h000000VJK0')
     QUALIFY ROW_NUMBER() OVER (PARTITION BY property_key, contact_key, lead_source ORDER BY lead_date DESC) = 1
 )
 ,filteredLeads AS (
