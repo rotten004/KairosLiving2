@@ -30,6 +30,7 @@ CREATE OR REPLACE TABLE raw_yardi_etl.wobut_marketing
     photovendor                             VARCHAR(50),
     photoorder                              TIMESTAMP_TZ,
     internalduedate                         TIMESTAMP_TZ,
+    MarketingStrategy                       VARCHAR(200),
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  

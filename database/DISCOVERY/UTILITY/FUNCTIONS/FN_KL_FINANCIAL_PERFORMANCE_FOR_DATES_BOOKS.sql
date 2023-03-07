@@ -1,6 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_FINANCIAL_PERFORMANCE_FOR_DATES_BOOKS (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number)
-    RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Rent" number(38,2), "Additional Rent" number(38,2), "Rent Adjustments and Credits" number(38,2), "Early Termination Rent" number(38,2), "Gross Rent" number(38,2), "Owner Ancillary Fees" number(38,2), "Owner Ancillary Fees - Utility Income" number(38,2), "Manager Ancillary Fees" number(38,2), "Manager Ancillary Fees - Utility Income" number(38,2), "Damages Income" number(38,2), "Other Income" number(38,2), "Gross Income" number(38,2), "Bad Debt" number(38,2), "Bad Debt (Excluded from Management Fee)" number(38,2), "Total Revenue" number(38,2), "Repairs and Maintenance" number(38,2), "Turnover" number(38,2), "Property Management Fees" number(38,2), "Lease Fees" number(38,2), "Renewal Fees" number(38,2), "Manager Ancillary Fee Expense" number(38,2), "Insurance" number(38,2), "HOA" number(38,2), "Utilities" number(38,2), "Taxes" number(38,2), "Marketing" number(38,2), "Broker Fees" number(38,2), "Administrative" number(38,2), "Other Expenses" number(38,2), "Total Property Expenses" number(38,2), "Net Operating Income" number(38,2), "Asset Management Fee" number(38,2), "Interest Income" number(38,2), "Bank Charges" number(38,2), "Misc Fund Expenses" number(38,2), "Debt Expense" number(38,2), "Net Income" number(38,2))
+    RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Rent" number(38,2), "Additional Rent" number(38,2), "Rent Adjustments and Credits" number(38,2), "Early Termination Rent" number(38,2), "Accelerated Rent" number(38,2), "Gross Rent" number(38,2), "Owner Ancillary Fees" number(38,2), "Owner Ancillary Fees - Utility Income" number(38,2), "Manager Ancillary Fees" number(38,2), "Manager Ancillary Fees - Utility Income" number(38,2), "Damages Income" number(38,2), "Other Income" number(38,2), "Gross Income" number(38,2), "Bad Debt" number(38,2), "Bad Debt (Excluded from Management Fee)" number(38,2), "Total Revenue" number(38,2), "Repairs and Maintenance" number(38,2), "Turnover" number(38,2), "Property Management Fees" number(38,2), "Lease Fees" number(38,2), "Renewal Fees" number(38,2), "Manager Ancillary Fee Expense" number(38,2), "Insurance" number(38,2), "HOA" number(38,2), "Utilities" number(38,2), "Taxes" number(38,2), "Marketing" number(38,2), "Broker Fees" number(38,2), "Administrative" number(38,2), "Other Expenses" number(38,2), "Total Property Expenses" number(38,2), "Net Operating Income" number(38,2), "Asset Management Fee" number(38,2), "Interest Income" number(38,2), "Bank Charges" number(38,2), "Misc Fund Expenses" number(38,2), "Debt Expense" number(38,2), "Net Income" number(38,2))
 
 /*  SET StartDate = TO_DATE('10/01/2022','AUTO');
     SET EndDate = TO_DATE('10/31/2022','AUTO');
@@ -24,7 +24,13 @@ SELECT
 	,IFNULL(b."Additional Rent",0.00) AS "Additional Rent"
 	,IFNULL(c."Rent Adjustments and Credits",0.00) AS "Rent Adjustments and Credits"
 	,IFNULL(cc."Early Termination Rent",0.00) AS "Early Termination Rent"
-	,IFNULL(a."Rent",0.00) + IFNULL(b."Additional Rent",0.00) + IFNULL(c."Rent Adjustments and Credits",0.00) + IFNULL(cc."Early Termination Rent",0.00) AS "Gross Rent"
+	,IFNULL(ccc."Accelerated Rent",0.00) AS "Accelerated Rent"
+	,IFNULL(a."Rent",0.00) 
+		+ IFNULL(b."Additional Rent",0.00) 
+		+ IFNULL(c."Rent Adjustments and Credits",0.00) 
+		+ IFNULL(cc."Early Termination Rent",0.00) 
+		+ IFNULL(ccc."Accelerated Rent",0.00) 
+		AS "Gross Rent"
 	,IFNULL(d."Owner Ancillary Fees",0.00) AS "Owner Ancillary Fees"
 	,IFNULL(aa."Owner Utility Chargeback",0.00) AS "Owner Ancillary Fees - Utility Income"
 	,IFNULL(e."Manager Ancillary Fees",0.00) AS "Manager Ancillary Fees"
@@ -38,6 +44,7 @@ SELECT
 			- IFNULL(b."Additional Rent",0.00) 
 			- IFNULL(c."Rent Adjustments and Credits",0.00) 
 			- IFNULL(cc."Early Termination Rent",0.00)
+			- IFNULL(ccc."Accelerated Rent",0.00) 
 			- IFNULL(aa."Owner Utility Chargeback",0.00)
 			- IFNULL(bb."Manager Utility Chargeback",0.00) 
 			--- IFNULL(x."Damages Income",0.00) -- 12.3.2021 brought in damanges catch all account instead of charges to catch j/es.
@@ -127,6 +134,15 @@ LEFT OUTER JOIN
 				  DTPOST >= StartDate AND 
 				  DTPOST <= EndDate 
 			GROUP BY HPROP) cc ON PROPERTY.HMY = cc.HPROP
+LEFT OUTER JOIN 
+		(SELECT  -SUM(DAMOUNT) AS "Accelerated Rent" , HPROP
+			FROM RAW_YARDI.GLDETAIL 
+				LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLDETAIL.HACCT = KL_ACCOUNT_MAP.hAcct
+			WHERE (IBOOK = Book1 OR IBOOK = Book2 OR IBOOK = Book3 OR IBOOK = Book4 OR IBOOK = Book5) AND 
+				  KL_ACCOUNT_MAP.Financials_Subcategory = 'Accelerated Rent' AND
+				  DTPOST >= StartDate AND 
+				  DTPOST <= EndDate 
+			GROUP BY HPROP) ccc ON PROPERTY.HMY = ccc.HPROP		
 
 LEFT OUTER JOIN 
 		(SELECT  -SUM(DAMOUNT) AS "Owner Ancillary Fees" , HPROP
