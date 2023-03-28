@@ -463,7 +463,7 @@ SELECT  ID
         ,Portfolio__c
         ,PostalCode
         ,Pre_Opportunity_Offer_Amount__c
-        ,Primary_Contact_Email__c
+        ,NVL(Primary_Contact_Email__c,'xyz@gmail.com') AS Primary_Contact_Email__c
         ,Primary_Contact_Phone__c
         ,Priority__c
         ,Private_Remarks__c

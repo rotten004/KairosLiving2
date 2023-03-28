@@ -994,7 +994,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"INSPECTION"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, OwnerId, IsDeleted, Name, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById, SystemModstamp, LastActivityDate, LastViewedDate, LastReferencedDate, Homes__c, Inspection_ID__c, Order_ID__c, Inspection_Status__c, Inspection_Price__c, Safety_Deficiencies__c, Inspector_Business_Name__c, Inspection_Type__c, Web_URL__c, File_Url__c, Inspected_At__c, Repair_Deficiencies__c, Monitor_Deficiencies__c, Inspectify_Beds__c, Inspectify_Full_Baths__c, Inspectify_Half_Baths__c, Inspectify_Coordinates__c, Inspectify_Water_Source__c, Inspectify_Mailbox_Cluster__c, Inspectify_Missing_Appliances__c FROM Inspection__c"
+,"SelectColumnSQL":"SELECT Id, OwnerId, IsDeleted, Name, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById, SystemModstamp, LastActivityDate, LastViewedDate, LastReferencedDate, Homes__c, Inspection_ID__c, Order_ID__c, Inspection_Status__c, Inspection_Price__c, Safety_Deficiencies__c, Inspector_Business_Name__c, Inspection_Type__c, Web_URL__c, File_Url__c, Inspected_At__c, Repair_Deficiencies__c, Monitor_Deficiencies__c, Inspectify_Beds__c, Inspectify_Full_Baths__c, Inspectify_Half_Baths__c, Inspectify_Coordinates__c, Inspectify_Water_Source__c, Inspectify_Mailbox_Cluster__c, Inspectify_Missing_Appliances__c, Monitor_Deficiency_Count__c, Repair_Deficiency_Count__c, Safety_Deficiency_Count__c  FROM Inspection__c"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""

@@ -20,7 +20,7 @@ SELECT TRY_TO_NUMBER(t.value:contactId::STRING,38,0)                AS CONTACTID
       ,t.value:dateContactWarehoused::TIMESTAMP_NTZ(9)              AS DATECONTACTWAREHOUSED
       ,t.value:dispositionNotes::STRING                             AS DISPOSITIONNOTES
       ,t.value:firstName::STRING                                    AS FIRSTNAME
-      ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(t.value:FROMADDR::STRING) AS FROMADDR
+      ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(t.value:fromAddr::STRING) AS FROMADDR
       ,TRY_TO_NUMBER(t.value:holdCount::STRING,18,0)                AS HOLDCOUNT
       ,TRY_TO_NUMBER(t.value:holdSeconds::STRING,18,0)              AS HOLDSECONDS
       ,TRY_TO_NUMBER(t.value:inQueueSeconds::STRING,18,0)           AS INQUEUESECONDS

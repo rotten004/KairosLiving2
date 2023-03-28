@@ -34,43 +34,50 @@ WITH CTE AS (
         ,NULLIF(t.$30::STRING,'')                                AS Inspectify_Water_Source__c
         ,NULLIF(t.$31::STRING,'')                                AS Inspectify_Mailbox_Cluster__c
         ,NULLIF(t.$32::STRING,'')                                AS Inspectify_Missing_Appliances__c
+        ,TRY_TO_NUMBER(NULLIF(t.$33::STRING,''),18,0)            AS Monitor_Deficiency_Count__c
+        ,TRY_TO_NUMBER(NULLIF(t.$34::STRING,''),18,0)            AS Repair_Deficiency_Count__c
+        ,TRY_TO_NUMBER(NULLIF(t.$35::STRING,''),18,0)            AS Safety_Deficiency_Count__c
+
         FROM @STAGE.AZSTAGE/SALESFORCE/INSPECTION/INSPECTION.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL AND Homes__c IS NOT NULL
 )
 
 
 SELECT Id
-    ,OwnerId
-    ,IsDeleted
-    ,Name
     ,CreatedDate
     ,CreatedById
-    ,LastModifiedDate
-    ,LastModifiedById
-    ,SystemModstamp
-    ,LastActivityDate
-    ,LastViewedDate
-    ,LastReferencedDate
-    ,Homes__c
-    ,Inspection_ID__c
-    ,Order_ID__c
-    ,Inspection_Status__c
-    ,Inspection_Price__c
-    ,Safety_Deficiencies__c
-    ,Inspector_Business_Name__c
-    ,Inspection_Type__c
-    ,Web_URL__c
     ,File_Url__c
+    ,Homes__c
     ,Inspected_At__c
-    ,Repair_Deficiencies__c
-    ,Monitor_Deficiencies__c
     ,Inspectify_Beds__c
+    ,Inspectify_Coordinates__c
     ,Inspectify_Full_Baths__c
     ,Inspectify_Half_Baths__c
-    ,Inspectify_Coordinates__c
-    ,Inspectify_Water_Source__c
     ,Inspectify_Mailbox_Cluster__c
     ,Inspectify_Missing_Appliances__c
+    ,Inspectify_Water_Source__c
+    ,Inspection_ID__c
+    ,Inspection_Price__c
+    ,Inspection_Status__c
+    ,Inspection_Type__c
+    ,Inspector_Business_Name__c
+    ,IsDeleted
+    ,LastActivityDate
+    ,LastModifiedDate
+    ,LastModifiedById
+    ,LastReferencedDate
+    ,LastViewedDate
+    ,Monitor_Deficiency_Count__c
+    ,Monitor_Deficiencies__c
+    ,Name
+    ,Order_ID__c
+    ,OwnerId
+    ,Repair_Deficiencies__c
+    ,Repair_Deficiency_Count__c
+    ,Safety_Deficiencies__c
+    ,Safety_Deficiency_Count__c
+    ,SystemModstamp
+    ,Web_URL__c
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by
     ,TRUE              AS is_current
