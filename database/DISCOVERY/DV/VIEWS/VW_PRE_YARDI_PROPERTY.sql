@@ -23,6 +23,9 @@ SELECT sp.id                            AS "Id"
       ,yp.Rently_Marketing_Link         AS "Rently_Marketing_Link__c"
       ,yp.Latitude                      AS "YardiGeoloc__Latitude__s"
       ,yp.Longitude                     AS "YardiGeoloc__Longitude__s"
+      ,yp.Rehab_Complete                AS "Rehab_Complete__c"
+      ,yp.Rehab_Budget                  AS "Rehab_Budget__c"
+      ,yp.HOA_Restrictions              AS "HOA_Restictions__c"
       ,CONCAT(NULLIF(yp.Address,''),' ',NULLIF(yp.city,''),' ',NULLIF(yp.state,''),' ',NULLIF(yp.zip,''))   AS "Name"
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_property AS yp 

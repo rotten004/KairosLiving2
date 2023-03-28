@@ -36,6 +36,10 @@ WITH CTE AS (
           ,NULLIF(t.$33::STRING,'')                         AS Rently_Marketing_Link__c
           ,NULLIF(t.$34::STRING,'')                         AS YardiGeoloc__Latitude__s
           ,NULLIF(t.$35::STRING,'')                         AS YardiGeoloc__Longitude__s
+          
+          ,TRY_TO_NUMBER(NULLIF(t.$36::STRING,''),38,0)     AS Rehab_Budget__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$37::STRING,''))       AS Rehab_Complete__c
+          ,NULLIF(t.$38::STRING,'')                         AS HOA_Restrictions__c
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROPERTY/YARDI_PROPERTY.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL 
        AND Address__c IS NOT NULL 
@@ -54,6 +58,8 @@ SELECT Id
       ,City__c
       ,CreatedById
       ,CreatedDate
+      ,Days_On_Market__c
+      ,HOA_Restrictions__c
       ,Homes__c
       ,IsDeleted
       ,LastActivityDate
@@ -64,22 +70,23 @@ SELECT Id
       ,Market_MSA__c
       ,Name
       ,OwnerId
+      ,Rehab_Budget__c
+      ,Rehab_Complete__c
+      ,Rent_Ready_Date__c
+      ,Rently_ID__c
+      ,Rently_Marketing_Link__c
       ,Square_feet__c
       ,State__c
       ,SystemModstamp
       ,Type__c
+      ,YardiGeoloc__Latitude__s
+      ,YardiGeoloc__Longitude__s
       ,Yardi_Master_Status__c
       ,Yardi_Property_Code__c
       ,Yardi_Property_Status__c
-      ,Zip__c
       ,Yardi_Property_URL
-      ,Days_On_Market__c
-      ,Rent_Ready_Date__c
-      ,Rently_ID__c
-      ,Rently_Marketing_Link__c
-      ,YardiGeoloc__Latitude__s
-      ,YardiGeoloc__Longitude__s
-       
+      ,Zip__c
+      
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current

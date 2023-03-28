@@ -155,7 +155,7 @@ WITH CTE AS (
                 ,NULLIF(t.$152::STRING,'')                      AS Portfolio__c
                 ,NULLIF(t.$153::STRING,'')                      AS PostalCode
                 ,TRY_TO_NUMBER(NULLIF(t.$154::STRING,''),38,0)  AS Pre_Opportunity_Offer_Amount__c
-                ,NULLIF(t.$155::STRING,'')                      AS Primary_Contact_Email__c
+                ,NULLIF(t.$155::STRING,'xyz@gmail.com')         AS Primary_Contact_Email__c
                 ,NULLIF(t.$156::STRING,'')                      AS Primary_Contact_Phone__c
                 ,NULLIF(t.$157::STRING,'')                      AS Private_Remarks__c
                 ,NULLIF(t.$158::STRING,'')                      AS Property_Type__c

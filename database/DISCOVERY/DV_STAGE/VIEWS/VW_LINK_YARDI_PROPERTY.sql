@@ -47,6 +47,12 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=marketing') AS Rently_Marketing_Link
       ,IFF(kl_prop.latitude BETWEEN -90 AND 90,kl_prop.latitude,0)          AS Latitude
       ,IFF(kl_prop.longitude BETWEEN -180 AND 180,kl_prop.longitude,0)      AS Longitude
+      
+      ,kl_prop.initial_rehab_completion             AS Rehab_Complete
+      ,NULLIF(prop_uw.rehab_budget,0) + 
+          NULLIF(prop_uw.marketingTechCosts,0)      AS Rehab_Budget
+      ,''                                           AS HOA_Restrictions
+
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')
@@ -61,6 +67,7 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
   JOIN raw_yardi.KL_Property            AS kl_prop on prop.hmy = kl_prop.hproperty
   JOIN raw_yardi.Attributes             AS attr ON attr.hProp = prop.hmy
   JOIN raw_yardi.KL_CURRENT_STATUS      AS kl_status ON kl_status.hproperty = prop.hmy
+  LEFT JOIN raw_yardi.propbut_underwriting AS prop_uw ON prop_uw.hcode = prop.hmy
   LEFT OUTER JOIN 
     (
         SELECT a.HMY, b.hParentMarket, b.sName

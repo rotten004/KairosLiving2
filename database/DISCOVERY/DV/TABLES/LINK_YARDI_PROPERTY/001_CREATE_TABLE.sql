@@ -24,6 +24,9 @@ CREATE OR REPLACE TABLE dv.link_yardi_property (
    ,Rently_Marketing_Link       VARCHAR
    ,Latitude                    NUMBER(16,10)
    ,Longitude                   NUMBER(16,10)
+   ,Rehab_Complete              DATE
+   ,Rehab_Budget                NUMBER(38,0)
+   ,HOA_Restrictions            VARCHAR
    ,etl_inserted_date      	    TIMESTAMP_NTZ(9) 	NOT NULL
    ,etl_inserted_by        	    VARCHAR(100) 		NOT NULL
    ,etl_task_key           	    NUMBER(38,0) 		NOT NULL
