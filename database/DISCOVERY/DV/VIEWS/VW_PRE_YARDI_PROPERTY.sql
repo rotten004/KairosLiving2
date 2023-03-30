@@ -26,6 +26,7 @@ SELECT sp.id                            AS "Id"
       ,yp.Rehab_Complete                AS "Rehab_Complete__c"
       ,yp.Rehab_Budget                  AS "Rehab_Budget__c"
       ,yp.HOA_Restrictions              AS "HOA_Restictions__c"
+      ,yp.Listed_Rental_Price__c        AS "Listed_Rental_Price__c"
       ,CONCAT(NULLIF(yp.Address,''),' ',NULLIF(yp.city,''),' ',NULLIF(yp.state,''),' ',NULLIF(yp.zip,''))   AS "Name"
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_property AS yp 

@@ -19,13 +19,18 @@ LEFT JOIN raw_yardi.pmuser           AS pu ON pu.hmy = ph.husermodifiedby
            ,LATERAL SPLIT_TO_TABLE(prsp.Key_Value,',') AS mails 
      WHERE Email_Address IS NOT NULL
 )
+,primary_app AS (
+    SELECT hmy, sStatus
+    FROM raw_yardi.prospect
+    WHERE hparent = 0
+)
 SELECT emails.Email_Address                                           AS Email 
       ,kl_prsp.prospect_id                                            AS Yardi_Prospect_Code 
       ,IFF(kl_prsp.hParent = 0,TRUE,FALSE)::BOOLEAN                   AS Is_Primary_Applicant 
       ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(kl_prsp.cell)               AS Cell_Phone 
       ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(prsp.sTelHome)              AS Home_Phone
       ,UTILITY.FN_PHONE_NUMBER_TO_NUMERIC(prsp.sTelOffice)            AS Other_Phone  
-      ,kl_prsp.prospect_status                                        AS Guest_Card_Status 
+      ,IFF(prsp.hparent = 0,prsp.sStatus,primary_app.sstatus)         AS Guest_Card_Status 
       ,prop.sAddr1                                                    AS Selected_Property_Address 
       ,prop.sCode                                                     AS Selected_Property_Code 
       ,TO_DATE(kl_prsp.application_date)                              AS Application_Date 

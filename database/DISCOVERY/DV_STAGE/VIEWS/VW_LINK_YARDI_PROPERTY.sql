@@ -52,7 +52,7 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,NULLIF(prop_uw.rehab_budget,0) + 
           NULLIF(prop_uw.marketingTechCosts,0)      AS Rehab_Budget
       ,''                                           AS HOA_Restrictions
-
+      ,unit.srent                                   AS Listed_Rental_Price
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')

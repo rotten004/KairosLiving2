@@ -39,6 +39,7 @@ WITH CTE AS (
           
           ,TRY_TO_NUMBER(NULLIF(t.$36::STRING,''),38,0)     AS Rehab_Budget__c
           ,TRY_TO_TIMESTAMP(NULLIF(t.$37::STRING,''))       AS Rehab_Complete__c
+          ,TRY_TO_NUMBER(NULLIF(t.$38::STRING,''),38,0)     AS Listed_Rental_Price__c
           ,NULLIF(t.$38::STRING,'')                         AS HOA_Restrictions__c
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROPERTY/YARDI_PROPERTY.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL 
@@ -67,6 +68,7 @@ SELECT Id
       ,LastModifiedById
       ,LastReferencedDate
       ,LastViewedDate
+      ,Listed_Rental_Price__c
       ,Market_MSA__c
       ,Name
       ,OwnerId

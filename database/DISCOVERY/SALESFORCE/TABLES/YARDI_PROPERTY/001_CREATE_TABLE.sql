@@ -21,6 +21,7 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROPERTY (
     ,LastModifiedById               VARCHAR
     ,LastReferencedDate             TIMESTAMP_NTZ(9)
     ,LastViewedDate                 TIMESTAMP_NTZ(9)
+    ,Listed_Rental_Price__c        NUMBER(38,0)
     ,Market_MSA__c                  VARCHAR
     ,Name                           VARCHAR
     ,OwnerId                        VARCHAR

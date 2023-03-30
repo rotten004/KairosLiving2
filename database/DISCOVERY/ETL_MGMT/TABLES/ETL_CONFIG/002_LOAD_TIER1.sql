@@ -1078,7 +1078,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"YARDI_PROPERTY"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, Acquisition_Date__c, Active_Leads__c, Active_Yardi_Guest_Cards__c, Address__c, Bathrooms__c, Bedrooms__c, City__c, CreatedById, CreatedDate, Homes__c, IsDeleted, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Market_MSA__c, Name, OwnerId, Square_feet__c, State__c, SystemModstamp, Type__c, Yardi_Master_Status__c, Yardi_Property_Code__c, Yardi_Property_Status__c, Zip__c, Yardi_Property_URL__c, Days_On_Market__c, Rent_Ready_Date__c, Rently_ID__c, Rently_Marketing_Link__c, YardiGeoloc__Latitude__s, YardiGeoloc__Longitude__s, Rehab_Budget__c, Rehab_Complete__c, HOA_Restrictions__c FROM Yardi_Property__c WHERE LastModifiedDate >= @CDCDATE"
+,"SelectColumnSQL":"SELECT Id, Acquisition_Date__c, Active_Leads__c, Active_Yardi_Guest_Cards__c, Address__c, Bathrooms__c, Bedrooms__c, City__c, CreatedById, CreatedDate, Homes__c, IsDeleted, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Market_MSA__c, Name, OwnerId, Square_feet__c, State__c, SystemModstamp, Type__c, Yardi_Master_Status__c, Yardi_Property_Code__c, Yardi_Property_Status__c, Zip__c, Yardi_Property_URL__c, Days_On_Market__c, Rent_Ready_Date__c, Rently_ID__c, Rently_Marketing_Link__c, YardiGeoloc__Latitude__s, YardiGeoloc__Longitude__s, Rehab_Budget__c, Rehab_Complete__c, HOA_Restrictions__c, Listed_Rental_Price__c FROM Yardi_Property__c WHERE LastModifiedDate >= @CDCDATE"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
