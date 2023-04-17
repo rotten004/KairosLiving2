@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW dv_stage.vw_link_yardi_proposal AS 
 
-  WITH rentcharges AS (
+WITH rentcharges AS (
     SELECT hlease_history as hlhist
            ,SUM(destimated) as monthlyrent
     FROM raw_yardi.camrule_proposals
@@ -69,6 +69,9 @@ SELECT
   LEFT JOIN addtcharges                        on rentcharges.hlhist = hist.hmy
   LEFT JOIN concession                         on rentcharges.hlhist = hist.hmy
   LEFT JOIN salesforce.yardi_prospects sf_prsp on sf_prsp.Yardi_Resident_Code = tent.scode
+
+  WHERE hist.sstatus IN ('Proposed','Approved','Scheduled') 
+    AND hist.iInactiveProposal = 0
 
 ;
 

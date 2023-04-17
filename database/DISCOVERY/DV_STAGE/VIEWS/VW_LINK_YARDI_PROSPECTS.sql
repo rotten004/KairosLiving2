@@ -110,10 +110,10 @@ SELECT emails.Email_Address                                           AS Email
 	FROM 
 		(SELECT 
 			*
-		    ,RANK() OVER(PARTITION BY HTENT ORDER BY HMY DESC) RANK
+		    ,RANK() OVER(PARTITION BY HTENT ORDER BY COALESCE(DTSCHEDULED,DTCANCELSELECTED,DTSELECTED,DTAPPROVED,DTPROPOSAL,DTOCCURRED) DESC) RANK
 		FROM raw_yardi.Lease_History
-		WHERE sStatus IN ('Approved')
-		     AND iInactiveProposal IN(0,1) ) currentrank
+		WHERE sStatus IN ('Proposed','Approved','Scheduled')
+		     AND iInactiveProposal = 0 ) currentrank
 		LEFT OUTER JOIN
 			(SELECT 
 				hlease_history
