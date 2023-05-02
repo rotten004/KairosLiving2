@@ -1,7 +1,7 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW STAGE.VW_SALESFORCE_LEAD__INSERT AS 
 WITH CTE AS (
-    SELECT NULLIF(t.$1::STRING,'')                          AS ID 
+    SELECT NULLIF(t.$1::STRING,'')                      AS ID 
         ,NULLIF(t.$2::STRING,'')                        AS Additional_Broker_Email__c
         ,NULLIF(t.$3::STRING,'')                        AS Additional_Broker_First_Name__c
         ,NULLIF(t.$4::STRING,'')                        AS Additional_Broker_Last_Name__c
@@ -155,7 +155,7 @@ WITH CTE AS (
         ,NULLIF(t.$152::STRING,'')                      AS Portfolio__c
         ,NULLIF(t.$153::STRING,'')                      AS PostalCode
         ,TRY_TO_NUMBER(NULLIF(t.$154::STRING,''),38,0)  AS Pre_Opportunity_Offer_Amount__c
-        ,NULLIF(t.$155::STRING,'xyz@gmail.com')         AS Primary_Contact_Email__c
+        ,NULLIF(t.$155::STRING,'')                      AS Primary_Contact_Email__c
         ,NULLIF(t.$156::STRING,'')                      AS Primary_Contact_Phone__c
         ,NULLIF(t.$157::STRING,'')                      AS Private_Remarks__c
         ,NULLIF(t.$158::STRING,'')                      AS Property_Type__c
@@ -232,8 +232,7 @@ WITH CTE AS (
         ,NULLIF(t.$229::STRING,'')::BOOLEAN             AS IsDeleted  
         ,NULLIF(t.$230::STRING,'')                      AS Raw_Street_Number__c 
         --,NVL(NULLIF(t.$231::STRING,''),UTILITY.FN_BUILD_CONTACT_KEY(Broker_Company__c, CONCAT(FirstName, ' ', LastName), Phone, Email)) 
-        ,NULLIF(t.$231::STRING,'')
-                                                        AS Snowflake_Contact_Key__c
+        ,NULLIF(t.$231::STRING,'')                      AS Snowflake_Contact_Key__c
         ,TRY_TO_NUMBER(NULLIF(t.$232::STRING,''),38,4)  AS Zillow_Square_Feet__c
         ,TRY_TO_NUMBER(NULLIF(t.$233::STRING,''),38,4)  AS Zillow_Calculated_Square_Feet__c
         ,TRY_TO_NUMBER(NULLIF(t.$234::STRING,''),4,0)   AS Zillow_Year_Built__c
@@ -266,7 +265,6 @@ WITH CTE AS (
         ,NULLIF(t.$261::STRING,'')                      AS House_Canary_Last_Sale_Type__c
         ,TRY_TO_NUMBER(NULLIF(t.$262::STRING,''),18,4)  AS Forecast_Standard_Deviation__c 
         ,TRY_TO_NUMBER(NULLIF(t.$263::STRING,''),38,0)  AS Minus_Thirty_Zestimate__c 
-        -- Below are newly added fields for the Leasing Project + Suggested Offer Amount
         ,NULLIF(t.$264::STRING,'')                      AS Property_of_Interest__c
         ,NULLIF(t.$265::STRING,'')                      AS Yardi_Property__c
         ,TRY_TO_NUMBER(NULLIF(t.$266::STRING,''),38,0)  AS Suggested_Offer_Amount__c
@@ -463,7 +461,7 @@ SELECT  ID
         ,Portfolio__c
         ,PostalCode
         ,Pre_Opportunity_Offer_Amount__c
-        ,NVL(Primary_Contact_Email__c,'xyz@gmail.com') AS Primary_Contact_Email__c
+        ,Primary_Contact_Email__c
         ,Primary_Contact_Phone__c
         ,Priority__c
         ,Private_Remarks__c
@@ -571,7 +569,8 @@ WHERE ID IS NOT NULL
   AND PROPERTY_KEY IS NOT NULL 
   AND CONTACT_KEY IS NOT NULL  
   AND LEAD_SOURCE IS NOT NULL 
-  AND LEAD_DATE IS NOT NULL 
+  AND LEAD_DATE IS NOT NULL
+  AND RecordTypeId IN ('0123h000000roX2AAI','0123h000000roXCAAY','0123h000000roX2AAI','0123h000000roXCAAY','0123h000000roX2AAI','0123h000000roXCAAY')
 QUALIFY ROW_NUMBER() OVER (PARTITION BY PROPERTY_KEY, CONTACT_KEY, LEAD_SOURCE, LEAD_DATE ORDER BY ID DESC) = 1
 ;
 
