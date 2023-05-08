@@ -20,6 +20,12 @@ WITH prsp AS (
        AND Status IN ('New Lead', 'Outreach', 'Showing')
   GROUP BY Yardi_Property_Code__c 
 )
+, statusupdate AS (
+    SELECT hUnit
+        ,MAX(dtDateOccurred) AS dtOccurred
+    FROM raw_yardi.unit_status
+    GROUP BY hUnit
+)
 SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.state, kl_prop.zipcode) 
                                                     AS Formatted_Address_ID
       ,TO_DATE(kl_prop.acquisition_date)            AS Acquisition_Date
@@ -52,15 +58,17 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(unit.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(prsp.LastModified,'1900-01-01 00:00:00.000')
+               ,NVL(statusupdate.dtOccurred,'1900-01-01 00:00:00.000')
                 )::TIMESTAMP_NTZ(9)                 AS greatest_etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
-  FROM raw_yardi.Property               AS prop
-  JOIN raw_yardi.SFHHome                AS home ON home.hProperty = prop.hmy
-  JOIN raw_yardi.SFHMarket              AS mark ON mark.hmy = home.hMarket
-  JOIN raw_yardi.Unit                   AS unit ON unit.hProperty = prop.hmy
-  JOIN raw_yardi.KL_Property            AS kl_prop on prop.hmy = kl_prop.hproperty
-  JOIN raw_yardi.Attributes             AS attr ON attr.hProp = prop.hmy
-  JOIN raw_yardi.KL_CURRENT_STATUS      AS kl_status ON kl_status.hproperty = prop.hmy
+  FROM raw_yardi.Property                           AS prop
+  JOIN raw_yardi.SFHHome                            AS home         ON home.hProperty = prop.hmy
+  JOIN raw_yardi.SFHMarket                          AS mark         ON mark.hmy = home.hMarket
+  JOIN raw_yardi.Unit                               AS unit         ON unit.hProperty = prop.hmy
+  JOIN raw_yardi.KL_Property                        AS kl_prop      ON prop.hmy = kl_prop.hproperty
+  JOIN raw_yardi.Attributes                         AS attr         ON attr.hProp = prop.hmy
+  JOIN raw_yardi.KL_CURRENT_STATUS                  AS kl_status    ON kl_status.hproperty = prop.hmy
+  LEFT OUTER JOIN                                   statusupdate    ON statusupdate.hunit = unit.hmy
   LEFT OUTER JOIN 
     (
         SELECT a.HMY, b.hParentMarket, b.sName

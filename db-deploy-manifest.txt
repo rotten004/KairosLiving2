@@ -36,28 +36,4 @@
 
 #################################################################
 
-## Lead Key Fixes
-## Remove Email from Key & Revert Prior Changes
-database/DISCOVERY/SALESFORCE/TABLES/LEAD/001_CREATE_TABLE.sql
-database/DISCOVERY/STAGE/VIEWS/VW_SALESFORCE_/VW_SALESFORCE_LEAD__INSERT.sql
-database/DISCOVERY/DV_STAGE/VIEWS/VW_SAT_LEAD_SALESFORCE.sql
-
-## Filter Lead export to only handle Acq type leads
-database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/002_LOAD_TIER1.sql
-
-## Reload Salesforce Lead with Table Key and Is_Current Flag Fixed
-database/DISCOVERY/SALESFORCE/TABLES/LEAD/004_RELOAD_TABLE_LEADKEY_REVERSION.sql
-
-## Truncate Merge Control for Salesforce.Lead (?) Utility.Merge Control
-
-## Repopulate the DataVault Table
-database/DISCOVERY/DV/TABLES/SAT_LEAD_SALESFORCE/001_CREATE_TABLE.sql
-database/DISCOVERY/DV/TABLES/SAT_LEAD_SALESFORCE/002_LOAD_TABLE.sql
-
-## Create the New Lead_Leasing TABLES
-database/DISCOVERY/STAGE/VIEWS/VW_SALESFORCE_/VW_SALESFORCE_LEAD_LEASING__INSERT.sql
-database/DISCOVERY/STAGE/TABLES/SALESFORCE_/SALESFORCE_LEAD_LEASING/001_CREATE_TABLE.sql
-database/DISCOVERY/SALESFORCE/TABLES/LEAD_LEASING/001_CREATE_TABLE.sql
-
-## Populate LeasingLead table with data
-database/DISCOVERY/SALESFORCE/TABLES/LEAD_LEASING/002_LOAD_TABLE.sql
+database/DISCOVERY/DV_STAGE/VIEWS/VW_LINK_YARDI_PROPERTY.sql
