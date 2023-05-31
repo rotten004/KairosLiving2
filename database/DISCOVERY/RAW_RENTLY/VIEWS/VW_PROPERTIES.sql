@@ -55,6 +55,10 @@ SELECT 	id,
         manager_app_access_allowed,
         manager_app_access_blocked_reason,
         secondary_external_id,
+        company_name,
+        square_feet,
+        bedrooms,
+        bathrooms,
 	etl_inserted_date,
         etl_inserted_by 
    FROM raw_rently_etl.properties

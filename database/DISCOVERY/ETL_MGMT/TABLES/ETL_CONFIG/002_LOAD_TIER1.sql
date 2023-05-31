@@ -1099,7 +1099,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"YARDI_PROSPECTS"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, Application_Date__c, Approval_Date__c, Canceled_Date__c, Cell_Phone__c, CreatedById, CreatedDate, Denied_Date__c, Guest_Card_Status__c, Email__c, Home_Phone__c, IsDeleted, Is_Primary_Applicant__c, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Last_Yardi_Contact_Note__c, Lead__c, Name, Other_Phone__c, OwnerId, Selected_Property_Address__c, Selected_Property_Code__c, SystemModstamp, Yardi_Property__c, Yardi_Prospect_Code__c, Yardi_Prospect_URL__c FROM Yardi_Prospects__c WHERE LastModifiedDate >= @CDCDATE"
+,"SelectColumnSQL":"SELECT Id, Application_Date__c, Approval_Date__c, Canceled_Date__c, Cell_Phone__c, CreatedById, CreatedDate, Denied_Date__c, Guest_Card_Status__c, Email__c, Home_Phone__c, IsDeleted, Is_Primary_Applicant__c, LastActivityDate, LastModifiedDate, LastModifiedById, LastReferencedDate, LastViewedDate, Last_Yardi_Contact_Note__c, Lead__c, Name, Other_Phone__c, OwnerId, Selected_Property_Address__c, Selected_Property_Code__c, SystemModstamp, Yardi_Property__c, Yardi_Prospect_Code__c, Yardi_Prospect_URL__c FROM Yardi_Prospects__c"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
@@ -1133,4 +1133,4 @@ FROM VALUES
 
 
 /*ROLLBACK*/
-DELETE FROM etl_mgmt.etl_config WHERE area like 'TIER1%';;
+DELETE FROM etl_mgmt.etl_config WHERE area like 'TIER1%';

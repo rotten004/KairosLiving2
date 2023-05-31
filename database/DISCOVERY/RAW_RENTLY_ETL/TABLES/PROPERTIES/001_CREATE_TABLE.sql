@@ -55,6 +55,12 @@ CREATE OR REPLACE TABLE raw_rently_etl.properties (
     manager_app_access_allowed          VARCHAR,
     manager_app_access_blocked_reason   VARCHAR,
     secondary_external_id               VARCHAR,
+
+    company_name                        VARCHAR,
+    square_feet                         NUMBER,
+    bedrooms                            NUMBER,
+    bathrooms                           NUMBER,
+
 	etl_inserted_date 	                TIMESTAMP_NTZ(9)	NOT NULL DEFAULT CURRENT_TIMESTAMP,
     etl_inserted_by 	                VARCHAR 		    NOT NULL DEFAULT CURRENT_USER,
     ETL_TASK_KEY                        NUMBER(38,0)        NOT NULL
