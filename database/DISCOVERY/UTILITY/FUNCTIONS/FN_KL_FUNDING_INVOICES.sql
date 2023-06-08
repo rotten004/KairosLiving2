@@ -279,8 +279,8 @@ AND TRANS.SDATECREATED <= InvoiceEndDate
 AND AcctTree.sCode IN(''ysi_is'',''ysi_bs'')  
 --AND ACCT.HTOTALINTO NOT IN (159) -- Take out any KL fees (Property Management, Leasing, Renewal) 
 --AND ACCT.HMY NOT IN(109,722,755) -- Take out any KL fees (Construction, Asset Management) 
-AND LEFT(PROPERTY.SCODE,1) <> ''f'' -- Take out Kairos Building
-AND LEFT(PROPERTY.SCODE,1) <> ''k'' -- Take out Kairos Entities 
+--AND LEFT(PROPERTY.SCODE,1) <> ''f'' -- Take out Kairos Building
+--AND LEFT(PROPERTY.SCODE,1) <> ''k'' -- Take out Kairos Entities 
 --ORDER BY PROPERTY.SCODE ASC
 )
 
