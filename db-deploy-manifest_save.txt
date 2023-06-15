@@ -90,4 +90,3 @@ database/DISCOVERY/UTILITY/FUNCTIONS/FN_KL_GLDUMP_WO_DETAILS.sql
 ## Re-Grant access to tables and functions for RL_POWERBI_READONLY role 
 database/GRANT_ACCESS_TO_RL_POWERBI_READONLY.sql
 
-
