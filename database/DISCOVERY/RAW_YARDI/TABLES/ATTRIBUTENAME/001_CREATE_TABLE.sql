@@ -8,7 +8,6 @@ CREATE OR REPLACE TABLE raw_yardi.attributename
     ifiletype                               NUMBER(18,0),
     ssubgroup                               VARCHAR(20),    
     brequired                               NUMBER(18,0),
-    trowversion                             BINARY,
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
