@@ -447,7 +447,18 @@ WITH CTE AS (
 		,NULLIF(t.$443::STRING,'')								  AS Mailbox_Number__c
 		,NULLIF(t.$444::STRING,'')  							  AS Builder_HomePro__c
 		,NULLIF(t.$445::STRING,'') 								  AS Under_HomePro_Warranty__c
-		,NULLIF(t.$446::STRING,'')								  AS Entity__c 
+		,NULLIF(t.$446::STRING,'')								  AS Entity__c
+
+		,NULLIF(t.$447::STRING,'')								  AS Billing_Address_Status__c
+		,NULLIF(t.$448::STRING,'')								  AS Mailing_Address_Label__c
+		,NULLIF(t.$449::STRING,'')								  AS Address_Verification_Time_Stamp__c
+		,NULLIF(t.$450::STRING,'')								  AS Billing_County__c
+		,NULLIF(t.$451::STRING,'')								  AS Zip1__c
+		,NULLIF(t.$452::STRING,'')								  AS Country__c
+		,NULLIF(t.$453::STRING,'')								  AS County_Country_Lookup__c
+		,NULLIF(t.$454::STRING,'')								  AS County_State_Lookup__c
+		,NULLIF(t.$455::STRING,'')								  AS County_ZipCode_Lookup__c
+		,NULLIF(t.$456::STRING,'')								  AS Homes_Appendix__c 
 	FROM @STAGE.AZSTAGE/SALESFORCE/HOMES/HOMES.csv (file_format => 'STAGE.CSV_FORMAT') AS t
 	WHERE Id IS NOT NULL AND Name IS NOT NULL
 )
@@ -899,6 +910,18 @@ SELECT Id
 	,Builder_HomePro__c
 	,Under_HomePro_Warranty__c
 	,Entity__c 
+
+	,Billing_Address_Status__c
+	,Mailing_Address_Label__c
+	,Address_Verification_Time_Stamp__c
+	,Billing_County__c
+	,Zip1__c
+	,Country__c
+	,County_Country_Lookup__c
+	,County_State_Lookup__c
+	,County_ZipCode_Lookup__c
+	,Homes_Appendix__c  
+	
 	,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
 	,CURRENT_USER()                              AS etl_inserted_by
 	,TRUE              AS is_current

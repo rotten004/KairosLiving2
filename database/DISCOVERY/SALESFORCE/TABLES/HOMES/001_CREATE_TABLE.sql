@@ -1,8 +1,8 @@
 /*CHANGE*/ 
+DROP TABLE IF EXISTS SALESFORCE.HOMES;
  
-
 CREATE OR REPLACE TABLE SALESFORCE.HOMES (
-	TABLE_KEY              VARCHAR(50) NOT NULL
+	TABLE_KEY              								VARCHAR(50) NOT NULL
 	,Id                    								VARCHAR(18)
 	,OwnerId                    						VARCHAR(18)
 	,IsDeleted                    						BOOLEAN
@@ -117,6 +117,7 @@ CREATE OR REPLACE TABLE SALESFORCE.HOMES (
 	,Hold__c                    						VARCHAR(20)
 	,Holding_Costs_Flip__c                    			NUMBER(18,0)
 	,Holding_Costs_Rent__c                    			NUMBER(18,0)
+	,Homes_Appendix__c                                  VARCHAR(250)
 	,House_Canary_Baths__c                    			NUMBER(18,1)
 	,House_Canary_Beds__c                     			NUMBER(18,0)
 	,House_Canary_Census_Tract__c                    	NUMBER(18,0)
@@ -449,6 +450,16 @@ CREATE OR REPLACE TABLE SALESFORCE.HOMES (
 	,Builder_HomePro__c									VARCHAR(255)
 	,Under_HomePro_Warranty__c							VARCHAR(255)
 	,Entity__c 											VARCHAR(255)
+
+	,Billing_Address_Status__c							VARCHAR(255)
+	,Mailing_Address_Label__c							VARCHAR(5000)
+	,Address_Verification_Time_Stamp__c					TIMESTAMP_NTZ(9)
+	,Billing_County__c									VARCHAR(255)
+	,Zip1__c											VARCHAR(255)
+	,Country__c											VARCHAR(255)
+	,County_Country_Lookup__c							VARCHAR(255)
+	,County_State_Lookup__c								VARCHAR(255)
+	,County_ZipCode_Lookup__c 							VARCHAR(255)
 	
 	,ETL_INSERTED_DATE                    				TIMESTAMP_NTZ(9) NOT NULL 
 	,ETL_INSERTED_BY                      				VARCHAR(100) NOT NULL 
