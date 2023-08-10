@@ -92,10 +92,10 @@ VALUES (
 	),
 	(
 	'Association Online'
-	,'Monthly'
-	,'22'
-	,'13:00'
-	,'Every 22nd Of the Month at 1:00 pm Central Time'
+	,'Weekly'
+	,'Wednesday'
+	,'09:00'
+	,'Every Wednesday at 9AM Central Time'
 	,'Kairos Living Property Onboarding List For Association Online'
 	,'Vendor Imports - Weekly - Association Online'
 	,'Current Import'
@@ -107,10 +107,10 @@ VALUES (
 	),
 	(
 	'Association Online'
-	,'Monthly'
-	,'22'
-	,'13:00'
-	,'Every 22nd Of the Month at 1:00 pm Central Time'
+	,'Weekly'
+	,'Wednesday'
+	,'09:00'
+	,'Every Wednesday at 9AM Central Time'
 	,'Kairos Living Property Onboarding List For Association Online'
 	,'Vendor Imports - Weekly - Association Online'
 	,'Full List of Properties'
@@ -389,6 +389,36 @@ VALUES (
 	,'anorman@renterswarehouse.com'
 	,'leasing@kairosliving.com;botten@kairosliving.com'
     ,'<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+	)
+	,(
+	'ResidentShield'
+	,'Weekly'
+	,'Wednesday'
+	,'09:00'
+	,'Every Wednesday at 9AM Central Time'
+	,'Kairos Living - Property Onboarding Worksheet'
+	,'Kairos Living - Property Onboarding Worksheet'
+	,'Add a Property'
+	,'Add a Property'
+	,'ResidentShield - Add a Property.txt'
+	,'jody.long@yardi.com'
+	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
+    ,'<html>Hello!<br><br>Please find our new properties in the attached ""Add a Property"" file. Our full list of current properties, can be found in the Full Property List file.<br>Please reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+	)
+	,(
+	'ResidentShield'
+	,'Weekly'
+	,'Wednesday'
+	,'09:00'
+	,'Every Wednesday at 9AM Central Time'
+	,'Kairos Living - Property Onboarding Worksheet'
+	,'Kairos Living - Property Onboarding Worksheet'
+	,'Full Property List'
+	,'Full Property List'
+	,'ResidentShield - Full Property List.txt'
+	,'jody.long@yardi.com'
+	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
+    ,'<html>Hello!<br><br>Please find our new properties in the attached ""Add a Property"" file. Our full list of current properties, can be found in the Full Property List file.<br>Please reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	)
 	
 	;
