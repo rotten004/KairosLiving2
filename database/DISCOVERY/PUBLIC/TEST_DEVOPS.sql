@@ -1,4 +1,8 @@
--- Test file
+/*CHANGE*/
 create table TEST_DEVOPS (amount NUMBER);
 
 INSERT INTO TEST_DEVOPS VALUES(1);
+INSERT INTO TEST_DEVOPS VALUES(2);
+
+/*ROLLBACK*/
+drop table TEST_DEVOPS;
