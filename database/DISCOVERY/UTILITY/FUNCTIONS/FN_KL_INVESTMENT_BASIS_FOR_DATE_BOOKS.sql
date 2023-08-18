@@ -192,7 +192,7 @@ WHERE
 	SFHHome.dtPurchase <= EndDate AND
 	UNIT.EXCLUDE = 0 AND 
 	LEFT(PROPERTY.SCODE,1) IN('h'))
-	OR PROPERTY.SCODE IN ('cfklcorp','cfkl191 ','cfklgseo','cfkl201 ','cfklhoa ','cfkl192 ','cfkl212 ','cfklsfr ','cfkldep ','sfrkljv ','cfmseo  ','cfpurch ','cfklfort')
+	OR PROPERTY.SCODE IN ('cfklcorp','cfkl191 ','cfklgseo','cfkl201 ','cfklhoa ','cfkl192 ','cfkl212 ','cfklsfr ','cfkldep ','sfrkljv ','cfmseo  ','cfpurch ','cfklfort','cfkl231 ','cfkl193 ','cfklmet ')
 	OR LEFT(PROPERTY.SCODE,1) IN('u'))
     
     $$
