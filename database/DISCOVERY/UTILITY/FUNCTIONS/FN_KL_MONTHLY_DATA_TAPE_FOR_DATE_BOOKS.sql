@@ -178,7 +178,9 @@ LEFT OUTER JOIN (SELECT CONCAT('^',BOOKNAME) AS BOOKNAME FROM RAW_YARDI.BOOKS WH
 			  
 		
 WHERE (LEFT(KL_PROPERTY.Yardi_ID,1) IN('h') AND KL_PROPERTY.Acquisition_Date <= CalculationPeriod)
-	OR KL_PROPERTY.Yardi_ID IN ('cfklcorp','cfkl191 ','cfklgseo','cfkl201 ','cfklhoa ','cfkl192 ','cfkl212 ','cfklsfr ','cfkldep ','sfrkljv ','cfmseo  ','cfpurch ','cfklfort','cfkl231 ','cfkl193 ','cfklmet ')
+	OR KL_PROPERTY.Yardi_ID IN ('cfklcorp','cfkl191 ','cfklgseo','cfkl201 ','cfklhoa ','cfkl192 ','cfkl212 ',
+		'cfklsfr ','cfkldep ','sfrkljv ','cfmseo  ','cfpurch ','cfklfort','cfkl231 ','cfkl193 ','cfklmet ','cfmseo2 ',
+		'cottages' ,'onealcot','oldcotta','grovegly','oldgilli','gilliams')
 	OR LEFT(KL_PROPERTY.Yardi_ID,1) IN('u')
     
     $$;
