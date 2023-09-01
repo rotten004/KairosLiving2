@@ -347,10 +347,10 @@ VALUES (
 	)
 	,(
 	'Esusu'
-	,'Weekly'
-	,'Wednesday'
+	,'Monthly'
+	,'6'
 	,'09:00'
-	,'Every Wednesday at 9 AM Central TIME'
+	,'Every 6th day of month at 9AM'
 	,'Kairos Living Property List For Esusu'
 	,'Kairos Living Property List For Esusu'
 	,'Property List'
