@@ -24,6 +24,7 @@ VALUES (
 	,'yvora@kairosliving.com;botten@kairosliving.com;deisenstein@kairosliving.com'
 	,'<HTML><br>Kairos Partner,Please note that there has been a change in the property address for one or more of our Homes. 
 	Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'/exportdata/AddressChange/'
 	)
 	)
 	;
