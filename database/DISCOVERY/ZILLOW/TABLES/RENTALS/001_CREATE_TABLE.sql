@@ -21,3 +21,5 @@ create table ZILLOW.RENTALS
 ,rentZestimate	int
 ,priceReduction	varchar(20));
 /*ROLLBACK*/
+
+DROP TABLE IF EXISTS ZILLOW.RENTALS;
