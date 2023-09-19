@@ -1,25 +1,26 @@
 /*CHANGE*/
-create table ZILLOW.RENTALS
-(zpid	varchar(20)
-,detailUrl	varchar(60)
-,unformattedPrice	int
-,addressStreet	varchar(20)
-,addressCity	varchar(20)
-,addressState	varchar(20)
-,addressZipcode	varchar(20)
-,beds	int
-,baths	int
-,area	int
-,latitude	float
-,longitude	float
-,type	varchar(20)
-,text	varchar(20)
-,datePriceChanged	Big int
-,homeType	varchar(20)
-,homeStatus	varchar(20)
-,zestimate	int
-,rentZestimate	int
-,priceReduction	varchar(20));
+CREATE TABLE ZILLOW.RENTALS (
+	zpid VARCHAR(20)
+	,detailUrl VARCHAR(60)
+	,unformattedPrice INT
+	,addressStreet VARCHAR(20)
+	,addressCity VARCHAR(20)
+	,addressState VARCHAR(20)
+	,addressZipcode VARCHAR(20)
+	,beds INT
+	,baths INT
+	,area INT
+	,latitude FLOAT
+	,longitude FLOAT
+	,type VARCHAR(20)
+	,TEXT VARCHAR(20)
+	,datePriceChanged Big INT
+	,homeType VARCHAR(20)
+	,homeStatus VARCHAR(20)
+	,zestimate INT
+	,rentZestimate INT
+	,priceReduction VARCHAR(20)
+	);
 /*ROLLBACK*/
 
 DROP TABLE IF EXISTS ZILLOW.RENTALS;
