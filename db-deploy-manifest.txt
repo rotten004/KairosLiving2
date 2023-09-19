@@ -55,8 +55,8 @@ database/DISCOVERY/UTILITY/FUNCTIONS/FN_KL_YTD_DATA_TAPE_FOR_DATE_BOOKS.sql
 ##database/DISCOVERY/ETL_MGMT/TABLES/RAW_ASSOCIATION_ONLINE_ETL/001_CREATE_TABLE.sql
 ##database/DISCOVERY/RAW_ASSOCIATION_ONLINE_ETL/SCHEMA/001_CREATE_SCHEMA.sql
 ##database/DISCOVERY/RAW_ASSOCIATION_ONLINE_ETL/TABLE/001_CREATE_TABLE.sql
-database/DISCOVERY/ETL_MGMT/TABLES/pipeline_Change_Address_Notification/insertDataIntoTable.sql
-database/DISCOVERY/ETL_MGMT/TABLES/pipeline_Change_Address_Notification/pipeline_Change_Address_Notification
+##database/DISCOVERY/ETL_MGMT/TABLES/pipeline_Change_Address_Notification/insertDataIntoTable.sql
+##database/DISCOVERY/ETL_MGMT/TABLES/pipeline_Change_Address_Notification/pipeline_Change_Address_Notification
 database/DISCOVERY/ZILLOW/TABLES/RENTALS/001_CREATE_TABLE.sql
 database/DISCOVERY/ZILLOW/TABLES/COUNTIES_FOR_SCRAPER/001_CREATE_TABLE.sql
 
