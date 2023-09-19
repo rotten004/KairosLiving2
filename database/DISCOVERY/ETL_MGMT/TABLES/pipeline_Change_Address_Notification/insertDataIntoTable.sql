@@ -27,7 +27,6 @@ VALUES (
 	Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/AddressChange/'
 	)
-	)
 	;
 
 /*ROLLBACK*/
