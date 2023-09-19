@@ -14,7 +14,7 @@ CREATE TABLE ZILLOW.RENTALS (
 	,longitude FLOAT
 	,type VARCHAR(20)
 	,TEXT VARCHAR(20)
-	,datePriceChanged Big INT
+	,datePriceChanged BigINT
 	,homeType VARCHAR(20)
 	,homeStatus VARCHAR(20)
 	,zestimate INT
