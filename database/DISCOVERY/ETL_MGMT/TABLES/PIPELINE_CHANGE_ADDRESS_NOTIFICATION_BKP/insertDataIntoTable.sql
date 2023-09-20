@@ -19,7 +19,7 @@ VALUES (
 	,'Daily'
 	,'Daily'
 	,'09:00'
-	--,'Everyday at 9AM Central Time'
+	,'Everyday at 9AM Central Time'
 	,'Notification For Address Change'
 	,'AddressChange.csv'
 	,'yvora@kairosliving.com;botten@kairosliving.com;deisenstein@kairosliving.com'
