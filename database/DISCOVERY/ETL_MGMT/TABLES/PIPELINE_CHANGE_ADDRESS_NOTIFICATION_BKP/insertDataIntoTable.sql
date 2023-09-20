@@ -12,7 +12,7 @@ INSERT INTO  ETL_MGMT.PIPELINE_CHANGE_ADDRESS_NOTIFICATION_BKP (
 	,CC_EMAIL
 	,EMAIL_BODY
 	--,ATTACHMENTS_PATH
-	,subject
+	--,subject
 	)
 VALUES (
 	'Kairos Living'
@@ -27,7 +27,7 @@ VALUES (
 	,'<HTML><br>Kairos Partner,Please note that there has been a change in the property address for one or more of our Homes. 
 	Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	--,'/exportdata/AddressChange/'
-	,'Notification For Address Change'
+	--,'Notification For Address Change'
 	)
 	;
 
