@@ -13,7 +13,7 @@
    CC_EMAIL VARCHAR(255),
    EMAIL_BODY VARCHAR(1000),
    ATTACHMENTS_PATH VARCHAR(50),
-   [subject] varchar(50)
+   subject varchar(50)
  );
  
  
