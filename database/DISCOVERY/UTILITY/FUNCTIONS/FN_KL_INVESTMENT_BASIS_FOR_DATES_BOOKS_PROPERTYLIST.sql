@@ -1,6 +1,6 @@
 /*CHANGE*/
 
-CREATE OR REPLACE FUNCTION UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number)
+CREATE OR REPLACE FUNCTION UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS_PROPERTYLIST (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number, PropertyList varchar)
     RETURNS TABLE ("Calculation Period Start" date, "Calculation Period End" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Actual Purchase Price" number(38,2), "Actual Acquisition Costs" number(38,2), "Prior Periods Holding Costs" number(38,2), "Current Period Holding Costs" number(38,2), "Actual Total Cost Basis (Pre-Rehab)" number(38,2), "Prior Periods CapEx" number(38,2), "Current Period CapEx" number(38,2), "Prior Periods Nonqualified Rehab Spend" number(38,2), "Current Period Nonqualified Rehab Spend" number(38,2), "Prior Periods Qualified Rehab Spend" number(38,2), "Current Period Qualified Rehab Spend" number(38,2), "Prior Periods Construction Management Fee" number(38,2), "Current Period Construction Management Fee" number(38,2), "Actual Total Investment Basis" number(38,2), "Cash Paid at Closing" number(38,2), "Total Rehab Spend" number(38,2), "Rehab Complete Date" datetime, "Est Rehab Budget" number(38,2), "Rehab Variance to Budget" number(38,2), "Security Deposit Balance" number(38,2), "Pet Deposit Balance" number(38,2), "Last Months Rent Balance" number(38,2), "Utility Deposit Balance" number(38,2), "Bad Debt Reserve" number(38,2), "Debt Outstanding" number(38,2), "Financed" varchar)
 
 
@@ -176,7 +176,7 @@ LEFT OUTER JOIN
 			AND dtFinanced <= EndDate
 			GROUP BY HCODE) LINE ON LINE.HCODE = PROPERTY.HMY
 LEFT OUTER JOIN
-    (SELECT MIN(LAST_ALTERED) AS LAST_ALTERED
+    (SELECT MAX(LAST_ALTERED) AS LAST_ALTERED
               FROM INFORMATION_SCHEMA."TABLES"
               WHERE TABLE_CATALOG = CURRENT_DATABASE()
               AND TABLE_SCHEMA = 'RAW_YARDI') DataRefresh ON 1=1     
@@ -188,20 +188,17 @@ LEFT OUTER JOIN (SELECT CONCAT('^',BOOKNAME) AS BOOKNAME FROM RAW_YARDI.BOOKS WH
 LEFT OUTER JOIN (SELECT CONCAT('^',BOOKNAME) AS BOOKNAME FROM RAW_YARDI.BOOKS WHERE BOOK = Book5) Book5
 			  
 WHERE 
-	((SFHHome.dtPurchase IS NOT NULL AND 
-	SFHHome.dtPurchase <= EndDate AND
-	UNIT.EXCLUDE = 0 AND 
-	LEFT(PROPERTY.SCODE,1) IN('h'))
-		OR PROPERTY.SCODE IN ('cfklcorp','cfkl191 ','cfklgseo','cfkl201 ','cfklhoa ','cfkl192 ','cfkl212 ',
-		'cfklsfr ','cfkldep ','sfrkljv ','cfmseo  ','cfpurch ','cfklfort','cfkl231 ','cfkl193 ','cfklmet ','cfmseo2 ',
-		'cottages' ,'onealcot','oldcotta','grovegly','oldgilli','gilliams')
-	OR LEFT(PROPERTY.SCODE,1) IN('u'))
+	(PROPERTY.ITYPE = 3
+        AND PROPERTY.HMY IN (SELECT DISTINCT HPROPERTY FROM RAW_YARDI.LISTPROP2 WHERE HPROPLIST IN (SELECT hmy FROM RAW_YARDI.PROPERTY WHERE RTRIM(SCODE) = RTRIM(PropertyList)))
+        AND ((SFHHome.dtPurchase <= EndDate AND LEFT(PROPERTY.SCODE,1) ='h')
+            OR  (LEFT(PROPERTY.SCODE,1) <>'h' AND SFHHome.dtPurchase IS NULL))
+	)
     
     $$
     
     ;
     
 /*ROLLBACK*/
-DROP FUNCTION IF EXISTS UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number);
+DROP FUNCTION IF EXISTS UTILITY.FN_KL_INVESTMENT_BASIS_FOR_DATES_BOOKS_PROPERTYLIST (StartDate date, EndDate date, Book1 number, Book2 number, Book3 number, Book4 number, Book5 number, PropertyList varchar);
     
     

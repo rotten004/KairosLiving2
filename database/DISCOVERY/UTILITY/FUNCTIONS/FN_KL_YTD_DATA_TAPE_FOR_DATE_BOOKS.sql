@@ -166,7 +166,7 @@ LEFT OUTER JOIN
 					AND m1.udate <= CalculationPeriod
 		group by hfilercd) collect_memo on m.hmy = collect_memo.m1hmy) m3 on m3.hfilercdx = TENANT.HMYPERSON
 LEFT OUTER JOIN
-    (SELECT MIN(LAST_ALTERED) AS LAST_ALTERED
+    (SELECT MAX(LAST_ALTERED) AS LAST_ALTERED
               FROM INFORMATION_SCHEMA."TABLES"
               WHERE TABLE_CATALOG = CURRENT_DATABASE()
               AND TABLE_SCHEMA = 'RAW_YARDI') DataRefresh ON 1=1  		
@@ -179,9 +179,7 @@ LEFT OUTER JOIN (SELECT CONCAT('^',BOOKNAME) AS BOOKNAME FROM RAW_YARDI.BOOKS WH
 			  
 		
 WHERE (LEFT(KL_PROPERTY.Yardi_ID,1) IN('h') AND KL_PROPERTY.Acquisition_Date <= CalculationPeriod)
-	OR KL_PROPERTY.Yardi_ID IN ('cfklcorp','cfkl191 ','cfklgseo','cfkl201 ','cfklhoa ','cfkl192 ','cfkl212 ',
-		'cfklsfr ','cfkldep ','sfrkljv ','cfmseo  ','cfpurch ','cfklfort','cfkl231 ','cfkl193 ','cfklmet ','cfmseo2 ',
-		'cottages' ,'onealcot','oldcotta','grovegly','oldgilli','gilliams')
+	OR KL_PROPERTY.PROPERTY_TYPE IN ('Entity')
 	OR LEFT(KL_PROPERTY.Yardi_ID,1) IN('u')
     
     $$;
