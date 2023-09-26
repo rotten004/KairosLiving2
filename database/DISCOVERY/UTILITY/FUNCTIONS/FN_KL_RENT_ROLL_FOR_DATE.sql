@@ -296,7 +296,7 @@ LEFT OUTER JOIN -- Added 8.5.2021 to include lease terms for MTM leases
 						GROUP BY hTent)) MostRecentLease ON MostRecentLease.hTent = Tenant
                         
 LEFT OUTER JOIN
-    (SELECT MIN(LAST_ALTERED) AS LAST_ALTERED
+    (SELECT MAX(LAST_ALTERED) AS LAST_ALTERED
               FROM INFORMATION_SCHEMA."TABLES"
               WHERE TABLE_CATALOG = CURRENT_DATABASE()
               AND TABLE_SCHEMA = CURRENT_SCHEMA()) DataRefresh ON 1=1
