@@ -41,7 +41,7 @@ CREATE OR REPLACE TABLE RAW_ASSOCIATION_ONLINE_ETL.ASSOCIATION_ONLINE_FILE_LOAD(
 "Other Payment Next Due" VARCHAR(100),
 "Account Status Addtl Info" VARCHAR(500),
 "Rental Fee" VARCHAR(120),
-"Rental Fee Desc" VARCHAR(110),
+"Rental Fee Desc" VARCHAR(410),
 "Other Fee" VARCHAR(110),
 "Other Fee Desc" VARCHAR(400),
 "Rentals Prohibited" VARCHAR(110),
