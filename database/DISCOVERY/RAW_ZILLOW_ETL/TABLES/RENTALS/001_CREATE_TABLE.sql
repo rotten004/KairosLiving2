@@ -1,25 +1,25 @@
 /*CHANGE*/
 CREATE TABLE RAW_ZILLOW_ETL.RENTALS (
 	zpid VARCHAR(20)
-	,detailUrl VARCHAR(60)
+	,detailUrl VARCHAR(1000)
 	,unformattedPrice INT
-	,addressStreet VARCHAR(20)
-	,addressCity VARCHAR(20)
-	,addressState VARCHAR(20)
-	,addressZipcode VARCHAR(20)
+	,addressStreet VARCHAR(200)
+	,addressCity VARCHAR(200)
+	,addressState VARCHAR(200)
+	,addressZipcode VARCHAR(200)
 	,beds INT
 	,baths INT
 	,area INT
 	,latitude FLOAT
 	,longitude FLOAT
-	,type VARCHAR(20)
-	,TEXT VARCHAR(20)
+	,type VARCHAR(200)
+	,TEXT VARCHAR(200)
 	,datePriceChanged BigINT
-	,homeType VARCHAR(20)
-	,homeStatus VARCHAR(20)
+	,homeType VARCHAR(200)
+	,homeStatus VARCHAR(200)
 	,zestimate INT
 	,rentZestimate INT
-	,priceReduction VARCHAR(20)
+	,priceReduction VARCHAR(200)
 	);
 /*ROLLBACK*/
 
