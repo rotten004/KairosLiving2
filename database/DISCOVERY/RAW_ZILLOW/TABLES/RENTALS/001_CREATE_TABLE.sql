@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE TABLE RAW_ZILLOW.RENTALS (
+CREATE OR REPLACE TABLE RAW_ZILLOW.RENTALS (
 	zpid VARCHAR(20)
 	,detailUrl VARCHAR(60)
 	,unformattedPrice INT
@@ -20,6 +20,7 @@ CREATE TABLE RAW_ZILLOW.RENTALS (
 	,zestimate INT
 	,rentZestimate INT
 	,priceReduction VARCHAR(20)
+	,LOADEDDATE DATE
 	);
 /*ROLLBACK*/
 
