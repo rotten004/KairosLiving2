@@ -59,7 +59,7 @@ SELECT
 	,CASE WHEN OccupiedOnly."Occupancy Status On Date" IS NULL THEN NULL 
 		  WHEN LEFT(PROPERTY.SCODE,1) = 'c' THEN NULL 
 		  WHEN LeaseAtDate."Lease Start" IS NULL AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes' 
-		  WHEN LeaseAtDate."Lease End" < DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod))) AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes'
+		  WHEN LeaseAtDate."Lease End" < DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY((CalculationPeriod))) AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes'
 		  ELSE 'No' END AS "MTM"
 	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentCharges."Rent",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
 		  ELSE 0.00 END AS "Rent (Per Month)"
