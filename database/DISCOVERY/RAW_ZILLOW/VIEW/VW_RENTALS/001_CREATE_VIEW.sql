@@ -1,6 +1,6 @@
 /*CHANGE*/
 
-CREATE VIEW RAW_ZILLOW_ETL.VW_RENTALS (zpid
+CREATE OR REPLACE VIEW RAW_ZILLOW_ETL.VW_RENTALS (zpid
 ,detailUrl
 ,unformattedPrice
 ,addressStreet
@@ -22,6 +22,6 @@ CREATE VIEW RAW_ZILLOW_ETL.VW_RENTALS (zpid
 ,priceReduction
 ,LoadedDate)
 AS 
-SELECT *,to_char(current_date(),'DD/MM/YYYY') FROM RAW_ZILLOW_ETL.RENTALS;
+SELECT *,to_char(current_date(),'YYYYMMDD') FROM RAW_ZILLOW_ETL.RENTALS;
 
 /*ROLLBACK*/
