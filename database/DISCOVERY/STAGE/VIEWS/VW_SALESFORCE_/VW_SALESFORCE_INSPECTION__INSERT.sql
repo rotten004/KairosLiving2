@@ -37,6 +37,23 @@ WITH CTE AS (
         ,TRY_TO_NUMBER(NULLIF(t.$33::STRING,''),18,0)            AS Monitor_Deficiency_Count__c
         ,TRY_TO_NUMBER(NULLIF(t.$34::STRING,''),18,0)            AS Repair_Deficiency_Count__c
         ,TRY_TO_NUMBER(NULLIF(t.$35::STRING,''),18,0)            AS Safety_Deficiency_Count__c
+        ,NULLIF(t.$36::STRING,'')                                AS Cabinet_Material__c
+        ,NULLIF(t.$37::STRING,'')                                AS Countertop_Material_Type__c
+        ,NULLIF(t.$38::STRING,'')                                AS Garbage_Disposal_Condition__c
+        ,NULLIF(t.$39::STRING,'')                                AS Home_Name__c
+        ,NULLIF(t.$40::STRING,'')                                AS Home_Owner_Email__c
+        ,NULLIF(t.$41::STRING,'')                                AS Inspectify_Flag_Deficiencies__c
+        ,NULLIF(t.$42::STRING,'')                                AS Inspectify_Flag_Deficiencies_Count__c
+        ,NULLIF(t.$43::STRING,'')                                AS Inspection_Electric_Meter_Photo1__c
+        ,NULLIF(t.$44::STRING,'')                                AS Inspection_Electric_Meter_Photo2__c
+        ,NULLIF(t.$45::STRING,'')                                AS Inspection_Gas_Meter_Photo1__c
+        ,NULLIF(t.$46::STRING,'')                                AS Inspection_Gas_Meter_Photo2__c
+        ,NULLIF(t.$47::STRING,'')                                AS Inspection_Water_Meter_Photo1__c
+        ,NULLIF(t.$48::STRING,'')                                AS Inspection_Water_Meter_Photo2__c
+        ,NULLIF(t.$49::STRING,'')                                AS Irrigation_System__c
+        ,NULLIF(t.$50::STRING,'')                                AS Primary_Bathroom_Floor_Material__c
+        ,NULLIF(t.$51::STRING,'')                                AS Primary_Bedroom_Floor_Material__c
+        ,NULLIF(t.$52::STRING,'')                                AS Water_Shut_Off_Valve_Location__c
 
         FROM @STAGE.AZSTAGE/SALESFORCE/INSPECTION/INSPECTION.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL AND Homes__c IS NOT NULL
@@ -44,23 +61,37 @@ WITH CTE AS (
 
 
 SELECT Id
+    ,Cabinet_Material__c
+    ,Countertop_Material_Type__c
     ,CreatedDate
     ,CreatedById
     ,File_Url__c
+    ,Garbage_Disposal_Condition__c
+    ,Home_Name__c
+    ,Home_Owner_Email__c
     ,Homes__c
     ,Inspected_At__c
     ,Inspectify_Beds__c
     ,Inspectify_Coordinates__c
+    ,Inspectify_Flag_Deficiencies__c
+    ,Inspectify_Flag_Deficiencies_Count__c
     ,Inspectify_Full_Baths__c
     ,Inspectify_Half_Baths__c
     ,Inspectify_Mailbox_Cluster__c
     ,Inspectify_Missing_Appliances__c
     ,Inspectify_Water_Source__c
+    ,Inspection_Electric_Meter_Photo1__c
+    ,Inspection_Electric_Meter_Photo2__c
+    ,Inspection_Gas_Meter_Photo1__c
+    ,Inspection_Gas_Meter_Photo2__c
     ,Inspection_ID__c
     ,Inspection_Price__c
     ,Inspection_Status__c
     ,Inspection_Type__c
+    ,Inspection_Water_Meter_Photo1__c
+    ,Inspection_Water_Meter_Photo2__c
     ,Inspector_Business_Name__c
+    ,Irrigation_System__c
     ,IsDeleted
     ,LastActivityDate
     ,LastModifiedDate
@@ -72,11 +103,14 @@ SELECT Id
     ,Name
     ,Order_ID__c
     ,OwnerId
+    ,Primary_Bathroom_Floor_Material__c
+    ,Primary_Bedroom_Floor_Material__c
     ,Repair_Deficiencies__c
     ,Repair_Deficiency_Count__c
     ,Safety_Deficiencies__c
     ,Safety_Deficiency_Count__c
     ,SystemModstamp
+    ,Water_Shut_Off_Valve_Location__c
     ,Web_URL__c
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by

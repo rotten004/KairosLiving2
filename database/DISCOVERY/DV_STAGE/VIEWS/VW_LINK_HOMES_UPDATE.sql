@@ -1,0 +1,10 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW DV_STAGE.VW_LINK_UPDATE_UPDATE AS 
+SELECT DISTINCT 
+    Salesforce_ID
+    ,Validated_Address_Full_Zip5 AS Verified_Address_Clean        
+FROM DV_STAGE.VW_CHANGED_ADDRESSES
+;
+
+/*ROLLBACK*/
+SELECT 1;

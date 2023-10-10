@@ -26,6 +26,8 @@ WITH CTE AS (
         ,NULLIF(t.$22::STRING,'')                                AS State__c
         ,NULLIF(t.$23::STRING,'')                                AS Surveys__c
         ,NULLIF(t.$24::STRING,'')                                AS Surveys_Document_Upload_Time_Stamp__c
+        ,NULLIF(t.$25::STRING,'')                                AS Opp_Owner__c
+        ,NULLIF(t.$26::STRING,'')                                AS Transaction_Coordinator__c
         
         FROM @STAGE.AZSTAGE/SALESFORCE/HOMES_APPENDIX/HOMES_APPENDIX.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL AND Name is not null
@@ -48,6 +50,7 @@ SELECT Id
     ,Opportunity_Closing_Date__c
     ,Opportunity_Name__c
     ,Opportunity_Stage__c
+    ,Opp_Owner__c
     ,OwnerID
     ,PSA__c
     ,PSA_Document_Upload_Time_Stamp__c
@@ -56,6 +59,7 @@ SELECT Id
     ,State__c
     ,Surveys__c
     ,Surveys_Document_Upload_Time_Stamp__c
+    ,Transaction_Coordinator__c
     
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by

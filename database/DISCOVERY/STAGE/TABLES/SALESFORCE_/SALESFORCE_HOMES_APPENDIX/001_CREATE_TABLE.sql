@@ -25,7 +25,9 @@
     ,State__c                                           VARCHAR(18)
     ,Surveys__c                                         VARCHAR(5000)
     ,Surveys_Document_Upload_Time_Stamp__c              TIMESTAMP_NTZ(9)
-    
+    ,Opp_Owner__c                                       VARCHAR(250)
+    ,Transaction_Coordinator__c                         VARCHAR(250)
+
     ,ETL_INSERTED_DATE                                  TIMESTAMP_NTZ(9) NOT NULL 
 	,ETL_INSERTED_BY                                    VARCHAR(100) NOT NULL 
 	,IS_CURRENT                                         BOOLEAN NOT NULL 
