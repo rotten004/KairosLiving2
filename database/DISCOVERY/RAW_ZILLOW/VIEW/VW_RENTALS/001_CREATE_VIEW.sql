@@ -20,6 +20,7 @@ CREATE OR REPLACE VIEW RAW_ZILLOW_ETL.VW_RENTALS (zpid
 ,zestimate
 ,rentZestimate
 ,priceReduction
+,COUNTY
 ,LoadedDate)
 AS 
 SELECT *,to_char(current_date(),'YYYYMMDD') FROM RAW_ZILLOW_ETL.RENTALS;
