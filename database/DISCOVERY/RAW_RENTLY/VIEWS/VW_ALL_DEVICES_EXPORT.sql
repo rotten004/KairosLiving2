@@ -24,6 +24,7 @@ SELECT
     ,heating_setpoint
     ,device_errors
     ,company_name
+    ,api_code
     ,etl_inserted_date
     ,etl_inserted_by
     ,ETL_TASK_KEY

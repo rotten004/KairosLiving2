@@ -24,6 +24,7 @@ CREATE OR REPLACE TABLE raw_rently_etl.all_devices_export (
     heating_setpoint                    VARCHAR,
     device_errors                       VARCHAR,
     company_name                        VARCHAR,
+    api_code                            VARCHAR,
 
     etl_inserted_date 	                TIMESTAMP_NTZ(9)	NOT NULL DEFAULT CURRENT_TIMESTAMP,
     etl_inserted_by 	                VARCHAR 		    NOT NULL DEFAULT CURRENT_USER,

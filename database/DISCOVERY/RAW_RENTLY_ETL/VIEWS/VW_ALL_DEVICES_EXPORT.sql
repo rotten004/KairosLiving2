@@ -24,6 +24,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_all_devices_export AS (
         $21                                             AS  heating_setpoint,
         $22                                             AS  device_errors,
         $23                                             AS  company_name,
+        $24                                             AS  api_code,
 
 	    CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)             AS  etl_inserted_date,
         CURRENT_USER                                    AS  etl_inserted_by,
