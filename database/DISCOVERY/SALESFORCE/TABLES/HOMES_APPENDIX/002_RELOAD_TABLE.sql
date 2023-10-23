@@ -28,6 +28,8 @@ TABLE_KEY
     ,Surveys_Document_Upload_Time_Stamp__c      
     ,null as Opp_Owner__c                               
     ,null as Transaction_Coordinator__c
+    ,null as Mark_Up__c
+    ,null as Mark_Up_Upload_Timestamp__c
 
     ,ETL_INSERTED_DATE                                   
 	,ETL_INSERTED_BY                                     

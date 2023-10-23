@@ -4,7 +4,7 @@ CREATE OR REPLACE TABLE SALESFORCE.INSPECTION (
     TABLE_KEY									VARCHAR(50) NOT NULL
 	,Id                    				  		VARCHAR(18)
 	,Cabinet_Material__c				  		VARCHAR(255)	
-    ,Countertop_ Material_Type__c		  		VARCHAR(255)
+    ,Countertop_Material_Type__c		  		VARCHAR(255)
 	,OwnerId                    		  		VARCHAR(18)
 	,IsDeleted                    		  		BOOLEAN
 	,Name                                 		VARCHAR(80)

@@ -4,7 +4,7 @@ SELECT
     TABLE_KEY
 	,Id                    				  		
 	,NULL AS Cabinet_Material__c				  			
-    ,NULL AS Countertop_ Material_Type__c		  		
+    ,NULL AS Countertop_Material_Type__c		  		
 	,OwnerId                    		  		
 	,IsDeleted                    		  		
 	,Name                                 		

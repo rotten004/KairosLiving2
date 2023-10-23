@@ -28,6 +28,8 @@ WITH CTE AS (
         ,NULLIF(t.$24::STRING,'')                                AS Surveys_Document_Upload_Time_Stamp__c
         ,NULLIF(t.$25::STRING,'')                                AS Opp_Owner__c
         ,NULLIF(t.$26::STRING,'')                                AS Transaction_Coordinator__c
+        ,NULLIF(t.$27::STRING,'')                                AS Mark_Up__c
+        ,NULLIF(t.$28::STRING,'')                                AS Mark_Up_Upload_Timestamp__c
         
         FROM @STAGE.AZSTAGE/SALESFORCE/HOMES_APPENDIX/HOMES_APPENDIX.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL AND Name is not null
@@ -60,6 +62,8 @@ SELECT Id
     ,Surveys__c
     ,Surveys_Document_Upload_Time_Stamp__c
     ,Transaction_Coordinator__c
+    ,Mark_Up__c
+    ,Mark_Up_Upload_Timestamp__c
     
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by

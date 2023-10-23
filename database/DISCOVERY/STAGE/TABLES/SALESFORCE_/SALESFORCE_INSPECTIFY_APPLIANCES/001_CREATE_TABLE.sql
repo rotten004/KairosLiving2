@@ -6,6 +6,7 @@
     ,Brand__c									VARCHAR(255)
     ,CreatedDate								DATE
     ,CreatedById								VARCHAR(255)
+    ,externalID__c                              VARCHAR(255)
     ,Failure_Risk_Score__c						VARCHAR(255)
     ,Inspectify_Appliances_Name__c				VARCHAR(255)
     ,Inspection_ID__c							VARCHAR(255)

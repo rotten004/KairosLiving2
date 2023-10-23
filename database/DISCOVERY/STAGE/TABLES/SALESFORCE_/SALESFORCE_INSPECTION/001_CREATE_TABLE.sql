@@ -3,7 +3,7 @@
  CREATE OR REPLACE TABLE STAGE.SALESFORCE_INSPECTION (
 	Id                    				  		VARCHAR(18)
 	,Cabinet_Material__c				  		VARCHAR(255)	
-    ,Countertop_ Material_Type__c		  		VARCHAR(255)
+    ,Countertop_Material_Type__c		  		VARCHAR(255)
 	,OwnerId                    		  		VARCHAR(18)
 	,IsDeleted                    		  		BOOLEAN
 	,Name                                 		VARCHAR(80)

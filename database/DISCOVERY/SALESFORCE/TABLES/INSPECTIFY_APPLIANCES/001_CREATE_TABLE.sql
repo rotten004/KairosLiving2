@@ -7,6 +7,7 @@ CREATE OR REPLACE TABLE SALESFORCE.INSPECTIFY_APPLIANCES (
     ,Brand__c									        VARCHAR(255)
     ,CreatedDate								        DATE
     ,CreatedById								        VARCHAR(255)
+    ,externalID__c                                      VARCHAR(255)
     ,Failure_Risk_Score__c						        VARCHAR(255)
     ,Inspectify_Appliances_Name__c				        VARCHAR(255)
     ,Inspection_ID__c							        VARCHAR(255)
@@ -32,7 +33,7 @@ CREATE OR REPLACE TABLE SALESFORCE.INSPECTIFY_APPLIANCES (
     ,ETL_TASK_KEY                         		        NUMBER(38,0) NOT NULL 
     ,HASH_DIFF_KEY                        		        VARCHAR(40) NOT NULL 
     ,CONSTRAINT PK_SALESFORCE_INSPECTIFY_APPLIANCES  	PRIMARY KEY(TABLE_KEY)
-    ,CONSTRAINT AK1_SALESFORCE_INSPECTIFY_APPLIANCSE  	UNIQUE(ID, ETL_INSERTED_DATE))
+    ,CONSTRAINT AK1_SALESFORCE_INSPECTIFY_APPLIANCES  	UNIQUE(ID, ETL_INSERTED_DATE))
 ; 
 
  /*ROLLBACK*/ 
