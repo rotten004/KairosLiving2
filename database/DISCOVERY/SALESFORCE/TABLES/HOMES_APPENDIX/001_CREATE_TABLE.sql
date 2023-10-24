@@ -6,7 +6,7 @@
     ,Address__c                                         VARCHAR(250)
     ,Amendments__c                                      VARCHAR(5000)
     ,Amdmts_Document_Upload_Time_Stamp__c               TIMESTAMP_NTZ(9)
-    ,Document_Upload_Time_Stamp__c                      TIMESTAMP_NTZ(9)
+    ,Document_Upload_Timestamp__c                       TIMESTAMP_NTZ(9)
     ,Final_Title_Document_Upload_Time_Stamp__c          TIMESTAMP_NTZ(9)
     ,Final_Title_Policy__c                              VARCHAR(5000)
     ,Home_Closing_Date__c                               DATE

@@ -63,55 +63,55 @@ WITH CTE AS (
 SELECT Id
     ,Cabinet_Material__c
     ,Countertop_Material_Type__c
+    ,OwnerId
+    ,IsDeleted
+    ,Name
     ,CreatedDate
     ,CreatedById
+    ,LastModifiedDate
+    ,LastModifiedById
+    ,SystemModstamp
+    ,LastActivityDate
+    ,LastViewedDate
+    ,LastReferencedDate
+    ,Homes__c
+    ,Inspection_ID__c
+    ,Order_ID__c
+    ,Inspection_Status__c
+    ,Inspection_Price__c
+    ,Safety_Deficiencies__c
+    ,Inspector_Business_Name__c
+    ,Inspection_Type__c
+    ,Web_URL__c
     ,File_Url__c
     ,Garbage_Disposal_Condition__c
     ,Home_Name__c
     ,Home_Owner_Email__c
-    ,Homes__c
     ,Inspected_At__c
+    ,Repair_Deficiencies__c
+    ,Monitor_Deficiencies__c
     ,Inspectify_Beds__c
+    ,Inspectify_Full_Baths__c
+    ,Inspectify_Half_Baths__c
     ,Inspectify_Coordinates__c
     ,Inspectify_Flag_Deficiencies__c
     ,Inspectify_Flag_Deficiencies_Count__c
-    ,Inspectify_Full_Baths__c
-    ,Inspectify_Half_Baths__c
-    ,Inspectify_Mailbox_Cluster__c
-    ,Inspectify_Missing_Appliances__c
     ,Inspectify_Water_Source__c
     ,Inspection_Electric_Meter_Photo1__c
     ,Inspection_Electric_Meter_Photo2__c
     ,Inspection_Gas_Meter_Photo1__c
     ,Inspection_Gas_Meter_Photo2__c
-    ,Inspection_ID__c
-    ,Inspection_Price__c
-    ,Inspection_Status__c
-    ,Inspection_Type__c
+    ,Inspectify_Mailbox_Cluster__c
+    ,Inspectify_Missing_Appliances__c
+    ,Monitor_Deficiency_Count__c
+    ,Repair_Deficiency_Count__c
+    ,Safety_Deficiency_Count__c
     ,Inspection_Water_Meter_Photo1__c
     ,Inspection_Water_Meter_Photo2__c
-    ,Inspector_Business_Name__c
-    ,Irrigation_System__c
-    ,IsDeleted
-    ,LastActivityDate
-    ,LastModifiedDate
-    ,LastModifiedById
-    ,LastReferencedDate
-    ,LastViewedDate
-    ,Monitor_Deficiency_Count__c
-    ,Monitor_Deficiencies__c
-    ,Name
-    ,Order_ID__c
-    ,OwnerId
+    ,Irrigation_System__c  
     ,Primary_Bathroom_Floor_Material__c
     ,Primary_Bedroom_Floor_Material__c
-    ,Repair_Deficiencies__c
-    ,Repair_Deficiency_Count__c
-    ,Safety_Deficiencies__c
-    ,Safety_Deficiency_Count__c
-    ,SystemModstamp
     ,Water_Shut_Off_Valve_Location__c
-    ,Web_URL__c
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by
     ,TRUE              AS is_current

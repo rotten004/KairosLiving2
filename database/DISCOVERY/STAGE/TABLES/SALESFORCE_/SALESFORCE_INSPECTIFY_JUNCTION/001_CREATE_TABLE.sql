@@ -8,9 +8,9 @@
     ,Inspectify_Appliances__c   				VARCHAR(255)
     ,Inspection__c  							VARCHAR(255)
     ,IsDeleted									BOOLEAN
-    ,LastActivityDate							DATE
     ,LastModifiedById							VARCHAR(255)
     ,LastModifiedDate							DATE
+    ,LastReferencedDate                         DATE
     ,LastViewedDate								DATE
     ,Name										VARCHAR(255)
     ,OwnerId									VARCHAR(255)

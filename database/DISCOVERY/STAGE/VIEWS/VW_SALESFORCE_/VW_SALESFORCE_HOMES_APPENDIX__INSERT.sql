@@ -6,7 +6,7 @@ WITH CTE AS (
         ,NULLIF(t.$2::STRING,'')                                 AS Address__c
         ,NULLIF(t.$3::STRING,'')                                 AS Amendments__c
         ,NULLIF(t.$4::STRING,'')                                 AS Amdmts_Document_Upload_Time_Stamp__c
-        ,NULLIF(t.$5::STRING,'')                                 AS Document_Upload_Time_Stamp__c
+        ,NULLIF(t.$5::STRING,'')                                 AS Document_Upload_Timestamp__c
         ,NULLIF(t.$6::STRING,'')                                 AS Final_Title_Document_Upload_Time_Stamp__c
         ,NULLIF(t.$7::STRING,'')                                 AS Final_Title_Policy__c
         ,NULLIF(t.$8::STRING,'')                                 AS Home_Closing_Date__c
@@ -40,7 +40,7 @@ SELECT Id
     ,Address__c
     ,Amendments__c
     ,Amdmts_Document_Upload_Time_Stamp__c
-    ,Document_Upload_Time_Stamp__c
+    ,Document_Upload_Timestamp__c
     ,Final_Title_Document_Upload_Time_Stamp__c
     ,Final_Title_Policy__c
     ,Home_Closing_Date__c

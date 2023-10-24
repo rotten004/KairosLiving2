@@ -22,10 +22,10 @@ WITH CTE AS (
 
 
 SELECT 
-    CreatedDate
+    Id
+    ,CreatedDate
     ,CreatedById
     ,externalID__c
-    ,Id
     ,Inspectify_Appliances__c
     ,Inspection__c
     ,IsDeleted

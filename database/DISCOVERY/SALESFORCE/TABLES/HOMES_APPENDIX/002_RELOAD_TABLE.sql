@@ -6,7 +6,7 @@ TABLE_KEY
     ,Address__c                                 
     ,Amendments__c                              
     ,Amdmts_Document_Upload_Time_Stamp__c       
-    ,Document_Upload_Time_Stamp__c              
+    ,Document_Upload_Time_Stamp__c    as Document_Upload_Timestamp__c          
     ,Final_Title_Document_Upload_Time_Stamp__c  
     ,Final_Title_Policy__c                      
     ,Home_Closing_Date__c                       
