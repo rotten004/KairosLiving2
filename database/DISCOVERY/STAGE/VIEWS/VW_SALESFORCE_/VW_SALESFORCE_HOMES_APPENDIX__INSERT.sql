@@ -52,7 +52,6 @@ SELECT Id
     ,Opportunity_Closing_Date__c
     ,Opportunity_Name__c
     ,Opportunity_Stage__c
-    ,Opp_Owner__c
     ,OwnerID
     ,PSA__c
     ,PSA_Document_Upload_Time_Stamp__c
@@ -61,6 +60,7 @@ SELECT Id
     ,State__c
     ,Surveys__c
     ,Surveys_Document_Upload_Time_Stamp__c
+    ,Opp_Owner__c
     ,Transaction_Coordinator__c
     ,Mark_Up__c
     ,Mark_Up_Upload_Timestamp__c
