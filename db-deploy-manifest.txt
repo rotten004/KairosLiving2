@@ -36,7 +36,10 @@
 
 #################################################################
 
+## RAW_ZILLOW
 database/DISCOVERY/RAW_ZILLOW/TABLES/RENTALS/001_CREATE_TABLE.sql
+
+## RAW_ZILLOW_ETL
 database/DISCOVERY/RAW_ZILLOW_ETL/VIEWS/VW_COUNTIES_FOR_SCRAPER.sql
 database/DISCOVERY/RAW_ZILLOW_ETL/VIEWS/VW_RENTALS.sql
 
