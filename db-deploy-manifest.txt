@@ -36,5 +36,9 @@
 
 #################################################################
 
-database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/002_LOAD_TIER1.sql
+database/DISCOVERY/RAW_ZILLOW/TABLES/RENTALS/001_CREATE_TABLE.sql
+database/DISCOVERY/RAW_ZILLOW_ETL/VIEWS/VW_COUNTIES_FOR_SCRAPER.sql
+database/DISCOVERY/RAW_ZILLOW_ETL/VIEWS/VW_RENTALS.sql
+
+
 
