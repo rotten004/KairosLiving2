@@ -37,7 +37,10 @@
 #################################################################
 
 ## RAW_TASK_EASY
-database/DISCOVERY/RAW_TASK_EASY/SCHEMA/001_CREATE_SCHEMA.sql
+##database/DISCOVERY/RAW_TASK_EASY/SCHEMA/001_CREATE_SCHEMA.sql
 
 ## RAW_TASK_EASY_ETL
-database/DISCOVERY/RAW_TASK_EASY_ETL/SCHEMA/001_CREATE_SCHEMA.sql
+##database/DISCOVERY/RAW_TASK_EASY_ETL/SCHEMA/001_CREATE_SCHEMA.sql
+
+## Update Rent Roll to look at Economic Occupancy vs Physical 
+database/DISCOVERY/UTILITY/FUNCTIONS/FN_KL_RENT_ROLL_FOR_DATE.sql
