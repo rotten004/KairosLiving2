@@ -29,7 +29,7 @@ VALUES  (
 	,'SIBI - Property List.txt'
 	,'Greg@sibipro.com'
 	,'pcole@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank You!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank You!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -45,7 +45,7 @@ VALUES  (
 	,'Jetty - Full Property List.txt'
 	,'gabrielle.strulowitz@jetty.com;Niki.trimble@jetty.com'
 	,'leasing@kairosliving.com;rlove@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
        (
@@ -61,7 +61,7 @@ VALUES  (
 	,'Jetty - Current Import.txt'
 	,'gabrielle.strulowitz@jetty.com;Niki.trimble@jetty.com'
 	,'leasing@kairosliving.com;rlove@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'Jetty Notice of Claims'
@@ -76,7 +76,7 @@ VALUES  (
 	,'Jetty Notice of Claims.txt'
 	,'gabrielle.strulowitz@jetty.com;Niki.trimble@jetty.com;botten@kairosliving.com'
 	,'leasing@kairosliving.com;rlove@kairosliving.com;mpina@kairosliving.com;tenantbilling@kairosliving.com'
-	,'"<html>Hi Jetty Team,<br><br>In an efFort to prepare For any potential upcoming claims, find attached our list of residents who have recently moved out.<br>Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error,please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hi Jetty Team,<br><br>In an efFort to prepare For any potential upcoming claims, find attached our list of residents who have recently moved out.<br>Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error,please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
        (
@@ -92,7 +92,7 @@ VALUES  (
 	,'Home Depot Rapid Property Pass.txt'
 	,'RPUpload@homedepot.com'
 	,'pcole@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you! <br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you! <br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -108,7 +108,7 @@ VALUES  (
 	,'Association Online - Current Import.txt'
 	,'hoaservice@associationonline.com;khunter@associationonline.com;sjolley@associationonline.com;svandel@associationonline.com;mbeach@associationonline.com'
 	,'closings@kairosliving.com;jcoopmans@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s).Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s).Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -124,7 +124,7 @@ VALUES  (
 	,'Association Online - Full List of Properties.txt'
 	,'hoaservice@associationonline.com;khunter@associationonline.com;sjolley@associationonline.com;svandel@associationonline.com;mbeach@associationonline.com'
 	,'closings@kairosliving.com;jcoopmans@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s).Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s).Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -140,7 +140,7 @@ VALUES  (
 	,'Cold River - Current Import.txt'
 	,'jcleveland@coldrivertax.com;ccapers@coldrivertax.com'
 	,'closings@kairosliving.com;ap@kairosliving.com;athompson@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Please allow up to 7 days for purchase price to be booked. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Please allow up to 7 days for purchase price to be booked. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -156,7 +156,7 @@ VALUES  (
 	,'Cold River - Full List of Properties.txt'
 	,'jcleveland@coldrivertax.com;ccapers@coldrivertax.com'
 	,'closings@kairosliving.com;ap@kairosliving.com;athompson@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Please allow up to 7 days for purchase price to be booked. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Please allow up to 7 days for purchase price to be booked. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'Hunter Warfield'
@@ -171,7 +171,7 @@ VALUES  (
 	,'Hunter Warfield - Sheet 1.txt'
 	,'lharrell@residentinterface.com'
 	,'evictions@kairosliving.com;scooper@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'Rhino'
@@ -186,7 +186,7 @@ VALUES  (
 	,'Rhino - Newly Added Properties.txt'
 	,'jkaplan@sayrhino.com;lmason@sayrhino.com'
 	,'leasing@kairosliving.com;rlove@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'Rhino'
@@ -201,7 +201,7 @@ VALUES  (
 	,'Rhino - Full Property List.txt'
 	,'jkaplan@sayrhino.com;lmason@sayrhino.com'
 	,'leasing@kairosliving.com;rlove@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'LeaseTrack'
@@ -216,7 +216,7 @@ VALUES  (
 	,'Lease Track - Kairos Living Exempt Units Report - Exempt Units.txt'
 	,'m.harding@leasetrack.ai;j.cahill@leasetrack.ai'
 	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hi Matthew,<br><br>Please see attached our full property exemption list. On the No Longer Exempt tab, you will find our homes from the past 90 days that are no longer exempt. Please let us know if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hi Matthew,<br><br>Please see attached our full property exemption list. On the No Longer Exempt tab, you will find our homes from the past 90 days that are no longer exempt. Please let us know if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -232,7 +232,7 @@ VALUES  (
 	,'Lease Track - Kairos Living Exempt Units Report - No Longer Exempt Units.txt'
 	,'m.harding@leasetrack.ai;j.cahill@leasetrack.ai'
 	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hi Matthew,<br><br>Please see attached our full property exemption list. On the No Longer Exempt tab, you will find our homes from the past 90 days that are no longer exempt. Please let us know if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hi Matthew,<br><br>Please see attached our full property exemption list. On the No Longer Exempt tab, you will find our homes from the past 90 days that are no longer exempt. Please let us know if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -248,7 +248,7 @@ VALUES  (
 	,'ClickNotices - Property List.txt'
 	,'lbell@residentinterface.com;jcardona@possessionpartner.com'
 	,'evictions@kairosliving.com;scooper@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -264,7 +264,7 @@ VALUES  (
 	,'House Lens - MOVE - OUT Services.txt'
 	,'kairosliving@seek-now.com'
 	,'pcole@kairosliving.com;pyates@kairosliving.com;jsaxon@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current pipeline reports for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current pipeline reports for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -280,7 +280,7 @@ VALUES  (
 	,'House Lens - Marketing Services.txt'
 	,'kairosliving@seek-now.com'
 	,'pcole@kairosliving.com;pyates@kairosliving.com;jsaxon@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current pipeline reports for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current pipeline reports for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -296,7 +296,7 @@ VALUES  (
 	,'House Lens - Upcoming Closings.txt'
 	,'kairosliving@seek-now.com'
 	,'pcole@kairosliving.com;pyates@kairosliving.com;jsaxon@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current pipeline reports for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current pipeline reports for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -312,7 +312,7 @@ VALUES  (
 	,'Flex Property Set Up - YARDI PROPERTY LIST_SFR.txt'
 	,'chantee@getflex.com'
 	,'propertymgr@kairosliving.com;scooper@kairosliving.com;bhobbs@kairosliving.com;jsaxon@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the recent closings for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the recent closings for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -328,7 +328,7 @@ VALUES  (
 	,'Wolf Law Firm - Property List.txt'
 	,'stephanie.loh-ternate@wolffirm.com'
 	,'evictions@kairosliving.com;scooper@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -376,7 +376,7 @@ VALUES  (
 	,'Esusu - FULL Property List.txt'
 	,'botten@kairosliving.com'
 	,'propertymgr@kairosliving.com'
-	,'"<html>Hello!<br><br>Please find the current property list for Kairos Living attached.Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. IF you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached.Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. IF you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
         (
@@ -392,7 +392,7 @@ VALUES  (
 	,'Renters Warehouse - Listed Properties.txt'
 	,'anorman@renterswarehouse.com'
 	,'leasing@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'Renters Warehouse'
@@ -407,7 +407,7 @@ VALUES  (
 	,'Renters Warehouse - Applicants Last 60 Days.txt'
 	,'anorman@renterswarehouse.com'
 	,'leasing@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'ResidentShield'
@@ -419,10 +419,10 @@ VALUES  (
 	,'Kairos Living - Property Onboarding Worksheet'
 	,'Add a Property'
 	,'Add a Property'
-	,'ResidentShield - Add a New Property.txt'
+	,'ResidentShield - Add a New Property (1).txt'
 	,'jody.long@yardi.com'
 	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br /><br />Please find our new properties in the attached &quot;Add a Property&quot; file. Our full list of current properties, can be found in the &quot;Full Property List&quot; file. Please reach out if you have any questions.<br /> <br />Thank you!<br />Kairos Living<br /><br />CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br /><br />Please find our new properties in the attached &quot;Add a Property&quot; file. Our full list of current properties, can be found in the &quot;Full Property List&quot; file. Please reach out if you have any questions.<br /> <br />Thank you!<br />Kairos Living<br /><br />CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'ResidentShield'
@@ -437,7 +437,37 @@ VALUES  (
 	,'ResidentShield - Full Property List.txt'
 	,'jody.long@yardi.com'
 	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
-	,'"<html>Hello!<br /><br />Please find our new properties in the attached &quot;Add a Property&quot; file. Our full list of current properties, can be found in the &quot;Full Property List&quot; file. Please reach out if you have any questions.<br /> <br />Thank you!<br />Kairos Living<br /><br />CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>"'
+	,'<html>Hello!<br /><br />Please find our new properties in the attached &quot;Add a Property&quot; file. Our full list of current properties, can be found in the &quot;Full Property List&quot; file. Please reach out if you have any questions.<br /> <br />Thank you!<br />Kairos Living<br /><br />CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+	,'/exportdata/'
+	),(
+	'Kairos Living Address Changes Not Matching Yardi'
+	,'Daily'
+	,'Daily'
+	,'09:00'
+	,'Every Daily at 9AM Central Time'
+	,'TEST Notification - Address Changes on Homes Not Matching Yardi'
+	,'TEST Notification - Address Changes on Homes Not Matching Yardi'
+	,''
+	,'Kairos_Technology_No_Match'
+	,'Kairos Living Address Changes Not Matching Yardi.txt'
+	,'deisenstein@kairosliving.com'
+	,'deisenstein@kairosliving.com'
+	,'<HTML><br>Kairos Technology Team,<br><br>There are validated Salesforce addresses where the homes ID is not in Yardi. Please see list attached.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'/exportdata/'
+	),(
+	'Kairos Living Address Changes'
+	,'Daily'
+	,'Daily'
+	,'09:00'
+	,'Every Daily at 9AM Central Time'
+	,'TEST Notification - Address Changes'
+	,'TEST Notification - Address Changes'
+	,''
+	,'Kairos_Technology_Updates'
+	,'Kairos Living Address Changes.txt'
+	,'deisenstein@kairosliving.com'
+	,'deisenstein@kairosliving.com'
+	,'<HTML><br>Kairos Technology Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/'
 	);
 
