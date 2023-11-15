@@ -36,5 +36,5 @@
 
 #################################################################
 
-## RAW_TASK_EASY VIEW
-database/DISCOVERY/RAW_TASK_EASY_ETL/VIEWS/VW_TASK_EASY.sql
+## RAW_ZILLOW
+database/DISCOVERY/RAW_ZILLOW/VIEWS/VW_RENTALS.sql
