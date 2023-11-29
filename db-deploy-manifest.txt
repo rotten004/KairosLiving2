@@ -36,5 +36,5 @@
 
 #################################################################
 
-## RAW_TASK_EASY
-database/DISCOVERY/RAW_TASK_EASY/VIEWS/VW_TASK_EASY.sql
+## Updated Google Sheet IDs
+database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/002_LOAD_TIER1.sql
