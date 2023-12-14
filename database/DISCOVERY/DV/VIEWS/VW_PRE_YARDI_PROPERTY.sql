@@ -26,8 +26,8 @@ SELECT sp.id                            AS "Id"
       ,CONCAT(NULLIF(yp.Address,''),' ',NULLIF(yp.city,''),' ',NULLIF(yp.state,''),' ',NULLIF(yp.zip,''))   AS "Name"
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_property AS yp 
-  LEFT JOIN salesforce.yardi_property AS sp ON sp.formatted_address_id = yp.formatted_address_id 
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY yp.Formatted_Address_ID ORDER BY yp.etl_inserted_date DESC) = 1
+  LEFT JOIN salesforce.yardi_property AS sp ON sp.Yardi_Property_Code__c = yp.Yardi_Property_Code
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY yp.Yardi_Property_Code ORDER BY yp.etl_inserted_date DESC) = 1
 ;
 
 /*ROLLBACK*/
