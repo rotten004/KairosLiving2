@@ -33,9 +33,9 @@
 ## Truncate Merge Control
 ## database/DISCOVERY/UTILITY/MANUAL/TRUNCATE_MERGE_CONTROL.sql
 
-
 #################################################################
 
+## Re-deploy Rent Cafe objects
 ## PROPERTY DATA TABLE 
 database/DISCOVERY/RAW_YARDI_ETL/TABLES/RentCafe/CREATE_TABLE_API_RC_PROPERTY_DATA.sql
 
