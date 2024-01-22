@@ -31,6 +31,10 @@ CREATE OR REPLACE TABLE raw_yardi_etl.wobut_marketing
     photoorder                              TIMESTAMP_TZ,
     internalduedate                         TIMESTAMP_TZ,
     MarketingStrategy                       VARCHAR(200),
+    PropInfo                                VARCHAR(200),
+    LockBoxCode                             VARCHAR(20),
+    InteriorLockBoxCode                     VARCHAR(20),
+    ListingAgent                            VARCHAR(200),    
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
