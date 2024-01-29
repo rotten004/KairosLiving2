@@ -1,13 +1,15 @@
 /*CHANGE*/
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_RENT_ROLL_FOR_DATE (CalculationPeriod date)
-    RETURNS TABLE ("Calculation Period" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Address" varchar, "City" varchar, "State" varchar, "Zip Code" varchar, "Deal Name" varchar, "Occupancy Status" varchar, "Resident ID" varchar, "Resident Name" varchar, "Organic or Inherited" varchar, "Subsidy or Market" varchar, "Move In Date" datetime, "Upcoming Move Out Date" datetime, "Lease Start" datetime, "Lease End" datetime, "Lease Term (Months)" number(38,2), "Remaining Term (Months)" number(38,2), "Lease Renewal Date" datetime, "Responsibility Date" datetime, "MTM" varchar, "Rent (Per Month)" number(38,2), "MTM Charges (Per Month)" number(38,2), "STL Charges (Per Month)" number(38,2), "Additional Recurring Charges (Per Month)" number(38,2), "Security Deposit" number(38,2), "Pet Deposit" number(38,2), "Last Months Rent" number(38,2), "Jetty Deposit" number(38,2), "Rhino Deposit" number(38,2), "Lease Lock Deposit" number(38,2), "Total Days Occupied" number(38,2))
+    RETURNS TABLE ("Calculation Period" date, "Last Data Refresh" datetime, "Books Selected" varchar, "Yardi ID" varchar, "Address" varchar, "City" varchar, "State" varchar, "Zip Code" varchar, "Deal Name" varchar, "Occupancy Status" varchar, "Resident ID" varchar, "Resident Name" varchar, "Organic or Inherited" varchar, "Subsidy or Market" varchar, "Move In Date" datetime, "Upcoming Move Out Date" datetime, "Lease Start" datetime, "Lease End" datetime, "Lease Term (Months)" number(38,2), "Remaining Term (Months)" number(38,2), "Lease Renewal Date" datetime, "Responsibility Date" datetime, "MTM" varchar, "Rent (Per Month)" number(38,2), "MTM Charges (Per Month)" number(38,2), "STL Charges (Per Month)" number(38,2), "Additional Recurring Charges (Per Month)" number(38,2), "Security Deposit" number(38,2), "Pet Deposit" number(38,2), "Last Months Rent" number(38,2), "Jetty Deposit" number(38,2), "Rhino Deposit" number(38,2), "Lease Lock Deposit" number(38,2), "Total Days Occupied" number(38,2),"Base Rent Only" number(38,2),"Amenity Fee" number(38,2))
 
 
 /*11.01.2022 - BO Created based on KL_RENT_ROLL
         Default Book for Deposits set to Accrual (Book 1)*/
 
 /*11.06.2023 - BO Updated to look to "Responsibility Date" before move out date so we can capture economical occupancy vs physical vacancy. 
-	Passing on updating First Lease Start Date vs Move In Date since there's only 9 occassions life to date where these differ.*/		
+	Passing on updating First Lease Start Date vs Move In Date since there's only 9 occassions life to date where these differ.*/	
+
+/*01.09.2024 - BO - Added new deposit types and base rent/amenity break out */		
 
 /*SET CalculationPeriod = TO_DATE('10/31/2019','AUTO');*/
 
@@ -78,20 +80,25 @@ SELECT
 	,IFNULL(sd."Security Deposit",0.00) AS "Security Deposit"
 	,IFNULL(pd."Pet Deposit",0.00) AS "Pet Deposit"
 	,IFNULL(lmr."Last Months Rent",0.00) AS "Last Months Rent"
-	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Jetty Bond','Multiple') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
+	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Jetty Bond','Multiple','Traditional & Jetty Bond','Traditional & Other Deposit Alternative') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Jetty Bond' THEN GUESTCARD_APPROVAL.sd_actual
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' THEN GUESTCARD_APPROVAL.sd_actual
-		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Multiple' THEN GUESTCARD_APPROVAL.sd_actual
+		  WHEN GUESTCARD_APPROVAL.deposit_type IN('Multiple','Traditional & Jetty Bond','Traditional & Other Deposit Alternative') THEN GUESTCARD_APPROVAL.sd_actual
 		  ELSE 0.00 END AS "Jetty Deposit"
-	,CASE WHEN GUESTCARD_APPROVAL.deposit_type = 'Rhino' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
+	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Rhino','Traditional & Rhino') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Rhino' THEN GUESTCARD_APPROVAL.sd_actual
 		  ELSE 0.00 END AS "Rhino Deposit"
-	,CASE WHEN GUESTCARD_APPROVAL.deposit_type = 'Lease Lock' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
+	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Lease Lock','Traditional & Lease Lock') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Lease Lock' THEN GUESTCARD_APPROVAL.sd_actual
 		  ELSE 0.00 END AS "Lease Lock Deposit"
 
 		  ,"Total Days Occupied"
+
+	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentOnlyCharges.Rent_Only,0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+		  ELSE 0.00 END AS "Base Rent Only"		
+	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthAmenityOnlyCharges.Amenity_Fee,0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+		  ELSE 0.00 END AS "Amenity Fee"				    
             
 
 FROM RAW_YARDI.PROPERTY
@@ -300,7 +307,32 @@ LEFT OUTER JOIN -- Added 8.5.2021 to include lease terms for MTM leases
 						WHERE Lease_History.sStatus in ('Past', 'Current')  
 						AND dtLeaseFrom <= CalculationPeriod
 						GROUP BY hTent)) MostRecentLease ON MostRecentLease.hTent = Tenant
-                        
+
+/* 1.29.2024 - Added for break out of Rent and Amenity Fee*/
+
+LEFT OUTER JOIN 
+		(SELECT HPERSON, SUM(STOTALAMOUNT) AS Rent_Only
+			FROM RAW_YARDI.TRANS 
+			LEFT OUTER JOIN RAW_YARDI.KL_Charge_Map ON KL_Charge_Map.hCharge = TRANS.HRETENTIONACCT
+			WHERE ITYPE = 7 AND 
+			KL_Charge_Map.Rent = 1 AND 
+			KL_Charge_Map.hCharge <> 47 AND 
+			UPOSTDATE  >= DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) AND 
+			UPOSTDATE  >= DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),1) AND 
+			UPOSTDATE <= CalculationPeriod 
+			GROUP BY HPERSON) AS LeaseMonthRentOnlyCharges ON LeaseMonthRentOnlyCharges.HPERSON = Tenant 
+LEFT OUTER JOIN 
+		(SELECT HPERSON, SUM(STOTALAMOUNT) AS Amenity_Fee
+			FROM RAW_YARDI.TRANS 
+			LEFT OUTER JOIN RAW_YARDI.KL_Charge_Map ON KL_Charge_Map.hCharge = TRANS.HRETENTIONACCT
+			WHERE ITYPE = 7 AND 
+			KL_Charge_Map.hCharge = 47 AND 
+			UPOSTDATE  >= DATEFROMPARTS(Year(DATEADD(MONTH,-1,CalculationPeriod)),MONTH(DATEADD(MONTH,-1,CalculationPeriod)),DAY(LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)))) AND 
+			UPOSTDATE  >= DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),1) AND 
+			UPOSTDATE <= CalculationPeriod 
+			GROUP BY HPERSON) AS LeaseMonthAmenityOnlyCharges ON LeaseMonthAmenityOnlyCharges.HPERSON = Tenant 
+
+      
 LEFT OUTER JOIN
     (SELECT MAX(LAST_ALTERED) AS LAST_ALTERED
               FROM INFORMATION_SCHEMA."TABLES"
