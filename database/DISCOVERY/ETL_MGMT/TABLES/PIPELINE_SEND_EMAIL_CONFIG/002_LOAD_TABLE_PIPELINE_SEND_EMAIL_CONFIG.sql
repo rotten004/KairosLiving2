@@ -511,7 +511,7 @@ VALUES  (
 	,'Kairos_Technology_Updates'
 	,'Kairos Living Address Changes.txt'
 	,'techsupport@kairosliving.com'
-	,'deisenstein@kairosliving.com'
+	,'jsaxon@kairosliving.com'
 	,'<HTML><br>Kairos Technology Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/'
 	),(
@@ -725,7 +725,7 @@ VALUES  (
 	,'<HTML><br>Flex Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/'
 	),(
-	'PropertyManagmeent'
+	'PropertyManagement'
 	,'Address'
 	,'Notification of Address Changes'
 	,'NA'
@@ -738,6 +738,21 @@ VALUES  (
 	,'propertymgr@kairosliving.com'
 	,'bhobbs@kairosliving.com'
 	,'<HTML><br>Property Management Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file. For majorly impacted residents, please be sure to reach out and notify them of the change in their address.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'/exportdata/'
+	),(
+	'TechSupportMismatch'
+	,'YardiMismatch'
+	,'YardiMismatch'
+	,'NA'
+	,'NA'
+	,'Yardi Mismatched Verified Addresses'
+	,'Yardi Mismatched Verified Addresses'
+	,''
+	,'Kairos_Yardi_Mismatched_Address'
+	,'Yardi Mismatched Addresses.txt'
+	,'techsupport@kairosliving.com'
+	,'deisenstein@kairosliving.com'
+	,'<HTML><br>Technology Team,<br><br>Please see attached list of homes where the address was verified, but has since been updated back to the wrong address in Yardi.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/'
 	);
 

@@ -32,6 +32,7 @@ SELECT p.yardi_id AS Yardi_ID
     ,UPPER(CONCAT(address,' ',city, ' ', state, ' ', zipcode)) AS Current_Address_Full
 FROM raw_yardi.kl_property p
 INNER JOIN raw_yardi.propbut_underwriting u on u.hcode = p.hproperty
+WHERE p.yardi_id like 'h%'
 )
 SELECT *
 

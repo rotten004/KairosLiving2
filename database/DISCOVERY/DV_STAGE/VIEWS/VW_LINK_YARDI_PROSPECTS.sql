@@ -48,7 +48,7 @@ SELECT emails.Email_Address                                     AS Email
   FROM emails 
   JOIN raw_yardi.Prospect        AS prsp        ON UPPER(prsp.sEmail) = emails.key_value 
   JOIN raw_yardi.Property        AS prop        ON prop.hMy = prsp.hProperty 
-  JOIN salesforce.yardi_property AS sfrce       ON sfrce.Formatted_Address_ID = UTILITY.FN_BUILD_ADDRESS_ID(prop.sAddr1, NULL, prop.sCity, prop.sState, prop.sZipCode)
+  JOIN salesforce.yardi_property AS sfrce       ON sfrce.yardi_property_code__c = prop.scode and sfrce.is_current = true
   LEFT JOIN                         notes       ON notes.Prospect = prsp.hmy
   LEFT JOIN                         primary_app ON primary_app.hmy = prsp.hparent
        QUALIFY ROW_NUMBER() OVER (PARTITION BY Email ORDER BY greatest_etl_inserted_date DESC) = 1;
