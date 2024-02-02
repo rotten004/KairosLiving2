@@ -35,6 +35,7 @@ SELECT p.yardi_id AS Yardi_ID
 FROM raw_yardi.kl_property p
 INNER JOIN raw_yardi.propbut_underwriting u on u.hcode = p.hproperty
 WHERE p.yardi_id like 'h%'
+  and p.acquisition_date is not null and p.sale_date is null
 )
 select salesforce_id, yardi_id, validated_address_full_zip5, current_address_full, Validation_Timestamp
 FROM homes

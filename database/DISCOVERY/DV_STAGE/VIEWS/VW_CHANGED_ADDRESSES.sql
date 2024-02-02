@@ -16,7 +16,7 @@ FROM
   SALESFORCE.HOMES
 Where 
   Billing_Address_Status__c = 'Verified' 
-  and IS_CURRENT = 'TRUE'
+  and IS_CURRENT = 'TRUE' 
   and Name!=concat(Address__c,' ', City__c,' ', State__c,' ',left(Zip1__c,5))
   and home_closing_status__c in ('Closed','Under Contract','Closing Date Confirmed','Wrapped Up') and opportunity_stage__c != 'Deal Lost'
 )
@@ -33,6 +33,7 @@ SELECT p.yardi_id AS Yardi_ID
 FROM raw_yardi.kl_property p
 INNER JOIN raw_yardi.propbut_underwriting u on u.hcode = p.hproperty
 WHERE p.yardi_id like 'h%'
+  and p.acquisition_date is not null and p.sale_date is null
 )
 SELECT *
 
