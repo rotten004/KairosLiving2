@@ -214,8 +214,8 @@ VALUES  (
 	,'Exempt Units'
 	,'Exempt Units'
 	,'Lease Track - Kairos Living Exempt Units Report - Exempt Units.txt'
-	,'m.harding@leasetrack.ai;j.cahill@leasetrack.ai'
-	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
+	,'holly.miller@leasetrack.ai;j.cahill@leasetrack.ai'
+	,'m.harding@leasetrack.ai;leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
 	,'<html>Hi Matthew,<br><br>Please see attached our full property exemption list. On the No Longer Exempt tab, you will find our homes from the past 90 days that are no longer exempt. Please let us know if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
@@ -230,8 +230,8 @@ VALUES  (
 	,'No Longer Exempt Units'
 	,'No Longer Exempt Units'
 	,'Lease Track - Kairos Living Exempt Units Report - No Longer Exempt Units.txt'
-	,'m.harding@leasetrack.ai;j.cahill@leasetrack.ai'
-	,'leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
+	,'holly.miller@leasetrack.ai;j.cahill@leasetrack.ai'
+	,'m.harding@leasetrack.ai;leasing@kairosliving.com;pyates@kairosliving.com;botten@kairosliving.com'
 	,'<html>Hi Matthew,<br><br>Please see attached our full property exemption list. On the No Longer Exempt tab, you will find our homes from the past 90 days that are no longer exempt. Please let us know if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),
