@@ -495,7 +495,7 @@ VALUES  (
 	,'Macon Vacant Properties'
 	,'Macon Vacant Properties'
 	,'Macon Vacant Homes.txt'
-	,'hbeldin@kairosliving.com;jtyus@kairosliving.com;alista@kairosliving.com;pcole@kairosliving.com;bhobbs@kairosliving.com>'
+	,'hbeldin@kairosliving.com;jtyus@kairosliving.com;alista@kairosliving.com;pcole@kairosliving.com;bhobbs@kairosliving.com;'
 	,'techsupport@kairosliving.com;jsaxon@kairosliving.com;pyates@kairosliving.com;jalexander@kairosliving.com;'
 	,'<html>Our Macon-Bibb County, GA Vacant Properties are attached.</html>'
 	,'/exportdata/'
