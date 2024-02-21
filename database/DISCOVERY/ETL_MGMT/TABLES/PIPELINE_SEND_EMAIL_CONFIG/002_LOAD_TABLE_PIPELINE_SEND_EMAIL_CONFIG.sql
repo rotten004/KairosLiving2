@@ -486,8 +486,8 @@ VALUES  (
 	,'/exportdata/'
 	),(
 	'KL Macon Vacant Homes'
-	,'Daily'
-	,'Daily'
+	,'Weekly'
+	,'Monday'
 	,'07:30'
 	,'Every Monday at 7:30AM Central Time'
 	,'Macon Vacant Properties'
