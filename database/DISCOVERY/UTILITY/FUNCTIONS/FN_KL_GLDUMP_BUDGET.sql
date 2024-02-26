@@ -1,7 +1,7 @@
 /*CHANGE*/
 
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_GLDUMP_BUDGET ("StartDate" DATE, "EndDate" DATE)
-RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Period" DATE ,"Amount" NUMBER(38,6) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216),"State_Code" VARCHAR(16777216))
+RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Period" DATE ,"Amount" NUMBER(38,6) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216),"State_Code" VARCHAR(16777216),"Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216))
 
 
 /*  SET StartDate = TO_DATE('12/01/2022','AUTO');
@@ -25,7 +25,14 @@ GLTOTAL.SSEGMENT1 AS "DNU_Intercompany_Segment",
 GLTOTAL.SSEGMENT3 AS "Intercompany_Segment",
 RTRIM(GLTOTAL.SSEGMENT5) AS "Dev_Deal",
 KL_DEV_DEALS.Description AS "Dev_Deal_Description",
-GLTOTAL.sSegment9 AS "State_Code"
+GLTOTAL.sSegment9 AS "State_Code",
+
+/*Add additional mapping fields*/
+
+KL_ACCOUNT_MAP.Financials_Subcategory AS "Financials_Subcategory",
+KL_ACCOUNT_MAP.Budget_Category AS "Budget_Category",
+KL_ACCOUNT_MAP.Budget_Subcategory AS "Budget_Subcategory"
+
 
 FROM RAW_YARDI.GLTOTAL 
 LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.hmy
