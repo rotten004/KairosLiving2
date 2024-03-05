@@ -14,6 +14,9 @@ CREATE OR REPLACE TABLE raw_yardi.kl_account_map
     budget_category                         VARCHAR(200),
     financials_subcategory                  VARCHAR(200),
     financials_category                     VARCHAR(200),
+    operations_subcategory                  VARCHAR(200),
+    Operations_Category                     VARCHAR(200),
+    
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
