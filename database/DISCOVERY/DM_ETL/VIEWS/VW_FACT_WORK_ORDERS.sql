@@ -81,6 +81,16 @@ SELECT
 
 , 'https://www.yardipca.com/75881kairospc/Pages/WO.aspx?id=' || MM2WO.HMY AS YARDI_WORK_ORDER_URL
 
+,CASE WHEN MM2WO.SCATEGORY = 'Inspection' AND IFNULL(MM2WO.dPayTranTotal,0) <=150 THEN 'Yes'
+          WHEN TripCharges.LineItems = 1  AND IFNULL(TripCharges.TripCharges,0) > 0  THEN 'Yes'
+          WHEN TripCharges.LineItems = 1  AND MM2WO.dPayTranTotal <=100 THEN 'Yes'          
+        END AS TRIP_CHARGE_FLAG
+
+,CASE WHEN MM2WO.SCATEGORY = 'Inspection' AND IFNULL(MM2WO.dPayTranTotal,0) <=150 THEN 'WO Category and Less Than $150 or Invoice Amount is Undetermined'
+          WHEN TripCharges.LineItems = 1  AND IFNULL(TripCharges.TripCharges,0) > 0  THEN 'Only 1 Line Item and Booked to a Trip Charge GL Account'     
+          WHEN TripCharges.LineItems = 1  AND MM2WO.dPayTranTotal <=100 THEN 'Only 1 Line Item and Less Than $100'          
+        END AS TRIP_CHARGE_LOGIC  
+
 FROM RAW_YARDI.MM2WO
 LEFT OUTER JOIN RAW_YARDI.KL_WO_STATUS_MAP
 ON UPPER(MM2WO.SSTATUS) = UPPER(KL_WO_STATUS_MAP.STATUS)
@@ -224,7 +234,27 @@ LEFT OUTER JOIN
 	WHERE MM2WODET.HCHGCODE > 0
 	GROUP BY HWO
 ) s7
-ON MM2WO.HMY = s7.HWO;
+ON MM2WO.HMY = s7.HWO
+LEFT OUTER JOIN 
+    (SELECT hWO, TripCharges , LineItems, TotalAmount
+        FROM 
+            (SELECT 
+	           GLInvRegDetail.hinvorrec
+	           ,COUNT(CASE WHEN UPPER(ACCT.SDESC) LIKE '%TRIP CHARGE%' THEN GLInvRegDetail.hinvorrec END) AS TripCharges
+               ,COUNT(GLInvRegDetail.hinvorrec) AS LineItems 
+               ,SUM(GLInvRegDetail.SAMOUNT) AS TotalAmount  
+	           FROM RAW_YARDI.GLInvRegDetail
+	           LEFT OUTER JOIN RAW_YARDI.ACCT ON ACCT.HMY = GLInvRegDetail.HACCT
+	           GROUP BY GLInvRegDetail.hinvorrec) a 
+            LEFT OUTER JOIN 
+    	   (SELECT 
+		      mm2wodet.hWO
+		      ,MAX(GLInvRegDetail.hinvorrec) hinvorrec
+		      FROM RAW_YARDI.mm2wodet 
+		      LEFT OUTER JOIN RAW_YARDI.GLInvRegDetail on GLInvRegDetail.hWODet = mm2wodet.hmy
+		      GROUP BY mm2wodet.hWO) b on a.hinvorrec = b.hinvorrec) TripCharges ON TripCharges.hWO = MM2WO.HMY
+
+;
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DM_ETL.VW_FACT_WORK_ORDERS;

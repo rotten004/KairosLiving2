@@ -64,6 +64,8 @@ SELECT WORK_ORDER_ID AS "Work Order ID"
       ,DAYS_SINCE_LAST_UPDATE AS "Days Since Last Update"
       ,RELATED_WORK_ORDER_ID AS "Related Work Order ID"
       ,YARDI_WORK_ORDER_URL AS "Yardi Work Order Url" 
+      ,TRIP_CHARGE_FLAG AS "Trip Charge Flag"
+      ,TRIP_CHARGE_LOGIC AS "Trip Charge Logic"
 FROM DM.FACT_WORK_ORDERS;
 
 /*ROLLBACK*/
