@@ -77,6 +77,7 @@ CREATE OR REPLACE TABLE raw_yardi.propbut_underwriting
     homeid                                  VARCHAR(400),
     latitude                                VARCHAR(400),
     longitude                               VARCHAR(400),
+    taxpin                                  VARCHAR(400),
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  

@@ -66,6 +66,12 @@ SELECT WORK_ORDER_ID AS "Work Order ID"
       ,YARDI_WORK_ORDER_URL AS "Yardi Work Order Url" 
       ,TRIP_CHARGE_FLAG AS "Trip Charge Flag"
       ,TRIP_CHARGE_LOGIC AS "Trip Charge Logic"
+	,WORK_ORDER_VENDOR_NOTES AS "Work Order Vendor Notes"
+	,WORK_ORDER_BRIEF_DESCRIPTION AS "Work Order Brief Description"
+	,STATUS_ACCESS_ISSUE_DURATION_DAYS AS"Status Access Issue Duration Days"    
+	,STATUS_SCAN_IN_PROGRESS_DURATION_DAYS AS "Status Scan In Progress Duration Days"    
+	,STATUS_SCAN_RECEIVED_DURATION_DAYS AS "Status Scan Received Duration Days"    
+	,STATUS_VENDOR_CONFIRMED_DURATION_DAYS AS "Status Vendor Confirmed Duration Days"     
 FROM DM.FACT_WORK_ORDERS;
 
 /*ROLLBACK*/
