@@ -278,7 +278,7 @@ LEFT OUTER JOIN (
     FROM RAW_YARDI.KL_VACANCY_CYCLE vc
         INNER JOIN DM.DIM_DATE d
             ON vc.VACANCY_DATE <= d.DT
-                AND vc.VACANCY_END_DATE > d.DT
+                AND NVL(vc.VACANCY_END_DATE, GETDATE()) > d.DT
     WHERE 
             --DAYS_VACANT
             CASE --WHEN Vacancy_Type = 'Occupied Acquisition' THEN NULL 	
@@ -341,7 +341,7 @@ LEFT OUTER JOIN (
     FROM RAW_YARDI.KL_VACANCY_CYCLE vc
         INNER JOIN DM.DIM_DATE d
             ON vc.VACANCY_DATE <= d.DT
-                AND vc.VACANCY_END_DATE > d.DT
+                AND NVL(vc.VACANCY_END_DATE, GETDATE()) > d.DT
     WHERE 
             --Vacating_Resident_Type = 'Organic' AND
             --DAYS_VACANT
