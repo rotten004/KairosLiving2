@@ -1,5 +1,5 @@
 /*CHANGE*/
-CREATE OR REPLACE VIEW dv_stage.vw_link_yardi_property AS 
+CREATE OR REPLACE VIEW dv_stage.vw_link_yardi_property AS
 WITH prsp AS (
     SELECT hProperty 
           ,COUNT(1)                                 AS ProspectCount 
@@ -10,14 +10,19 @@ WITH prsp AS (
        AND sStatus IN ('Prospect','Applied','Approved')  
   GROUP BY hProperty 
 )
+, tent AS (
+    SELECT tenant.hproperty, tenant.scode
+        ,tenstatus.status
+    from raw_yardi.tenant
+    join raw_yardi.tenstatus on tenant.istatus = tenstatus.istatus
+    WHERE tenant.istatus in (0,2)
+)
 , lead AS (
     SELECT Yardi_Property_Code__c
           ,COUNT(1)             AS Active_Leads 
-      FROM salesforce.Lead 
-      WHERE is_current = TRUE 
-       AND isDeleted = FALSE 
-       AND Yardi_Property_Code__c IS NOT NULL 
-       AND Status IN ('New Lead', 'Outreach', 'Showing')
+      FROM salesforce.Lead_Leasing 
+      WHERE is_current = TRUE  
+       AND Status IN ('New Lead', 'Pre-Tour Outreach', 'Scheduled Tour','Abandoned Tour','Completed Tour','Waitlist')
   GROUP BY Yardi_Property_Code__c 
 )
 , statusupdate AS (
@@ -53,6 +58,20 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=marketing') AS Rently_Marketing_Link
       ,IFF(kl_prop.latitude BETWEEN -90 AND 90,kl_prop.latitude,0)          AS Latitude
       ,IFF(kl_prop.longitude BETWEEN -180 AND 180,kl_prop.longitude,0)      AS Longitude
+      -- Start New Fields
+      ,rently.status_title                          AS Rently_Property_Status
+      ,tent.status                                  AS Tenant_Status
+      ,unit.srent                                   AS Listed_Rental_Price
+      ,amenityfee.amenfee                           AS Amenity_Fee
+      ,crosssell.available_count                    AS Cross_Sell_Available
+      ,'N/A'                                        AS Concession_Description
+      ,0                                            AS Concession_Amount
+      ,'1900-01-01'                                 AS Concession_Start_Date
+      ,'1900-01-01'                                 AS Concession_End_Date
+      ,rc_url.rentcafeapplicanturl                  AS Application_Link
+      ,marketing.MarketingStrategy                  AS Marketing_Strategy
+      ,marketing.ListingAgent                       AS Listing_Agent
+      -- End New Fields      
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')
@@ -68,6 +87,30 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
   JOIN raw_yardi.KL_Property                        AS kl_prop      ON prop.hmy = kl_prop.hproperty
   JOIN raw_yardi.Attributes                         AS attr         ON attr.hProp = prop.hmy
   JOIN raw_yardi.KL_CURRENT_STATUS                  AS kl_status    ON kl_status.hproperty = prop.hmy
+  JOIN (
+        select market_msa
+            ,SUM(case when klcs.master_status in ('Stabilized Marketing','Marketing','In Repair','Stabilized In Repair') then 1 else 0 end) as available_count
+        from raw_yardi.kl_property klprop
+        join raw_yardi.kl_current_status klcs on klprop.hproperty = klcs.hproperty
+        where klprop.acquisition_date is not null
+        group by market_msa
+  )                                                 AS crosssell    ON crosssell.market_msa = kl_prop.market_msa
+  JOIN (
+        SELECT hproperty,
+            amenfee.damount as amenfee
+        FROM raw_yardi.SFHHOME
+        LEFT OUTER JOIN (
+                        SELECT 
+                            hmarket
+                            ,MAX(damount) as damount
+                        FROM raw_yardi.SFHUNITDET
+                        WHERE hacct = 392
+                        GROUP BY hMarket) amenfee ON amenfee.hmarket = sfhhome.hmarket
+        )                                           AS amenityfee   ON amenityfee.hproperty = prop.hmy  
+  LEFT OUTER JOIN RAW_YARDI.WOBUT_MARKETING         AS marketing    ON marketing.HCODE = kl_status.Construction_Job AND kl_status.Construction_Job_Type = 'WO'
+  LEFT OUTER JOIN RAW_YARDI_ETL.API_RC_PROPERTY_DATA    AS rc_pd    ON rc_pd.voyagerpropertyid = prop.hmy
+  LEFT OUTER JOIN RAW_YARDI.VW_RENTCAFEURL          AS rc_url       ON rc_url.rentcafepropertyid = rc_pd.rentcafepropertyid
+  LEFT OUTER JOIN                                   tent            ON tent.hproperty = prop.hmy
   LEFT OUTER JOIN                                   statusupdate    ON statusupdate.hunit = unit.hmy
   LEFT OUTER JOIN 
     (
@@ -76,16 +119,16 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
         LEFT OUTER JOIN RAW_YARDI.SFHMarket b 
         ON a.hParentMarket = b.hMy
         WHERE a.hParentMarket IS NOT NULL
-    ) SubMarket ON SubMarket.hMy = home.hMarket
-  LEFT JOIN 
-    (SELECT address, 
+    )                                               SubMarket       ON SubMarket.hMy = home.hMarket
+  LEFT OUTER JOIN 
+    (SELECT address, status_title,
             max(id) as rently_id, 
             max(secondary_external_id) as hcode
      FROM raw_rently.properties
-     GROUP BY address
-    ) rently on rently.hcode = prop.scode
-  LEFT JOIN                    prsp ON prsp.hProperty = prop.hmy 
-  LEFT JOIN                    lead ON lead.Yardi_Property_Code__c = prop.sCode 
+     GROUP BY address, status_title
+    )                                               rently          on rently.hcode = prop.scode
+  LEFT OUTER JOIN                                   prsp            ON prsp.hProperty = prop.hmy 
+  LEFT OUTER JOIN                                   lead            ON lead.Yardi_Property_Code__c = prop.sCode 
  WHERE Formatted_Address_ID IS NOT NULL 
        QUALIFY ROW_NUMBER() OVER (PARTITION BY Formatted_Address_ID ORDER BY greatest_etl_inserted_date DESC) = 1
 ;

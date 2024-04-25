@@ -36,6 +36,22 @@ WITH CTE AS (
           ,NULLIF(t.$33::STRING,'')                         AS Rently_Marketing_Link__c
           ,NULLIF(t.$34::STRING,'')                         AS YardiGeoloc__Latitude__s
           ,NULLIF(t.$35::STRING,'')                         AS YardiGeoloc__Longitude__s
+          -- Begin New Fields
+          ,NULLIF(t.$36::STRING,'')                         AS Rently_Property_Status__c
+          ,NULLIF(t.$37::STRING,'')                         AS Tenant_Status__c
+          ,TRY_TO_NUMBER(NULLIF(t.$38::STRING,''))          AS Listed_Rental_Price__c
+          ,TRY_TO_NUMBER(NULLIF(t.$39::STRING,''))          AS Amenity_Fee__c
+          ,TRY_TO_NUMBER(NULLIF(t.$40::STRING,''))          AS Cross_Sell_Available__c
+          ,NULLIF(t.$41::STRING,'')                         AS Concession_Description__c
+          ,TRY_TO_NUMBER(NULLIF(t.$42::STRING,''))          AS Concession_Amount__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$43::STRING,''))       AS Concession_Start_Date__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$44::STRING,''))       AS Concession_End_Date__c
+          ,NULLIF(t.$45::STRING,'')                         AS Application_Link__c
+          ,NULLIF(t.$46::STRING,'')                         AS Marketing_Strategy__c
+          ,NULLIF(t.$47::STRING,'')                         AS Listing_Agent__c
+          ,NULLIF(t.$48::STRING,'')                         AS Short_URL_Application_Link__c
+          ,NULLIF(t.$49::STRING,'')                         AS Short_URL_Rently_Marketing_Link__c
+          -- End New Fields
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROPERTY/YARDI_PROPERTY.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL 
        AND Address__c IS NOT NULL 
@@ -49,11 +65,18 @@ SELECT Id
       ,Active_Leads__c
       ,Active_Yardi_Guest_Cards__c 
       ,Address__c
+      ,Amenity_Fee__c
+      ,Application_Link__c
       ,Bathrooms__c
       ,Bedrooms__c
       ,City__c
+      ,Concession_Amount__c
+      ,Concession_Description__c
+      ,Concession_End_Date__c
+      ,Concession_Start_Date__c
       ,CreatedById
       ,CreatedDate
+      ,Cross_Sell_Available__c
       ,Homes__c
       ,IsDeleted
       ,LastActivityDate
@@ -61,12 +84,19 @@ SELECT Id
       ,LastModifiedById
       ,LastReferencedDate
       ,LastViewedDate
+      ,Listed_Rental_Price__c
+      ,Listing_Agent__c
       ,Market_MSA__c
+      ,Marketing_Strategy__c
       ,Name
       ,OwnerId
+      ,Rently_Property_Status__c
+      ,Short_URL_Application_Link__c
+      ,Short_URL_Rently_Marketing_Link__c
       ,Square_feet__c
       ,State__c
       ,SystemModstamp
+      ,Tenant_Status__c
       ,Type__c
       ,Yardi_Master_Status__c
       ,Yardi_Property_Code__c

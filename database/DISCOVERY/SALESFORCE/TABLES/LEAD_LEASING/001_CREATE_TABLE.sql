@@ -41,6 +41,24 @@ CREATE OR REPLACE TABLE SALESFORCE.LEAD_LEASING (
         ,Yardi_Property__c                          VARCHAR(255)
         ,Yardi_Property_Code__c                     VARCHAR(255)
         ,Yardi_Property_Status__c                   VARCHAR(255)
+        -- Begin New Fields
+        ,Scheduled_Showing_Date__c                  DATE
+        ,Rent_Ready_Date__c                         DATE
+        ,Listed_Rental_Price__c                     NUMBER(5,0)
+        ,Active_Yardi_Guest_Cards__c                NUMBER(4,0)
+        ,Amenity_Fee__c                             NUMBER(4,0)
+        ,Concession_Amount__c                       NUMBER(4,0)
+        ,Rently_Property_Status__c                  VARCHAR(255)
+
+        ,Date_Entered_Status__c                     TIMESTAMP_NTZ(9)
+        ,Rently_Showing_Status__c                   VARCHAR(255)
+        ,Yardi_Prospects__c                         VARCHAR(255)
+        ,Days_in_Status__c                          NUMBER(4,0)
+        ,Hot_Lead__c                                VARCHAR(255)
+        ,Self_Reported_Credit_Score_Max__c          NUMBER(4,0)
+        ,Self_Reported_Credit_Score_Min__c          NUMBER(4,0)
+        ,Employment_Details__c                      VARCHAR(255)
+        ,Pet_Detail__c                              VARCHAR(255)
 
 	,ETL_INSERTED_DATE                          TIMESTAMP_NTZ(9) NOT NULL
 	,ETL_INSERTED_BY                            VARCHAR(100) NOT NULL

@@ -645,7 +645,7 @@ VALUES  (
 	,''
 	,'Kairos_Accounting_Updates'
 	,'Kairos Living Address Changes.txt'
-	,'dl-Accounting@kairosliving.com'
+	,'AccountingFinance@kairosliving.com'
 	,'jalexander@kairosliving.com'
 	,'<HTML><br>Kairos Accounting Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file. Please reach out to any impacted partners / lenders so they are aware.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/'

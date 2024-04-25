@@ -1,45 +1,60 @@
 /*CHANGE*/ 
 CREATE OR REPLACE TABLE STAGE.SALESFORCE_YARDI_PROPERTY (
-     Id                            VARCHAR(50)         NOT NULL 
-    ,Formatted_Address_ID          VARCHAR             NOT NULL 
-    ,Acquisition_Date__c           TIMESTAMP_NTZ(9)
-    ,Active_Leads__c               NUMBER(18,0)
-    ,Active_Yardi_Guest_Cards__c   NUMBER(18,0)
-    ,Address__c                    VARCHAR
-    ,Bathrooms__c                  NUMBER(4,1)
-    ,Bedrooms__c                   NUMBER(4,0)
-    ,City__c                       VARCHAR
-    ,CreatedById                   VARCHAR
-    ,CreatedDate                   TIMESTAMP_NTZ(9)
-    ,Homes__c                      VARCHAR(50)
-    ,IsDeleted                     BOOLEAN
-    ,LastActivityDate              TIMESTAMP_NTZ(9)
-    ,LastModifiedDate              TIMESTAMP_NTZ(9)
-    ,LastModifiedById              VARCHAR
-    ,LastReferencedDate            TIMESTAMP_NTZ(9)
-    ,LastViewedDate                TIMESTAMP_NTZ(9)
-    ,Market_MSA__c                 VARCHAR
-    ,Name                          VARCHAR
-    ,OwnerId                       VARCHAR
-    ,Square_feet__c                NUMBER(38,0)
-    ,State__c                      VARCHAR
-    ,SystemModstamp                TIMESTAMP_NTZ(9)
-    ,Type__c                       VARCHAR
-    ,Yardi_Master_Status__c        VARCHAR
-    ,Yardi_Property_Code__c        VARCHAR
-    ,Yardi_Property_Status__c      VARCHAR
-    ,Zip__c                        VARCHAR(15)
-    ,Yardi_Property_URL__c         VARCHAR
-    ,Days_On_Market__c             NUMBER(18,0)
-    ,Rent_Ready_Date__c            TIMESTAMP_NTZ(9)
-    ,Rently_ID__c                  NUMBER(38,0)
-    ,Rently_Marketing_Link__c      VARCHAR
-    ,YardiGeoloc__Latitude__s      VARCHAR
-    ,YardiGeoloc__Longitude__s     VARCHAR
-	,ETL_INSERTED_DATE             TIMESTAMP_NTZ(9)    NOT NULL 
-	,ETL_INSERTED_BY               VARCHAR(100)        NOT NULL 
-	,IS_CURRENT                    BOOLEAN             NOT NULL 
-	,ETL_TASK_KEY                  NUMBER(38,0)        NOT NULL 
+     Id                                     VARCHAR(50)         NOT NULL 
+    ,Formatted_Address_ID                   VARCHAR             NOT NULL 
+    ,Acquisition_Date__c                    TIMESTAMP_NTZ(9)
+    ,Active_Leads__c                        NUMBER(18,0)
+    ,Active_Yardi_Guest_Cards__c            NUMBER(18,0)
+    ,Address__c                             VARCHAR
+    ,Amenity_Fee__c                         NUMBER(5,0)
+    ,Application_Link__c                    VARCHAR
+    ,Bathrooms__c                           NUMBER(4,1)
+    ,Bedrooms__c                            NUMBER(4,0)
+    ,City__c                                VARCHAR
+    ,Concession_Amount__c                   NUMBER(5,0)
+    ,Concession_Description__c              VARCHAR
+    ,Concession_End_Date__c                 DATE
+    ,Concession_Start_Date__c               DATE
+    ,CreatedById                            VARCHAR
+    ,CreatedDate                            TIMESTAMP_NTZ(9)
+    ,Cross_Sell_Available__c                NUMBER(5,0)
+    ,Homes__c                               VARCHAR(50)
+    ,IsDeleted                              BOOLEAN
+    ,LastActivityDate                       TIMESTAMP_NTZ(9)
+    ,LastModifiedDate                       TIMESTAMP_NTZ(9)
+    ,LastModifiedById                       VARCHAR
+    ,LastReferencedDate                     TIMESTAMP_NTZ(9)
+    ,LastViewedDate                         TIMESTAMP_NTZ(9)
+    ,Listed_Rental_Price__c                 NUMBER(5,0)
+    ,Listing_Agent__c                       VARCHAR
+    ,Market_MSA__c                          VARCHAR
+    ,Marketing_Strategy__c                  VARCHAR
+    ,Name                                   VARCHAR
+    ,OwnerId                                VARCHAR
+    ,Rently_Property_Status__c              VARCHAR
+    ,Short_URL_Application_Link__c          VARCHAR
+    ,Short_URL_Rently_Marketing_Link__c     VARCHAR
+    ,Square_feet__c                         NUMBER(38,0)
+    ,State__c                               VARCHAR
+    ,SystemModstamp                         TIMESTAMP_NTZ(9)
+    ,Tenant_Status__c                       VARCHAR
+    ,Type__c                                VARCHAR
+    ,Yardi_Master_Status__c                 VARCHAR
+    ,Yardi_Property_Code__c                 VARCHAR
+    ,Yardi_Property_Status__c               VARCHAR
+    ,Zip__c                                 VARCHAR(15)
+    ,Yardi_Property_URL__c                  VARCHAR
+    ,Days_On_Market__c                      NUMBER(18,0)
+    ,Rent_Ready_Date__c                     TIMESTAMP_NTZ(9)
+    ,Rently_ID__c                           NUMBER(38,0)
+    ,Rently_Marketing_Link__c               VARCHAR
+    ,YardiGeoloc__Latitude__s               VARCHAR
+    ,YardiGeoloc__Longitude__s              VARCHAR    
+    
+	,ETL_INSERTED_DATE                      TIMESTAMP_NTZ(9)    NOT NULL 
+	,ETL_INSERTED_BY                        VARCHAR(100)        NOT NULL 
+	,IS_CURRENT                             BOOLEAN             NOT NULL 
+	,ETL_TASK_KEY                           NUMBER(38,0)        NOT NULL 
 ); 
 
  /*ROLLBACK*/ 

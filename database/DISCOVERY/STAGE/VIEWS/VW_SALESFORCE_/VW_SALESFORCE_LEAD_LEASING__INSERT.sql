@@ -41,7 +41,25 @@ WITH CTE AS (
           ,NULLIF(t.$38::STRING,'')                     AS Yardi_Property__c
           ,NULLIF(t.$39::STRING,'')                     AS Yardi_Property_Code__c
           ,NULLIF(t.$40::STRING,'')                     AS Yardi_Property_Status__c 
-        
+          -- Begin New Fields
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$41::STRING,''))   AS Scheduled_Showing_Date__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$42::STRING,''))   AS Rent_Ready_Date__c
+          ,TRY_TO_NUMBER(NULLIF(t.$43::STRING,''))      AS Listed_Rental_Price__c
+          ,TRY_TO_NUMBER(NULLIF(t.$44::STRING,''))      AS Active_Yardi_Guest_Cards__c
+          ,TRY_TO_NUMBER(NULLIF(t.$45::STRING,''))      AS Amenity_Fee__c
+          ,TRY_TO_NUMBER(NULLIF(t.$46::STRING,''))      AS Concession_Amount__c
+          ,NULLIF(t.$47::STRING,'')                     AS Rently_Property_Status__c
+          
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$48::STRING,''))   AS Date_Entered_Status__c
+          ,NULLIF(t.$49::STRING,'')                     AS Rently_Showing_Status__c
+          ,NULLIF(t.$50::STRING,'')                     AS Yardi_Prospects__c
+          ,TRY_TO_NUMBER(NULLIF(t.$51::STRING,''))      AS Days_In_Status__c
+          ,NULLIF(t.$52::STRING,'')                     AS Hot_Lead__c
+          ,TRY_TO_NUMBER(NULLIF(t.$53::STRING,''))      AS Self_Reported_Credit_Score_Max__c
+          ,TRY_TO_NUMBER(NULLIF(t.$54::STRING,''))      AS Self_Reported_Credit_Score_Min__c
+          ,NULLIF(t.$55::STRING,'')                     AS Employment_Details__c
+          ,NULLIF(t.$56::STRING,'')                     AS Pet_Detail__c
+
     FROM @STAGE.AZSTAGE/SALESFORCE/LEAD_LEASING/LEAD_LEASING.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
 )
 SELECT  ID
@@ -84,6 +102,24 @@ SELECT  ID
         ,Yardi_Property__c
         ,Yardi_Property_Code__c
         ,Yardi_Property_Status__c
+        -- Begin New Fields
+        ,Scheduled_Showing_Date__c
+        ,Rent_Ready_Date__c 
+        ,Listed_Rental_Price__c
+        ,Active_Yardi_Guest_Cards__c
+        ,Amenity_Fee__c
+        ,Concession_Amount__c
+        ,Rently_Property_Status__c
+
+        ,Date_Entered_Status__c
+        ,Rently_Showing_Status__c
+        ,Yardi_Prospects__c
+        ,Days_in_Status__c
+        ,Hot_Lead__c
+        ,Self_Reported_Credit_Score_Max__c
+        ,Self_Reported_Credit_Score_Min__c
+        ,Employment_Details__c
+        ,Pet_Detail__c
         
         ,CURRENT_TIMESTAMP::timestamp_ntz(9)            AS etl_inserted_date
         ,CURRENT_USER()                                 AS etl_inserted_by

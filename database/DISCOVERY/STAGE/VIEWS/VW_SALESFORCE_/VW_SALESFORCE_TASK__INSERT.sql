@@ -51,6 +51,12 @@ WITH CTE AS (
         ,NULLIF(t.$35::STRING,'')                                AS Opportunity_Record_Type__c
         ,NULLIF(t.$36::STRING,'')                                AS Opportunity_Stage_Name__c
         ,NULLIF(t.$37::STRING,'')                                AS Case_Origin__c
+        -- Start New Additions
+        ,NULLIF(t.$38::STRING,'')                                AS Type__c
+        ,TRY_TO_NUMBER(NULLIF(t.$39::STRING,''))                 AS Call_Attempt_Number__c
+        ,NULLIF(t.$40::STRING,'')                                AS Call_Result__c
+        ,NULLIF(t.$41::STRING,'')                                AS Rently_Subject__c
+        ,NULLIF(t.$42::STRING,'')                                AS Yardi_Property_Code__c
     FROM @STAGE.AZSTAGE/SALESFORCE/TASK/TASK.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL
 )
@@ -105,6 +111,13 @@ SELECT Id
     ,Opportunity_Record_Type__c
     ,Opportunity_Stage_Name__c
     ,Case_Origin__c
+    -- Start new fields
+    ,Type__c
+    ,Call_Attempt_Number__c
+    ,Call_Result__c
+    ,Rently_Subject__c
+    ,Yardi_Property_Code__c
+    -- End new fields
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by
     ,TRUE              AS is_current
