@@ -1,3 +1,5 @@
+/*CHANGE*/
+
 create or replace view DATAHUB_ETL.VW_DATE(
 	DATE_KEY,
 	DATE,
@@ -40,3 +42,6 @@ SELECT TO_VARCHAR(dt,'YYYYMMDD')::NUMBER            AS DATE_KEY,
 	   DATE_TRUNC(month, DATE_TRUNC(month,dt) - 1) PRE_MONTH_FIRST_DAY,
 	   DATE_TRUNC(month,dt) - 1 PRE_MONTH_LAST_DAY
 FROM TABLE(utility.fn_gen_dates('2010-01-01', 11322));
+
+/*ROLLBACK*/
+DROP TABLE IF EXISTS DATAHUB.VW_DATE;

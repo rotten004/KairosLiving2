@@ -37,3 +37,5 @@
 
 database/DISCOVERY/DATAHUB/TABLES/DATE/DATE.sql
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_DATE.sql
+
+## added rollback steps in files
