@@ -35,7 +35,8 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB/TABLES/DATE/DATE.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_DATE.sql
 
-## added rollback steps in files
+
+## database/DISCOVERY/RAW_SIBI_ETL/TABLES/CREATE_TABLE_SIBI_ORDERS.sql
+
+database/DISCOVERY/RAW_RENTCHECK_ETL/TABLES/LEASES/003_ADD_COLUMN.sql

@@ -1,0 +1,5 @@
+/*CHANGE*/
+
+alter table if exists RAW_RENTCHECK_ETL.leases ADD COLUMN  RENTCHECK_RESIDENT_ID VARCHAR(50);
+
+/*ROLLBACK*/
