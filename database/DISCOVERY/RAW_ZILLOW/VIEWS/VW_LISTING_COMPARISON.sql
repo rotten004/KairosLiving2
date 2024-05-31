@@ -66,7 +66,7 @@ SELECT
     rp.BEDROOMS,
     rp.BATHROOMS,
     rp.SQUARE_FEET,
-    rt.Base_Rent + rt.Tech_Fee AS PRICE,
+    rt.Base_Rent AS PRICE,
     'Voyager' AS SOURCE
 FROM RAW_YARDI.KL_PROPERTY rp
     INNER JOIN RAW_YARDI.KL_CURRENT_STATUS cs
