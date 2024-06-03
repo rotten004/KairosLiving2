@@ -19,7 +19,7 @@ CREATE OR REPLACE VIEW raw_rently_etl.vw_properties AS (
         $16	                                                    AS	lb_unassign_date,
         TRY_TO_TIMESTAMP_NTZ($17)	                            AS	inactive_date,
         $18	                                                    AS	archive_date,
-        $19	                                                    AS	unit_number,
+        UPPER(TRIM($19))                                        AS	unit_number,
         $20	                                                    AS	stardard_address,
         $21	                                                    AS	url,
         $22	                                                    AS	assigned_agents,
