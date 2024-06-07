@@ -28,18 +28,6 @@
     ,CallObject                     VARCHAR(255)
     ,ReminderDateTime               DATE
     ,IsReminderSet                  BOOLEAN
---    ,RecurrenceActivityId                    VARCHAR(18)
---    ,IsRecurrence                    BOOLEAN
---    ,RecurrenceStartDateOnly                    DATE
---    ,RecurrenceEndDateOnly                    DATE
---    ,RecurrenceTimeZoneSidKey                    VARCHAR(40)
---    ,RecurrenceType                    VARCHAR(40)
---    ,RecurrenceInterval                    VARCHAR(0)
---    ,RecurrenceDayOfWeekMask                    VARCHAR(0)
---    ,RecurrenceDayOfMonth                    VARCHAR(0)
---    ,RecurrenceInstance                    VARCHAR(40)
---    ,RecurrenceMonthOfYear                    VARCHAR(40)
---    ,RecurrenceRegeneratedType                    VARCHAR(40)
     ,TaskSubtype                    VARCHAR(40)
     ,CompletedDateTime              DATE
     ,Related_Deal_Stage__c          VARCHAR(255)
@@ -50,13 +38,17 @@
     ,Opportunity_Record_Type__c     VARCHAR(1300)
     ,Opportunity_Stage_Name__c      VARCHAR(255)
     ,Case_Origin__c                 VARCHAR(1300)
-    -- Start New Fields
     ,Type__c                        VARCHAR(255)
     ,Call_Attempt_Number__c         NUMBER(4,0)
     ,Call_Result__c                 VARCHAR(255)
     ,Rently_Subject__c              VARCHAR(255)
     ,Yardi_Property_Code__c         VARCHAR(255)
-    -- End New Fields
+    -- START NEW FIELDS
+    ,Property_Id__c                 VARCHAR(255)
+    ,Address__c                     VARCHAR(255)
+    ,Inbound_Outbound__c            VARCHAR(255)
+    ,Contact_Type__c                VARCHAR(255)
+    -- END NEW FIELDS
     ,ETL_INSERTED_DATE              TIMESTAMP_NTZ(9) NOT NULL 
     ,ETL_INSERTED_BY                VARCHAR(100) NOT NULL 
     ,IS_CURRENT                     BOOLEAN NOT NULL 

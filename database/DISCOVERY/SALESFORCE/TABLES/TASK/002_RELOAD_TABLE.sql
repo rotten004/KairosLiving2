@@ -39,13 +39,17 @@ SELECT
 	,Opportunity_Record_Type__c
 	,Opportunity_Stage_Name__c
 	,Case_Origin__c
-	-- Start New Fields
-    ,NULL AS Type__c
-    ,NULL AS Call_Attempt_Number__c
-    ,NULL AS Call_Result__c
-    ,NULL AS Rently_Subject__c
-    ,NULL AS Yardi_Property_Code__c
-    -- End New Fields
+    ,Type__c
+    ,Call_Attempt_Number__c
+    ,Call_Result__c
+    ,Rently_Subject__c
+    ,Yardi_Property_Code__c
+    -- Start New Fields
+	,NULL AS Property_Id__c
+    ,NULL AS Address__c
+    ,NULL AS Inbound_Outbound__c
+    ,NULL AS Contact_Type__c
+	-- End New Fields
 	,ETL_INSERTED_DATE 
 	,ETL_INSERTED_BY 
 	,IS_CURRENT 
