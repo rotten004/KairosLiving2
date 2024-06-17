@@ -45,10 +45,10 @@ SELECT
     ,Rently_Subject__c
     ,Yardi_Property_Code__c
     -- Start New Fields
-	,NULL AS Property_Id__c
-    ,NULL AS Address__c
-    ,NULL AS Inbound_Outbound__c
-    ,NULL AS Contact_Type__c
+	,Property_Id__c
+    ,Address__c
+    ,Inbound_Outbound__c
+    ,Contact_Type__c
 	-- End New Fields
 	,ETL_INSERTED_DATE 
 	,ETL_INSERTED_BY 

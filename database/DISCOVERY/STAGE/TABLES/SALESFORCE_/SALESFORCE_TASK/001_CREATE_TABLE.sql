@@ -16,20 +16,20 @@
     ,IsDeleted                      BOOLEAN
     ,AccountId                      VARCHAR(18)
     ,IsClosed                       BOOLEAN
-    ,CreatedDate                    DATE
+    ,CreatedDate                    TIMESTAMP_NTZ
     ,CreatedById                    VARCHAR(18)
-    ,LastModifiedDate               DATE
+    ,LastModifiedDate               TIMESTAMP_NTZ
     ,LastModifiedById               VARCHAR(18)
-    ,SystemModstamp                 DATE
+    ,SystemModstamp                 TIMESTAMP_NTZ
     ,IsArchived                     BOOLEAN
-    ,CallDurationInSeconds          VARCHAR(255)
+    ,CallDurationInSeconds          NUMBER(6,0)
     ,CallType                       VARCHAR(40)
     ,CallDisposition                VARCHAR(255)
     ,CallObject                     VARCHAR(255)
-    ,ReminderDateTime               DATE
+    ,ReminderDateTime               TIMESTAMP_NTZ
     ,IsReminderSet                  BOOLEAN
     ,TaskSubtype                    VARCHAR(40)
-    ,CompletedDateTime              DATE
+    ,CompletedDateTime              TIMESTAMP_NTZ
     ,Related_Deal_Stage__c          VARCHAR(255)
     ,Opportunity__c                 VARCHAR(18)
     ,Created_from_InContact__c      BOOLEAN

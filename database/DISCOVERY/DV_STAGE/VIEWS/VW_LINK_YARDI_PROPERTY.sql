@@ -70,7 +70,9 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,'1900-01-01'                                 AS Concession_End_Date
       ,rc_url.rentcafeapplicanturl                  AS Application_Link
       ,marketing.MarketingStrategy                  AS Marketing_Strategy
-      ,marketing.ListingAgent                       AS Listing_Agent
+      ,CASE WHEN LENGTH(marketing.ListingAgent) > 12 AND RIGHT(marketing.listingagent,1) =')'
+        THEN substr(marketing.ListingAgent,0,(LENGTH(marketing.ListingAgent)-11))
+        ELSE marketing.listingagent END             AS Listing_Agent
       -- End New Fields      
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')

@@ -8,33 +8,33 @@ WITH CTE AS (
         ,NULLIF(t.$4::STRING,'')                                 AS WhoCount
         ,NULLIF(t.$5::STRING,'')                                 AS WhatCount
         ,NULLIF(t.$6::STRING,'')                                 AS Subject
-        ,NULLIF(t.$7::STRING,'')                                 AS ActivityDate
+        ,TRY_TO_DATE(NULLIF(t.$7::STRING,''))                    AS ActivityDate
         ,NULLIF(t.$8::STRING,'')                                 AS Status
         ,NULLIF(t.$9::STRING,'')                                 AS Priority
-        ,NULLIF(t.$10::STRING,'')                                AS IsHighPriority
+        ,TRY_TO_BOOLEAN(NULLIF(t.$10::STRING,''))                AS IsHighPriority
         ,NULLIF(t.$11::STRING,'')                                AS OwnerId
         ,NULLIF(t.$12::STRING,'')                                AS Description
-        ,NULLIF(t.$13::STRING,'')                                AS IsDeleted
+        ,TRY_TO_BOOLEAN(NULLIF(t.$13::STRING,''))                AS IsDeleted
         ,NULLIF(t.$14::STRING,'')                                AS AccountId
-        ,NULLIF(t.$15::STRING,'')                                AS IsClosed
-        ,NULLIF(t.$16::STRING,'')                                AS CreatedDate
+        ,TRY_TO_BOOLEAN(NULLIF(t.$15::STRING,''))                AS IsClosed
+        ,TRY_TO_TIMESTAMP(NULLIF(t.$16::STRING,''))              AS CreatedDate
         ,NULLIF(t.$17::STRING,'')                                AS CreatedById
-        ,NULLIF(t.$18::STRING,'')                                AS LastModifiedDate
+        ,TRY_TO_TIMESTAMP(NULLIF(t.$18::STRING,''))              AS LastModifiedDate
         ,NULLIF(t.$19::STRING,'')                                AS LastModifiedById
-        ,NULLIF(t.$20::STRING,'')                                AS SystemModstamp
-        ,NULLIF(t.$21::STRING,'')                                AS IsArchived
-        ,NULLIF(t.$22::STRING,'')                                AS CallDurationInSeconds
+        ,TRY_TO_TIMESTAMP(NULLIF(t.$20::STRING,''))              AS SystemModstamp
+        ,TRY_TO_BOOLEAN(NULLIF(t.$21::STRING,''))                AS IsArchived
+        ,TRY_TO_NUMBER(NULLIF(t.$22::STRING,''))                 AS CallDurationInSeconds
         ,NULLIF(t.$23::STRING,'')                                AS CallType
         ,NULLIF(t.$24::STRING,'')                                AS CallDisposition
         ,NULLIF(t.$25::STRING,'')                                AS CallObject
-        ,NULLIF(t.$26::STRING,'')                                AS ReminderDateTime
-        ,NULLIF(t.$27::STRING,'')                                AS IsReminderSet
+        ,TRY_TO_TIMESTAMP(NULLIF(t.$26::STRING,''))              AS ReminderDateTime
+        ,TRY_TO_BOOLEAN(NULLIF(t.$27::STRING,''))                AS IsReminderSet
         ,NULLIF(t.$28::STRING,'')                                AS TaskSubtype
-        ,NULLIF(t.$29::STRING,'')                                AS CompletedDateTime
+        ,TRY_TO_TIMESTAMP(NULLIF(t.$29::STRING,''))              AS CompletedDateTime
         ,NULLIF(t.$30::STRING,'')                                AS Related_Deal_Stage__c
         ,NULLIF(t.$31::STRING,'')                                AS Opportunity__c
-        ,NULLIF(t.$32::STRING,'')                                AS Created_from_InContact__c
-        ,NULLIF(t.$33::STRING,'')                                AS Non_Relatable_emails__c
+        ,TRY_TO_BOOLEAN(NULLIF(t.$32::STRING,''))                AS Created_from_InContact__c
+        ,TRY_TO_BOOLEAN(NULLIF(t.$33::STRING,''))                AS Non_Relatable_emails__c
         ,NULLIF(t.$34::STRING,'')                                AS Case__c
         ,NULLIF(t.$35::STRING,'')                                AS Opportunity_Record_Type__c
         ,NULLIF(t.$36::STRING,'')                                AS Opportunity_Stage_Name__c
