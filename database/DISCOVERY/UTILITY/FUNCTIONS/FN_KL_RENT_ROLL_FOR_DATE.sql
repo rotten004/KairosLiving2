@@ -134,6 +134,7 @@ LEFT OUTER JOIN
 			LEFT OUTER JOIN RAW_YARDI.SFHHome ON SFHHome.hProperty = PROPERTY.HMY 
             LEFT OUTER JOIN RAW_YARDI.TENANT NextResident ON NextResident.HPROPERTY = TENANT.HPROPERTY AND NextResident.DTMOVEIN > TENANT.DTMOVEIN
                                     AND NextResident.ISTATUS IN (0,1,3,4) AND NextResident.DTMOVEIN <= TENANT.dtResponsibility 
+			                        AND NextResident.DTMOVEIN <= CalculationPeriod /*Added 6.18.2024 so make sure we capture period in between lease take over*/
 			WHERE TENANT.ISTATUS IN (0,1,3,4) 
                 AND NextResident.HMYPERSON IS NULL /*No One took Over the Lease*/
                 AND SFHHOME.dtpurchase IS NOT NULL 
