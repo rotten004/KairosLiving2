@@ -13,6 +13,8 @@ CREATE OR REPLACE TABLE raw_yardi_etl.propbut_masterstatus
     createddate                             TIMESTAMP_TZ,
     sjobcode                                VARCHAR(32),
     sconsttype                              VARCHAR(6),
+    notableevent                            VARCHAR(30),
+    notableeventdetails                     VARCHAR(300),    
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
