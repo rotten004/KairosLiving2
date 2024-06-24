@@ -637,7 +637,7 @@ VALUES  (
 	),(
 	'Leasing Summer Challenge'
 	,'Weekly'
-	,'Weekly'
+	,'Friday'
 	,'08:30'
 	,'Every Friday at 8:30AM Central Time'
 	,'Leasing Summer Challenge'
@@ -652,7 +652,7 @@ VALUES  (
 	),(
 	'Leasing Summer Challenge'
 	,'Weekly'
-	,'Weekly'
+	,'Friday'
 	,'08:30'
 	,'Every Friday at 8:30AM Central Time'
 	,'Leasing Summer Challenge'
@@ -667,9 +667,9 @@ VALUES  (
 	),(
 	'Zillow Property Onboard'
 	,'Weekly'
-	,'Weekly'
+	,'Monday'
 	,'07:30'
-	,'Every Friday at 7:30AM Central Time'
+	,'Every Monday at 7:30AM Central Time'
 	,'Zillow Property Onboard'
 	,'Zillow Property Onboard'
 	,'Kairos Acquisitions'
