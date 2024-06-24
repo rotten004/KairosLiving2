@@ -11,7 +11,10 @@ create or replace view DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS(
 	MASTER_STATUS_END_DATE,
 	MASTER_STATUS_DURATION_DAYS
 ) as 
-SELECT
+select a.*,
+datediff(day,MASTER_STATUS_START_DATE::date,nvl(MASTER_STATUS_END_DATE,current_timestamp)::date)  MASTER_STATUS_DURATION_DAYS
+from 
+(SELECT
 Hash(pro_stus.HMY) PROPERTY_MASTER_STATUS_KEY,
 pro_stus.HMY PROPERTY_MASTER_STATUS_ID,
 Hash(prop.HMY) PROPERTY_KEY,
@@ -19,11 +22,14 @@ pro_stus.HCODE  PROPERTY_ID,
 prop.SCODE YARDI_PROPERTY_CODE,
 pro_stus.STATUS MASTER_STATUS,
 pro_stus.EFFECTIVEDATE MASTER_STATUS_START_DATE,
-lead(DATEADD(day,-1,pro_stus.EFFECTIVEDATE),1) over (partition by pro_stus.HCODE order by pro_stus.EFFECTIVEDATE asc) MASTER_STATUS_END_DATE,
-datediff(day,pro_stus.EFFECTIVEDATE::date, nvl(lead(DATEADD(day,-1,pro_stus.EFFECTIVEDATE),1) over (partition by pro_stus.HCODE order by pro_stus.EFFECTIVEDATE asc),current_timestamp)::date) MASTER_STATUS_DURATION_DAYS
-from RAW_YARDI_ETL.PROPERTY prop
-INNER join RAW_YARDI_ETL.PROPBUT_MASTERSTATUS pro_stus
- on (pro_stus.HCODE = prop.hmy);
+case when pro_stus.STATUS like '%In Repair%' then 
+lead(DATEADD(day,-1,pro_stus.EFFECTIVEDATE),1) over (partition by pro_stus.HCODE order by pro_stus.EFFECTIVEDATE asc)
+else 
+lead(pro_stus.EFFECTIVEDATE,1) over (partition by pro_stus.HCODE order by pro_stus.EFFECTIVEDATE asc)
+end MASTER_STATUS_END_DATE
+from RAW_YARDI.PROPERTY prop
+INNER join RAW_YARDI.PROPBUT_MASTERSTATUS pro_stus
+ on (pro_stus.HCODE = prop.hmy)) a;
 
  /*ROLLBACK*/
 DROP TABLE IF EXISTS DATAHUB.VW_PROPERTY_MASTER_STATUS;

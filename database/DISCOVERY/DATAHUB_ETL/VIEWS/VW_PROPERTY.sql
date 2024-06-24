@@ -45,6 +45,7 @@ create or replace view DATAHUB_ETL.VW_PROPERTY(
 	LENDER,
 	HOA,
 	FUND,
+	YARDI_EXCLUDED_IND,
 	SALESFORCE_HOME_ID,
 	RENT_CAFE_PROPERTY_ID,
 	RENT_CAFE_PROPERTY_CODE,
@@ -70,10 +71,7 @@ kl_prop.legal_entity LEGAL_ENTITY,
 kl_prop.direct_owner DIRECT_OWNER,
 kl_prop.deal_name DEAL_NAME,
 kl_prop.investment_type INVESTMENT_TYPE,
-CASE 
-	WHEN RTRIM(kl_prop.acquisition_source) LIKE '%Homebuilder%' THEN 'New Build'
-	WHEN RTRIM(kl_prop.acquisition_source) LIKE '%Portfolio%' THEN 'Portfolio'
-	ELSE 'One Off' END ACQUISITION_TYPE,
+kl_prop.ACQUISITION_TYPE ACQUISITION_TYPE,
 kl_prop.acquisition_source ACQUISITION_SOURCE,
 kl_prop.acquisition_status,
 kl_prop.tax_pin TAX_PIN,
@@ -104,23 +102,29 @@ kl_prop.securitization_date SECURITIZATION_DATE,
 kl_prop.LENDER	LENDER,
 kl_prop.HOA	HOA,
 kl_prop.fund FUND,
+case when unit.EXCLUDE = -1 then 1 else 0 end YARDI_EXCLUDED_IND,
 kl_prop.SALESFORCE_HOME_ID SALESFORCE_HOME_ID,
 apiprop.RENTCAFEPROPERTYID RENT_CAFE_PROPERTY_ID,
 apiprop.RENTCAFEPROPERTYCODE RENT_CAFE_PROPERTY_CODE,
 units.RENTCHECK_PROPERTY_ID RENTCHECK_PROPERTY_ID,
 reprop.ID RENTLY_PROPERTY_ID
-from RAW_YARDI_ETL.PROPERTY prop
-left outer  join RAW_YARDI_ETL.KL_PROPERTY kl_prop
+from RAW_YARDI.PROPERTY prop
+left outer  join RAW_YARDI.KL_PROPERTY kl_prop
 on (prop.hmy = kl_prop.hproperty)
-left outer  join RAW_YARDI_ETL.SFHHOME sfhh
+left outer  join RAW_YARDI.SFHHOME sfhh
 on (prop.hmy = sfhh.hproperty)
+left outer join RAW_YARDI.UNIT unit
+on (unit.hproperty = prop.hmy)
 left outer join RAW_YARDI_ETL.API_RC_PROPERTY_DATA apiprop
 on (prop.scode = apiprop.voyagerpropertycode)
 left join RAW_RENTCHECK_ETL.UNITS units
 on (prop.hmy = units.yardi_property_code)
 left join RAW_RENTLY.PROPERTIES reprop
 on (UPPER(prop.SCODE) = reprop.UNIT_NUMBER)
-where prop.itype =3;
+where prop.itype =3
+and reprop.etl_inserted_date = (select max(reprop2.etl_inserted_date)
+                        FROM RAW_RENTLY.PROPERTIES reprop2
+                        where reprop2.UNIT_NUMBER = reprop.UNIT_NUMBER);
 
 /*ROLLBACK*/
 DROP TABLE IF EXISTS DATAHUB.VW_PROPERTY;
