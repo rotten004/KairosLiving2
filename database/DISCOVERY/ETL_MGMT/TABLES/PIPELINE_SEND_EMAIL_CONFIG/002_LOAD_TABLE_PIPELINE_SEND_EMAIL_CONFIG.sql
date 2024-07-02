@@ -668,7 +668,7 @@ VALUES  (
 	'Zillow Property Onboard'
 	,'Weekly'
 	,'Monday'
-	,'07:30'
+	,'08:30'
 	,'Every Monday at 7:30AM Central Time'
 	,'Zillow Property Onboard'
 	,'Zillow Property Onboard'
