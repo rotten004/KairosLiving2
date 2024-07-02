@@ -23,7 +23,9 @@ SELECT id,
        is_viewing,
        account_id,
        time_zone,
-	   etl_inserted_date,
+       ip_address,
+       showing_status,
+	     etl_inserted_date,
        etl_inserted_by
   FROM raw_rently_etl.lead_activities
 ;

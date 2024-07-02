@@ -24,6 +24,8 @@ CREATE OR REPLACE TABLE raw_rently.lead_activities (
 	is_viewing              VARCHAR,
 	account_id              NUMBER,
 	time_zone               VARCHAR,
+	ip_address				VARCHAR,
+	showing_status			VARCHAR,
     etl_inserted_date      	TIMESTAMP_NTZ(9) NOT NULL,
 	etl_inserted_by        	VARCHAR(100) NOT NULL,
   	etl_task_key           	NUMBER(38,0) NOT NULL,

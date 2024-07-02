@@ -24,7 +24,7 @@ SELECT TRY_TO_NUMBER(NULLIF(id,'null'))	                        AS id
       ,NULLIF(pcode,'null')                                     AS pcode 
       ,NULLIF(is_viewing,'null')                                AS is_viewing 
       ,TRY_TO_NUMBER(NULLIF(account_id,'null'))	                AS account_id
-      ,NULLIF(time_zone,'null')                                 AS time_zone 
+      ,NULLIF(time_zone,'null')                                 AS time_zone
 	  ,CURRENT_TIMESTAMP::TIMESTAMP_NTZ(9)                                        AS etl_inserted_date
       ,CURRENT_USER                                             AS etl_inserted_by
   FROM raw_rently_history_etl.custom_leadactivities
