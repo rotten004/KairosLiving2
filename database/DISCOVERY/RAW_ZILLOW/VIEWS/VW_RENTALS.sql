@@ -17,9 +17,14 @@ AS
 CTE_COUNTY_MSA_MAP
 AS
 (
+    -- mapping for properties we own
     SELECT DISTINCT COUNTY, MARKET_MSA
     FROM CTE_RENTALS
     WHERE MARKET_MSA IS NOT NULL
+
+    -- mapping for properties of interest
+    UNION SELECT 'Bradley County TN' AS COUNTY, 'Cleveland, TN MSA' AS MARKET_MSA
+    UNION SELECT 'Hamilton County TN' AS COUNTY, 'Chattanooga, TN-GA MSA' AS MARKET_MSA
 )
 SELECT DISTINCT
     zr.DETAILURL,

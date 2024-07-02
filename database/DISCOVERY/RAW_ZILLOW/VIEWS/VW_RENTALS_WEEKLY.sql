@@ -67,7 +67,12 @@ FROM
                 LAST_VALUE(zr.etl_inserted_dtm) OVER (PARTITION BY zr.DETAILURL ORDER BY zr.etl_inserted_dtm)
             ) + 1 AS DAYS_ON_MARKET
         FROM RAW_ZILLOW.RENTALS zr
-            INNER JOIN (SELECT DISTINCT ZIPCODE, MARKET_MSA FROM RAW_YARDI.KL_PROPERTY) p
+            INNER JOIN (
+                SELECT DISTINCT ZIPCODE, MARKET_MSA FROM RAW_YARDI.KL_PROPERTY
+                UNION
+                SELECT DISTINCT ZIPCODE, MARKET_MSA FROM RAW_ZILLOW.VW_RENTALS
+                WHERE COUNTY IN ('Bradley County TN', 'Hamilton County TN')
+            ) p
                 ON zr.ADDRESSZIPCODE = p.zipcode
         WHERE zr.UNFORMATTEDPRICE IS NOT NULL
             AND zr.etl_inserted_dtm > DATEADD(DAY, -365, CURRENT_TIMESTAMP)
