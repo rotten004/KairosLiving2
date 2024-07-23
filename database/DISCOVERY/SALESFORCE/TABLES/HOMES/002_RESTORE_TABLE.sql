@@ -900,22 +900,24 @@ TABLE_KEY
 	,Mailbox_Number__c
 	,Builder_HomePro__c
 	,Under_HomePro_Warranty__c
-	,Entity__c 			
+	,Entity__c
+	,Billing_Address_Status__c
+	,Mailing_Address_Label__c
+	,Address_Verification_Time_Stamp__c
+	,Billing_County__c
+	,Zip1__c
+	,Country__c
+	,County_Country_Lookup__c
+	,County_State_Lookup__c
+	,County_ZipCode_Lookup__c
+	,NULL as Fund__c 			
 	,ETL_INSERTED_DATE                     
 	,ETL_INSERTED_BY                      
 	,IS_CURRENT                            
 	,ETL_TASK_KEY                          
 	,HASH_DIFF_KEY
 
-	--,NULL AS Billing_Address_Status__c
-	--,NULL AS Mailing_Address_Label__c
-	--,NULL AS Address_Verification_Time_Stamp__c 
-	--,NULL AS Billing_County__c
-	--,NULL AS Zip1__c
-	--,NULL AS Country__c
-	--,NULL AS County_Country_Lookup__c
-	--,NULL AS County_State_Lookup__c
-	--,NULL AS County_ZipCode_Lookup__c                         
+                      
 
 FROM SALESFORCE.HOMES_BKP;
 

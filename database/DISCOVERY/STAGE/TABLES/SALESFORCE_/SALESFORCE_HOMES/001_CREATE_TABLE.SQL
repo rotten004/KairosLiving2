@@ -448,7 +448,6 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_HOMES (
 	,Builder_HomePro__c									VARCHAR(255)
 	,Under_HomePro_Warranty__c							VARCHAR(255)
 	,Entity__c 											VARCHAR(255)
-
 	,Billing_Address_Status__c							VARCHAR(255)
 	,Mailing_Address_Label__c							VARCHAR(5000)
 	,Address_Verification_Time_Stamp__c					TIMESTAMP_NTZ(9) 
@@ -458,6 +457,7 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_HOMES (
 	,County_Country_Lookup__c							VARCHAR(255)
 	,County_State_Lookup__c								VARCHAR(255)
 	,County_ZipCode_Lookup__c 							VARCHAR(255)
+	,Fund__c											VARCHAR(255)
 
 	,ETL_INSERTED_DATE                    				TIMESTAMP_NTZ(9) NOT NULL 
 	,ETL_INSERTED_BY                      				VARCHAR(100) NOT NULL 
