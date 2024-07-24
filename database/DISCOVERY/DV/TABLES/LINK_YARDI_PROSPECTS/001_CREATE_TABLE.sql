@@ -14,6 +14,7 @@ CREATE OR REPLACE TABLE dv.link_yardi_prospects (
    ,Approval_Date                   DATE
    ,Denied_Date                     DATE
    ,Canceled_Date                   DATE
+   ,Prospect_Name                   VARCHAR
    ,Last_Yardi_Contact_Note         VARCHAR
    ,Yardi_Property                  VARCHAR(40)
    ,Yardi_Prospect_URL              VARCHAR

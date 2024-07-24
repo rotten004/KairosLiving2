@@ -117,7 +117,6 @@ CREATE OR REPLACE TABLE SALESFORCE.HOMES (
 	,Hold__c                    						VARCHAR(20)
 	,Holding_Costs_Flip__c                    			NUMBER(18,0)
 	,Holding_Costs_Rent__c                    			NUMBER(18,0)
-	,Homes_Appendix__c                                  VARCHAR(250)
 	,House_Canary_Baths__c                    			NUMBER(18,1)
 	,House_Canary_Beds__c                     			NUMBER(18,0)
 	,House_Canary_Census_Tract__c                    	NUMBER(18,0)
@@ -459,8 +458,8 @@ CREATE OR REPLACE TABLE SALESFORCE.HOMES (
 	,County_Country_Lookup__c							VARCHAR(255)
 	,County_State_Lookup__c								VARCHAR(255)
 	,County_ZipCode_Lookup__c 							VARCHAR(255)
+	,Homes_Appendix__c                                  VARCHAR(250)
 	,Fund__c											VARCHAR(255)
-	
 	,ETL_INSERTED_DATE                    				TIMESTAMP_NTZ(9) NOT NULL 
 	,ETL_INSERTED_BY                      				VARCHAR(100) NOT NULL 
 	,IS_CURRENT                           				BOOLEAN NOT NULL 

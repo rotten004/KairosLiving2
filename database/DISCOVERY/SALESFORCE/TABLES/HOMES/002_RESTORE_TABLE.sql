@@ -1,5 +1,5 @@
 /*CHANGE*/ 
-INSERT INTO SALESFORCE.HOMES (TABLE_KEY 
+INSERT OVERWRITE INTO SALESFORCE.HOMES (TABLE_KEY 
 	,Id
 	,OwnerId
 	,IsDeleted
@@ -114,6 +114,7 @@ INSERT INTO SALESFORCE.HOMES (TABLE_KEY
 	,Hold__c
 	,Holding_Costs_Flip__c
 	,Holding_Costs_Rent__c
+	,Homes_Appendix__c
 	,House_Canary_Baths__c
 	,House_Canary_Beds__c
 	,House_Canary_Census_Tract__c
@@ -445,7 +446,8 @@ INSERT INTO SALESFORCE.HOMES (TABLE_KEY
 	,Mailbox_Number__c
 	,Builder_HomePro__c
 	,Under_HomePro_Warranty__c
-	,Entity__c 			
+	,Entity__c
+	,Fund__c 			
 	,ETL_INSERTED_DATE                     
 	,ETL_INSERTED_BY                      
 	,IS_CURRENT                            

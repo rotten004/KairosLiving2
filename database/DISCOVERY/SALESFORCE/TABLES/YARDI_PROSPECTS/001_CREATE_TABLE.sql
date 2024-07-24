@@ -30,6 +30,7 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROSPECTS (
     ,Yardi_Property__c                  VARCHAR
     ,Yardi_Prospect_Code__c             VARCHAR
     ,Yardi_Prospect_URL__c              VARCHAR
+    ,Prospect_Name__c                   VARCHAR
 	,ETL_INSERTED_DATE                  TIMESTAMP_NTZ(9)    NOT NULL 
 	,ETL_INSERTED_BY                    VARCHAR(100)        NOT NULL 
 	,IS_CURRENT                         BOOLEAN             NOT NULL 

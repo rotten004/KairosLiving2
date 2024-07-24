@@ -30,6 +30,7 @@ WITH CTE AS (
           ,NULLIF(t.$27::STRING,'')                                     AS Yardi_Property__c
           ,NULLIF(t.$28::STRING,'')                                     AS Yardi_Prospect_Code__c
           ,NULLIF(t.$29::STRING,'')                                     AS Yardi_Prospect_URL__c
+          ,NULLIF(t.$30::STRING,'')                                     AS Prospect_Name__c
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROSPECTS/YARDI_PROSPECTS.csv (file_format => 'STAGE.CSV_FORMAT') AS t
      WHERE Id IS NOT NULL AND Email__c IS NOT NULL
 )
@@ -62,6 +63,7 @@ SELECT Id
       ,Yardi_Property__c
       ,Yardi_Prospect_Code__c
       ,Yardi_Prospect_URL__c
+      ,Prospect_Name__c
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current

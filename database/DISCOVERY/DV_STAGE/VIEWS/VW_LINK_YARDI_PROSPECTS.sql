@@ -36,12 +36,13 @@ SELECT emails.Email_Address                                     AS Email
       ,TO_DATE(prsp.dtApply)                                    AS Application_Date 
       ,TO_DATE(prsp.dtApprove)                                  AS Approval_Date 
       ,TO_DATE(prsp.dtDeny)                                     AS Denied_Date 
-      ,TO_DATE(prsp.dtCancel)                                   AS Canceled_Date 
+      ,TO_DATE(prsp.dtCancel)                                   AS Canceled_Date
+      ,CONCAT(prsp.sfirstname,' ',prsp.slastname)               AS Prospect_Name 
       ,notes.Last_Yardi_Contact_Note
       ,sfrce.ID                                                 AS Yardi_Property
       ,CONCAT('https://www.yardipca.com/75881kairospc/pages/SFHProspect.aspx?ProspectId=',prsp.hmy) AS  Yardi_Prospect_URL 
       ,GREATEST(NVL(prsp.dtLastModified,'1900-01-01 00:00:00.000')
-               ,NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
+               --,NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(notes.Last_Yardi_Contact_Date,'1900-01-01 00:00:00.000')
                 )::TIMESTAMP_NTZ(9)                             AS greatest_etl_inserted_date
       ,CURRENT_USER()                                           AS etl_inserted_by
