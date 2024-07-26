@@ -11,21 +11,21 @@ RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(167772
     $$ 
 
 SELECT 
-ACCT.SCODE AS "Account_Number",
+RTRIM(ACCT.SCODE) AS "Account_Number",
 ACCT.SDESC AS "Account_Description",
 KL_ACCOUNT_MAP.Financials_Category AS "Financials_Category",
-PROPERTY.SCODE AS "Property",
+RTRIM(PROPERTY.SCODE) AS "Property",
 PROPERTY.SADDR1 AS "Property_Name",
 TO_DATE(GLTOTAL.UMONTH) AS "Period",
 GLTOTAL.SBUDGET * (CASE WHEN ACCT.INORMALBALANCE = 0 THEN 1 ELSE -1 END) AS "Amount",
 BOOKS.BookName AS "Book",
 RTRIM(GLTOTAL.SSEGMENT4) AS "Cost_Center",
 KL_Cost_Centers.Description  AS "Cost_Center_Description",
-GLTOTAL.SSEGMENT1 AS "DNU_Intercompany_Segment",
-GLTOTAL.SSEGMENT3 AS "Intercompany_Segment",
+RTRIM(GLTOTAL.SSEGMENT1) AS "DNU_Intercompany_Segment",
+RTRIM(GLTOTAL.SSEGMENT3) AS "Intercompany_Segment",
 RTRIM(GLTOTAL.SSEGMENT5) AS "Dev_Deal",
 KL_DEV_DEALS.Description AS "Dev_Deal_Description",
-GLTOTAL.sSegment9 AS "State_Code",
+RTRIM(GLTOTAL.sSegment9) AS "State_Code",
 
 /*Add additional mapping fields*/
 
