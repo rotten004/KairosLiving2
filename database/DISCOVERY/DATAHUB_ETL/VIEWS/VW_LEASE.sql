@@ -1,6 +1,6 @@
 /*CHANGE*/
 
-create or replace view DISCOVERY_DEV.DATAHUB_ETL.VW_LEASE(
+create or replace view DATAHUB_ETL.VW_LEASE(
 	LEASE_KEY,
 	LEASE_ID,
 	PROPERTY_KEY,
