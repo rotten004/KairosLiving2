@@ -9,7 +9,7 @@ WITH notes AS (
           ,ph.dtLastModified                AS Last_Yardi_Contact_Date 
      FROM raw_yardi.prospect_history AS ph 
 LEFT JOIN raw_yardi.pmuser           AS pu ON pu.hmy = ph.husermodifiedby 
-    WHERE ph.sType IN ('Other','Call','Email') 
+    WHERE ph.sType IN ('Other','Call','Web','Canceled Guest','Reactivated Guest') 
   QUALIFY ROW_NUMBER() OVER (PARTITION BY ph.hprospect ORDER BY ph.hmy DESC) = 1
 )
 ,emails AS (

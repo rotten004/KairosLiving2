@@ -20,7 +20,7 @@ SELECT sp.id                            AS "Id"
       ,yp.Yardi_Prospect_URL            AS "Yardi_Prospect_URL__c"
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_prospects AS yp 
-  LEFT JOIN SALESFORCE.YARDI_PROSPECTS AS sp ON sp.Email__c = yp.email 
+  LEFT JOIN SALESFORCE.YARDI_PROSPECTS AS sp ON sp.Email__c = yp.email and sp.is_current = true
     QUALIFY ROW_NUMBER() OVER (PARTITION BY yp.email ORDER BY yp.etl_inserted_date DESC) = 1
 ;
 
