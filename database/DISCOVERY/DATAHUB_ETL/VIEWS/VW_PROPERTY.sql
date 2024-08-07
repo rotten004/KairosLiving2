@@ -137,13 +137,13 @@ where post_month = (select max(post_month) from RAW_YARDI.KL_BALANCE_SHEET kbs2
 where kbs2.hproperty= kbs1.hproperty)) kl_bal
 on (prop.hmy = kl_bal.hproperty)
 left join (SELECT * FROM RAW_RENTLY.PROPERTIES reprop
-						WHERE reprop.RENT_UPDATED_AT  = (select max(reprop2.RENT_UPDATED_AT )
+						WHERE reprop.RENT_UPDATED_AT||reprop.ID  = (select max(reprop2.RENT_UPDATED_AT||reprop2.ID )
 															FROM RAW_RENTLY.PROPERTIES reprop2
 															where reprop2.UNIT_NUMBER = reprop.UNIT_NUMBER)) reprop1
 on (UPPER(prop.SCODE) = reprop1.UNIT_NUMBER)
 left join (select * from RAW_YARDI.PROPBUT_VALUATIONS v1
 where VALUATIONTYPE not in ('House Canary Index','Partners Purchase BPO')
-and valuationdt = (select max(valuationdt) from RAW_YARDI.PROPBUT_VALUATIONS v2 
+and v1.valuationdt||v1.scode = (select max(v2.valuationdt||v2.scode) from RAW_YARDI.PROPBUT_VALUATIONS v2
 where v2.hcode = v1.hcode)) pro_value
 on (prop.hmy  = pro_value.hcode)
 where prop.itype =3
