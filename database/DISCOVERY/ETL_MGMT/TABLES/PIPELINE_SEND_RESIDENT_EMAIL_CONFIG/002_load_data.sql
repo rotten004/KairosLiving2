@@ -8,6 +8,7 @@ INSERT INTO  ETL_MGMT.PIPELINE_SEND_RESIDENT_EMAIL_CONFIG(
 	,SUBJECT
 	,EMAIL_BODY
 	,ATTACHMENT_PATH
+    ,ATTACHMENT_NAME
     ,ACTIVE_IND
     ,ETL_INSERTED_DATE
     ,ETL_INSERTED_BY
@@ -18,6 +19,7 @@ INSERT INTO  ETL_MGMT.PIPELINE_SEND_RESIDENT_EMAIL_CONFIG(
     ,'Test Process'
     ,'This is a test email with attachment.'
     ,'/exportdata/'
+    ,'Test.pdf'
     ,'Y'
     ,getdate()
     ,current_role());
