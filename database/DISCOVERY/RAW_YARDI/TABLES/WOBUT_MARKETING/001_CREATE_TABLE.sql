@@ -36,7 +36,8 @@ CREATE OR REPLACE TABLE raw_yardi.wobut_marketing
     InteriorLockBoxCode                     VARCHAR(20),
     ListingAgent                            VARCHAR(200),
     PestIssues                              VARCHAR(20),
-
+    Integrations                            VARCHAR(200),
+    SlackCheckOut                           VARCHAR(20),
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
