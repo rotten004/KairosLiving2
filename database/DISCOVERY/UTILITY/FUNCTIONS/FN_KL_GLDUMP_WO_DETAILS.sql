@@ -1,7 +1,7 @@
 /*CHANGE*/
 
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_GLDUMP_WO_DETAILS ("StartDate" DATE, "EndDate" DATE)
-RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216) ,"WO" NUMBER(21,0) ,"WO_Category" VARCHAR(16777216) ,"WO_Subcategory" VARCHAR(16777216) ,"WO_Expense_Type" VARCHAR(16777216) ,"Invoice_Control" NUMBER(18,0) ,"Invoice_From_Date" DATE,"Invoice_To_Date" DATE ,"WO_Occupant_ID" VARCHAR(16777216) ,"WO_Call_Date" TIMESTAMP_NTZ(9) , "WO_KL_Assigned_Date" TIMESTAMP_NTZ(9), "WO_Schedule_Date" TIMESTAMP_NTZ(9), "WO_In_Progress_Date" TIMESTAMP_NTZ(9) ,"WO_Work_Completed_Date" TIMESTAMP_NTZ(9) ,"MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_at_WO_Call_Date_Start" DATE ,"MS_Prior_to_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_Prior_to_MS_at_WO_Call_Date_Start" DATE ,"MS_After_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_After_MS_at_WO_Call_Date_Start" DATE,"Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216))
+RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216) ,"WO" NUMBER(21,0) ,"WO_Category" VARCHAR(16777216) ,"WO_Subcategory" VARCHAR(16777216) ,"WO_Expense_Type" VARCHAR(16777216) ,"Invoice_Control" NUMBER(18,0) ,"Invoice_From_Date" DATE,"Invoice_To_Date" DATE ,"WO_Occupant_ID" VARCHAR(16777216) ,"WO_Call_Date" TIMESTAMP_NTZ(9) , "WO_KL_Assigned_Date" TIMESTAMP_NTZ(9), "WO_Schedule_Date" TIMESTAMP_NTZ(9), "WO_In_Progress_Date" TIMESTAMP_NTZ(9) ,"WO_Work_Completed_Date" TIMESTAMP_NTZ(9) ,"MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_at_WO_Call_Date_Start" DATE ,"MS_Prior_to_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_Prior_to_MS_at_WO_Call_Date_Start" DATE ,"MS_After_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_After_MS_at_WO_Call_Date_Start" DATE,"Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216),"Fund" VARCHAR(16777216),"Legal_Entity" VARCHAR(16777216))
 
 
 /*  SET StartDate = TO_DATE('12/01/2022','AUTO');
@@ -71,8 +71,11 @@ TO_DATE(MSAfterCallDate.Start_Date) AS "MS_After_MS_at_WO_Call_Date_Start",
 
 KL_ACCOUNT_MAP.Financials_Subcategory AS "Financials_Subcategory",
 KL_ACCOUNT_MAP.Budget_Category AS "Budget_Category",
-KL_ACCOUNT_MAP.Budget_Subcategory AS "Budget_Subcategory"
+KL_ACCOUNT_MAP.Budget_Subcategory AS "Budget_Subcategory",
 
+/*Add Fund and Entity*/
+KL_PROPERTY.Fund,
+KL_PROPERTY.Legal_Entity
 
 
 FROM RAW_YARDI.GLDETAIL
@@ -95,7 +98,7 @@ LEFT OUTER JOIN RAW_YARDI.KL_COST_CENTERS ON KL_COST_CENTERS.Cost_Center = RTRIM
 LEFT OUTER JOIN RAW_YARDI.KL_DEV_DEALS ON KL_DEV_DEALS.Dev_Deal = RTRIM(GLDETAIL.ssegment5)
 LEFT OUTER JOIN RAW_YARDI.PMUSER created ON created.HMY = TRANS.HUSERCREATEDBY
 LEFT OUTER JOIN RAW_YARDI.PMUSER modified ON modified.HMY = TRANS.HUSERMODIFIEDBY
-
+LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.HPROPERTY = PROPERTY.HMY  
 /* Join WO Details */
 
 LEFT OUTER JOIN RAW_YARDI.GLInvRegTRANS ON GLDETAIL.HTRAN = GLInvRegTRANS.hPayable

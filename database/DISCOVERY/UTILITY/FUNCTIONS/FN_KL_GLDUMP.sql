@@ -1,7 +1,7 @@
 /*CHANGE*/
 
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_GLDUMP ("StartDate" DATE, "EndDate" DATE)
-RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216) ,"Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216))
+RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216) ,"Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216),"Fund" VARCHAR(16777216),"Legal_Entity" VARCHAR(16777216))
 
 
 /*  SET StartDate = TO_DATE('12/01/2022','AUTO');
@@ -46,7 +46,11 @@ RTRIM(modified.SCODE) AS "Modified_By",
 
 KL_ACCOUNT_MAP.Financials_Subcategory AS "Financials_Subcategory",
 KL_ACCOUNT_MAP.Budget_Category AS "Budget_Category",
-KL_ACCOUNT_MAP.Budget_Subcategory AS "Budget_Subcategory"
+KL_ACCOUNT_MAP.Budget_Subcategory AS "Budget_Subcategory",
+
+/*Add Fund and Entity*/
+KL_PROPERTY.Fund,
+KL_PROPERTY.Legal_Entity
 
 
 FROM RAW_YARDI.GLDETAIL
@@ -69,7 +73,7 @@ LEFT OUTER JOIN RAW_YARDI.KL_COST_CENTERS ON KL_COST_CENTERS.Cost_Center = RTRIM
 LEFT OUTER JOIN RAW_YARDI.KL_DEV_DEALS ON KL_DEV_DEALS.Dev_Deal = RTRIM(GLDETAIL.ssegment5)
 LEFT OUTER JOIN RAW_YARDI.PMUSER created ON created.HMY = TRANS.HUSERCREATEDBY
 LEFT OUTER JOIN RAW_YARDI.PMUSER modified ON modified.HMY = TRANS.HUSERMODIFIEDBY
- 
+LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.HPROPERTY = PROPERTY.HMY  
 WHERE GLDETAIL.IBOOK NOT IN (0)
 AND GLDETAIL.DTPost >= StartDate
 AND GLDETAIL.DTPost < EndDate
