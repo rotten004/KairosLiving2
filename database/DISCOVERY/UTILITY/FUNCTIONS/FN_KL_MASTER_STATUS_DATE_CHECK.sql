@@ -1,0 +1,44 @@
+
+/*CHANGE*/
+
+CREATE OR REPLACE FUNCTION UTILITY.FN_KL_MASTER_STATUS_DATE_CHECK (YardiID VARCHAR, SnapshotDate date)
+RETURNS TABLE ("Snapshot_Date" date,"hMasterStatus" NUMBER(18,0) ,"hProperty" NUMBER(18,0) ,"hUnit" NUMBER(18,0) ,"Yardi_ID" VARCHAR(16777216),"Address" VARCHAR(16777216) ,"Acquisition_Date" date ,
+"Master_Status" VARCHAR(16777216) ,"Start_Date" date ,"End_Date" date )
+
+
+
+    AS
+    $$ 
+SELECT 
+
+	 SnapshotDate AS SnapshotDate
+	,KL_MASTER_STATUS_HISTORY.hMasterStatus
+	,KL_MASTER_STATUS_HISTORY.hProperty
+	,KL_MASTER_STATUS_HISTORY.hUnit
+	,KL_MASTER_STATUS_HISTORY.Yardi_ID
+	,KL_PROPERTY.Address
+	,CAST(KL_PROPERTY.Acquisition_Date AS DATE) AS Acquisition_Date
+	,KL_MASTER_STATUS_HISTORY.Master_Status
+	,CAST(KL_MASTER_STATUS_HISTORY.Start_Date AS DATE) AS Start_Date
+	,CAST(KL_MASTER_STATUS_HISTORY.End_Date AS DATE) AS End_Date
+
+FROM RAW_YARDI.KL_MASTER_STATUS_HISTORY
+LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = KL_MASTER_STATUS_HISTORY.hProperty
+WHERE KL_MASTER_STATUS_HISTORY.Yardi_ID = 
+					CASE WHEN UPPER(LEFT(YardiID,1)) = 'H' THEN YardiID 
+					ELSE KL_MASTER_STATUS_HISTORY.Yardi_ID
+					END
+
+AND Start_Date <= SnapshotDate
+AND (End_Date > SnapshotDate
+		OR End_Date IS NULL)
+
+
+    $$
+
+    ;
+
+
+
+/*ROLLBACK*/
+DROP FUNCTION IF EXISTS UTILITY.FN_KL_MASTER_STATUS_DATE_CHECK (YardiID VARCHAR, SnapshotDate date);
