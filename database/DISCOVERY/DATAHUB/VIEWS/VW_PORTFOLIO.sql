@@ -1,6 +1,6 @@
 /*CHANGE*/
 
-create or replace view DATAHUB_ETL.VW_PORTFOLIO(
+create or replace view DATAHUB.VW_PORTFOLIO(
     YARDI_PROPERTY_CODE
 	,ADDRESS
 	,CITY
@@ -81,4 +81,4 @@ JOIN (
 	) AS pm ON p.yardi_property_code = pm.yardi_property_code;
 
 /*ROLLBACK*/
-DROP VIEW IF EXISTS DATAHUB_ETL.VW_PORTFOLIO;
+DROP VIEW IF EXISTS DATAHUB.VW_PORTFOLIO;
