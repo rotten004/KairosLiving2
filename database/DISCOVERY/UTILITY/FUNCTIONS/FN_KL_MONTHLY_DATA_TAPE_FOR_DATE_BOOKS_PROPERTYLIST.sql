@@ -82,7 +82,13 @@ SELECT
 	,IFNULL(KL_RENT_ROLL."STL Charges (Per Month)",0.00) AS "STL Charges (Per Month)"
 	,KL_RENT_ROLL."Lease Renewal Date"
 	,CASE WHEN Balance.Balance > 500 THEN 'Yes' ELSE 'No' END AS "Delinquent" --KL_RENT_ROLL."Delinquent"
-	,CASE WHEN m3.SACTIVITY = 'Evictions' THEN 'Yes' ELSE NULL END AS "In Eviction" --,KL_RENT_ROLL."In Eviction"
+	--,CASE WHEN m3.SACTIVITY = 'Evictions' THEN 'Yes' ELSE NULL END AS "In Eviction" --,KL_RENT_ROLL."In Eviction"
+	,CASE WHEN "Occupancy Status" = 'Vacant' THEN NULL
+	  WHEN Eviction_Date IS NULL THEN NULL
+	  WHEN Eviction_Date IS NOT NULL AND Cancel_Eviction_Date IS NULL THEN 'Yes'
+	  WHEN Cancel_Eviction_Date >= Eviction_Date THEN NULL
+	  WHEN Eviction_Date IS NOT NULL THEN 'Yes'
+	  END AS "In Eviction"
 	,KL_FINANCIAL_PERFORMANCE."Rent"
 	,KL_FINANCIAL_PERFORMANCE."Additional Rent"
 	,KL_FINANCIAL_PERFORMANCE."Rent Adjustments and Credits"
@@ -168,7 +174,19 @@ LEFT OUTER JOIN
               FROM INFORMATION_SCHEMA."TABLES"
               WHERE TABLE_CATALOG = CURRENT_DATABASE()
               AND TABLE_SCHEMA = 'RAW_YARDI') DataRefresh ON 1=1  		
-			  
+LEFT OUTER JOIN 
+	(SELECT hTent, MAX(dtOccurred) AS Eviction_Date 
+			FROM RAW_YARDI.tenant_history
+			WHERE sEvent = 'Eviction'
+			AND dtOccurred <= CalculationPeriod
+			GROUP BY hTent) Eviction on Eviction.hTent = TENANT.HMYPERSON
+LEFT OUTER JOIN 
+	(SELECT hTent, MAX(dtOccurred) AS Cancel_Eviction_Date 
+			FROM RAW_YARDI.tenant_history
+			WHERE sEvent = 'Cancel Eviction'
+			AND dtOccurred <= CalculationPeriod
+			GROUP BY hTent) CancelEviction on CancelEviction.hTent = TENANT.HMYPERSON			  
+
 LEFT OUTER JOIN (SELECT BOOKNAME FROM RAW_YARDI.BOOKS WHERE BOOK = Book1) Book1
 LEFT OUTER JOIN (SELECT CONCAT('^',BOOKNAME) AS BOOKNAME FROM RAW_YARDI.BOOKS WHERE BOOK = Book2) Book2
 LEFT OUTER JOIN (SELECT CONCAT('^',BOOKNAME) AS BOOKNAME FROM RAW_YARDI.BOOKS WHERE BOOK = Book3) Book3

@@ -80,7 +80,7 @@ SELECT
 	,IFNULL(sd."Security Deposit",0.00) AS "Security Deposit"
 	,IFNULL(pd."Pet Deposit",0.00) AS "Pet Deposit"
 	,IFNULL(lmr."Last Months Rent",0.00) AS "Last Months Rent"
-	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Jetty Bond','Multiple','Traditional & Jetty Bond','Traditional & Other Deposit Alternative') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
+	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Jetty Bond','Multiple','Traditional & Jetty Bond','Traditional & Other Deposit Alternative','The Guarantors','Traditonal & The Guarantors') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Jetty Bond' THEN GUESTCARD_APPROVAL.sd_actual
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' THEN GUESTCARD_APPROVAL.sd_actual
