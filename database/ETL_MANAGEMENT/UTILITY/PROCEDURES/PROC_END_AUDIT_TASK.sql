@@ -1,0 +1,67 @@
+/*CHANGE*/
+
+CREATE OR REPLACE PROCEDURE UTILITY.PROC_END_AUDIT_TASK("TASKNAME" VARCHAR(16777216), "TASKKEY" VARCHAR(16777216), "DESTINATION_DATABASE_NAME" VARCHAR(16777216), "DESTINATION_SCHEMA_NAME" VARCHAR(16777216), "DESTINATION_TABLE_NAME" VARCHAR(16777216), "SOURCETYPE" VARCHAR(16777216), "SUCCESSFULPROCESSINGIND" VARCHAR(16777216), "FUNCTYPE" VARCHAR(16777216))
+RETURNS VARCHAR(16777216)
+LANGUAGE JAVASCRIPT
+EXECUTE AS CALLER
+AS '
+    
+    // Initialize the necessary components like connection info
+    // Snowflake stored procedures have implicit access to the database and schema of their execution context.
+    
+    // Define SQL statements
+    var EXTRACT, FINAL, MAX_VERSION;
+    var TaskName = TASKNAME;
+    var TaskKey = TASKKEY;
+    var DESTINATION_DATABASE_NAME = DESTINATION_DATABASE_NAME;
+    var DESTINATION_SCHEMA_NAME = DESTINATION_SCHEMA_NAME;
+    var DESTINATION_TABLE_NAME = DESTINATION_TABLE_NAME;
+    var SourceType = SOURCETYPE;
+    var SuccessfulProcessingInd = SUCCESSFULPROCESSINGIND;
+    var FuncType = FUNCTYPE;
+    if (SourceType === ''Master'') {
+        EXTRACT = ''SELECT 0 AS EXTRACT_ROW_COUNT'';
+        FINAL = ''SELECT 0 AS TARGET_FINAL_ROW_COUNT'';
+        MAX_VERSION = ''SELECT 0 AS MAX_CHANGE_VERSION'';
+    } else {
+        EXTRACT = `SELECT COUNT(0) AS EXTRACT_ROW_COUNT FROM ${DESTINATION_DATABASE_NAME}.${DESTINATION_SCHEMA_NAME}.${DESTINATION_TABLE_NAME} WHERE ETL_TASK_KEY = ${TaskKey}`;
+        FINAL = `SELECT COUNT(0) AS TARGET_FINAL_ROW_COUNT FROM ${DESTINATION_DATABASE_NAME}.${DESTINATION_SCHEMA_NAME}.${DESTINATION_TABLE_NAME}`;
+        if (SourceType === ''SQLServer'') {
+            MAX_VERSION = `SELECT MAX(SYS_CHANGE_VERSION) AS MAX_CHANGE_VERSION FROM ${DESTINATION_DATABASE_NAME}.${DESTINATION_SCHEMA_NAME}.${DESTINATION_TABLE_NAME}`;
+        } else {
+            MAX_VERSION = ''SELECT 0 AS MAX_CHANGE_VERSION'';
+        }
+    }
+
+    var etl_sql_statement = `
+        UPDATE AUDIT.ETL_TASK
+        SET
+            SNOWFLAKE_SESSION_ID = ${TaskKey},
+            EXECUTION_STOP_DATE = CURRENT_TIMESTAMP(),
+            SYS_CHANGE_VERSION_END = COALESCE(ctes.MAX_CHANGE_VERSION, 0),
+            EXTRACT_ROW_COUNT = ctes.EXTRACT_ROW_COUNT,
+            TARGET_FINAL_ROW_COUNT = ctes.TARGET_FINAL_ROW_COUNT,
+            SUCCESSFUL_PROCESSING_IND = ${SuccessfulProcessingInd}
+        FROM (
+            WITH
+            EXTRACT AS (${EXTRACT}),
+            FINAL AS (${FINAL}),
+            MAX_VERSION AS (${MAX_VERSION})
+            SELECT
+                EXTRACT.EXTRACT_ROW_COUNT,
+                FINAL.TARGET_FINAL_ROW_COUNT,
+                MAX_VERSION.MAX_CHANGE_VERSION
+            FROM EXTRACT, FINAL, MAX_VERSION
+        ) ctes
+        WHERE TASK_KEY = ${TaskKey};`;
+
+    // Execute the SQL statement
+    var exec_stmt = snowflake.createStatement({sqlText: etl_sql_statement});
+    var result = exec_stmt.execute();
+
+    return ''ETL Task record updated successfully.'';
+
+';
+
+/*ROLLBACK*/
+DROP PROCEDURE IF EXISTS UTILITY.PROC_END_AUDIT_TASK (VARCHAR);
