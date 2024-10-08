@@ -1,7 +1,7 @@
 /*CHANGE*/
 
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_GLDUMP_WO_DETAILS ("StartDate" DATE, "EndDate" DATE)
-RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216) ,"WO" NUMBER(21,0) ,"WO_Category" VARCHAR(16777216) ,"WO_Subcategory" VARCHAR(16777216) ,"WO_Expense_Type" VARCHAR(16777216) ,"Invoice_Control" NUMBER(18,0) ,"Invoice_From_Date" DATE,"Invoice_To_Date" DATE ,"WO_Occupant_ID" VARCHAR(16777216) ,"WO_Call_Date" TIMESTAMP_NTZ(9) , "WO_KL_Assigned_Date" TIMESTAMP_NTZ(9), "WO_Schedule_Date" TIMESTAMP_NTZ(9), "WO_In_Progress_Date" TIMESTAMP_NTZ(9) ,"WO_Work_Completed_Date" TIMESTAMP_NTZ(9) ,"MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_at_WO_Call_Date_Start" DATE ,"MS_Prior_to_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_Prior_to_MS_at_WO_Call_Date_Start" DATE ,"MS_After_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_After_MS_at_WO_Call_Date_Start" DATE,"Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216),"Fund" VARCHAR(16777216),"Legal_Entity" VARCHAR(16777216))
+RETURNS TABLE ("Account_Number" VARCHAR(16),"Account_Description" VARCHAR(16777216) ,"Financials_Category" VARCHAR(16777216) ,"Property" VARCHAR(16777216) ,"Property_Name" VARCHAR(16777216) ,"Date" DATE ,"Period" DATE ,"Person" VARCHAR(16777216) ,"Person_ID" VARCHAR(16777216) ,"Control" VARCHAR(16777216) ,"Reference" VARCHAR(16777216) ,"Debit" NUMBER(38,6) ,"Credit" NUMBER(38,6) ,"Amount" NUMBER(38,6) ,"Remarks" VARCHAR(16777216) ,"Notes" VARCHAR(16777216) ,"Book" VARCHAR(16777216) ,"Cost_Center" VARCHAR(16777216) ,"Cost_Center_Description" VARCHAR(16777216) ,"DNU_Intercompany_Segment" VARCHAR(16777216) ,"Intercompany_Segment" VARCHAR(16777216) ,"Dev_Deal" VARCHAR(16777216) ,"Dev_Deal_Description" VARCHAR(16777216) ,"Created_Date" TIMESTAMP_NTZ(9) ,"Created_By" VARCHAR(16777216) ,"Modified_Date" TIMESTAMP_NTZ(9) ,"Modified_By" VARCHAR(16777216) ,"WO" NUMBER(21,0) ,"WO_Category" VARCHAR(16777216) ,"WO_Subcategory" VARCHAR(16777216) ,"WO_Expense_Type" VARCHAR(16777216) ,"Invoice_Control" NUMBER(18,0) ,"Invoice_From_Date" DATE,"Invoice_To_Date" DATE ,"WO_Occupant_ID" VARCHAR(16777216) ,"WO_Call_Date" TIMESTAMP_NTZ(9) , "WO_KL_Assigned_Date" TIMESTAMP_NTZ(9), "WO_Schedule_Date" TIMESTAMP_NTZ(9), "WO_In_Progress_Date" TIMESTAMP_NTZ(9) ,"WO_Work_Completed_Date" TIMESTAMP_NTZ(9) ,"MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_at_WO_Call_Date_Start" DATE ,"MS_Prior_to_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_Prior_to_MS_at_WO_Call_Date_Start" DATE ,"MS_After_MS_at_WO_Call_Date" VARCHAR(16777216) ,"MS_After_MS_at_WO_Call_Date_Start" DATE, "MS_at_Assigned_Date" VARCHAR(16777216), "MS_at_In_Progress_Date" VARCHAR(16777216), "Financials_Subcategory" VARCHAR(16777216),"Budget_Category" VARCHAR(16777216),"Budget_Subcategory" VARCHAR(16777216),"Fund" VARCHAR(16777216),"Legal_Entity" VARCHAR(16777216))
 
 
 /*  SET StartDate = TO_DATE('12/01/2022','AUTO');
@@ -67,6 +67,9 @@ TO_DATE(MSPriortoCallDate.Start_Date) AS "MS_Prior_to_MS_at_WO_Call_Date_Start",
 MSAfterCallDate.Master_Status AS "MS_After_MS_at_WO_Call_Date",
 TO_DATE(MSAfterCallDate.Start_Date) AS "MS_After_MS_at_WO_Call_Date_Start",
 
+AssignedMS.Master_Status AS "MS_at_Assigned_Date",
+InProgressMS.Master_Status AS "MS_at_In_Progress_Date",
+
 /*Add additional mapping fields*/
 
 KL_ACCOUNT_MAP.Financials_Subcategory AS "Financials_Subcategory",
@@ -118,8 +121,8 @@ LEFT OUTER JOIN RAW_YARDI.TENANT ON TENANT.HMYPERSON = MM2WO.HOCCUPANT
 LEFT OUTER JOIN 
 	(SELECT 
 		hWO
-		,MAX(CASE WHEN SSTATUS = 'KL Only - Assigned' THEN dtUserModified END) AS WO_KL_Assigned_Date
-		,MAX(CASE WHEN SSTATUS = 'In Progress' THEN dtUserModified END) AS WO_In_Progress_Date
+		,MIN(CASE WHEN SSTATUS = 'KL Only - Assigned' THEN dtUserModified END) AS WO_KL_Assigned_Date
+		,MIN(CASE WHEN SSTATUS = 'In Progress' THEN dtUserModified END) AS WO_In_Progress_Date
 		FROM RAW_YARDI.WOHistory
 		GROUP BY hWO) WOHISTORY ON WOHISTORY.hWO = MM2WO.HMY
 
@@ -141,6 +144,47 @@ LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY MSCallDate ON MSCallDate.hMAS
 LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY MSPriortoCallDate ON MSPriortoCallDate.hPROPERTY = MSCallDate.hPROPERTY AND MSPriortoCallDate.Rank_ASC = (MSCallDate.Rank_ASC - 1)
 LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY MSAfterCallDate ON MSAfterCallDate.hPROPERTY = MSCallDate.hPROPERTY AND MSAfterCallDate.Rank_ASC = (MSCallDate.Rank_ASC + 1)
  
+LEFT OUTER JOIN 
+              (SELECT 
+                         KL_MASTER_STATUS_HISTORY.HPROPERTY
+                        ,InProgress.hWO 
+                        ,MAX(HMASTERSTATUS) AS hMasterStatus
+                    FROM RAW_YARDI.KL_MASTER_STATUS_HISTORY
+                    LEFT OUTER JOIN 
+	                    (SELECT 
+		                    hWO
+                            ,HPROPERTY
+		                    ,MIN(CASE WHEN WOHistory.SSTATUS = 'In Progress' THEN WOHistory.dtUserModified END) AS WO_In_Progress_Date
+		                    FROM RAW_YARDI.WOHistory
+		                    LEFT OUTER JOIN RAW_YARDI.MM2WO ON MM2WO.hmy = WOHistory.hWO
+                            GROUP BY hWO,HPROPERTY) InProgress ON InProgress.HPROPERTY = KL_MASTER_STATUS_HISTORY.HPROPERTY 
+                                                            AND Start_Date <= InProgress.WO_In_Progress_Date
+                                                            AND (End_Date IS NULL OR End_Date > InProgress.WO_In_Progress_Date)
+                    WHERE InProgress.hWO IS NOT NULL 
+                    GROUP BY KL_MASTER_STATUS_HISTORY.HPROPERTY,InProgress.hWO) MasterStatusAtInProgressDate ON MasterStatusAtInProgressDate.hWO = MM2WO.HMY 
+LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY InProgressMS ON InProgressMS.hmasterstatus =  MasterStatusAtInProgressDate.hMasterStatus
+
+LEFT OUTER JOIN 
+              (SELECT 
+                         KL_MASTER_STATUS_HISTORY.HPROPERTY
+                        ,Assigned.hWO 
+                        ,MAX(HMASTERSTATUS) AS hMasterStatus
+                    FROM RAW_YARDI.KL_MASTER_STATUS_HISTORY
+                    LEFT OUTER JOIN 
+	                    (SELECT 
+		                    hWO
+                            ,HPROPERTY
+		                    ,MIN(CASE WHEN WOHistory.SSTATUS = 'KL Only - Assigned' THEN WOHistory.dtUserModified END) AS WO_KL_Assigned_Date
+		                    FROM RAW_YARDI.WOHistory
+		                    LEFT OUTER JOIN RAW_YARDI.MM2WO ON MM2WO.hmy = WOHistory.hWO
+                            GROUP BY hWO,HPROPERTY) Assigned ON Assigned.HPROPERTY = KL_MASTER_STATUS_HISTORY.HPROPERTY 
+                                                            AND Start_Date <= Assigned.WO_KL_Assigned_Date
+                                                            AND (End_Date IS NULL OR End_Date > Assigned.WO_KL_Assigned_Date)
+                    WHERE Assigned.hWO IS NOT NULL                                                             
+                    GROUP BY KL_MASTER_STATUS_HISTORY.HPROPERTY,Assigned.hWO) MasterStatusAtAssignedDate ON MasterStatusAtAssignedDate.hWO = MM2WO.HMY 
+LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY AssignedMS ON AssignedMS.hmasterstatus =  MasterStatusAtAssignedDate.hMasterStatus
+
+
 WHERE GLDETAIL.IBOOK NOT IN (0)
 AND GLDETAIL.DTPost >= StartDate
 AND GLDETAIL.DTPost < EndDate
