@@ -677,7 +677,7 @@ VALUES  (
 	,'Zillow - Property Onboarding.txt'
 	,'priorityrentalshelp@zillowgroup.com'
 	,'leasing@kairosliving.com;alista@kairosliving.com'
-	,'<html>Hi there,<br><br>Please see attached our recent acquisitions.<br><br>Let us know if you have any questions.<br><br>Thank you!</html>'
+	,'<html>Hi there,<br><br>Please see attached our recent acquisitions, can you please ensure the lat/long are updated for the specified properties.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/'
 	),(
 	'The Highlands Referral'
