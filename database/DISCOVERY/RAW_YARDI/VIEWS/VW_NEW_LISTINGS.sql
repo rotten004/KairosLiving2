@@ -7,13 +7,13 @@ SELECT
     ,KL_PROPERTY.YARDI_ID as hcode
     ,KL_PROPERTY.MARKET_MSA
     ,CASE WHEN MASTER_STATUS LIKE 'Stabilized%' THEN 'Turnover'
-          WHEN KL_PROPERTY.ACQUISITION_TYPE LIKE 'Homebuilder%' THEN 'New Build'
+          WHEN KL_PROPERTY.ACQUISITION_TYPE LIKE 'New Build%' THEN 'New Build'
           ELSE 'Initial Repair' END AS job_type
     ,CASE WHEN TO_VARCHAR(TO_DATE(WOBUT_MARKETING.dtprelease)) IS NOT NULL THEN TO_VARCHAR(TO_DATE(WOBUT_MARKETING.dtprelease)) ELSE 'No' END AS currently_on_waitlist
     ,IFNULL(UNIT.SRENT,0) AS YARDI_RENT
     ,TO_VARCHAR(TO_DATE(RENT_CHANGE.changedate)) AS rent_updated_on
-    ,CASE WHEN attributes.subgroup17 like 'Monthly' then 'Yes'
-          WHEN attributes.subgroup17 like 'Biweekly' then 'Yes' ELSE 'No' END AS lawn_maintenance_included
+    ,CASE WHEN TRIM(attributes.subgroup17) like '%Monthly%' then 'Yes'
+          WHEN TRIM(attributes.subgroup17) like '%Biweekly%' then 'Yes' ELSE 'No' END AS lawn_maintenance_included
     ,IFNULL(WOBUT_MARKETING.pestissues,'No') AS MAJOR_PEST_ISSUES
     ,CASE WHEN IFNULL(SFHUnitDet.App_Fee,0) = 0 THEN 'No' ELSE 'Yes' END AS APPLICATION_FEE
     ,wobut_marketing.photovendor AS marketing_photo_source
