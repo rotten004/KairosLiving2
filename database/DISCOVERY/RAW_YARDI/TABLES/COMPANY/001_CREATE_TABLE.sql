@@ -7,7 +7,7 @@ DROP TABLE IF EXISTS raw_yardi.COMPANY;
 CREATE OR REPLACE TABLE raw_yardi.COMPANY
 (
     HMY                 NUMBER (18,0),
-    SCODE               VARCHAR(8),
+    SCODE               VARCHAR(12),
     sDescription        VARCHAR(80),
     sNotes              VARCHAR(240),
     iType               NUMBER (1,0),
