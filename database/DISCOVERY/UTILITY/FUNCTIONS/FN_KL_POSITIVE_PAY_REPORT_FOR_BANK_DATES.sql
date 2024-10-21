@@ -1,13 +1,15 @@
 
 
  /*CHANGE*/
-CREATE OR REPLACE FUNCTION UTILITY.FN_KL_POSITIVE_PAY_REPORT (BankCode VARCHAR(8), StartDate date, EndDate date)
-RETURNS TABLE ( "IssueType" VARCHAR(1), "IssueAction" VARCHAR(1), "BankCode" VARCHAR(8), "ABA" VARCHAR(60), "Account" VARCHAR(34), "CheckNo" VARCHAR(16777216), "CheckAmt" NUMBER(18,2), "CheckDt" VARCHAR(16777216), "Vendor" VARCHAR(16777216))
+CREATE OR REPLACE FUNCTION UTILITY.FN_KL_POSITIVE_PAY_REPORT_FOR_BANK_DATES (BankCode VARCHAR(10), StartDate date, EndDate date)
+RETURNS TABLE ( "Last Data Refresh" datetime,"IssueType" VARCHAR(1), "IssueAction" VARCHAR(1), "BankCode" VARCHAR(10), "ABA" VARCHAR(60), "Account" VARCHAR(34), "CheckNo" VARCHAR(16777216), "CheckAmt" NUMBER(18,2), "CheckDt" VARCHAR(16777216), "Vendor" VARCHAR(16777216))
 
 AS
 $$
 
-Select 'I' as IssueType,
+Select 
+        TO_TIMESTAMP_NTZ(DataRefresh.LAST_ALTERED) AS "Last Data Refresh",
+       'I' as IssueType,
        'A' as IssueAction,
 	   pay2.SCODE AS BankCode,
 	   pay2.SBANKABA as ABA,
@@ -94,6 +96,12 @@ from
 		   ,BANK.SACCTNUM 
 		   ,BANK.SCODE
 ) as pay2
+    LEFT OUTER JOIN
+    (SELECT MAX(LAST_ALTERED) AS LAST_ALTERED
+              FROM INFORMATION_SCHEMA."TABLES"
+              WHERE TABLE_CATALOG = CURRENT_DATABASE()
+              AND TABLE_SCHEMA = CURRENT_SCHEMA()) DataRefresh ON 1=1
+
 where pay2.CheckDt
 between StartDate and EndDate
 
@@ -101,4 +109,4 @@ $$;
 
 
 /*ROLLBACK*/
-DROP FUNCTION IF EXISTS UTILITY.FN_KL_POSITIVE_PAY_REPORT (BankCode VARCHAR(8), StartDate date, EndDate date);
+DROP FUNCTION IF EXISTS UTILITY.FN_KL_POSITIVE_PAY_REPORT_FOR_BANK_DATES (VARCHAR(10), date, date);
