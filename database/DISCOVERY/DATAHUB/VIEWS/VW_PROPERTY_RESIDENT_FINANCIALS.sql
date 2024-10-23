@@ -4,6 +4,10 @@ create or replace view DATAHUB.VW_PROPERTY_RESIDENT_FINANCIALS as
 SELECT P.PROPERTY_ID
 	, P.YARDI_PROPERTY_CODE
 	, L.RESIDENT_ID
+    , L.MOVE_IN_DATE
+    , L.MOVE_OUT_DATE
+    , L.LEASE_START_DATE
+    , L.LEASE_END_DATE
 	, C.CHARGE_POST_MONTH AS POST_MONTH
 	, C.TOTAL_CHARGES
 	, C.BASE_RENT_CHARGES
@@ -12,10 +16,12 @@ SELECT P.PROPERTY_ID
     , R.BASE_RENT_RECEIPTS
     , R.OTHER_RECEIPTS
     , SUM(C.TOTAL_CHARGES - TOTAL_RECEIPTS) OVER(PARTITION BY P.PROPERTY_ID, L.RESIDENT_ID ORDER BY POST_MONTH) AS BALANCE
-    , r2.first_name
-	, r2.last_name
+    , CONCAT(r2.first_name,' ',r2.last_name) AS NAME
 	, r2.mobile_phone_number
 	, r2.email_address
+    , concat('https://www.yardipca.com/75881kairospc/pages/UnitSwitch.aspx?UnitId=',P.PROPERTY_ID) AS "Yardi"
+    , concat('https://app.getrentcheck.com/inspections/',P.RENTCHECK_PROPERTY_ID) AS "Rent Check"
+    , concat('https://app2.keyless.rocks/properties/',P.RENTLY_PROPERTY_ID) AS "Rently"
 FROM DATAHUB.PROPERTY AS P
     INNER JOIN DATAHUB.LEASE AS L
         ON P.PROPERTY_ID = L.PROPERTY_ID
@@ -49,7 +55,7 @@ LEFT OUTER JOIN (
 	) AS R ON P.PROPERTY_ID = R.PROPERTY_ID 
         AND C.RESIDENT_ID = R.RESIDENT_ID
         AND C.CHARGE_POST_MONTH = R.RECEIPT_POST_MONTH
---where P.property_id = 1
+-- where P.property_id = 20
 ORDER BY P.PROPERTY_ID, L.RESIDENT_ID, C.CHARGE_POST_MONTH;
 
 /*ROLLBACK*/
