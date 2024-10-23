@@ -35,8 +35,4 @@
 
 #################################################################
 
-
-
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_CHARGE_TYPE.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_RESIDENT_CHARGE.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_RESIDENT_RECEIPT.sql
+database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/INSPECTION_STATUS.sql
