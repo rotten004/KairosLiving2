@@ -19,9 +19,6 @@ SELECT P.PROPERTY_ID
     , CONCAT(r2.first_name,' ',r2.last_name) AS NAME
 	, r2.mobile_phone_number
 	, r2.email_address
-    , concat('https://www.yardipca.com/75881kairospc/pages/UnitSwitch.aspx?UnitId=',P.PROPERTY_ID) AS "Yardi"
-    , concat('https://app.getrentcheck.com/inspections/',P.RENTCHECK_PROPERTY_ID) AS "Rent Check"
-    , concat('https://app2.keyless.rocks/properties/',P.RENTLY_PROPERTY_ID) AS "Rently"
 FROM DATAHUB.PROPERTY AS P
     INNER JOIN DATAHUB.LEASE AS L
         ON P.PROPERTY_ID = L.PROPERTY_ID

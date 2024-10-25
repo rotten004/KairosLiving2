@@ -36,6 +36,9 @@ create or replace view DATAHUB.VW_PORTFOLIO(
 	,LATEST_VALUATION
 	,property_type
 	,MASTER_STATUS
+	,YARDI_URL
+	,RENT_CHECK_URL
+	,RENTLY_URL
 ) as
 SELECT p.YARDI_PROPERTY_CODE
 	,p.ADDRESS
@@ -72,6 +75,9 @@ SELECT p.YARDI_PROPERTY_CODE
 	,p.LATEST_VALUATION
 	,p.property_type
 	,pm.MASTER_STATUS
+	, concat('https://www.yardipca.com/75881kairospc/pages/UnitSwitch.aspx?UnitId=',P.PROPERTY_ID) AS "YARDI_URL"
+    , concat('https://app.getrentcheck.com/properties/',P.RENTCHECK_PROPERTY_ID) AS "RENT_CHECK_URL"
+    , concat('https://app2.keyless.rocks/properties/',P.RENTLY_PROPERTY_ID) AS "RENTLY_URL"
 FROM DATAHUB.PROPERTY AS p
 JOIN (
 	SELECT pm2.yardi_property_code
