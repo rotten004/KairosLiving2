@@ -54,6 +54,7 @@ WITH CTE AS (
         ,NULLIF(t.$50::STRING,'')                                AS Contact_Subtype__c
         ,NULLIF(t.$51::STRING,'')                                AS Primary_Contact_Phone__c
         ,NULLIF(t.$52::STRING,'')                                AS smagicinteract__SMSOptOut__c
+        ,NULLIF(t.$53::STRING,'')                                AS Tags__c 
     FROM @STAGE.AZSTAGE/SALESFORCE/CONTACT/CONTACT.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL AND Name IS NOT NULL
 )

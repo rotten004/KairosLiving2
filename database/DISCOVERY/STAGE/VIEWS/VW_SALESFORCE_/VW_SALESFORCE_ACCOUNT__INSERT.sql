@@ -55,6 +55,7 @@ WITH CTE AS (
 			,NULLIF(t.$51::STRING,'')                                AS Closing_Date__c
 			,NULLIF(t.$52::STRING,'')                                AS Last_Inbound_Email__c
 			,NULLIF(t.$53::STRING,'')                                AS Opportunity__c
+            ,NULLIF(t.$54::STRING,'')                                AS RecordTypeName__c
     FROM @STAGE.AZSTAGE/SALESFORCE/ACCOUNT/ACCOUNT.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL AND Name IS NOT NULL
 )
@@ -113,6 +114,7 @@ SELECT Id
     ,Closing_Date__c
     ,Last_Inbound_Email__c
     ,Opportunity__c
+    ,RecordTypeName__c
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by
     ,TRUE              AS is_current
