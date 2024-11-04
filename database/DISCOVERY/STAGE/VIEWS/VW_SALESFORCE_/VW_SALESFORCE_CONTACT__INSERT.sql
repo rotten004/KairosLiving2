@@ -112,6 +112,7 @@ SELECT Id
     ,Contact_Subtype__c
     ,Primary_Contact_Phone__c
     ,smagicinteract__SMSOptOut__c
+    ,Tags__c
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by
     ,TRUE              AS is_current
