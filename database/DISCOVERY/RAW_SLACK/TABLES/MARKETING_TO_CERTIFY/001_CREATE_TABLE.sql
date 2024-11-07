@@ -32,7 +32,7 @@ CREATE OR REPLACE TABLE RAW_SLACK.MARKETING_TO_CERTIFY(
     ,CONCESSIONS_REALTOR                                    VARCHAR(250)        
     ,SLACK_LIST_ITEM_ID                                     VARCHAR(250)
 
-    ,ETL_INSERTED_DATE                                       TIMESTAMP_NTZ(9)    NOT NULL
+    ,ETL_INSERTED_DATE                                      TIMESTAMP_NTZ(9)    NOT NULL
     ,ETL_INSERTED_BY                                        VARCHAR(250)    NOT NULL
     ,DATA_EXPORT_DTM                                        TIMESTAMP_NTZ(9)
     ,IS_CURRENT                                             BOOLEAN    NOT NULL
