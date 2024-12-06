@@ -35,6 +35,4 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/ASSETS.sql
-database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/INSPECTION.sql
-database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/PHOTOS.sql
+database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/INSPECTION_STATUS.sql
