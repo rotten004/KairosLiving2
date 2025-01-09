@@ -55,7 +55,7 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
             ELSE null end                           AS Days_On_Market 
       ,TO_DATE(unit.dtready)                        AS Rent_Ready_Date
       ,rently.rently_id                             AS Rently_ID
-      ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=iframe&companyid=22411') AS Rently_Marketing_Link
+      ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=iframe&companyID=22411') AS Rently_Marketing_Link
       ,IFF(kl_prop.latitude BETWEEN -90 AND 90,kl_prop.latitude,0)          AS Latitude
       ,IFF(kl_prop.longitude BETWEEN -180 AND 180,kl_prop.longitude,0)      AS Longitude
       -- Start New Fields
