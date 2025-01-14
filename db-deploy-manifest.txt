@@ -35,4 +35,6 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_SIBI_ETL/TABLES/add_external_id.sql
+##database/DISCOVERY/RAW_SIBI_ETL/TABLES/add_external_id.sql
+
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_WORK_ORDER.sql
