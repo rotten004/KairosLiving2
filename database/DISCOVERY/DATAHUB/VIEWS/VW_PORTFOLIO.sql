@@ -40,7 +40,8 @@ create or replace view DATAHUB.VW_PORTFOLIO(
 	RENTCHECK_URL,
 	RENTLY_URL
 ) as
-SELECT p.YARDI_PROPERTY_CODE
+SELECT DISTINCT
+    p.YARDI_PROPERTY_CODE
 	,p.ADDRESS
 	,p.CITY
 	,p.STATE
@@ -84,7 +85,8 @@ JOIN (
 		,pm2.MASTER_STATUS
 	FROM DATAHUB.PROPERTY_MASTER_STATUS AS pm2
 	where pm2.master_status_end_date is null
-	) AS pm ON p.yardi_property_code = pm.yardi_property_code;
+	) AS pm ON p.yardi_property_code = pm.yardi_property_code
+;
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB.VW_PORTFOLIO;
