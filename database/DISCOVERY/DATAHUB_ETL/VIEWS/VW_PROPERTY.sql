@@ -100,21 +100,15 @@ SELECT DISTINCT
     kl_prop.acquisition_status AS ACQUISITION_STATUS,
     kl_prop.tax_pin AS TAX_PIN,
     kl_prop.property_type AS PROPERTY_TYPE,
-    CASE 
-        WHEN klt.ISTATUS IN (1) AND LEFT(cs.UNIT_STATUS, 3) <> 'Occ' AND klt.RESPONSIBILITY_DATE >= 
-        GETDATE() THEN 'Resident Responsible'
-        WHEN klt.ISTATUS IN (0,3,4) THEN 'Occupied'
-        WHEN klt.ISTATUS IN (2) THEN 'Lease in Place'
-        WHEN klt.PROSPECT_STATUS = 'Approved' AND klt.MARKET_SUBSIDY = 'Subsidy' THEN 'Lease in Place'
-        ELSE 'Vacant' 
-    END AS ECONOMIC_OCCUPANCY_STATUS,
-    cs.unit_status AS PROPERTY_STATUS,
-    cs.unit_status_start_date AS PROPERTY_STATUS_START_DATE,
-    cs.master_status AS MASTER_STATUS,
-    cs.master_status_start_date AS MASTER_STATUS_START_DATE,
-    cs.on_hold AS ON_HOLD,
-    cs.hold_start_date AS ON_HOLD_START_DATE,
-    cs.hold_reason AS ON_HOLD_REASON,
+    LISTAGG(DISTINCT ktcs.ECONOMIC_OCCUPANCY_STATUS, ' | ') WITHIN GROUP (ORDER BY ktcs.ECONOMIC_OCCUPANCY_STATUS) 
+        OVER (PARTITION BY prop.HMY) AS ECONOMIC_OCCUPANCY_STATUS,
+    ktcs.PROPERTY_STATUS AS PROPERTY_STATUS,
+    ktcs.PROPERTY_STATUS_START_DATE AS PROPERTY_STATUS_START_DATE,
+    ktcs.master_status AS MASTER_STATUS,
+    ktcs.master_status_start_date AS MASTER_STATUS_START_DATE,
+    ktcs.on_hold AS ON_HOLD,
+    ktcs.ON_HOLD_START_DATE AS ON_HOLD_START_DATE,
+    ktcs.ON_HOLD_REASON AS ON_HOLD_REASON,
     kl_prop.community_subdivision AS COMMUNITY_SUBDIVISION,
     kl_prop.lot AS LOT,
     sfhh.dLotSize AS LOT_SIZE,
@@ -167,13 +161,40 @@ SELECT DISTINCT
     reprop1.URL AS RENTLY_URL,
     CONCAT('https://app2.keyless.rocks/properties/', rade.PROPERTY_ID) AS RENTLY_ASSET_URL
 FROM RAW_YARDI.PROPERTY prop
-LEFT JOIN RAW_YARDI.KL_PROPERTY kl_prop ON (prop.hmy = kl_prop.hproperty)
-LEFT JOIN RAW_YARDI.SFHHOME sfhh ON (prop.hmy = sfhh.hproperty)
-LEFT JOIN RAW_YARDI.UNIT unit ON (unit.hproperty = prop.hmy)
-LEFT JOIN RAW_YARDI_ETL.API_RC_PROPERTY_DATA apiprop ON (prop.scode = apiprop.voyagerpropertycode)
-LEFT JOIN RAW_RENTCHECK_ETL.UNITS units ON (prop.hmy = units.yardi_property_code)
-LEFT JOIN RAW_YARDI.KL_CURRENT_STATUS cs ON cs.yardi_id = prop.SCODE
-LEFT JOIN RAW_YARDI.KL_TENANT klt ON cs.hproperty = klt.hproperty AND (klt.istatus IN (0, 2, 3, 4) OR (klt.istatus IN (1) AND klt.responsibility_date >= GETDATE()))
+LEFT JOIN RAW_YARDI.KL_PROPERTY kl_prop 
+    ON prop.hmy = kl_prop.hproperty
+LEFT JOIN RAW_YARDI.SFHHOME sfhh 
+    ON prop.hmy = sfhh.hproperty
+LEFT JOIN RAW_YARDI.UNIT unit 
+    ON unit.hproperty = prop.hmy
+LEFT JOIN RAW_YARDI_ETL.API_RC_PROPERTY_DATA apiprop 
+    ON prop.scode = apiprop.voyagerpropertycode
+LEFT JOIN RAW_RENTCHECK_ETL.UNITS units 
+    ON prop.hmy = units.yardi_property_code
+LEFT JOIN (
+    SELECT klt.HPROPERTY,
+        CASE 
+        WHEN klt.ISTATUS IN (1) AND LEFT(cs.UNIT_STATUS, 3) <> 'Occ' AND klt.RESPONSIBILITY_DATE >= GETDATE() THEN 'Resident Responsible'
+        WHEN klt.ISTATUS IN (0,3,4) THEN 'Occupied'
+        WHEN klt.ISTATUS IN (2) THEN 'Lease in Place'
+        WHEN klt.PROSPECT_STATUS = 'Approved' AND klt.MARKET_SUBSIDY = 'Subsidy' THEN 'Lease in Place'
+        ELSE 'Vacant' 
+    END AS ECONOMIC_OCCUPANCY_STATUS,
+        cs.unit_status AS PROPERTY_STATUS,
+        cs.unit_status_start_date AS PROPERTY_STATUS_START_DATE,
+        cs.master_status AS MASTER_STATUS,
+        cs.master_status_start_date AS MASTER_STATUS_START_DATE,
+        cs.on_hold AS ON_HOLD,
+        cs.hold_start_date AS ON_HOLD_START_DATE,
+        cs.hold_reason AS ON_HOLD_REASON
+    FROM RAW_YARDI.KL_TENANT klt
+        LEFT JOIN RAW_YARDI.KL_CURRENT_STATUS cs 
+            ON cs.HPROPERTY = klt.HPROPERTY
+    WHERE (
+        klt.ISTATUS IN (0, 2, 3, 4) 
+            OR (klt.ISTATUS IN (1) AND klt.RESPONSIBILITY_DATE >= GETDATE())
+    )
+) ktcs ON prop.hmy = ktcs.HPROPERTY
 LEFT JOIN (
     SELECT *
     FROM RAW_YARDI.KL_BALANCE_SHEET kbs1
@@ -182,7 +203,7 @@ LEFT JOIN (
         FROM RAW_YARDI.KL_BALANCE_SHEET kbs2
         WHERE kbs2.hproperty = kbs1.hproperty
     )
-) kl_bal ON (prop.hmy = kl_bal.hproperty)
+) kl_bal ON prop.hmy = kl_bal.hproperty
 LEFT JOIN (
     SELECT *
     FROM RAW_RENTLY.PROPERTIES reprop
@@ -202,7 +223,8 @@ LEFT JOIN (
         WHERE v2.hcode = v1.hcode
     )
 ) pro_value ON (prop.hmy = pro_value.hcode)
-WHERE prop.itype = 3 AND LEFT(prop.SCODE, 1) = 'h';
+WHERE prop.itype = 3 AND LEFT(prop.SCODE, 1) = 'h'
+;
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB_ETL.VW_PROPERTY;
