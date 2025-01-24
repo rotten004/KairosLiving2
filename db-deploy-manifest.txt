@@ -36,4 +36,4 @@
 #################################################################
 
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_ACTIVITY.sql
