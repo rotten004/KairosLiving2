@@ -35,5 +35,5 @@
 
 #################################################################
 
-
+## Object to change
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
