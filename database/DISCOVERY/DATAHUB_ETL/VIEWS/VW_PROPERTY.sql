@@ -172,14 +172,15 @@ LEFT JOIN RAW_YARDI_ETL.API_RC_PROPERTY_DATA apiprop
 LEFT JOIN RAW_RENTCHECK_ETL.UNITS units 
     ON prop.hmy = units.yardi_property_code
 LEFT JOIN (
-    SELECT klt.HPROPERTY,
+    SELECT DISTINCT
+        cs.HPROPERTY,
         CASE 
-        WHEN klt.ISTATUS IN (1) AND LEFT(cs.UNIT_STATUS, 3) <> 'Occ' AND klt.RESPONSIBILITY_DATE >= GETDATE() THEN 'Resident Responsible'
-        WHEN klt.ISTATUS IN (0,3,4) THEN 'Occupied'
-        WHEN klt.ISTATUS IN (2) THEN 'Lease in Place'
-        WHEN klt.PROSPECT_STATUS = 'Approved' AND klt.MARKET_SUBSIDY = 'Subsidy' THEN 'Lease in Place'
-        ELSE 'Vacant' 
-    END AS ECONOMIC_OCCUPANCY_STATUS,
+            WHEN klt.ISTATUS IN (1) AND LEFT(cs.UNIT_STATUS, 3) <> 'Occ' AND klt.RESPONSIBILITY_DATE >= GETDATE() THEN 'Resident Responsible'
+            WHEN klt.ISTATUS IN (0,3,4) THEN 'Occupied'
+            WHEN klt.ISTATUS IN (2) THEN 'Lease in Place'
+            WHEN klt.PROSPECT_STATUS = 'Approved' AND klt.MARKET_SUBSIDY = 'Subsidy' THEN 'Lease in Place'
+            ELSE 'Vacant' 
+        END AS ECONOMIC_OCCUPANCY_STATUS,
         cs.unit_status AS PROPERTY_STATUS,
         cs.unit_status_start_date AS PROPERTY_STATUS_START_DATE,
         cs.master_status AS MASTER_STATUS,
@@ -187,13 +188,13 @@ LEFT JOIN (
         cs.on_hold AS ON_HOLD,
         cs.hold_start_date AS ON_HOLD_START_DATE,
         cs.hold_reason AS ON_HOLD_REASON
-    FROM RAW_YARDI.KL_TENANT klt
-        LEFT JOIN RAW_YARDI.KL_CURRENT_STATUS cs 
+    FROM RAW_YARDI.KL_CURRENT_STATUS cs
+        LEFT JOIN RAW_YARDI.KL_TENANT klt 
             ON cs.HPROPERTY = klt.HPROPERTY
-    WHERE (
-        klt.ISTATUS IN (0, 2, 3, 4) 
-            OR (klt.ISTATUS IN (1) AND klt.RESPONSIBILITY_DATE >= GETDATE())
-    )
+            AND (
+                klt.ISTATUS IN (0, 2, 3, 4) 
+                    OR (klt.ISTATUS IN (1) AND klt.RESPONSIBILITY_DATE >= GETDATE())
+            )
 ) ktcs ON prop.hmy = ktcs.HPROPERTY
 LEFT JOIN (
     SELECT *
