@@ -35,6 +35,5 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_SEEKNOW_ETL/VIEWS/VW_PHOTOS.sql
-database/DISCOVERY/RAW_SEEKNOW/TABLES/PHOTOS.sql
-database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql
+database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/video.sql
+database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/EVENTS.sql
