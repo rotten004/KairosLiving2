@@ -35,6 +35,6 @@
 
 #################################################################
 
-
-
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_UNDERWRITING.sql
+database/DISCOVERY/RAW_SEEKNOW_ETL/VIEWS/VW_PHOTOS.sql
+database/DISCOVERY/RAW_SEEKNOW/TABLES/PHOTOS.sql
+database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql
