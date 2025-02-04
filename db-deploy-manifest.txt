@@ -35,5 +35,7 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/video.sql
-database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/EVENTS.sql
+##database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/video.sql
+##database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/EVENTS.sql
+
+database/DISCOVERY/DATAHUB/VIEWS/VW_PORTFOLIO.sql

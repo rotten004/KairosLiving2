@@ -38,7 +38,9 @@ create or replace view DATAHUB.VW_PORTFOLIO(
 	MASTER_STATUS,
 	YARDI_URL,
 	RENTCHECK_URL,
-	RENTLY_URL
+	RENTLY_URL,
+	seeker360assets_landingpageurl,
+    economic_occupancy_status
 ) as
 SELECT DISTINCT
     p.YARDI_PROPERTY_CODE
@@ -79,6 +81,8 @@ SELECT DISTINCT
 	,p.YARDI_URL
     ,p.RENTCHECK_URL
     ,p.RENTLY_URL
+    ,a.seeker360assets_landingpageurl
+    ,p.economic_occupancy_status
 FROM DATAHUB.PROPERTY AS p
 JOIN (
 	SELECT pm2.yardi_property_code
@@ -86,6 +90,7 @@ JOIN (
 	FROM DATAHUB.PROPERTY_MASTER_STATUS AS pm2
 	where pm2.master_status_end_date is null
 	) AS pm ON p.yardi_property_code = pm.yardi_property_code
+left join RAW_SEEKNOW_ETL.ASSETS AS a on lower(a.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER)=p.YARDI_PROPERTY_CODE
 ;
 
 /*ROLLBACK*/
