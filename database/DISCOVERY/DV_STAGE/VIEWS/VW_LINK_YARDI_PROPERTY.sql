@@ -11,7 +11,7 @@ WITH prsp AS (
   GROUP BY hProperty 
 )
 , tent AS (
-    SELECT tenant.hproperty, tenant.scode
+    SELECT tenant.hproperty, tenant.scode, tenant.dtlastmodified
         ,tenstatus.status
     from raw_yardi.tenant
     join raw_yardi.tenstatus on tenant.istatus = tenstatus.istatus
@@ -80,7 +80,8 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
                ,NVL(unit.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(prsp.LastModified,'1900-01-01 00:00:00.000')
                ,NVL(statusupdate.dtOccurred,'1900-01-01 00:00:00.000')
-               ,NVL(rentlydate.lastmodified,'1900-01-01 00:00:00.000')
+               ,NVL(rently.lastmodified,'1900-01-01 00:00:00.000')
+               ,NVL(tent.dtlastmodified,'1900-01-01 00:00:00.000')
                 )::TIMESTAMP_NTZ(9)                 AS greatest_etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
   FROM raw_yardi.Property                           AS prop
@@ -123,26 +124,20 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
         ON a.hParentMarket = b.hMy
         WHERE a.hParentMarket IS NOT NULL
     )                                               SubMarket       ON SubMarket.hMy = home.hMarket
-  LEFT OUTER JOIN 
-    (SELECT address, status_title,
-            max(id) as rently_id, 
-            max(secondary_external_id) as hcode
-     FROM raw_rently.properties
-     GROUP BY address, status_title
-    )                                               rently          on rently.hcode = prop.scode
-  LEFT OUTER JOIN 
-    (
-        select id, address, status_title, 
-        GREATEST(NVL(rent_updated_at,'1900-01-01 00:00:00.000'), 
+  LEFT OUTER JOIN
+    (SELECT id as rently_id, status_title, UPPER(TRIM(UNIT_NUMBER)) as unit_number,
+            GREATEST(NVL(rent_updated_at,'1900-01-01 00:00:00.000'), 
             NVL(created_at,'1900-01-01 00:00:00.000'), 
             --NVL(rent_ready_date,'1900-01-01 00:00:00.000'), 
             NVL(inactive_date,'1900-01-01 00:00:00.000'), 
             NVL(autoshowing_date,'1900-01-01 00:00:00.000'), 
             NVL(prelease_date,'1900-01-01 00:00:00.000'), 
             NVL(agent_inactive_date,'1900-01-01 00:00:00.000')) as lastmodified
-from raw_rently.properties
-where status_title not like 'Inactive'
-    )                                               rentlydate      ON rentlydate.id = rently.rently_id
+        FROM RAW_RENTLY.PROPERTIES
+        WHERE ID IN (SELECT MAX(ID)
+                    FROM RAW_RENTLY.PROPERTIES
+                    GROUP BY UPPER(TRIM(UNIT_NUMBER)))
+    ) AS                                            rently          ON upper(trim(rently.unit_number)) = upper(trim(kl_prop.rent_cafe_code_2))
   LEFT OUTER JOIN                                   prsp            ON prsp.hProperty = prop.hmy 
   LEFT OUTER JOIN                                   lead            ON lead.Yardi_Property_Code__c = prop.sCode 
  WHERE Formatted_Address_ID IS NOT NULL 

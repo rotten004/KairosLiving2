@@ -41,5 +41,4 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_ACTIVITY.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
+database/DISCOVERY/DV_STAGE/VIEWS/VW_LINK_YARDI_PROPERTY.sql
