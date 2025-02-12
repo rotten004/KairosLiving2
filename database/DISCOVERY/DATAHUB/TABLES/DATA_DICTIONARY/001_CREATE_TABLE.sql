@@ -14,6 +14,7 @@ COMMENTS varchar(2000),
 REPORT_URL varchar(1000),
 KPI_TARGET varchar(1000),
 PHASE varchar(500),
+Example varchar(2000),
 ETL_INSERTED_BY varchar(200) DEFAULT 'DATASERVICES_USER_DEV',
 ETL_INSERTED_DTM datetime DEFAULT getdate()
 );
