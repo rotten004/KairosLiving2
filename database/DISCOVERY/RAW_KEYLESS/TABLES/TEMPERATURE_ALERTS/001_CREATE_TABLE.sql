@@ -19,6 +19,8 @@ CREATE OR REPLACE TABLE RAW_KEYLESS.TEMPERATURE_ALERTS (
     ,TEMPERATURE_ALERT_DATE             DATE
     ,FAN                                VARCHAR(255)
     ,MODE                               VARCHAR(255)
+    ,UNIT_STATUS                        VARCHAR(255)
+    ,ROOM_HUMIDITY                      NUMBER
     ,ETL_INSERTED_DATE                  TIMESTAMP_NTZ(9) NOT NULL
     ,ETL_INSERTED_BY                    VARCHAR(255) NOT NULL
     ,ETL_TASK_KEY                       NUMBER(38,0) NOT NULL

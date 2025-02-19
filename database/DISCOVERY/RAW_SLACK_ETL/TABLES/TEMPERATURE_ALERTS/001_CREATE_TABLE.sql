@@ -15,6 +15,8 @@ CREATE OR REPLACE TABLE RAW_SLACK_ETL.TEMPERATURE_ALERTS (
     ,OPERATING_STATE                    VARCHAR(255)
     ,FAN                                VARCHAR(255)
     ,MODE                               VARCHAR(255)
+    ,UNIT_STATUS                        VARCHAR(255)
+    ,ROOM_HUMIDITY                      VARCHAR(255)
     ,TEMPERATURE_ALERT_DATE             DATE
     ,SLACK_LIST_ITEM_ID                 VARCHAR(250)
     ,SLACK_LIST_ITEM_OWNER              VARCHAR(500)
