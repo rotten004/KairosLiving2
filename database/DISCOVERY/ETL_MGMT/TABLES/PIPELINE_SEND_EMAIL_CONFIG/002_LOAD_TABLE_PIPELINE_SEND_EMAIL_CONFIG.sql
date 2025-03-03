@@ -816,6 +816,38 @@ VALUES  (
 	,'<html>Hello!<br><br>Please find the monthly inspection report for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),(
+    'The Highlands Community Services',
+    'Weekly',
+    'Monday',
+    '09:00',
+    'Every Monday and Friday at 9AM Central Time',
+    'Kairos Living Residents List for The Highlands',
+    'The Highlands Weekly Import',
+    'The Highlands Weekly Import',
+    'The Highlands Community Services',
+    'The Highlands Community Services.txt',
+    'highlandsmacontreasurer@gmail.com; highlandsmaconpresident@gmail.com',
+    'tyates@kairosliving.com; jcoopmans@kairosliving.com; botten@kairosliving.com',
+    '<html>Hello!<br><br>Please find attached our updated residents list to ensure accurate verification of resident status. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+    '/exportdata/',
+    '1'
+	),(
+    'The Highlands Community Services',
+    'Weekly',
+    'Friday',
+    '09:00',
+    'Every Monday and Friday at 9AM Central Time',
+    'Kairos Living Residents List for The Highlands',
+    'The Highlands Weekly Import',
+    'The Highlands Weekly Import',
+    'The Highlands Community Services',
+    'The Highlands Community Services.txt',
+    'highlandsmacontreasurer@gmail.com; highlandsmaconpresident@gmail.com',
+    'tyates@kairosliving.com; jcoopmans@kairosliving.com; botten@kairosliving.com',
+    '<html>Hello!<br><br>Please find attached our updated residents list to ensure accurate verification of resident status. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+    '/exportdata/',
+    '1'
+	),(
 	'Kairos Living Address Changes Not Matching Yardi'
 	,'Address'
 	,'Changed Address'
