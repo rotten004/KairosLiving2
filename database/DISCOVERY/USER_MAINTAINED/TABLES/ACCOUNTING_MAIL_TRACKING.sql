@@ -1,0 +1,55 @@
+/*CHANGE*/
+
+CREATE or Replace TABLE USER_MAINTAINED.ACCOUNTING_MAIL_TRACKING (
+    Date_Printed DATE,
+    Amount_Paid DECIMAL(10,2),
+    Adjusted_Amount DECIMAL(10,2),
+    Quoted_Amount DECIMAL(10,2),
+    Payment_Type STRING,
+    Shipment_Status STRING,
+    Tracking_Number STRING,
+    Date_Delivered DATE,
+    Recipient STRING,
+    Name string,
+    Address_1 STRING,
+    Address_2 STRING,
+    Address_3 STRING,
+    City STRING,
+    State_Province STRING,
+    Postal_Code STRING,
+    Country STRING,
+    Origin_Zip STRING,
+    Weight STRING,
+    Carrier STRING,
+    Service STRING,
+    Tracking_Confirmation STRING,
+    Extra_Services STRING,
+    Insured_For DECIMAL(10,2),
+    Ship_Date DATE,
+    Cost_Code STRING,
+    Printed_Message STRING,
+    User STRING,
+    Refund_Type STRING,
+    Refund_Request_Date DATE,
+    Refund_Status STRING,
+    Refund_Requested STRING,
+    Reference_1 STRING,
+    Order_ID STRING,
+    Store STRING,
+    Order_Date DATE,
+    Order_Total DECIMAL(10,2),
+    Item_SKUs STRING,
+    Items INT,
+    Product_Total DECIMAL(10,2),
+    Shipping_Paid DECIMAL(10,2),
+    Tax_Paid DECIMAL(10,2),
+    Insurance_Provider STRING,
+    Duties_and_Taxes_Amount DECIMAL(10,2),
+    ETL_INSERTED_BY varchar(100)  DEFAULT CURRENT_USER(),
+    ETL_INSERTED_DTM TIMESTAMP_NTZ(9) DEFAULT CURRENT_TIMESTAMP()
+);
+
+
+/*ROLLBACK*/
+
+DROP TABLE USER_MAINTAINED.ACCOUNTING_MAIL_TRACKING;
