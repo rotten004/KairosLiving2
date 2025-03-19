@@ -38,6 +38,11 @@ CREATE OR REPLACE TABLE raw_yardi.wobut_marketing
     PestIssues                              VARCHAR(20),
     Integrations                            VARCHAR(200),
     SlackCheckOut                           VARCHAR(20),
+	LVPOrderDate                            TIMESTAMP_TZ,
+	LVPDeliveryDate                         TIMESTAMP_TZ,
+	DelayTracking                           VARCHAR(200),
+	ApplianceOrderDate                      TIMESTAMP_TZ,
+	ApplianceDeliveryDate                   TIMESTAMP_TZ,
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
