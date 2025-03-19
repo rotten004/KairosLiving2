@@ -5,6 +5,7 @@ create or replace view DATAHUB_ETL.VW_LEASE(
 	LEASE_ID,
 	PROPERTY_KEY,
 	PROPERTY_ID,
+    YARDI_PROPERTY_CODE,
 	UNIT_ID,
 	RESIDENT_KEY,
 	RESIDENT_ID,
@@ -20,13 +21,13 @@ create or replace view DATAHUB_ETL.VW_LEASE(
 	LEASE_RENEWAL_DATE,
 	MOVE_IN_DATE,
 	MOVE_OUT_DATE
-)  
-AS
+) as
 SELECT 
     LEASE_KEY,
     LEASE_ID,
     PROPERTY_KEY,
     PROPERTY_ID,
+    YARDI_PROPERTY_CODE,
     UNIT_ID,
     RESIDENT_KEY,
     RESIDENT_ID,
@@ -59,11 +60,12 @@ FROM (
         hist.HLEASEHISTORY LEASE_ID,
         HASH(tent.HPROPERTY)  PROPERTY_KEY,
         tent.HPROPERTY PROPERTY_ID,
+        prop.SCODE YARDI_PROPERTY_CODE,
         tent.HUNIT UNIT_ID,
         HASH(tent.HMYPERSON) RESIDENT_KEY,
         tent.HMYPERSON RESIDENT_ID,
         tent.SCODE RESIDENT_CODE,
-        NVL(stat.STATUS,'Unkown') AS RESIDENT_STATUS, -- HAVE USED DIRECT COLUMN INSTEAD OF CASE STATEMENT -- NEED TO CHECK WITH MIKE
+        NVL(stat.STATUS,'Unkown') AS RESIDENT_STATUS, 
         CASE WHEN hist.LEASE_STATUS = 'Current' AND tent.ISTATUS = 1 THEN 'Final' ELSE COALESCE(hist.LEASE_STATUS, 'New Tenant Scheduled') END AS LEASE_STATUS,
         DENSE_RANK() OVER (PARTITION BY hist.htenant ORDER BY hist.DTLEASEFROM ASC) LEASE_NUMBER,
         hist.DTLEASEFROM LEASE_START_DATE,
@@ -81,6 +83,8 @@ FROM (
             ON (sfhh.hproperty = tent.hproperty)
         LEFT OUTER JOIN  RAW_YARDI.TENSTATUS stat
             ON (stat.istatus = tent.istatus)
+        LEFT OUTER JOIN RAW_YARDI.PROPERTY prop
+            ON tent.HPROPERTY = prop.HMY
     WHERE hist.IINACTIVEPROPOSAL = 0
 )
 ;
