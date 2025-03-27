@@ -1,10 +1,16 @@
 /*CHANGE*/
 TRUNCATE ETL_MGMT.AZURE_BLOB_STORAGE_FILE_PATH;
-INSERT INTO  ETL_MGMT.AZURE_BLOB_STORAGE_FILE_PATH (
-	ATTACHMENT_PATH
-    ,RetentionInDays
-	,ACTIVE_IND
-	)
-    values ('importdata/Accounting/Archive/',365,'1');
+INSERT INTO ETL_MGMT.AZURE_BLOB_STORAGE_FILE_PATH (
+    ATTACHMENT_PATH,
+    RetentionInDays,
+    ACTIVE_IND
+) 
+VALUES 
+    ('importdata/Accounting/Archive/', 365, '1'),
+    ('importdata/Central Operations/Archive/', 365, '1'),
+    ('importdata/Conservice SFTP/Archive/', 365, '1'),
+    ('importdata/Task Easy/Archive/', 365, '1'),
+    ('importdata/Zillow/Archive/', 365, '1');
+
 /*ROLLBACK*/
 SELECT 1;
