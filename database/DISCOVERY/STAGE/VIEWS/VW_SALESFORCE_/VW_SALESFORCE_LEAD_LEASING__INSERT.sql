@@ -59,6 +59,7 @@ WITH CTE AS (
           ,TRY_TO_NUMBER(NULLIF(t.$54::STRING,''))      AS Self_Reported_Credit_Score_Min__c
           ,NULLIF(t.$55::STRING,'')                     AS Employment_Details__c
           ,NULLIF(t.$56::STRING,'')                     AS Pet_Detail__c
+          ,NULLIF(t.$57::STRING,'')                     AS Deal_Source__c
 
     FROM @STAGE.AZSTAGE/SALESFORCE/LEAD_LEASING/LEAD_LEASING.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
 )
@@ -102,7 +103,6 @@ SELECT  ID
         ,Yardi_Property__c
         ,Yardi_Property_Code__c
         ,Yardi_Property_Status__c
-        -- Begin New Fields
         ,Scheduled_Showing_Date__c
         ,Rent_Ready_Date__c 
         ,Listed_Rental_Price__c
@@ -110,7 +110,6 @@ SELECT  ID
         ,Amenity_Fee__c
         ,Concession_Amount__c
         ,Rently_Property_Status__c
-
         ,Date_Entered_Status__c
         ,Rently_Showing_Status__c
         ,Yardi_Prospects__c
@@ -120,6 +119,7 @@ SELECT  ID
         ,Self_Reported_Credit_Score_Min__c
         ,Employment_Details__c
         ,Pet_Detail__c
+        ,Deal_Source__c
         
         ,CURRENT_TIMESTAMP::timestamp_ntz(9)            AS etl_inserted_date
         ,CURRENT_USER()                                 AS etl_inserted_by

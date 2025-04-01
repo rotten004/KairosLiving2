@@ -42,22 +42,24 @@ SELECT
     ,Yardi_Property__c
     ,Yardi_Property_Code__c
     ,Yardi_Property_Status__c
-    ,NULL AS Scheduled_Showing_Date__c
-    ,NULL AS Rent_Ready_Date__c
-    ,NULL AS Listed_Rental_Price__c  
-    ,NULL AS Active_Yardi_Guest_Cards__c  
-    ,NULL AS Amenity_Fee__c
-    ,NULL AS Concession_Amount__c 
-    ,NULL AS Rently_Property_Status__c
-    ,NULL AS Date_Entered_Status__c
-    ,NULL AS Rently_Showing_Status__c
-    ,NULL AS Yardi_Prospects__c
-    ,NULL AS Days_in_Status__c
-    ,NULL AS Hot_Lead__c
-    ,NULL AS Self_Reported_Credit_Score_Max__c
-    ,NULL AS Self_Reported_Credit_Score_Min__c
-    ,NULL AS Employment_Details__c
-    ,NULL AS Pet_Detail__c
+    ,Scheduled_Showing_Date__c
+    ,Rent_Ready_Date__c
+    ,Listed_Rental_Price__c  
+    ,Active_Yardi_Guest_Cards__c  
+    ,Amenity_Fee__c
+    ,Concession_Amount__c 
+    ,Rently_Property_Status__c
+    ,Date_Entered_Status__c
+    ,Rently_Showing_Status__c
+    ,Yardi_Prospects__c
+    ,Days_in_Status__c
+    ,Hot_Lead__c
+    ,Self_Reported_Credit_Score_Max__c
+    ,Self_Reported_Credit_Score_Min__c
+    ,Employment_Details__c
+    ,Pet_Detail__c
+    ,NULL as Deal_Source__c -- Assuming this column is not available in the source data, setting it to NULL
+
     ,ETL_INSERTED_DATE 
 	,ETL_INSERTED_BY 
 	,IS_CURRENT 

@@ -55,7 +55,7 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
             ELSE null end                           AS Days_On_Market 
       ,TO_DATE(unit.dtready)                        AS Rent_Ready_Date
       ,rently.rently_id                             AS Rently_ID
-      ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=iframe&companyid=22411') AS Rently_Marketing_Link
+      ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=iframe&companyid=22411')      AS Rently_Marketing_Link
       ,IFF(kl_prop.latitude BETWEEN -90 AND 90,kl_prop.latitude,0)          AS Latitude
       ,IFF(kl_prop.longitude BETWEEN -180 AND 180,kl_prop.longitude,0)      AS Longitude
       -- Start New Fields
@@ -68,7 +68,7 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,0                                            AS Concession_Amount
       ,'1900-01-01'                                 AS Concession_Start_Date
       ,'1900-01-01'                                 AS Concession_End_Date
-      ,rc_url.rentcafeapplicanturl                  AS Application_Link
+      ,REPLACE(rc_url.rentcafeapplicanturl , 'guestlogin.aspx', 'oleapplication.aspx?stepname=rentaloptions')               AS Application_Link
       ,marketing.MarketingStrategy                  AS Marketing_Strategy
       ,CASE WHEN LENGTH(marketing.ListingAgent) > 12 AND RIGHT(marketing.listingagent,1) =')'
         THEN substr(marketing.ListingAgent,0,(LENGTH(marketing.ListingAgent)-11))
