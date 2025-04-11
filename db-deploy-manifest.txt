@@ -41,5 +41,6 @@
 
 #################################################################
 
-## findigs
-database/DISCOVERY/RAW_FINDIGS_ETL/TABLES/Applications/001_CREATE_TABLE.sql
+## correction
+database/DISCOVERY/RAW_RENTLY_ETL/TABLES/SWIDGET/PROPERTY_DEVICE_ACTIVITY.sql
+
