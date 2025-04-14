@@ -57,7 +57,7 @@ SELECT
     LEASE_START_DATE,
     LEASE_END_DATE,
     LEASE_TERM_MONTHS,
-    LEASE_SIGN_DATE,
+    CASE WHEN LEASE_NUMBER = 1 THEN LEASE_SIGN_DATE ELSE NULL END LEASE_SIGN_DATE,
     LEASE_RENEWAL_DATE,
     MOVE_IN_DATE,
     MOVE_OUT_DATE,
@@ -85,7 +85,7 @@ FROM (
         hist.DTLEASEFROM AS LEASE_START_DATE,
         hist.DTLEASETO AS LEASE_END_DATE,
         ROUND((DATEDIFF(DAY, hist.DTLEASEFROM::DATE, hist.DTLEASETO::DATE) / 30.4), 0) AS LEASE_TERM_MONTHS,
-        hist.LEASE_SIGN_DATE AS LEASE_SIGN_DATE,
+        tent.DTSIGNDATE AS LEASE_SIGN_DATE,
         hist.RENEWAL_DATE AS LEASE_RENEWAL_DATE,
         CASE WHEN tent.SFIELDS9 = 'Inherited' AND tent.DTMOVEIN < sfhh.DTPURCHASE THEN sfhh.DTPURCHASE 
         	ELSE tent.DTMOVEIN END AS MOVE_IN_DATE,
@@ -99,11 +99,11 @@ FROM (
         hist.AMENITY_FEE AS AMENITY_FEE
     FROM RAW_YARDI.KL_LEASE_HISTORY_TEMP hist
         INNER JOIN RAW_YARDI.TENANT tent
-            ON (hist.htenant = tent.hmyperson)
+            ON hist.htenant = tent.hmyperson
         LEFT OUTER JOIN RAW_YARDI.SFHHOME sfhh
-            ON (sfhh.hproperty = tent.hproperty)
+            ON sfhh.hproperty = tent.hproperty
         LEFT OUTER JOIN  RAW_YARDI.TENSTATUS stat
-            ON (stat.istatus = tent.istatus)
+            ON stat.istatus = tent.istatus
         LEFT OUTER JOIN RAW_YARDI.PROPERTY prop
             ON tent.HPROPERTY = prop.HMY
     WHERE hist.IINACTIVEPROPOSAL = 0
