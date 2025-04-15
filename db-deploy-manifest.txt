@@ -42,5 +42,5 @@
 #################################################################
 
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEASE.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_RENT_ROLL.sql
 

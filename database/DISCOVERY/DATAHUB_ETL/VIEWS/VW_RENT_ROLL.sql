@@ -74,6 +74,7 @@ FROM TABLE(UTILITY.FN_KL_RENT_ROLL_FOR_DATE((GETDATE())::date)) fnrr
         ON fnrr."Yardi ID" = p.YARDI_PROPERTY_CODE
     LEFT OUTER JOIN DATAHUB_ETL.VW_RESIDENT r
         ON fnrr."Resident ID" = r.RESIDENT_CODE
+            AND r.RESIDENT_TYPE = 'Resident'
 ;
 
 /*ROLLBACK*/
