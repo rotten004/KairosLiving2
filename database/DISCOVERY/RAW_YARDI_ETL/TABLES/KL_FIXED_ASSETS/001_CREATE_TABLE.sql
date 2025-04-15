@@ -30,6 +30,7 @@ CREATE OR REPLACE TABLE RAW_YARDI_ETL.KL_FIXED_ASSETS (
 
       ,Asset_Serial_Number        VARCHAR    
       ,Asset_Notes                VARCHAR
+      ,Asset_Initial_Post_Month   VARCHAR
             
       ,ETL_INSERTED_BY VARCHAR  DEFAULT CURRENT_USER() 
       ,ETL_INSERTED_DTM TIMESTAMP_NTZ  DEFAULT CURRENT_TIMESTAMP() );  
