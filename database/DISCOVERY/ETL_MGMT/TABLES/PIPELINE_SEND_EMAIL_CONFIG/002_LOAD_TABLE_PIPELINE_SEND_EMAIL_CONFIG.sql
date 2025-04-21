@@ -64,7 +64,8 @@ VALUES  (
 	,'leasing@kairosliving.com;rlove@kairosliving.com;botten@kairosliving.com'
 	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
-	),(
+	),
+(
 	'Jetty Notice of Claims'
 	,'Weekly'
 	,'Wednesday'
@@ -79,8 +80,41 @@ VALUES  (
 	,'leasing@kairosliving.com;rlove@kairosliving.com;mpina@kairosliving.com;tenantbilling@kairosliving.com'
 	,'<html>Hi Jetty Team,<br><br>In an effort to prepare for any potential upcoming claims, find attached our list of residents who have recently moved out.<br>Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error,please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
-	),
-       (
+),
+(
+	'Ocala'
+	,'Daily'
+	,'Daily'
+	,'08:30'
+	,'Every day at 8:30 AM Central TIME'
+	,'Vacant Property Listing for Kairos Living'
+	,'FL Realtor Referral – Ocala'
+	,'Listed Properties'
+	,'Listed Properties'
+	,'FL Realtor Referral – Ocala-Listed Properties.txt'
+	,'elizabeth@lanternrealestategroup.com'
+	,'leasing@kairosliving.com; wyerxa@kairosliving.com'
+	,'<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+	,'/exportdata/','1'
+	)
+,
+(
+	'Ocala'
+	,'Daily'
+	,'Daily'
+	,'08:30'
+	,'Every day at 8:30 AM Central TIME'
+	,'Vacant Property Listing for Kairos Living'
+	,'FL Realtor Referral – Ocala'
+	,'Open Applicants'
+	,'Open Applicants'
+	,'FL Realtor Referral – Ocala-Open Applicants.txt'
+	,'elizabeth@lanternrealestategroup.com'
+	,'leasing@kairosliving.com; wyerxa@kairosliving.com'
+	,'<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+	,'/exportdata/','1'
+),
+(
 	'Home Depot Rapid Pass'
 	,'Daily'
 	,'Daily'
