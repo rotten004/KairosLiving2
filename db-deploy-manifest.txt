@@ -41,4 +41,6 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/alert.sql
+## database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/alert.sql
+
+database/DISCOVERY/RAW_FINDIGS_ETL/TABLES/Alerts/001_CREATE_TABLE.sql
