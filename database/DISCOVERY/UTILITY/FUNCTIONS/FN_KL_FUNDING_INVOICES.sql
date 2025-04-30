@@ -1,5 +1,7 @@
 /*CHANGE*/
 
+
+
 CREATE OR REPLACE FUNCTION UTILITY.FN_KL_FUNDING_INVOICES(InvoiceStartDate DATE, InvoiceEndDate DATE)
 RETURNS TABLE(
 
@@ -60,7 +62,13 @@ RETURNS TABLE(
 "MS_After_MS_at_WO_Call_Date_Start" TIMESTAMP_NTZ(9),
 "MS_at_KL_Assigned_Date" VARCHAR(16777216),
 "MS_at_In_Progress_Date" VARCHAR(16777216),
-"Invoice" VARCHAR(16777216))
+"Invoice" VARCHAR(16777216),
+"Fund" VARCHAR(16777216),
+"Dev_Deal" VARCHAR(16777216),
+"Financials_Category" VARCHAR(16777216),
+"Budget_Category" VARCHAR(16777216)
+
+)
 LANGUAGE SQL
 AS '   
 
@@ -167,7 +175,10 @@ AS '
 
 ,CONCAT(''https://www.yardipca.com/75881kairospc/pages/GlPayable.aspx?Id='',CAST(TRANS.HMY AS VARCHAR(10))) AS "Invoice"
 
-
+,RTRIM(KL_PROPERTY.Fund) AS "Fund"
+,RTRIM(Detail.ssegment5) AS "Dev_Deal"
+,KL_ACCOUNT_MAP.FINANCIALS_CATEGORY AS "Financials_Category"
+,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget_Category"
 
 
 
@@ -182,6 +193,7 @@ LEFT OUTER JOIN RAW_YARDI.PROPERTY ON DETAIL.HPROP = PROPERTY.HMY
 LEFT OUTER JOIN RAW_YARDI.ACCT ON DETAIL.HACCT = ACCT.HMY 
 LEFT OUTER JOIN RAW_YARDI.AcctTreeDetail ON TRIM(ACCT.SCODE) = TRIM(AcctTreeDetail.sCode)
 LEFT OUTER JOIN RAW_YARDI.AcctTree ON AcctTreeDetail.hTree = AcctTree.hMy 
+LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON KL_ACCOUNT_MAP.HACCT = ACCT.HMY
 
 /*Join WO Details*/
 
@@ -272,6 +284,7 @@ LEFT OUTER JOIN (SELECT
                         AND (End_Date IS NULL OR End_Date > WOHISTORY.WO_In_Progress_Date)
                     GROUP BY KL_MASTER_STATUS_HISTORY.HPROPERTY,MM2WO.HMY) MasterStatusAtInProgressDate ON MasterStatusAtInProgressDate.hWO = MM2WO.HMY
 LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY MSInProgressDate ON MSInProgressDate.hMasterStatus = MasterStatusAtInProgressDate.hMasterStatus
+LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.HPROPERTY = PROPERTY.HMY
 
 WHERE TRANS.ITYPE IN(3,4)  
 AND TRANS.SDATECREATED >= InvoiceStartDate
@@ -395,6 +408,12 @@ SELECT
 
 ,CONCAT(''https://www.yardipca.com/75881kairospc/pages/GLPayable.aspx?Id='',CAST(GLInvRegDetail.HINVORREC AS VARCHAR(10))) AS "Invoice"
 
+,RTRIM(KL_PROPERTY.FUND) AS "Fund"
+,RTRIM(GLInvRegDetail.ssegment5) AS "Dev_Deal"
+
+,KL_ACCOUNT_MAP.FINANCIALS_CATEGORY AS "Financials_Category"
+,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget_Category"
+
 FROM RAW_YARDI.GLInvRegDetail
 LEFT OUTER JOIN RAW_YARDI.GLInvRegTrans ON GLInvRegTrans.HMY = GLInvRegDetail.HINVORREC
 LEFT OUTER JOIN RAW_YARDI.PROPERTY ON PROPERTY.HMY = GLInvRegDetail.HPROP
@@ -404,7 +423,6 @@ LEFT OUTER JOIN RAW_YARDI.AcctTreeDetail ON TRIM(ACCT.SCODE) = TRIM(AcctTreeDeta
 LEFT OUTER JOIN RAW_YARDI.AcctTree ON AcctTreeDetail.hTree = AcctTree.hMy 
 LEFT OUTER JOIN RAW_YARDI.PERSON ON PERSON.HMY = GLInvRegTrans.HPERSON
 LEFT OUTER JOIN RAW_YARDI.PMUSER ON GLInvRegTrans.HUSERCREATEDBY = PMUSER.HMY 
-
 
 LEFT OUTER JOIN RAW_YARDI.wf_tran_header ON wf_tran_header.hRecord = GLInvRegTrans.HMY AND wf_tran_header.itype = 20003 AND wf_tran_header.iStatus <> 2
 LEFT OUTER JOIN RAW_YARDI.wf_tran_step_current ON wf_tran_step_current.hTranHeader = wf_tran_header.hMy
@@ -495,6 +513,8 @@ LEFT OUTER JOIN (SELECT
                     GROUP BY KL_MASTER_STATUS_HISTORY.HPROPERTY,MM2WO.HMY) MasterStatusAtInProgressDate ON MasterStatusAtInProgressDate.hWO = MM2WO.HMY
                     
 LEFT OUTER JOIN RAW_YARDI.KL_MASTER_STATUS_HISTORY MSInProgressDate ON MSInProgressDate.hMasterStatus = MasterStatusAtInProgressDate.hMasterStatus
+LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.HPROPERTY = PROPERTY.HMY
+
 
 WHERE GLInvRegTrans.hPayable = 0 
 AND AcctTree.sCode IN(''ysi_is'',''ysi_bs'')  
@@ -504,7 +524,6 @@ AND GLInvRegTrans.SDATECREATED <= InvoiceEndDate
 
 
     ';
-
 
 
 
