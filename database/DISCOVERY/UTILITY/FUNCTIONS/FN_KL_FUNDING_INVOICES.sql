@@ -64,6 +64,7 @@ RETURNS TABLE(
 "MS_at_In_Progress_Date" VARCHAR(16777216),
 "Invoice" VARCHAR(16777216),
 "Fund" VARCHAR(16777216),
+
 "Dev_Deal" VARCHAR(16777216),
 "Financials_Category" VARCHAR(16777216),
 "Budget_Category" VARCHAR(16777216)
