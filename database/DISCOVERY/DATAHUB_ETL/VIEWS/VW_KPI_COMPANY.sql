@@ -363,42 +363,40 @@ GROUP BY PERIOD, TARGET_DATA_POINT, DATA_POINT_DESCRIPTION, REPORT_URL
 UNION
 
 ---RENEWAL_RENT_GROWTH_PERCENT
-SELECT 
-    'LEASING' AS CATEGORY,
-    'RENEWAL_RENT_GROWTH_PERCENT' AS KPI,
-    TO_DATE(CONCAT(LEFT(l.lease_start_date, 7), '-01')) AS PERIOD,
-    AVG(1 - (s.monthly_rent_charged / l_next.next_lease_amount)) * 100 AS DATA_POINT, 
-    d.KPI_TARGET AS TARGET_DATA_POINT,
-    d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-    d.REPORT_URL
-FROM datahub.lease l
-INNER JOIN datahub.lease_segment s ON l.lease_Id = s.lease_id
-INNER JOIN (
-    SELECT 
-        l.property_id,
-        l.lease_Id,
-        s.monthly_rent_charged,
-        l.lease_start_date,
-        LAG(s.monthly_rent_charged, -1, 0) OVER (
-            PARTITION BY yardi_property_code 
-            ORDER BY l.property_id, l.lease_start_date
-        ) AS next_lease_amount
-    FROM datahub.lease l
-    INNER JOIN datahub.lease_segment s ON l.lease_Id = s.lease_id
-) l_next 
-ON l.property_id = l_next.property_id AND l.lease_Id = l_next.lease_Id
-LEFT JOIN (
-    SELECT 
-        DESCRIPTION,
-        KPI_TARGET,
-        REPORT_URL
-    FROM DATAHUB.DATA_DICTIONARY
-    WHERE TABLE_NAME = 'KPI_COMPANY'
-        AND FIELD_NAME = 'RENEWAL_RENT_GROWTH_PERCENT'
-) d ON 1 = 1
-WHERE l_next.next_lease_amount > 0
+SELECT 'LEASING' AS CATEGORY,
+       'RENEWAL_RENT_GROWTH_PERCENT' AS KPI,
+       to_date(date_trunc('month', Lease_renewed_date)) AS PERIOD,
+       AVG(1 - (l.base_rent / next_lease_amount)) * 100 AS DATA_POINT,
+       d.KPI_TARGET AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL
+FROM DATAHUB.lease l
+INNER JOIN
+  (SELECT l.property_id,
+          l.lease_Id,
+          l.base_rent,
+          COALESCE( LAG(l.lease_start_date, -1) OVER (PARTITION BY l.property_id, l.RESIDENT_ID ORDER BY lease_start_date), '1/1/1900') AS Lease_renewed_date,
+          COALESCE(LAG(base_rent, -1) OVER (PARTITION BY l.property_id, l.RESIDENT_ID
+                                            ORDER BY lease_start_date), 0) AS next_lease_amount
+   FROM DATAHUB.lease l
+   WHERE l.lease_classification NOT IN ('Month to Month Lease',
+                                        'Lease Proposal')
+     AND l.property_id <> 9541 -- excluding property with lots of test activity.
+ ) l_next ON l.property_id = l_next.property_id
+AND l.lease_Id = l_next.lease_Id
+LEFT JOIN
+  (SELECT DESCRIPTION,
+          KPI_TARGET,
+          REPORT_URL
+   FROM DATAHUB.DATA_DICTIONARY
+   WHERE TABLE_NAME = 'KPI_COMPANY'
+     AND FIELD_NAME = 'RENEWAL_RENT_GROWTH_PERCENT') d ON 1 = 1
+WHERE l_next.next_lease_amount > 0 
+--and l.property_id = 8422
 GROUP BY PERIOD,
- d.KPI_TARGET, d.DESCRIPTION, d.REPORT_URL
+         d.KPI_TARGET,
+         d.DESCRIPTION,
+         d.REPORT_URL
 
 UNION
 
@@ -530,6 +528,498 @@ CROSS JOIN (
 WHERE NEXT_MOVE_IN_DATE IS NOT NULL
     AND L.MOVE_OUT_DATE < NEXT_MOVE_IN_DATE
 GROUP BY CATEGORY, KPI, PERIOD, DATA_POINT_DESCRIPTION, TARGET_DATA_POINT, REPORT_URL
+
+UNION
+
+--BUDGETED_NET_CASHFLOW_PERCENT
+SELECT 'LEASING' AS CATEGORY
+	,'BUDGETED_NET_CASHFLOW_PERCENT' AS KPI
+	,"Calculation Month" AS PERIOD
+	,(abs(Sum(MTD_Actual)) - abs(sum(MTD_BUDGET))) / abs(sum(MTD_BUDGET)) --BUDGETED_NET_CASHFLOW
+	DATA_POINT
+	,d.KPI_TARGET AS TARGET_DATA_POINT
+	,d.DESCRIPTION AS DATA_POINT_DESCRIPTION
+	,d.REPORT_URL
+-- select 'Net Operating Cashflow',"Calculation Month", (abs(Sum(MTD_Actual))-abs(sum(MTD_BUDGET)))/abs(sum(MTD_BUDGET)) BUDGETED_NET_CASHFLOW
+FROM (
+	SELECT 'Net Revenue'
+		,"Calculation Month"
+		,SUM("MTD Actual") AS MTD_ACTUAL
+		,SUM("MTD Budget") AS MTD_Budget
+	--Select *
+	FROM (
+		SELECT "Calculation Month"
+			,"Budget Category"
+			,
+			--"Yardi ID",
+			SUM(CASE 
+					WHEN "Type" = 'Month to Date'
+						THEN "Actual"
+					ELSE 0
+					END) AS "MTD Actual"
+			,SUM(CASE 
+					WHEN "Type" = 'Month to Date'
+						THEN "Budget"
+					ELSE 0
+					END) AS "MTD Budget"
+			,SUM(CASE 
+					WHEN "Type" = 'Year to Date'
+						THEN "Actual"
+					ELSE 0
+					END) AS "YTD Actual"
+			,SUM(CASE 
+					WHEN "Type" = 'Year to Date'
+						THEN "Budget"
+					ELSE 0
+					END) AS "YTD Budget"
+		FROM (
+			/*Budget Data, all Book 2 */
+			(
+				SELECT KL_PROPERTY.YARDI_ID AS "Yardi ID"
+					,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+					,
+					--TO_DATE('2/28/2025','AUTO') AS "Calculation Month",
+					umonth AS "Calculation Month"
+					,'Month to Date' AS "Type"
+					,0 AS "Actual"
+					,SUM(SBUDGET) * Balance AS "Budget"
+				FROM DISCOVERY_PROD.RAW_YARDI.GLTOTAL
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+				WHERE GLTOTAL.IBOOK = 1
+					-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+					-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO'))
+					AND (GLTOTAL.SBUDGET <> 0)
+					AND (
+						KL_PROPERTY.ITYPE = 3
+						AND YARDI_ID LIKE 'h%'
+						AND KL_PROPERTY.HPROPERTY IN (
+							SELECT DISTINCT HPROPERTY
+							FROM DISCOVERY_PROD.RAW_YARDI.LISTPROP2
+							WHERE HPROPLIST IN (
+									SELECT hmy
+									FROM DISCOVERY_PROD.RAW_YARDI.PROPERTY
+									WHERE RTRIM(SCODE) IN (
+											RTRIM('.fund1  ')
+											,RTRIM('.fund2  ')
+											)
+									)
+							)
+						)
+				GROUP BY umonth
+					,KL_PROPERTY.YARDI_ID
+					,Budget_Category
+					,Budget_Subcategory
+					,KL_PROPERTY.ACQUISITION_DATE
+					,ACCOUNT
+					,ACCOUNT_ID
+					,BALANCE
+				)
+			
+			UNION ALL
+			
+			/*Actual Data, book adjusts*/
+			(
+				SELECT KL_PROPERTY.YARDI_ID AS "Yardi ID"
+					,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+					,
+					--TO_DATE('2/28/2025','AUTO') AS "Calculation Month",
+					umonth AS "Calculation Month"
+					,'Month to Date' AS "Type"
+					,SUM(SMTD) AS "Actual"
+					,0 AS "Budget"
+				FROM DISCOVERY_PROD.RAW_YARDI.GLTOTAL
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+				WHERE GLTOTAL.IBOOK IN (
+						1
+						,2
+						,1
+						,1
+						,1
+						)
+					-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+					-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO')) 
+					AND (GLTOTAL.SMTD <> 0)
+					AND (
+						KL_PROPERTY.ITYPE = 3
+						AND YARDI_ID LIKE 'h%'
+						AND KL_PROPERTY.HPROPERTY IN (
+							SELECT DISTINCT HPROPERTY
+							FROM DISCOVERY_PROD.RAW_YARDI.LISTPROP2
+							WHERE HPROPLIST IN (
+									SELECT hmy
+									FROM DISCOVERY_PROD.RAW_YARDI.PROPERTY
+									WHERE RTRIM(SCODE) IN (
+											RTRIM('.fund1  ')
+											,RTRIM('.fund2  ')
+											)
+									)
+							)
+						)
+				GROUP BY umonth
+					,KL_PROPERTY.YARDI_ID
+					,Budget_Category
+					,Budget_Subcategory
+					,KL_PROPERTY.ACQUISITION_DATE
+					,ACCOUNT
+					,ACCOUNT_ID
+					,BALANCE
+				)
+			) a
+		GROUP BY "Calculation Month"
+			,"Budget Category"
+		) Exec_Summary
+	WHERE "Budget Category" IN (
+			'Additional Rent'
+			,'Bad Debt Expense'
+			,'Base Rental Income'
+			,'Other Income'
+			,'Vacancy Loss'
+			,'Vacancy Loss - Initial Vacancy'
+			)
+	GROUP BY "Calculation Month"
+	-- Net Operating Income
+	-- Net Operating Income
+	-- Net Operating Income
+	-- Net Operating Income
+	
+	UNION ALL
+	
+	SELECT 'Net Operating Income'
+		,"Calculation Month"
+		,SUM("MTD Actual") AS MTD_ACTUAL
+		,SUM("MTD Budget") AS MTD_Budget
+	--Select *
+	FROM (
+		SELECT "Calculation Month"
+			,"Budget Category"
+			,
+			--"Yardi ID",
+			SUM(CASE 
+					WHEN "Type" = 'Month to Date'
+						THEN "Actual"
+					ELSE 0
+					END) AS "MTD Actual"
+			,SUM(CASE 
+					WHEN "Type" = 'Month to Date'
+						THEN "Budget"
+					ELSE 0
+					END) AS "MTD Budget"
+			,SUM(CASE 
+					WHEN "Type" = 'Year to Date'
+						THEN "Actual"
+					ELSE 0
+					END) AS "YTD Actual"
+			,SUM(CASE 
+					WHEN "Type" = 'Year to Date'
+						THEN "Budget"
+					ELSE 0
+					END) AS "YTD Budget"
+		FROM (
+			/*Budget Data, all Book 2 */
+			(
+				SELECT KL_PROPERTY.YARDI_ID AS "Yardi ID"
+					,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+					,
+					--TO_DATE('2/28/2025','AUTO') AS "Calculation Month",
+					umonth AS "Calculation Month"
+					,'Month to Date' AS "Type"
+					,0 AS "Actual"
+					,SUM(SBUDGET) * Balance AS "Budget"
+				FROM DISCOVERY_PROD.RAW_YARDI.GLTOTAL
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+				WHERE GLTOTAL.IBOOK = 1
+					-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+					-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO'))
+					AND (GLTOTAL.SBUDGET <> 0)
+					AND (
+						KL_PROPERTY.ITYPE = 3
+						AND (
+							YARDI_ID LIKE 'h%'
+							OR YARDI_ID LIKE 'u%'
+							)
+						AND KL_PROPERTY.HPROPERTY IN (
+							SELECT DISTINCT HPROPERTY
+							FROM DISCOVERY_PROD.RAW_YARDI.LISTPROP2
+							WHERE HPROPLIST IN (
+									SELECT hmy
+									FROM DISCOVERY_PROD.RAW_YARDI.PROPERTY
+									WHERE RTRIM(SCODE) IN (
+											RTRIM('.fund1  ')
+											,RTRIM('.fund2  ')
+											)
+									)
+							)
+						)
+				GROUP BY umonth
+					,KL_PROPERTY.YARDI_ID
+					,Budget_Category
+					,Budget_Subcategory
+					,KL_PROPERTY.ACQUISITION_DATE
+					,ACCOUNT
+					,ACCOUNT_ID
+					,BALANCE
+				)
+			
+			UNION ALL
+			
+			/*Actual Data, book adjusts*/
+			(
+				SELECT KL_PROPERTY.YARDI_ID AS "Yardi ID"
+					,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+					,
+					--TO_DATE('2/28/2025','AUTO') AS "Calculation Month",
+					umonth AS "Calculation Month"
+					,'Month to Date' AS "Type"
+					,SUM(SMTD) AS "Actual"
+					,0 AS "Budget"
+				FROM DISCOVERY_PROD.RAW_YARDI.GLTOTAL
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+				WHERE GLTOTAL.IBOOK IN (
+						1
+						,2
+						,1
+						,1
+						,1
+						)
+					-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+					-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO')) 
+					AND (GLTOTAL.SMTD <> 0)
+					AND (
+						KL_PROPERTY.ITYPE = 3
+						AND (
+							YARDI_ID LIKE 'h%'
+							OR YARDI_ID LIKE 'u%'
+							)
+						AND KL_PROPERTY.HPROPERTY IN (
+							SELECT DISTINCT HPROPERTY
+							FROM DISCOVERY_PROD.RAW_YARDI.LISTPROP2
+							WHERE HPROPLIST IN (
+									SELECT hmy
+									FROM DISCOVERY_PROD.RAW_YARDI.PROPERTY
+									WHERE RTRIM(SCODE) IN (
+											RTRIM('.fund1  ')
+											,RTRIM('.fund2  ')
+											)
+									)
+							)
+						)
+				GROUP BY umonth
+					,KL_PROPERTY.YARDI_ID
+					,Budget_Category
+					,Budget_Subcategory
+					,KL_PROPERTY.ACQUISITION_DATE
+					,ACCOUNT
+					,ACCOUNT_ID
+					,BALANCE
+				)
+			) a
+		GROUP BY "Calculation Month"
+			,"Budget Category"
+		) Exec_Summary
+	WHERE "Budget Category" IN (
+			'HOA Expense'
+			,'Insurance Expense'
+			,'Marketing Expense'
+			,'Property Management Fee'
+			,'Property Taxes'
+			,'R&M'
+			,'Total Lease Fees'
+			,'Turnover'
+			,'Utility Expense'
+			)
+	GROUP BY "Calculation Month"
+	-- Cap Exp
+	-- Cap Exp
+	-- Cap Exp
+	-- Cap Exp
+	-- Cap Exp
+	-- Cap Exp
+	
+	UNION ALL
+	
+	SELECT 'Cap Ex'
+		,"Calculation Month"
+		,SUM("MTD Actual") AS MTD_ACTUAL
+		,SUM("MTD Budget") AS MTD_Budget
+	--Select *
+	FROM (
+		SELECT "Calculation Month"
+			,"Budget Category"
+			,
+			--"Yardi ID",
+			SUM(CASE 
+					WHEN "Type" = 'Month to Date'
+						THEN "Actual"
+					ELSE 0
+					END) AS "MTD Actual"
+			,SUM(CASE 
+					WHEN "Type" = 'Month to Date'
+						THEN "Budget"
+					ELSE 0
+					END) AS "MTD Budget"
+			,SUM(CASE 
+					WHEN "Type" = 'Year to Date'
+						THEN "Actual"
+					ELSE 0
+					END) AS "YTD Actual"
+			,SUM(CASE 
+					WHEN "Type" = 'Year to Date'
+						THEN "Budget"
+					ELSE 0
+					END) AS "YTD Budget"
+		FROM (
+			/*Budget Data, all Book 2 */
+			(
+				SELECT KL_PROPERTY.YARDI_ID AS "Yardi ID"
+					,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+					,
+					--TO_DATE('2/28/2025','AUTO') AS "Calculation Month",
+					umonth AS "Calculation Month"
+					,'Month to Date' AS "Type"
+					,0 AS "Actual"
+					,SUM(SBUDGET) * Balance AS "Budget"
+				FROM DISCOVERY_PROD.RAW_YARDI.GLTOTAL
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+				WHERE GLTOTAL.IBOOK = 1
+					-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+					-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO'))
+					AND (GLTOTAL.SBUDGET <> 0)
+					AND (
+						KL_PROPERTY.ITYPE = 3
+						AND YARDI_ID LIKE 'h%'
+						AND KL_PROPERTY.HPROPERTY IN (
+							SELECT DISTINCT HPROPERTY
+							FROM DISCOVERY_PROD.RAW_YARDI.LISTPROP2
+							WHERE HPROPLIST IN (
+									SELECT hmy
+									FROM DISCOVERY_PROD.RAW_YARDI.PROPERTY
+									WHERE RTRIM(SCODE) IN (
+											RTRIM('.fund1  ')
+											,RTRIM('.fund2  ')
+											)
+									)
+							)
+						)
+				GROUP BY umonth
+					,KL_PROPERTY.YARDI_ID
+					,Budget_Category
+					,Budget_Subcategory
+					,KL_PROPERTY.ACQUISITION_DATE
+					,ACCOUNT
+					,ACCOUNT_ID
+					,BALANCE
+				)
+			
+			UNION ALL
+			
+			/*Actual Data, book adjusts*/
+			(
+				SELECT KL_PROPERTY.YARDI_ID AS "Yardi ID"
+					,KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+					,
+					--TO_DATE('2/28/2025','AUTO') AS "Calculation Month",
+					umonth AS "Calculation Month"
+					,'Month to Date' AS "Type"
+					,SUM(SMTD) AS "Actual"
+					,0 AS "Budget"
+				FROM DISCOVERY_PROD.RAW_YARDI.GLTOTAL
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+				LEFT OUTER JOIN DISCOVERY_PROD.RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+				WHERE GLTOTAL.IBOOK IN (
+						1
+						,2
+						,1
+						,1
+						,1
+						)
+					-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+					-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO')) 
+					AND (GLTOTAL.SMTD <> 0)
+					AND (
+						KL_PROPERTY.ITYPE = 3
+						AND YARDI_ID LIKE 'h%'
+						AND KL_PROPERTY.HPROPERTY IN (
+							SELECT DISTINCT HPROPERTY
+							FROM DISCOVERY_PROD.RAW_YARDI.LISTPROP2
+							WHERE HPROPLIST IN (
+									SELECT hmy
+									FROM DISCOVERY_PROD.RAW_YARDI.PROPERTY
+									WHERE RTRIM(SCODE) IN (
+											RTRIM('.fund1  ')
+											,RTRIM('.fund2  ')
+											)
+									)
+							)
+						)
+				GROUP BY umonth
+					,KL_PROPERTY.YARDI_ID
+					,Budget_Category
+					,Budget_Subcategory
+					,KL_PROPERTY.ACQUISITION_DATE
+					,ACCOUNT
+					,ACCOUNT_ID
+					,BALANCE
+				)
+			) a
+		GROUP BY "Calculation Month"
+			,"Budget Category"
+		) Exec_Summary
+	WHERE "Budget Category" = 'CapEx'
+	GROUP BY "Calculation Month"
+	ORDER BY "Calculation Month"
+	)
+CROSS JOIN (
+	SELECT DESCRIPTION
+		,KPI_TARGET
+		,REPORT_URL
+	FROM DATAHUB.DATA_DICTIONARY
+	WHERE TABLE_NAME = 'KPI_COMPANY'
+		AND FIELD_NAME = 'BUDGETED_NET_CASHFLOW'
+	) d
+WHERE "Calculation Month" < date_trunc('month', getdate())
+	AND MTD_Budget > 0
+GROUP BY "Calculation Month"
+	,d.KPI_TARGET
+	,d.DESCRIPTION
+	,d.REPORT_URL
+
+UNION
+
+--DAYS_INTIAL_LEASE_IN_PLACE
+
+SELECT 
+    'LEASE' AS CATEGORY,
+    'DAYS_INTIAL_LEASE_IN_PLACE' AS KPI,
+    TO_DATE(DATE_TRUNC('month', l.LEASE_SIGN_DATE)) AS PERIOD,
+    AVG(DATEDIFF(day, l.LEASE_SIGN_DATE, l.MOVE_IN_DATE)) AS DATA_POINT,
+    D.KPI_TARGET AS TARGET_DATA_POINT,
+    D.DESCRIPTION AS DATA_POINT_DESCRIPTION, 
+    D.REPORT_URL
+FROM DATAHUB.LEASE l
+INNER JOIN DATAHUB.PROPERTY p ON p.property_id = l.property_id 
+INNER JOIN DATAHUB.RENT_ROLL r ON r.property_id = l.property_id
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL,FIELD_NAME
+    FROM DATAHUB.DATA_DICTIONARY
+    WHERE TABLE_NAME = 'KPI_COMPANY'
+      AND FIELD_NAME = 'DAYS_INTIAL_LEASE_IN_PLACE'
+) D
+WHERE l.LEASE_SIGN_DATE > p.STABILIZATION_DATE
+  AND r.ORGANIC_INHERITED = 'Organic'
+  AND l.LEASE_SIGN_DATE IS NOT NULL
+  AND l.MOVE_IN_DATE IS NOT NULL
+GROUP BY CATEGORY, KPI, PERIOD, D.DESCRIPTION, D.KPI_TARGET, D.REPORT_URL
 
 UNION
 

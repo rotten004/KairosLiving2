@@ -41,6 +41,5 @@
 
 #################################################################
 
-
-
-database/DISCOVERY/RAW_YARDI_ETL/VIEWS/CREATE_VW_KL_DETAIL.sql
+##database/DISCOVERY/RAW_YARDI_ETL/VIEWS/CREATE_VW_KL_DETAIL.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
