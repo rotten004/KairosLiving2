@@ -10,7 +10,8 @@ VALUES
     ('importdata/Central Operations/Archive/', 365, '1'),
     ('importdata/Conservice SFTP/Archive/', 365, '1'),
     ('importdata/Task Easy/Archive/', 365, '1'),
-    ('importdata/Zillow/Archive/', 365, '1');
+    ('importdata/Zillow/Archive/', 365, '1'),
+    ('findigs/Archive/',30,'1');
 
 /*ROLLBACK*/
 SELECT 1;

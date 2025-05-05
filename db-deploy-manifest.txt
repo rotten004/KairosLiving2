@@ -41,5 +41,5 @@
 
 #################################################################
 
-
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
+database/DISCOVERY/ETL_MGMT/TABLES/AZURE_BLOB_STORAGE_FILE_PATH/002_LOAD_DATA_AZURE_BLOB_STORAGE_FILE_PATH.sql
+## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
