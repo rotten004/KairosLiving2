@@ -125,6 +125,7 @@ AS '
 ,PMUSER.SCODE AS "Invoice Created By"
 ,TRANS.SDATECREATED AS "Date Recorded" 
 ,CASE WHEN TRANS.VOIDED = -1 THEN ''Reversed''
+	  WHEN TRANS.VOIDER = -1 THEN ''Reversal'' /*05.09.2025 - Added to bucket this as per the above*/
 	  WHEN TRANS.BOPEN = -1 AND TRANS.ITYPE = 3 THEN ''Unpaid'' 
 	  WHEN TRANS.BOPEN = 0 AND TRANS.ITYPE = 3 THEN ''Paid'' 
 	  END AS "Invoice Status"
