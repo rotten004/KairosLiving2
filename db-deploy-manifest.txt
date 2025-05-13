@@ -42,4 +42,4 @@
 #################################################################
 
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
