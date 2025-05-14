@@ -830,7 +830,7 @@ VALUES  (
     , 'AO Lease Compliance'
     , 'AO Lease Compliance'
     , 'AO Lease Compliance.txt'
-    , 'mbeach@associationonline.com;tfoechterle@associationonline.com;sjolley@associationonline.com;lgadecki@associationonline.com'
+    , 'mbeach@associationonline.com;tfoechterle@associationonline.com;sjolley@associationonline.com;lgadecki@associationonline.com;svandel@associationonline.com'
     ,'jcoopmans@kairosliving.com;tyates@kairosliving.com'
     ,'<html>Hi There,<br><br>Please see attached our signed and renewed leases from the past week.<br><br>Please let us know if you have any questions.<br><br>Thank you!</html>'
     ,'/exportdata/','1'
