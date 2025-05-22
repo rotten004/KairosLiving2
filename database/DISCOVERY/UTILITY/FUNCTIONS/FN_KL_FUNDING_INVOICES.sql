@@ -95,7 +95,7 @@ AS '
 ,REPLACE(REPLACE(REPLACE(DETAIL.SNOTES,'','',''''),'''''''',''''),''-'','''') AS "Description"  -- Note, query does not accept a backslash, removed that from the replace
 
 
-,PERSON.UCODE AS "Payee ID" -- Changed from Vendor 5.26.2022
+,RTRIM(PERSON.UCODE) AS "Payee ID" -- Changed from Vendor 5.26.2022
 ,PERSON.ULASTNAME AS "Payee"  -- Changed from Vendor 5.26.2022
 
 
@@ -122,7 +122,7 @@ AS '
 	  ELSE NULL END AS "Reversal Ctrl ID"
 
 	  	   	   
-,PMUSER.SCODE AS "Invoice Created By"
+,RTRIM(PMUSER.SCODE) AS "Invoice Created By"
 ,TRANS.SDATECREATED AS "Date Recorded" 
 ,CASE WHEN TRANS.VOIDED = -1 THEN ''Reversed''
 	  WHEN TRANS.VOIDER = -1 THEN ''Reversal'' /*05.09.2025 - Added to bucket this as per the above*/
@@ -143,14 +143,14 @@ AS '
 ,PAYMENT.HMY - 200000000 AS "IR Ctrl #"
 
 ,PAYMENT.Upostdate AS "Check Post Period"
-,PAYMENT.UREF AS "Check Number"
+,TRIM(PAYMENT.UREF) AS "Check Number"
 ,PAYMENT.SDATEOCCURRED AS "Check Date"
 ,PAYMENT.SOTHERDATE1 AS "Clear Date"
 ,PAYMENT.STOTALAMOUNT AS "Total Check Amount"
 ,CASE WHEN PAYMENT.VOID <> 0 THEN ''X'' ELSE NULL END AS "Voided Check"
 ,CASE WHEN PAYMENT.BACH IS NULL THEN NULL WHEN PAYMENT.BACH = -1 THEN ''ACH'' ELSE ''Check'' END AS "Payment Method"
 
-,CashAccount.SCODE AS "Cash Account",
+,RTRIM(CashAccount.SCODE) AS "Cash Account",
 
 /*Added 10.27.2022*/
 	MM2WO.HMY AS "WO",
@@ -306,7 +306,7 @@ SELECT
 
 	 PROPERTY.SCODE AS "Yardi ID"
 	,PROPERTY.SADDR1 AS "Address"
-	,KL_ACCOUNT_MAP.Account_ID AS "Account"
+	,RTRIM(KL_ACCOUNT_MAP.Account_ID) AS "Account"
 	,KL_ACCOUNT_MAP.Account AS "Account Description"
 
 	,CASE WHEN UPPER(ACCT.SDESC) like ''%DEPOSIT%'' THEN ''Deposit''  
@@ -323,7 +323,7 @@ SELECT
 	,REPLACE(REPLACE(REPLACE(GLInvRegTrans.SNOTES,'','',''''),'''''''',''''),''-'','''') AS "Notes"  -- Note, query does not accept a backslash, removed that from the replace
 	,REPLACE(REPLACE(REPLACE(GLInvRegDetail.SNOTES,'','',''''),'''''''',''''),''-'','''') AS "Description"   -- Note, query does not accept a backslash, removed that from the replace
 	
-	,PERSON.UCODE AS "Payee ID" -- Changed from Vendor 5.26.2022
+	,RTRIM(PERSON.UCODE) AS "Payee ID" -- Changed from Vendor 5.26.2022
 	,PERSON.ULASTNAME AS "Payee"  -- Changed from Vendor 5.26.2022
 	
 
@@ -346,7 +346,7 @@ SELECT
 	  WHEN GLInvRegTrans.VOIDED = -1 THEN GLInvRegTrans.HPARENT1 - 300000000
 	  ELSE NULL END AS "Reversal Ctrl ID"
 
-	,PMUSER.SCODE AS "Invoice Created By"
+	,RTRIM(PMUSER.SCODE) AS "Invoice Created By"
 	,GLInvRegTrans.SDATECREATED AS "Date Recorded"
 
 
@@ -381,7 +381,7 @@ SELECT
 	,NULL AS "Voided Check"
 	,NULL AS "Payment Method"
 
-,CashAccount.SCODE AS "Cash Account",
+,RTRIM(CashAccount.SCODE) AS "Cash Account",
 
 /*Added 10.27.2022*/
 	MM2WO.HMY AS "WO",

@@ -72,7 +72,7 @@ SELECT
 
 	 PROPERTY.SCODE AS "Yardi ID"
 	,PROPERTY.SADDR1 AS "Address"
-	,KL_ACCOUNT_MAP.Account_ID AS "Account"
+	,RTRIM(KL_ACCOUNT_MAP.Account_ID) AS "Account"
 	,KL_ACCOUNT_MAP.Account AS "Account Description"
 
 	,CASE WHEN UPPER(ACCT.SDESC) like ''%DEPOSIT%'' THEN ''Deposit''  
@@ -89,8 +89,8 @@ SELECT
 	,REPLACE(REPLACE(REPLACE(GLInvRegTrans.SNOTES,'','',''''),'''''''',''''),''-'','''') AS "Notes"  -- Note, query does not accept a backslash, removed that from the replace
 	,REPLACE(REPLACE(REPLACE(GLInvRegDetail.SNOTES,'','',''''),'''''''',''''),''-'','''') AS "Description"   -- Note, query does not accept a backslash, removed that from the replace
 	
-	,PERSON.UCODE AS "Payee ID" -- Changed from Vendor 5.26.2022
-	,PERSON.ULASTNAME AS "Payee"  -- Changed from Vendor 5.26.2022
+	,RTRIM(PERSON.UCODE) AS "Payee ID" -- Changed from Vendor 5.26.2022
+	,RTRIM(PERSON.ULASTNAME) AS "Payee"  -- Changed from Vendor 5.26.2022
 	
 
 	/*Swapping Payable Ctrl # and Ctrl # 02.20.2023*/
@@ -112,7 +112,7 @@ SELECT
 	  WHEN GLInvRegTrans.VOIDED = -1 THEN GLInvRegTrans.HPARENT1 - 300000000
 	  ELSE NULL END AS "Reversal Ctrl ID"
 
-	,PMUSER.SCODE AS "Invoice Created By"
+	,RTRIM(PMUSER.SCODE) AS "Invoice Created By"
 	,GLInvRegTrans.SDATECREATED AS "Date Recorded"
 
 
