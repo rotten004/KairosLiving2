@@ -11,7 +11,9 @@ VALUES
     ('importdata/Conservice SFTP/Archive/', 365, '1'),
     ('importdata/Task Easy/Archive/', 365, '1'),
     ('importdata/Zillow/Archive/', 365, '1'),
-    ('findigs/Archive/',30,'1');
+    ('findigs/Archive/',30,'1'),
+    ('five9/import/', 60 , '1'),
+    ('five9/export/', 60 , '1');
 
 /*ROLLBACK*/
 SELECT 1;
