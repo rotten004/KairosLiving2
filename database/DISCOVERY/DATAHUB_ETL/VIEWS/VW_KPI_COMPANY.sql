@@ -409,49 +409,100 @@ GROUP BY PERIOD,
 UNION
 
 -- ANNUALIZED_RESIDENT_RETENTION_PERCENT
+
 SELECT 
     'LEASING' AS CATEGORY,
     'ANNUALIZED_RESIDENT_RETENTION_PERCENT' AS KPI,
-    TO_DATE(TO_CHAR(DATE_FROM_PARTS(YR, MN, 1))) AS PERIOD,
-    (1 - ((Move_outs * 12.0) / NULLIF(StablizedCount, 0))) AS DATA_POINT,
+    TO_DATE(TO_CHAR(MoveOutMonth)) AS PERIOD,
+    (1 - ((Accumulated_Moveouts / b.Months) * 12) / NULLIF(ResidentCount, 0)) AS DATA_POINT,
     dd.KPI_TARGET AS TARGET_DATA_POINT,
     dd.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     dd.REPORT_URL
 FROM (
+    
     SELECT 
-        COUNT(DISTINCT lease.resident_id) AS Move_outs,
-        YEAR(DATEADD(DAY, 1, lease.move_out_date)) AS YR,
-        MONTH(DATEADD(DAY, 1, lease.move_out_date)) AS MN
-    FROM DATAHUB.lease 
-    WHERE lease.resident_status = 'Past'
-    GROUP BY YEAR(DATEADD(DAY, 1, lease.move_out_date)),
-             MONTH(DATEADD(DAY, 1, lease.move_out_date))
-) AS Moveouts
-
-INNER JOIN (
-    SELECT 
-        SLY, SLM, COUNT(*) AS StablizedCount
+        DATE_TRUNC('month', move_out_date) AS MoveOutMonth,
+        COUNT(*) AS Moveouts,
+        SUM(COUNT(*)) OVER (
+            ORDER BY DATE_TRUNC('month', move_out_date)
+        ) AS Accumulated_Moveouts,
+        ROW_NUMBER() OVER (ORDER BY DATE_TRUNC('month', move_out_date)) AS Months
     FROM (
         SELECT DISTINCT 
-            property_id,
-            YEAR(date.date) AS SLY,
-            MONTH(date.date) AS SLM
-        FROM DATAHUB.date
-        CROSS JOIN DATAHUB.property_master_status
-        WHERE master_status IN ('Stabilized Leased', 'Other Leased')
-          AND (
-              (master_status_start_date < LAST_DAY(date.date)
-               AND (master_status_end_date >= LAST_DAY(date.date) OR master_status_end_date IS NULL))
-              OR
-              (master_status_start_date = LAST_DAY(date.date)
-               AND (master_status_end_date >= LAST_DAY(date.date) OR master_status_end_date IS NULL))
-          )
-          AND date.date < LAST_DAY(CURRENT_DATE)
-    ) AS InnerStablized
-    GROUP BY SLY, SLM
-) AS StablizedData
-ON Moveouts.YR = StablizedData.SLY AND Moveouts.MN = StablizedData.SLM
-
+            r.resident_ID,
+            DATE_TRUNC('month', l.move_out_date) AS move_out_date
+        FROM DATAHUB.lease l
+        INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+        WHERE l.move_out_date IS NOT NULL
+          AND r.resident_status_code <= 4
+          AND l.move_out_date <= DATE_TRUNC('month', CURRENT_DATE)
+          AND DATE_TRUNC('month', l.move_out_date) <= DATE_TRUNC('month', CURRENT_DATE)
+          AND DATE_TRUNC('month', l.move_out_date) >= DATEADD('month', -12, DATE_TRUNC('month', CURRENT_DATE))
+    ) 
+    GROUP BY DATE_TRUNC('month', move_out_date)
+) b 
+INNER JOIN (
+    
+    SELECT 
+        DATE_TRUNC('month', move_in_date) AS MoveInMonth,
+        COUNT(*) AS MoveIns,
+        SUM(COUNT(*)) OVER (
+            ORDER BY DATE_TRUNC('month', move_in_date)
+        ) AS Accumulated_MoveIns
+    FROM (
+        SELECT DISTINCT 
+            l.resident_id,
+            DATE_TRUNC('month', l.move_in_date) AS move_in_date
+        FROM DATAHUB.lease l
+        INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+        WHERE r.resident_status_code <= 4
+          AND DATE_TRUNC('month', l.move_in_date) <= DATE_TRUNC('month', CURRENT_DATE)
+          AND DATE_TRUNC('month', l.move_in_date) >= DATEADD('month', -12, DATE_TRUNC('month', CURRENT_DATE))
+    )
+    GROUP BY DATE_TRUNC('month', move_in_date)
+) c ON c.MoveInMonth = b.MoveOutMonth
+INNER JOIN (
+    
+    SELECT 
+        MoveOutMonth AS ResidentCountMoveOutMonth, 
+        (Accumulated_MoveIns - Accumulated_Moveouts) AS ResidentCount
+    FROM (
+        
+        SELECT 
+            DATE_TRUNC('month', move_out_date) AS MoveOutMonth,
+            SUM(COUNT(*)) OVER (
+                ORDER BY DATE_TRUNC('month', move_out_date)
+            ) AS Accumulated_Moveouts
+        FROM (
+            SELECT DISTINCT 
+                r.resident_ID,
+                DATE_TRUNC('month', l.move_out_date) AS move_out_date
+            FROM DATAHUB.lease l
+            INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+            WHERE l.move_out_date IS NOT NULL
+              AND r.resident_status_code <= 4
+              AND l.move_out_date <= DATE_TRUNC('month', CURRENT_DATE)
+        ) 
+        GROUP BY DATE_TRUNC('month', move_out_date)
+    ) b_all 
+    INNER JOIN (
+        
+        SELECT 
+            DATE_TRUNC('month', move_in_date) AS MoveInMonth,
+            SUM(COUNT(*)) OVER (
+                ORDER BY DATE_TRUNC('month', move_in_date)
+            ) AS Accumulated_MoveIns
+        FROM (
+            SELECT DISTINCT 
+                l.resident_id,
+                DATE_TRUNC('month', l.move_in_date) AS move_in_date
+            FROM DATAHUB.lease l
+            INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+            WHERE r.resident_status_code <= 4
+        )
+        GROUP BY DATE_TRUNC('month', move_in_date)
+    ) c_all ON c_all.MoveInMonth = b_all.MoveOutMonth
+) resident_counts ON resident_counts.ResidentCountMoveOutMonth = c.MoveInMonth
 LEFT JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
@@ -461,81 +512,154 @@ LEFT JOIN (
 UNION
 
 -- MONTHLY_RESIDENT_RETENTION_PERCENT
+
 SELECT 
     'LEASING' AS CATEGORY,
     'MONTHLY_RESIDENT_RETENTION_PERCENT' AS KPI,
-    TO_DATE(TO_CHAR(DATE_FROM_PARTS(YR, MN, 1))) AS PERIOD,
-    (1 - (Move_outs / NULLIF(StablizedCount, 0))) AS DATA_POINT,
+    retention_data.PERIOD,
+    retention_data.DATA_POINT,
     dd.KPI_TARGET AS TARGET_DATA_POINT,
     dd.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     dd.REPORT_URL
 FROM (
     SELECT 
-        COUNT(DISTINCT lease.resident_id) AS Move_outs,
-        YEAR(DATEADD(DAY, 1, lease.move_out_date)) AS YR,
-        MONTH(DATEADD(DAY, 1, lease.move_out_date)) AS MN
-    FROM DATAHUB.lease 
-    WHERE lease.resident_status = 'Past'
-    GROUP BY YEAR(DATEADD(DAY, 1, lease.move_out_date)),
-             MONTH(DATEADD(DAY, 1, lease.move_out_date))
-) AS Moveouts
-
-INNER JOIN (
-    SELECT 
-        SLY, SLM, COUNT(*) AS StablizedCount
+        TO_DATE(TO_CHAR(MoveOutMonth)) AS PERIOD,
+        1 - (Moveouts * 12) / NULLIF((Accumulated_MoveIns - Accumulated_Moveouts), 0) AS DATA_POINT
     FROM (
-        SELECT DISTINCT 
-            property_id,
-            YEAR(date.date) AS SLY,
-            MONTH(date.date) AS SLM
-        FROM DATAHUB.date
-        CROSS JOIN DATAHUB.property_master_status
-        WHERE master_status IN ('Stabilized Leased', 'Other Leased')
-          AND (
-              (master_status_start_date < LAST_DAY(date.date)
-               AND (master_status_end_date >= LAST_DAY(date.date) OR master_status_end_date IS NULL))
-              OR
-              (master_status_start_date = LAST_DAY(date.date)
-               AND (master_status_end_date >= LAST_DAY(date.date) OR master_status_end_date IS NULL))
-          )
-          AND date.date < LAST_DAY(CURRENT_DATE)
-    ) AS InnerStablized
-    GROUP BY SLY, SLM
-) AS StablizedData
-ON Moveouts.YR = StablizedData.SLY AND Moveouts.MN = StablizedData.SLM
-
+        SELECT 
+            b.MoveOutMonth,
+            b.Moveouts,
+            b.Accumulated_Moveouts,
+            c.Accumulated_MoveIns
+        FROM (
+            
+            SELECT 
+                DATE_TRUNC('month', move_out_date) AS MoveOutMonth,
+                COUNT(*) AS Moveouts,
+                SUM(COUNT(*)) OVER (
+                    ORDER BY DATE_TRUNC('month', move_out_date)
+                ) AS Accumulated_Moveouts
+            FROM (
+                SELECT DISTINCT 
+                    r.resident_ID,
+                    DATE_TRUNC('month', l.move_out_date) AS move_out_date
+                FROM DATAHUB.lease l
+                INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+                WHERE l.move_out_date IS NOT NULL
+                    AND r.resident_status_code <= 4
+            ) moveout_distinct
+            GROUP BY DATE_TRUNC('month', move_out_date)
+        ) b 
+        INNER JOIN (
+            
+            SELECT 
+                DATE_TRUNC('month', move_in_date) AS MoveInMonth,
+                COUNT(*) AS MoveIns,
+                SUM(COUNT(*)) OVER (
+                    ORDER BY DATE_TRUNC('month', move_in_date)
+                ) AS Accumulated_MoveIns
+            FROM (
+                SELECT DISTINCT 
+                    l.resident_id,
+                    DATE_TRUNC('month', l.move_in_date) AS move_in_date
+                FROM DATAHUB.lease l
+                INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+                WHERE r.resident_status_code <= 4
+            ) movein_distinct
+            GROUP BY DATE_TRUNC('month', move_in_date)
+        ) c ON b.MoveOutMonth = c.MoveInMonth
+    ) combined_data
+    WHERE MoveOutMonth <= DATE_TRUNC('month', CURRENT_DATE)
+) retention_data
 LEFT JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
-    WHERE TABLE_NAME = 'KPI_COMPANY' AND FIELD_NAME = 'MONTHLY_RESIDENT_RETENTION_PERCENT'
+    WHERE TABLE_NAME = 'KPI_COMPANY' 
+        AND FIELD_NAME = 'MONTHLY_RESIDENT_RETENTION_PERCENT'
 ) dd ON 1=1
 
 UNION
 
 -- TIME_TO_CASHFLOW
+
 SELECT 'LEASING' AS CATEGORY
     ,'TIME_TO_CASHFLOW' AS KPI
-    ,TO_DATE(DATE_TRUNC('month',L.MOVE_OUT_DATE)) AS PERIOD
-    ,AVG(DATEDIFF(DAY, L.MOVE_OUT_DATE, NEXT_MOVE_IN_DATE)) AS DATA_POINT
+    ,TO_DATE(DATE_TRUNC('month', L.CurrentStatusStartDate)) AS PERIOD
+    ,AVG(L.TimeToCash) AS DATA_POINT
     ,D.KPI_TARGET AS TARGET_DATA_POINT
     ,D.DESCRIPTION AS DATA_POINT_DESCRIPTION
     ,D.REPORT_URL
 FROM (
-    SELECT distinct MOVE_OUT_DATE
-        ,PROPERTY_ID
-        ,LEAD(MOVE_IN_DATE) OVER (
-            PARTITION BY PROPERTY_ID ORDER BY LEASE_START_DATE ASC
-            ) AS NEXT_MOVE_IN_DATE
-    FROM DATAHUB.LEASE
-    ) L
+    SELECT yardi_property_code
+        ,CurrentStatusStartDate
+        ,CurrentStatus
+        ,LastStatus
+        ,LastStatusEndDate
+        ,SecondLastStatus
+        ,SecondLastStatusEndDate
+        ,thirdLastStatus
+        ,ThirdLastStatusEndDate
+        -- look for the status that goes back the furthest that represent no lease payments being made
+        ,CASE
+            WHEN thirdLastStatus IS NOT NULL
+            THEN
+                -- This should be the previous lease end
+                datediff(day, ThirdLastStatusEndDate, CurrentStatusStartDate)
+            ELSE CASE
+                WHEN SecondLastStatus IS NOT NULL
+                THEN
+                    -- this could be after an acquisition and In Repair is the first status
+                    datediff(day, SecondLastStatusEndDate, CurrentStatusStartDate)
+                ELSE CASE
+                    WHEN laststatus IS NOT NULL
+                    THEN
+                        -- May have gone from In Repair to Leased
+                        datediff(day, LastStatusEndDate, CurrentStatusStartDate)
+                END
+            END
+        END AS TimeToCash
+    FROM (
+        SELECT yardi_property_code
+            ,to_date(master_status_start_date) AS CurrentStatusStartDate
+            ,master_status AS CurrentStatus
+            ,LAG(to_date(master_status_end_date), 1, '2030-01-01') OVER (
+                PARTITION BY yardi_property_code ORDER BY master_status_start_date
+            ) AS LastStatusEndDate
+            ,LAG(to_date(master_status_end_date), 2, NULL) OVER (
+                PARTITION BY yardi_property_code ORDER BY master_status_start_date
+            ) AS SecondLastStatusEndDate
+            ,LAG(to_date(master_status_end_date), 3, NULL) OVER (
+                PARTITION BY yardi_property_code ORDER BY master_status_start_date
+            ) AS ThirdLastStatusEndDate
+            ,LAG(master_status, 1, NULL) OVER (
+                PARTITION BY yardi_property_code ORDER BY master_status_start_date
+            ) AS LastStatus
+            ,LAG(master_status, 2, NULL) OVER (
+                PARTITION BY yardi_property_code ORDER BY master_status_start_date
+            ) AS SecondLastStatus
+            ,LAG(master_status, 3, NULL) OVER (
+                PARTITION BY yardi_property_code ORDER BY master_status_start_date
+            ) AS ThirdLastStatus
+        FROM DISCOVERY_PROD.DATAHUB.PROPERTY_MASTER_STATUS
+    ) base_data
+    WHERE CurrentStatus IN (
+        'Other Leased'
+        ,'Stabilized Leased'
+    )
+    AND NOT (
+        LastStatus IS NULL
+        AND SecondLastStatus IS NULL
+        AND ThirdLastStatus IS NULL
+    )
+    AND TimeToCash IS NOT NULL  -- Exclude records where TimeToCash calculation results in NULL
+) L
 CROSS JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
     WHERE TABLE_NAME = 'KPI_COMPANY' AND FIELD_NAME = 'TIME_TO_CASHFLOW'
 ) D
-WHERE NEXT_MOVE_IN_DATE IS NOT NULL
-    AND L.MOVE_OUT_DATE < NEXT_MOVE_IN_DATE
 GROUP BY CATEGORY, KPI, PERIOD, DATA_POINT_DESCRIPTION, TARGET_DATA_POINT, REPORT_URL
+
 
 UNION
 
@@ -950,7 +1074,7 @@ CROSS JOIN (
         ,REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
     WHERE TABLE_NAME = 'KPI_COMPANY'
-        AND FIELD_NAME = 'BUDGETED_NET_CASHFLOW'
+        AND FIELD_NAME = 'BUDGETED_NET_CASHFLOW_PERCENT'
 ) d
 WHERE "Calculation Month" < date_trunc('month', getdate())
     AND MTD_BUDGET > 0
