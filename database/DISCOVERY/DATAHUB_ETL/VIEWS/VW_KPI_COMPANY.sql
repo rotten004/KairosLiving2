@@ -665,423 +665,453 @@ UNION
 
 --BUDGETED_NET_CASHFLOW_PERCENT
 
-SELECT 'LEASING' AS CATEGORY
-    ,'BUDGETED_NET_CASHFLOW_PERCENT' AS KPI
-    ,"Calculation Month" AS PERIOD
-    ,((Sum(MTD_Actual) - sum(MTD_BUDGET)) / sum(MTD_BUDGET))*-1 AS DATA_POINT
-    ,d.KPI_TARGET AS TARGET_DATA_POINT
-    ,d.DESCRIPTION AS DATA_POINT_DESCRIPTION
-    ,d.REPORT_URL
+SELECT 
+       'LEASE' AS CATEGORY,
+       'BUDGETED_NET_CASHFLOW' AS KPI,
+       "Calculation Month" as PERIOD,
+       (("Net Operating Cashflow Actual" - "Net Operating Cashflow Budget") / "Net Operating Cashflow Budget") * -1 AS DATA_POINT,
+       D.KPI_TARGET AS TARGET_DATA_POINT,
+       D.DESCRIPTION AS DATA_POINT_DESCRIPTION, 
+       D.REPORT_URL
 FROM (
-    SELECT "Calculation Month"
-        ,(Sum("Net Operating Income Actual") - sum("Cap Ex MTD Actual")) AS MTD_ACTUAL
-        ,(Sum("Net Operating Income Budget") - sum("Cap Ex MTD Budget")) AS MTD_BUDGET
+    SELECT "Calculation Month",
+           SUM("Net Operating Income Actual") - SUM("Cap Ex MTD Actual") AS "Net Operating Cashflow Actual",
+           SUM("Net Operating Income Budget") - SUM("Cap Ex MTD Budget") AS "Net Operating Cashflow Budget"
     FROM (
-        SELECT "Calculation Month"
-            ,fund
-            ,ABS("MTD Actual") AS "Cap Ex MTD Actual"
-            ,ABS(LAG("MTD Actual", -1, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    )) AS "Net Revenue MTD Actual"
-            ,ABS(LAG("MTD Actual", -2, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    )) AS "Operating Expense MTD Actual"  
-            ,ABS("MTD Budget") AS "Cap Ex MTD Budget"
-            ,ABS(LAG("MTD Budget", -1, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    )) AS "Net Revenue MTD Budget"
-            ,ABS(LAG("MTD Budget", -2, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    )) AS "Operating Expense MTD Budget"
-            -- Calculate Net Operating Income values
-            ,(ABS(LAG("MTD Actual", -1, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    )) - ABS(LAG("MTD Actual", -2, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    ))) AS "Net Operating Income Actual"
-            ,(ABS(LAG("MTD Budget", -1, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    )) - ABS(LAG("MTD Budget", -2, 0) OVER (
-                    PARTITION BY "Calculation Month" ORDER BY "Calculation Month"
-                        ,fund
-                        ,"Income type"
-                    ))) AS "Net Operating Income Budget"
+        SELECT "Calculation Month",
+               Fund,
+               "Cap Ex MTD Actual",
+               "Net Revenue MTD Actual",
+               "Operating Expense MTD Actual",
+               "Cap Ex MTD Budget",
+               "Net Revenue MTD Budget",
+               "Operating Expense MTD Budget",
+               "Net Revenue MTD Actual" - "Operating Expense MTD Actual" AS "Net Operating Income Actual",
+               "Net Revenue MTD Budget" - "Operating Expense MTD Budget" AS "Net Operating Income Budget"
         FROM (
-            SELECT "Calculation Month"
-                ,Fund
-                ,"Income type"
-                ,sum("MTD Actual") AS "MTD Actual"
-                ,sum("MTD Budget") AS "MTD Budget"
+            SELECT *
             FROM (
-                -- Net Revenue Section
-                SELECT 'Net Revenue' AS "Income type"
-                    ,"Calculation Month" 
-                    ,Fund
-                    ,SUM("MTD Actual") AS "MTD Actual"
-                    ,SUM("MTD Budget") AS "MTD Budget"
+                SELECT "Calculation Month",
+                       Fund,
+                       "Income type",
+                       ABS("MTD Actual") AS "Cap Ex MTD Actual",
+                       ABS(LAG("MTD Actual", -1, 0) OVER (PARTITION BY "Calculation Month" ORDER BY "Calculation Month", Fund, "Income type")) AS "Net Revenue MTD Actual",
+                       ABS(LAG("MTD Actual", -2, 0) OVER (PARTITION BY "Calculation Month" ORDER BY "Calculation Month", Fund, "Income type")) AS "Operating Expense MTD Actual",
+                       ABS("MTD Budget") AS "Cap Ex MTD Budget",
+                       ABS(LAG("MTD Budget", -1, 0) OVER (PARTITION BY "Calculation Month" ORDER BY "Calculation Month", Fund, "Income type")) AS "Net Revenue MTD Budget",
+                       ABS(LAG("MTD Budget", -2, 0) OVER (PARTITION BY "Calculation Month" ORDER BY "Calculation Month", Fund, "Income type")) AS "Operating Expense MTD Budget"
                 FROM (
-                    SELECT "Calculation Month"
-                        ,"Budget Category"
-                        ,Fund
-                        ,SUM(CASE 
-                                WHEN "Type" = 'Month to Date'
-                                    THEN "Actual"
-                                ELSE 0
-                                END) AS "MTD Actual"
-                        ,SUM(CASE 
-                                WHEN "Type" = 'Month to Date'
-                                    THEN "Budget"
-                                ELSE 0
-                                END) AS "MTD Budget"
-                FROM (
-                    -- Budget Data for Net Revenue
-                    SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
-                        ,Fund
-                        ,umonth AS "Calculation Month"
-                        ,'Month to Date' AS "Type"
-                        ,0 AS "Actual"
-                        ,SUM(SBUDGET) * Balance AS "Budget"
-                    FROM RAW_YARDI.GLTOTAL
-                    LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
-                    LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
-                    LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
-                    WHERE GLTOTAL.IBOOK = 1
-                        AND (GLTOTAL.SBUDGET <> 0)
-                        AND (
-                            KL_PROPERTY.ITYPE = 3
-                            AND YARDI_ID LIKE 'h%'
-                            AND KL_PROPERTY.HPROPERTY IN (
-                                SELECT DISTINCT HPROPERTY
-                                FROM RAW_YARDI.LISTPROP2
-                                WHERE HPROPLIST IN (
-                                        SELECT hmy
-                                        FROM RAW_YARDI.PROPERTY
-                                        WHERE RTRIM(SCODE) IN (
-                                                RTRIM('.fund1  ')
-                                                ,RTRIM('.fund2  ')
-                                                )
-                                        )
-                                )
-                            )
-                    GROUP BY umonth
-                        ,KL_PROPERTY.YARDI_ID
-                        ,Budget_Category
-                        ,fund
-                        ,ACCOUNT_ID
-                        ,BALANCE
-
-                    UNION ALL
-
-                    -- Actual Data for Net Revenue  
-                    SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
-                        ,Fund
-                        ,umonth AS "Calculation Month"
-                        ,'Month to Date' AS "Type"
-                        ,SUM(SMTD) AS "Actual"
-                        ,0 AS "Budget"
-                    FROM RAW_YARDI.GLTOTAL
-                    LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
-                    LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
-                    LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
-                    WHERE GLTOTAL.IBOOK IN (1,2,1,1,1)
-                        AND (GLTOTAL.SMTD <> 0)
-                        AND (
-                            KL_PROPERTY.ITYPE = 3
-                            AND YARDI_ID LIKE 'h%'
-                            AND KL_PROPERTY.HPROPERTY IN (
-                                SELECT DISTINCT HPROPERTY
-                                FROM RAW_YARDI.LISTPROP2
-                                WHERE HPROPLIST IN (
-                                        SELECT hmy
-                                        FROM RAW_YARDI.PROPERTY
-                                        WHERE RTRIM(SCODE) IN (
-                                                RTRIM('.fund1  ')
-                                                ,RTRIM('.fund2  ')
-                                                )
-                                        )
-                                )
-                            )
-                    GROUP BY umonth
-                        ,fund
-                        ,Budget_Category
-                        ,Fund
-                        ,ACCOUNT_ID
-                        ,BALANCE
-                ) a
-                GROUP BY "Calculation Month"
-                    ,"Budget Category"
-                    ,Fund
-                ) net_revenue_data
-                WHERE "Budget Category" IN (
-                        'Additional Rent'
-                        ,'Bad Debt Expense'
-                        ,'Base Rental Income'
-                        ,'Other Income'
-                        ,'Vacancy Loss'
-                        ,'Vacancy Loss - Initial Vacancy'
-                        )
-                GROUP BY "Calculation Month", Fund
-
-                UNION ALL
-
-                -- Operating Expense Section
-                SELECT 'Operating Expense' AS "Income Type"
-                    ,"Calculation Month"
-                    ,Fund
-                    ,SUM("MTD Actual") AS "MTD Actual"
-                    ,SUM("MTD Budget") AS "MTD Budget"
-                FROM (
-                    SELECT "Calculation Month"
-                        ,"Budget Category"
-                        ,Fund
-                        ,SUM(CASE 
-                                WHEN "Type" = 'Month to Date'
-                                    THEN "Actual"
-                                ELSE 0
-                                END) AS "MTD Actual"
-                        ,SUM(CASE 
-                                WHEN "Type" = 'Month to Date'
-                                    THEN "Budget"
-                                ELSE 0
-                                END) AS "MTD Budget"
-                FROM (
-                    -- Budget Data for Operating Expense
-                    SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
-                        ,Fund
-                        ,umonth AS "Calculation Month"
-                        ,'Month to Date' AS "Type"
-                        ,0 AS "Actual"
-                        ,SUM(SBUDGET) * Balance AS "Budget"
-                    FROM RAW_YARDI.GLTOTAL
-                    LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
-                    LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
-                    LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
-                    WHERE GLTOTAL.IBOOK = 1
-                        AND (GLTOTAL.SBUDGET <> 0)
-                        AND (
-                            KL_PROPERTY.ITYPE = 3
-                            AND (
-                                YARDI_ID LIKE 'h%'
-                                OR YARDI_ID LIKE 'u%'
-                                )
-                            AND KL_PROPERTY.HPROPERTY IN (
-                                SELECT DISTINCT HPROPERTY
-                                FROM RAW_YARDI.LISTPROP2
-                                WHERE HPROPLIST IN (
-                                        SELECT hmy
-                                        FROM RAW_YARDI.PROPERTY
-                                        WHERE RTRIM(SCODE) IN (
-                                                RTRIM('.fund1  ')
-                                                ,RTRIM('.fund2  ')
-                                                )
-                                        )
-                                )
-                            )
-                    GROUP BY umonth
-                        ,Fund
-                        ,Budget_Category
-                        ,ACCOUNT_ID
-                        ,BALANCE
-
-                    UNION ALL
-
-                    -- Actual Data for Operating Expense
-                    SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
-                        ,Fund
-                        ,umonth AS "Calculation Month"
-                        ,'Month to Date' AS "Type"
-                        ,SUM(SMTD) AS "Actual"
-                        ,0 AS "Budget"
-                    FROM RAW_YARDI.GLTOTAL
-                    LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
-                    LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
-                    LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
-                    WHERE GLTOTAL.IBOOK IN (1,2,1,1,1)
-                        AND (GLTOTAL.SMTD <> 0)
-                        AND (
-                            KL_PROPERTY.ITYPE = 3
-                            AND (
-                                YARDI_ID LIKE 'h%'
-                                OR YARDI_ID LIKE 'u%'
-                                )
-                            AND KL_PROPERTY.HPROPERTY IN (
-                                SELECT DISTINCT HPROPERTY
-                                FROM RAW_YARDI.LISTPROP2
-                                WHERE HPROPLIST IN (
-                                        SELECT hmy
-                                        FROM RAW_YARDI.PROPERTY
-                                        WHERE RTRIM(SCODE) IN (
-                                                RTRIM('.fund1  ')
-                                                ,RTRIM('.fund2  ')
-                                                )
-                                        )
-                                )
-                            )
-                    GROUP BY umonth
-                        ,Fund
-                        ,Budget_Category
-                        ,ACCOUNT_ID
-                        ,BALANCE
-                ) b
-                GROUP BY "Calculation Month"
-                    ,"Budget Category"
-                    ,fund
-                ) operating_expense_data
-                WHERE "Budget Category" IN (
-                        'HOA Expense'
-                        ,'Insurance Expense'
-                        ,'Marketing Expense'
-                        ,'Property Management Fee'
-                        ,'Property Taxes'
-                        ,'R&M'
-                        ,'Total Lease Fees'
-                        ,'Turnover'
-                        ,'Utility Expense'
-                        )
-                GROUP BY "Calculation Month", Fund
-
-                UNION ALL
-
-                -- Cap Ex Section
-                SELECT 'Cap Ex' AS "Income Type"
-                    ,"Calculation Month"
-                    ,Fund
-                    ,SUM("MTD Actual") AS "MTD Actual"
-                    ,SUM("MTD Budget") AS "MTD Budget"
-                FROM (
-                    SELECT "Calculation Month"
-                        ,"Budget Category"
-                        ,Fund
-                        ,SUM(CASE 
-                                WHEN "Type" = 'Month to Date'
-                                    THEN "Actual"
-                                ELSE 0
-                                END) AS "MTD Actual"
-                        ,SUM(CASE 
-                                WHEN "Type" = 'Month to Date'
-                                    THEN "Budget"
-                                ELSE 0
-                                END) AS "MTD Budget"
-                FROM (
-                    -- Budget Data for Cap Ex
-                    SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
-                        ,Fund
-                        ,umonth AS "Calculation Month"
-                        ,'Month to Date' AS "Type"
-                        ,0 AS "Actual"
-                        ,SUM(SBUDGET) * Balance AS "Budget"
-                    FROM RAW_YARDI.GLTOTAL
-                    LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
-                    LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
-                    LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
-                    WHERE GLTOTAL.IBOOK = 1
-                        AND (GLTOTAL.SBUDGET <> 0)
-                        AND (
-                            KL_PROPERTY.ITYPE = 3
-                            AND YARDI_ID LIKE 'h%'
-                            AND KL_PROPERTY.HPROPERTY IN (
-                                SELECT DISTINCT HPROPERTY
-                                FROM RAW_YARDI.LISTPROP2
-                                WHERE HPROPLIST IN (
-                                        SELECT hmy
-                                        FROM RAW_YARDI.PROPERTY
-                                        WHERE RTRIM(SCODE) IN (
-                                                RTRIM('.fund1  ')
-                                                ,RTRIM('.fund2  ')
-                                                )
-                                        )
-                                )
-                            )
-                    GROUP BY umonth
-                        ,Fund
-                        ,Budget_Category
-                        ,ACCOUNT_ID
-                        ,BALANCE
-
-                    UNION ALL
-
-                    -- Actual Data for Cap Ex
-                    SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
-                        ,Fund
-                        ,umonth AS "Calculation Month"
-                        ,'Month to Date' AS "Type"
-                        ,SUM(SMTD) AS "Actual"
-                        ,0 AS "Budget"
-                    FROM RAW_YARDI.GLTOTAL
-                    LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
-                    LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
-                    LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
-                    WHERE GLTOTAL.IBOOK IN (1,2,1,1,1)
-                        AND (GLTOTAL.SMTD <> 0)
-                        AND (
-                            KL_PROPERTY.ITYPE = 3
-                            AND YARDI_ID LIKE 'h%'
-                            AND KL_PROPERTY.HPROPERTY IN (
-                                SELECT DISTINCT HPROPERTY
-                                FROM RAW_YARDI.LISTPROP2
-                                WHERE HPROPLIST IN (
-                                        SELECT hmy
-                                        FROM RAW_YARDI.PROPERTY
-                                        WHERE RTRIM(SCODE) IN (
-                                                RTRIM('.fund1  ')
-                                                ,RTRIM('.fund2  ')
-                                                )
-                                        )
-                                )
-                            )
-                    GROUP BY umonth
-                        ,Fund
-                        ,Budget_Category
-                        ,ACCOUNT_ID
-                        ,BALANCE
-                ) c
-                GROUP BY "Calculation Month"
-                    ,"Budget Category"
-                    ,fund
-                ) cap_ex_data
-                WHERE "Budget Category" = 'CapEx'
-                GROUP BY "Calculation Month", Fund
-            ) financial_data
-            WHERE "Calculation Month" <= date_trunc('month', getdate())
-            GROUP BY "Calculation Month"
-                ,fund
-                ,"Income type"
-            ORDER BY "Calculation Month"
-                ,fund
-                ,"Income type"
-        ) aggregated_data
-        WHERE "Income type" = 'Cap Ex'
-    ) calculations
+                    -- Begin original inner logic (flattened CTE body) here
+                    SELECT "Calculation Month",
+                           Fund,
+                           "Income type",
+                           SUM("MTD Actual") AS "MTD Actual",
+                           SUM("MTD Budget") AS "MTD Budget"
+                    FROM (
+                        SELECT 'Net Revenue' AS "Income type"
+				,*
+			FROM (
+				SELECT "Calculation Month"
+					,"Budget Category"
+					,Fund
+					,SUM(CASE 
+							WHEN "Type" = 'Month to Date'
+								THEN "Actual"
+							ELSE 0
+							END) AS "MTD Actual"
+					,SUM(CASE 
+							WHEN "Type" = 'Month to Date'
+								THEN "Budget"
+							ELSE 0
+							END) AS "MTD Budget"
+					,SUM(CASE 
+							WHEN "Type" = 'Year to Date'
+								THEN "Actual"
+							ELSE 0
+							END) AS "YTD Actual"
+					,SUM(CASE 
+							WHEN "Type" = 'Year to Date'
+								THEN "Budget"
+							ELSE 0
+							END) AS "YTD Budget"
+				FROM (
+					/*Budget Data, all Book 2 */
+					(
+						SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+							,Fund
+							,umonth AS "Calculation Month"
+							,'Month to Date' AS "Type"
+							,0 AS "Actual"
+							,SUM(SBUDGET) * Balance AS "Budget"
+						FROM RAW_YARDI.GLTOTAL
+						LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+						LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+						LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+						WHERE GLTOTAL.IBOOK = 1
+							AND (GLTOTAL.SBUDGET <> 0)
+							AND (
+								KL_PROPERTY.ITYPE = 3
+								AND YARDI_ID LIKE 'h%'
+								AND KL_PROPERTY.HPROPERTY IN (
+									SELECT DISTINCT HPROPERTY
+									FROM RAW_YARDI.LISTPROP2
+									WHERE HPROPLIST IN (
+											SELECT hmy
+											FROM RAW_YARDI.PROPERTY
+											WHERE RTRIM(SCODE) IN (
+													RTRIM('.fund1  ')
+													,RTRIM('.fund2  ')
+													)
+											)
+									)
+								)
+						GROUP BY umonth
+							,KL_PROPERTY.YARDI_ID
+							,Budget_Category
+							,fund
+							,ACCOUNT_ID
+							,BALANCE
+						)
+					
+					UNION ALL
+					
+					/*Actual Data, book adjusts*/
+					(
+						SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+							,Fund
+							,umonth AS "Calculation Month"
+							,'Month to Date' AS "Type"
+							,SUM(SMTD) AS "Actual"
+							--,case when KL_ACCOUNT_MAP.BUDGET_CATEGORY = 'Bad Debt Expense' then  SUM(SMTD) *-1 else SUM(SMTD) end AS "Actual"
+							,0 AS "Budget"
+						FROM RAW_YARDI.GLTOTAL
+						LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+						LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+						LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+						WHERE GLTOTAL.IBOOK IN (
+								1
+								,2
+								,1
+								,1
+								,1
+								)
+							-- AND YEAR(GLTOTAL.umonth) = YEAR(TO_DATE('2/28/2025','AUTO'))
+							-- AND MONTH(GLTOTAL.umonth) = MONTH(TO_DATE('2/28/2025','AUTO')) 
+							AND (GLTOTAL.SMTD <> 0)
+							AND (
+								KL_PROPERTY.ITYPE = 3
+								AND YARDI_ID LIKE 'h%'
+								AND KL_PROPERTY.HPROPERTY IN (
+									SELECT DISTINCT HPROPERTY
+									FROM RAW_YARDI.LISTPROP2
+									WHERE HPROPLIST IN (
+											SELECT hmy
+											FROM RAW_YARDI.PROPERTY
+											WHERE RTRIM(SCODE) IN (
+													RTRIM('.fund1  ')
+													,RTRIM('.fund2  ')
+													)
+											)
+									)
+								)
+						GROUP BY umonth
+							,fund
+							,Budget_Category
+							,Fund
+							,ACCOUNT_ID
+							,BALANCE
+						)
+					) a
+				GROUP BY "Calculation Month"
+					,"Budget Category"
+					,Fund
+				) OperatingExpense
+			WHERE "Budget Category" IN (
+					'Additional Rent'
+					,'Bad Debt Expense'
+					,'Base Rental Income'
+					,'Other Income'
+					,'Vacancy Loss'
+					,'Vacancy Loss - Initial Vacancy'
+					)
+			-- Operating Expense
+			-- Operating Expense
+			-- Operating Expense
+			-- Operating Expense
+			
+			UNION ALL
+			
+			SELECT 'Operating Expense' AS "Income Type"
+				,*
+			FROM (
+				SELECT "Calculation Month"
+					,"Budget Category"
+					,Fund
+					,SUM(CASE 
+							WHEN "Type" = 'Month to Date'
+								THEN "Actual"
+							ELSE 0
+							END) AS "MTD Actual"
+					,SUM(CASE 
+							WHEN "Type" = 'Month to Date'
+								THEN "Budget"
+							ELSE 0
+							END) AS "MTD Budget"
+					,SUM(CASE 
+							WHEN "Type" = 'Year to Date'
+								THEN "Actual"
+							ELSE 0
+							END) AS "YTD Actual"
+					,SUM(CASE 
+							WHEN "Type" = 'Year to Date'
+								THEN "Budget"
+							ELSE 0
+							END) AS "YTD Budget"
+				FROM (
+					/*Budget Data, all Book 2 */
+					(
+						SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+							,Fund
+							,umonth AS "Calculation Month"
+							,'Month to Date' AS "Type"
+							,0 AS "Actual"
+							,SUM(SBUDGET) * Balance AS "Budget"
+						FROM RAW_YARDI.GLTOTAL
+						LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+						LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+						LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+						WHERE GLTOTAL.IBOOK = 1
+							AND (GLTOTAL.SBUDGET <> 0)
+							AND (
+								KL_PROPERTY.ITYPE = 3
+								AND (
+									YARDI_ID LIKE 'h%'
+									OR YARDI_ID LIKE 'u%'
+									)
+								AND KL_PROPERTY.HPROPERTY IN (
+									SELECT DISTINCT HPROPERTY
+									FROM RAW_YARDI.LISTPROP2
+									WHERE HPROPLIST IN (
+											SELECT hmy
+											FROM RAW_YARDI.PROPERTY
+											WHERE RTRIM(SCODE) IN (
+													RTRIM('.fund1  ')
+													,RTRIM('.fund2  ')
+													)
+											)
+									)
+								)
+						GROUP BY umonth
+							,Fund
+							,Budget_Category
+							,ACCOUNT_ID
+							,BALANCE
+						)
+					
+					UNION ALL
+					
+					/*Actual Data, book adjusts*/
+					(
+						SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+							,Fund
+							,umonth AS "Calculation Month"
+							,'Month to Date' AS "Type"
+							,SUM(SMTD) AS "Actual"
+							,0 AS "Budget"
+						FROM RAW_YARDI.GLTOTAL
+						LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+						LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+						LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+						WHERE GLTOTAL.IBOOK IN (
+								1
+								,2
+								,1
+								,1
+								,1
+								)
+							AND (GLTOTAL.SMTD <> 0)
+							AND (
+								KL_PROPERTY.ITYPE = 3
+								AND (
+									YARDI_ID LIKE 'h%'
+									OR YARDI_ID LIKE 'u%'
+									)
+								AND KL_PROPERTY.HPROPERTY IN (
+									SELECT DISTINCT HPROPERTY
+									FROM RAW_YARDI.LISTPROP2
+									WHERE HPROPLIST IN (
+											SELECT hmy
+											FROM RAW_YARDI.PROPERTY
+											WHERE RTRIM(SCODE) IN (
+													RTRIM('.fund1  ')
+													,RTRIM('.fund2  ')
+													)
+											)
+									)
+								)
+						GROUP BY umonth
+							,Fund
+							,Budget_Category
+							,ACCOUNT_ID
+							,BALANCE
+						)
+					) b
+				GROUP BY "Calculation Month"
+					,"Budget Category"
+					,fund
+				) NetOperatingIncome
+			WHERE "Budget Category" IN (
+					'HOA Expense'
+					,'Insurance Expense'
+					,'Marketing Expense'
+					,'Property Management Fee'
+					,'Property Taxes'
+					,'R&M'
+					,'Total Lease Fees'
+					,'Turnover'
+					,'Utility Expense'
+					)
+			-- Cap Exp
+			-- Cap Exp
+			-- Cap Exp
+			-- Cap Exp
+			-- Cap Exp
+			-- Cap Exp
+			
+			UNION ALL
+			
+			SELECT 'Cap Ex' AS "Income Type"
+				,*
+			FROM (
+				SELECT "Calculation Month"
+					,"Budget Category"
+					,Fund
+					,SUM(CASE 
+							WHEN "Type" = 'Month to Date'
+								THEN "Actual"
+							ELSE 0
+							END) AS "MTD Actual"
+					,SUM(CASE 
+							WHEN "Type" = 'Month to Date'
+								THEN "Budget"
+							ELSE 0
+							END) AS "MTD Budget"
+					,SUM(CASE 
+							WHEN "Type" = 'Year to Date'
+								THEN "Actual"
+							ELSE 0
+							END) AS "YTD Actual"
+					,SUM(CASE 
+							WHEN "Type" = 'Year to Date'
+								THEN "Budget"
+							ELSE 0
+							END) AS "YTD Budget"
+				FROM (
+					/*Budget Data, all Book 2 */
+					(
+						SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+							,Fund
+							,umonth AS "Calculation Month"
+							,'Month to Date' AS "Type"
+							,0 AS "Actual"
+							,SUM(SBUDGET) * Balance AS "Budget"
+						FROM RAW_YARDI.GLTOTAL
+						LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+						LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+						LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+						WHERE GLTOTAL.IBOOK = 1
+							AND (GLTOTAL.SBUDGET <> 0)
+							AND (
+								KL_PROPERTY.ITYPE = 3
+								AND YARDI_ID LIKE 'h%'
+								AND KL_PROPERTY.HPROPERTY IN (
+									SELECT DISTINCT HPROPERTY
+									FROM RAW_YARDI.LISTPROP2
+									WHERE HPROPLIST IN (
+											SELECT hmy
+											FROM RAW_YARDI.PROPERTY
+											WHERE RTRIM(SCODE) IN (
+													RTRIM('.fund1  ')
+													,RTRIM('.fund2  ')
+													)
+											)
+									)
+								)
+						GROUP BY umonth
+							,Fund
+							,Budget_Category
+							,ACCOUNT_ID
+							,BALANCE
+						)
+					
+					UNION ALL
+					
+					/*Actual Data, book adjusts*/
+					(
+						SELECT KL_ACCOUNT_MAP.BUDGET_CATEGORY AS "Budget Category"
+							,Fund
+							,umonth AS "Calculation Month"
+							,'Month to Date' AS "Type"
+							,SUM(SMTD) AS "Actual"
+							,0 AS "Budget"
+						FROM RAW_YARDI.GLTOTAL
+						LEFT OUTER JOIN RAW_YARDI.KL_ACCOUNT_MAP ON GLTOTAL.HACCT = KL_ACCOUNT_MAP.hAcct
+						LEFT OUTER JOIN RAW_YARDI.PROPERTY ON GLTOTAL.Hppty = PROPERTY.HMY
+						LEFT OUTER JOIN RAW_YARDI.KL_PROPERTY ON KL_PROPERTY.hProperty = PROPERTY.HMY
+						WHERE GLTOTAL.IBOOK IN (
+								1
+								,2
+								,1
+								,1
+								,1
+								)
+							AND (GLTOTAL.SMTD <> 0)
+							AND (
+								KL_PROPERTY.ITYPE = 3
+								AND YARDI_ID LIKE 'h%'
+								AND KL_PROPERTY.HPROPERTY IN (
+									SELECT DISTINCT HPROPERTY
+									FROM RAW_YARDI.LISTPROP2
+									WHERE HPROPLIST IN (
+											SELECT hmy
+											FROM RAW_YARDI.PROPERTY
+											WHERE RTRIM(SCODE) IN (
+													RTRIM('.fund1  ')
+													,RTRIM('.fund2  ')
+													)
+											)
+									)
+								)
+						GROUP BY umonth
+							,Fund
+							,Budget_Category
+							,ACCOUNT_ID
+							,BALANCE
+						)
+					) c
+				GROUP BY "Calculation Month"
+					,"Budget Category"
+					,fund
+				) CapExp
+			WHERE "Budget Category" = 'CapEx'
+			
+                    ) a
+                    WHERE "Calculation Month" <= DATE_TRUNC('month', GETDATE())
+                    GROUP BY "Calculation Month", Fund, "Income type"
+                    ORDER BY "Calculation Month", Fund, "Income type"
+                ) FinancialBase
+            ) FinancialSummary
+            WHERE "Income type" = 'Cap Ex'
+        ) a
+    ) B
     GROUP BY "Calculation Month"
-)
+) C
 CROSS JOIN (
-    SELECT DESCRIPTION
-        ,KPI_TARGET
-        ,REPORT_URL
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL,FIELD_NAME
     FROM DATAHUB.DATA_DICTIONARY
     WHERE TABLE_NAME = 'KPI_COMPANY'
-        AND FIELD_NAME = 'BUDGETED_NET_CASHFLOW_PERCENT'
-) d
-WHERE "Calculation Month" < date_trunc('month', getdate())
-    AND MTD_BUDGET > 0
-GROUP BY "Calculation Month"
-    ,d.KPI_TARGET
-    ,d.DESCRIPTION
-    ,d.REPORT_URL
+      AND FIELD_NAME = 'BUDGETED_NET_CASHFLOW'
+) D
 
 
 UNION
