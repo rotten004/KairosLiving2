@@ -409,7 +409,7 @@ VALUES  (
 	,'Property List'
 	,'Property List'
 	,'Esusu - FULL Property List.txt'
-	,'essence.auto.fee.govern.achieve@addtodropbox.com'
+	,'essence.auto.fee.govern.achieve@addtodropbox.com; william@esusu.org'
 	,'propertymgr@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached.Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. IF you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
