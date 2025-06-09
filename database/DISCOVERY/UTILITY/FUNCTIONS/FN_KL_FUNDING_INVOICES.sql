@@ -355,7 +355,8 @@ SELECT
 	--  WHEN GLInvRegTrans.BOPEN = 0 THEN ''Paid'' 
 	--  END AS "Invoice Status"
 
-	,CASE WHEN UPPER(wf_tran_step_current.sName) LIKE ''%REJECTION%'' THEN ''Rejected''
+	,CASE --WHEN UPPER(wf_tran_step_current.sName) LIKE ''%REJECTION%'' THEN ''Rejected''
+          WHEN wf_tran_step_current.sName LIKE ''Reject%'' THEN ''Rejected'' /*Updated 03.11.2025 in SQL - New rejection step, 06.09.2025 in Snowflake*/
 		  ELSE ''In Progress''
 		  END AS "Invoice Status"
 

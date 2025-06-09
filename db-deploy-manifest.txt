@@ -41,5 +41,5 @@
 
 #################################################################
 
-## update work order view
-database/DISCOVERY/DATAHUB/VIEWS/VW_API_WORK_ORDERS.sql  
+
+database/DISCOVERY/UTILITY/FUNCTIONS/FN_KL_FUNDING_INVOICES.sql  
