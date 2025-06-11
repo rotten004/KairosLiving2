@@ -42,4 +42,4 @@
 #################################################################
 
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql  
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_VENDOR.sql  
