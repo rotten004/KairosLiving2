@@ -4,6 +4,7 @@ create or replace view DATAHUB_ETL.VW_LEASE_SEGMENT(
 	LEASE_SEGMENT_KEY,
 	PROPERTY_KEY,
 	PROPERTY_ID,
+	YARDI_PROPERTY_CODE,
 	RESIDENT_KEY,
 	RESIDENT_ID,
 	LEASE_KEY,
@@ -21,6 +22,7 @@ create or replace view DATAHUB_ETL.VW_LEASE_SEGMENT(
 select LEASE_SEGMENT_KEY,
 	PROPERTY_KEY,
 	PROPERTY_ID,
+	YARDI_PROPERTY_CODE,
 	RESIDENT_KEY,
 	RESIDENT_ID,
 	LEASE_KEY,
@@ -40,6 +42,7 @@ select  distinct
         HASH(b.property_id ||''|| b.resident_id ||''|| coalesce(lease.lease_id,lease.resident_ID) ||''|| b.start_date ) as LEASE_SEGMENT_KEY,
         b.property_key as PROPERTY_KEY,
         b.property_id as PROPERTY_ID,
+        prop.SCODE as YARDI_PROPERTY_CODE,
         b.resident_key as RESIDENT_KEY,
         b.resident_id as RESIDENT_ID,
         hash(lease.lease_id) as lease_key,
@@ -84,7 +87,7 @@ from (select distinct property_key,
                          and lead(charge_amount,2) over (partition by resident_key,property_key order by charge_post_month) = charge_amount 
                         then 1
                 end as flag
-        from vw_resident_charge
+        from VW_RESIDENT_CHARGE
         where rtrim(charge_name) in ('Base Rent','HAP Rent - HAP Contribution', 'HAP Rent - Tenant Contribution')
             and charge_ref is not null
             --and property_key = '-5440550168591366425'
@@ -96,7 +99,7 @@ left join
         resident_key,
         charge_post_month as dt,
         charge_amount as Amenity_charges
-from vw_resident_charge
+from VW_RESIDENT_CHARGE
 where rtrim(charge_name) in ('Amenities')
     and charge_ref is not null
    -- and property_key = '-5440550168591366425'
@@ -109,7 +112,7 @@ left join
         resident_key,
         charge_post_month as dt,
         charge_amount as conc
-from vw_resident_charge
+from VW_RESIDENT_CHARGE
 where rtrim(charge_name) in ('Concession','ONETIME Concession with 12 Month','ONETIME Concession with 15 Month','ONETIME Concession with 24 Month','ONETIME Concession with 36 Month')
     and charge_ref is not null
    -- and property_key = '-5440550168591366425'
@@ -122,7 +125,7 @@ left join
         resident_key,
         charge_post_month as dat,
         charge_amount as pet_rent
-from vw_resident_charge
+from VW_RESIDENT_CHARGE
 where rtrim(charge_name) in ('Pet Fee','Pet Rent')
     and charge_ref is not null
     --and property_key = '-5440550168591366425'
@@ -135,7 +138,7 @@ left join
         resident_key,
         charge_post_month as daat,
         charge_amount as mtm_rent
-from vw_resident_charge
+from VW_RESIDENT_CHARGE
 where rtrim(charge_name) = 'Month-To-Month Rent'
     and charge_ref is not null
     --and property_key = '-5440550168591366425'
@@ -148,7 +151,7 @@ left join
         resident_key,
         charge_post_month as dt1,
         charge_amount as stlfRent
-from vw_resident_charge
+from VW_RESIDENT_CHARGE
 where rtrim(charge_name) = 'Short Term Lease Fee'
     and charge_ref is not null
     --and property_key = '-5440550168591366425'
@@ -156,11 +159,14 @@ where rtrim(charge_name) = 'Short Term Lease Fee'
 on (b.property_key = mtm.property_key 
     and b.resident_key = mtm.resident_key 
     and stlf.dt1 between b.start_date and b.end_date)
-left outer join vw_lease lease
+left outer join VW_LEASE lease
 on b.property_key = lease.property_key
     and b.resident_key = lease.resident_key
     and b.start_date between lease.lease_start_date and lease.lease_end_date
     and lease.LEASE_STATUS not in ('Denied')
+left outer join RAW_YARDI.PROPERTY prop
+on b.property_id = prop.HMY 
+WHERE prop.SCODE LIKE 'h%'
 );
 
 /*ROLLBACK*/
