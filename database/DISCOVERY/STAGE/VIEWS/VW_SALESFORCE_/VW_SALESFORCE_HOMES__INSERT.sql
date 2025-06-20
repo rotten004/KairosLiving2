@@ -459,6 +459,9 @@ WITH CTE AS (
 		,NULLIF(t.$455::STRING,'')								  AS County_ZipCode_Lookup__c
 		,NULLIF(t.$456::STRING,'')								  AS Homes_Appendix__c
 		,NULLIF(t.$457::STRING,'')								  AS Fund__c 
+	
+		,NULLIF(t.$458::STRING,'')								  AS Approved_For_Address_Pipeline__c
+		,NULLIF(t.$459::STRING,'')								  AS Address_Change_Type__c
 	FROM @STAGE.AZSTAGE/SALESFORCE/HOMES/HOMES.csv (file_format => 'STAGE.CSV_FORMAT') AS t
 	WHERE Id IS NOT NULL AND Name IS NOT NULL
 )
@@ -920,7 +923,10 @@ SELECT Id
 	,County_State_Lookup__c
 	,County_ZipCode_Lookup__c
 	,Homes_Appendix__c
-	,Fund__c  
+	,Fund__c
+
+	,Approved_For_Address_Pipeline__c
+	,Address_Change_Type__c  
 	
 	,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
 	,CURRENT_USER()                              AS etl_inserted_by

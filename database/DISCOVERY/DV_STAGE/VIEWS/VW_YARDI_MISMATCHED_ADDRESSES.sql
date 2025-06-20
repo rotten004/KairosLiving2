@@ -13,11 +13,14 @@ SELECT DISTINCT id AS Salesforce_ID
   ,state__c AS Validated_State
   ,left(zip1__c,5) AS Validated_Zip
   ,ADDRESS_VERIFICATION_TIME_STAMP__C AS  Validation_Timestamp
+  ,Approved_For_Address_Pipeline__c
+  ,Address_Change_Type__c
 FROM 
   SALESFORCE.HOMES
 WHERE
   Billing_Address_Status__c = 'Verified' 
   and IS_CURRENT = 'TRUE'
+  and Approved_For_Address_Pipeline__c = 'TRUE'
   and Name = concat(Address__c,' ', City__c,' ', State__c,' ',left(Zip1__c,5))
   and home_closing_status__c in ('Closed','Under Contract','Closing Date Confirmed','Wrapped Up') 
   and opportunity_stage__c != 'Deal Lost'
@@ -37,7 +40,8 @@ INNER JOIN raw_yardi.propbut_underwriting u on u.hcode = p.hproperty
 WHERE p.yardi_id like 'h%'
   and p.acquisition_date is not null and p.sale_date is null
 )
-select salesforce_id, yardi_id, validated_address_full_zip5, current_address_full, Validation_Timestamp
+select salesforce_id, yardi_id, validated_address_full_zip5, current_address_full, Validation_Timestamp,
+    Approved_For_Address_Pipeline__c, Address_Change_Type__c
 FROM homes
 LEFT OUTER JOIN yardi on homes.Salesforce_ID = yardi.salesforce_home_id
 where UPPER(homes.Validated_Address_Full_Zip5) != UPPER(yardi.current_address_full);

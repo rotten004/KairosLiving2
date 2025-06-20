@@ -17,6 +17,7 @@ FROM
 Where 
   Billing_Address_Status__c = 'Verified' 
   and IS_CURRENT = 'TRUE' 
+  and Approved_For_Address_Pipeline__c = 'TRUE'
   and Name!=concat(Address__c,' ', City__c,' ', State__c,' ',left(Zip1__c,5))
   and home_closing_status__c in ('Closed','Under Contract','Closing Date Confirmed','Wrapped Up') and opportunity_stage__c != 'Deal Lost'
 )

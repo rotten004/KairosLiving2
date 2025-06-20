@@ -1,8 +1,6 @@
 /*CHANGE*/
 CREATE OR REPLACE VIEW RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST AS
 
-
-
 WITH balances AS (
     SELECT
          KL_TENANT.RESIDENT_ID
@@ -29,6 +27,8 @@ WITH balances AS (
 , details AS (
     SELECT
         KL_ROOMMATES.RESIDENT_ID
+        ,KL_ROOMMATES.HPERSON AS PERSON_ID
+        ,KL_ROOMMATES.YARDI_ID
         ,KL_ROOMMATES.CELL
         ,KL_ROOMMATES.FIRST_NAME
         ,KL_ROOMMATES.LAST_NAME
@@ -59,10 +59,10 @@ WITH balances AS (
 )
 , residents AS (
     SELECT 
-        BALANCES.RESIDENT_ID
+        BALANCES.RESIDENT_ID AS YARDI_ID
         ,BALANCES.RESIDENT_STATUS
-        ,BALANCES.HTENANT
-        ,BALANCES.BALANCE_OWED
+        ,DETAILS.PERSON_ID
+        ,BALANCES.BALANCE_OWED AS BALANCE
         ,DETAILS.STATE
         ,DETAILS.FIRST_NAME
         ,DETAILS.LAST_NAME
@@ -79,7 +79,7 @@ WITH balances AS (
             WHEN DETAILS.STATE IN ('GA','SC','NC') THEN 'Wed'
             WHEN DETAILS.STATE IN ('AL','FL','MS','MO') THEN 'Thu'
             WHEN DETAILS.STATE IN ('OK','AR','TN','OH') THEN 'Fri'
-            ELSE NULL END AS CAMPAIGN_DAY_OF_MONTH
+            ELSE NULL END AS CAMPAIGN_DAY_OF_WEEK
     FROM balances
     JOIN details on balances.resident_id = details.resident_id
     JOIN memo on memo.hfilercd = balances.htenant
@@ -150,16 +150,32 @@ WITH balances AS (
     SELECT 31 , 'PAST' UNION ALL
     SELECT 31 , 'CURRENT_SMALL_BALANCE'
 )
-, call_list as (
+, full_list as (
 	SELECT 
 		residents.*
+        ,DAYOFMONTH(CURRENT_DATE) as day_of_month
+        ,DAYNAME(CURRENT_DATE) as day_of_week
+        ,campaign_schedule.day_of_month as cs_dom
+        -- so i need logic that will only populate the campaign name field when we match both Day of Week and Day of Month.
 	FROM residents
-	JOIN campaign_schedule ON residents.CAMPAIGN_NAME = campaign_schedule.CAMPAIGN_NAME
-	WHERE CAMPAIGN_DAY_OF_MONTH = DAYNAME(CURRENT_DATE())
+	LEFT OUTER JOIN campaign_schedule ON residents.CAMPAIGN_NAME = campaign_schedule.CAMPAIGN_NAME and campaign_schedule.day_of_month = dayofmonth(current_date)
+	-- WHERE CAMPAIGN_DAY_OF_MONTH = DAYNAME(CURRENT_DATE())
 )
- SELECT DISTINCT * 
- FROM call_list
- ORDER BY RESIDENT_ID
+ SELECT DISTINCT 
+    yardi_id
+    ,resident_status
+    ,person_id
+    ,balance
+    ,state
+    ,first_name
+    ,last_name
+    ,cell
+    ,case when campaign_name is not null and day_of_week = campaign_day_of_week and cs_dom is not null
+        then campaign_name else null end as collections_campaign
+    -- this didn't quite work, it is pulling in NOTICE and PAST also. 
+ FROM full_list
+ WHERE cell is not null
+ ORDER BY 1
 ;
 
 /*ROLLBACK*/
