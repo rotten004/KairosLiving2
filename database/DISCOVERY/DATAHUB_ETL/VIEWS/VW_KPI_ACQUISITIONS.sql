@@ -3,70 +3,152 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_KPI_ACQUISITIONS
 AS 
 
  --DEED_RECIEVED_PERCENT
-
 SELECT
-    'KPI_ACQUISITIONS' AS CATEGORY,
+ 'KPI_ACQUISITIONS' AS CATEGORY,
     'DEED_RECIEVED_PERCENT' AS KPI,
-    TO_DATE(TO_CHAR(DATE_FROM_PARTS(COALESCE(hc.AllClosedYear, ud.FiveDaysYear), COALESCE(hc.AllClosedMonth, ud.FiveDaysMonth), 1), 'YYYY-MM-DD')) AS PERIOD,
-    ROUND(
-        CASE 
-            WHEN COALESCE(hc.HomesClosed, 0) = 0 THEN 0
-            ELSE CAST(COALESCE(ud.Under5Days, 0) AS FLOAT) / COALESCE(hc.HomesClosed, 0)
-        END, 
-    4) AS DATA_POINT,
-    d.KPI_TARGET AS TARGET_DATA_POINT,
+a.PERIOD,
+       ifnull(OnTimeDeeds/Homes_Closed,0) AS DATA_POINT,
+d.KPI_TARGET AS TARGET_DATA_POINT,
     d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-    d.REPORT_URL
+   d.REPORT_URL
 FROM
+-- homes closed
 (
-    -- All homes closed in the month
-    SELECT 
-        YEAR(HOME_CLOSING_DATE__C) AS AllClosedYear, 
-        MONTH(HOME_CLOSING_DATE__C) AS AllClosedMonth,
-        COUNT(DISTINCT name) AS HomesClosed
-    FROM SALESFORCE.HOMES_APPENDIX
-    WHERE HOME_CLOSING_STATUS__C IN ('Closed', 'Wrapped')
-    GROUP BY YEAR(HOME_CLOSING_DATE__C), MONTH(HOME_CLOSING_DATE__C)
-) hc
-left outer join
-(
-Select distinct year(HOME_CLOSING_DATE__C) FiveDaysYear , month(HOME_CLOSING_DATE__C) FiveDaysMonth, count(*) Under5Days
-from
-(
-SELECT distinct  ABS(DATEDIFF(DAY, CASE
-                         WHEN (First_Recording IS NULL
-                             AND DeedExists ='Yes' )
-                        THEN last_modified
-                        WHEN First_Recording IS NOT NULL THEN First_Recording
-                             ELSE '1/1/2020'
-                         END, HOME_CLOSING_DATE__C)) Elapsed,*
-FROM
-  (SELECT distinct name,ID,
-          case when recorded_deed__c is null then 'No' Else 'Yes' End DeedExists,
-          HOME_CLOSING_DATE__C,
-          last_value(lastmodifieddate) OVER (PARTITION BY ID
-                                             ORDER BY lastmodifieddate DESC) AS Last_Modified,
-        last_value(RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C) OVER (PARTITION BY ID
-                                             ORDER BY RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C DESC) AS First_Recording
+SELECT date_trunc('month', home_closing_date__c) PERIOD,
+          count(*) Homes_Closed
+   FROM
+     (SELECT DISTINCT replace(name, '  ', ' ') AS name,
+                      home_closing_date__c,
+                      id,
+                      Deedlink,
+                      ProbableUploadDate,
+                      Elapsed,RowNum
+      FROM (SELECT DISTINCT replace(name, '  ', ' ') AS name,
+                   home_closing_date__c,
+                   id,
+                   lastmodifieddate,
+                   Deedlink,
+                   ProbableUploadDate,
+                   Elapsed,
+            
+                   row_number() over(PARTITION BY name
+                                     ORDER BY lastmodifieddate) AS RowNum
    FROM SALESFORCE.HOMES_APPENDIX
-   WHERE recorded_deed__c IS NOT NULL
-     OR RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C IS NOT NULL order by name--name ='100 Santiago Ct Lafayette LA 70507' and
-) Homes_With_Deeds
-where Elapsed <=5
-) a
-group by year(HOME_CLOSING_DATE__C), month(HOME_CLOSING_DATE__C)
+   LEFT OUTER JOIN
+     (SELECT DISTINCT ABS(DATEDIFF(DAY, CASE
+                                            WHEN (First_Recording IS NULL
+                                                  AND DeedExists ='Yes') THEN last_modified
+                                            WHEN First_Recording IS NOT NULL THEN First_Recording
+                                            ELSE '1/1/2020'
+                                        END, OnTimeCloseDate_C)) Elapsed,
+                      CASE
+                          WHEN (First_Recording IS NULL
+                                AND DeedExists ='Yes') THEN last_modified
+                          WHEN First_Recording IS NOT NULL THEN First_Recording
+                          ELSE '1/1/1900'
+                      END AS ProbableUploadDate,
+                      *
+      FROM
+        (SELECT DISTINCT replace(name, '  ', ' ') AS OnTimeName,
+                         ID AS OnTimeID,
+                         recorded_deed__c Deedlink,
+                         CASE
+                             WHEN recorded_deed__c IS NULL THEN 'No'
+                             ELSE 'Yes'
+                         END DeedExists,
+                         HOME_CLOSING_DATE__C OnTimeCloseDate_C,
+                         
+                         last_value(lastmodifieddate) OVER (PARTITION BY ID
+                                                            ORDER BY lastmodifieddate DESC) AS Last_Modified,
+                         last_value(RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C) OVER (PARTITION BY ID
+                                                                                      ORDER BY RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C DESC) AS First_Recording
+         FROM SALESFORCE.HOMES_APPENDIX
+         WHERE recorded_deed__c IS NOT NULL
+           OR RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C IS NOT NULL
+         ORDER BY OnTimeName--name ='100 Santiago Ct Lafayette LA 70507' and
+) Homes_With_Deeds --where Elapsed <=5
+) OnTime ON ontime.OnTimeID = HOMES_APPENDIX.ID
+   WHERE home_closing_status__c ='Closed') --Homes Closed...
+-- Homes Closed...
 
+      WHERE RowNum = 1 and (Deedlink is null or datediff(day, home_closing_date__c, getdate())>5 )
+      )
+   GROUP BY date_trunc('month', home_closing_date__c)
+   
+   ) A
+   
+left outer JOIN
 
-) ud
+-- On time deeds
+  (
+  SELECT date_trunc('month', home_closing_date__c) PERIOD,
+          count(*) OnTimeDeeds
+   FROM
+     (SELECT DISTINCT replace(name, '  ', ' ') AS name,
+                      home_closing_date__c,
+                      id,
+                      Deedlink,
+                      ProbableUploadDate,
+                      Elapsed,RowNum
+      FROM (SELECT DISTINCT replace(name, '  ', ' ') AS name,
+                   home_closing_date__c,
+                   id,
+                   lastmodifieddate,
+                   Deedlink,
+                   ProbableUploadDate,
+                   Elapsed,
+            
+                   row_number() over(PARTITION BY name
+                                     ORDER BY lastmodifieddate) AS RowNum
+   FROM SALESFORCE.HOMES_APPENDIX
+   LEFT OUTER JOIN
+     (SELECT DISTINCT ABS(DATEDIFF(DAY, CASE
+                                            WHEN (First_Recording IS NULL
+                                                  AND DeedExists ='Yes') THEN last_modified
+                                            WHEN First_Recording IS NOT NULL THEN First_Recording
+                                            ELSE '1/1/2020'
+                                        END, OnTimeCloseDate_C)) Elapsed,
+                      CASE
+                          WHEN (First_Recording IS NULL
+                                AND DeedExists ='Yes') THEN last_modified
+                          WHEN First_Recording IS NOT NULL THEN First_Recording
+                          ELSE '1/1/1900'
+                      END AS ProbableUploadDate,
+                      *
+      FROM
+        (SELECT DISTINCT replace(name, '  ', ' ') AS OnTimeName,
+                         ID AS OnTimeID,
+                         recorded_deed__c Deedlink,
+                         CASE
+                             WHEN recorded_deed__c IS NULL THEN 'No'
+                             ELSE 'Yes'
+                         END DeedExists,
+                         HOME_CLOSING_DATE__C OnTimeCloseDate_C,
+                         
+                         last_value(lastmodifieddate) OVER (PARTITION BY ID
+                                                            ORDER BY lastmodifieddate DESC) AS Last_Modified,
+                         last_value(RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C) OVER (PARTITION BY ID
+                                                                                      ORDER BY RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C DESC) AS First_Recording
+         FROM SALESFORCE.HOMES_APPENDIX
+         WHERE recorded_deed__c IS NOT NULL
+           OR RECORDED_DEE_DOCUMENT_UPLOAD_TIME_STAMP__C IS NOT NULL
+         ORDER BY OnTimeName--name ='100 Santiago Ct Lafayette LA 70507' and
+) Homes_With_Deeds --where Elapsed <=5
+) OnTime ON ontime.OnTimeID = HOMES_APPENDIX.ID
+   WHERE home_closing_status__c ='Closed') --Homes Closed...
+-- Homes Closed...
 
-
-ON ud.FiveDaysYear = hc.AllClosedYear AND ud.FiveDaysMonth = hc.AllClosedMonth
+      WHERE elapsed<=5 and elapsed is not null
+        AND RowNum = 1
+        and deedlink is not null)
+   GROUP BY date_trunc('month', home_closing_date__c)
+   
+) B ON A.period = B.period
 CROSS JOIN (
-    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
-    FROM DATAHUB.DATA_DICTIONARY
-    WHERE TABLE_NAME = 'KPI_ACQUISITIONS'
-        AND FIELD_NAME = 'DEED_RECIEVED_PERCENT'
-) d
+ SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+   FROM DATAHUB.DATA_DICTIONARY
+  WHERE TABLE_NAME = 'KPI_ACQUISITIONS'
+    AND FIELD_NAME = 'DEED_RECIEVED_PERCENT') d
 
 
 UNION

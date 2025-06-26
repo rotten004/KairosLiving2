@@ -1256,6 +1256,288 @@ WHERE master_status = 'Stabilized In Repair'
   AND master_status_start_date IS NOT NULL
   AND master_status_end_date IS NOT NULL
 GROUP BY CATEGORY, KPI, PERIOD, D.DESCRIPTION, D.KPI_TARGET, D.REPORT_URL
+
+UNION
+
+-- STABILIZED_ECONOMIC_OCCUPANCY_PERCENT 
+SELECT 
+   'OCCUPANCY' AS CATEGORY,
+    'STABILIZED_ECONOMIC_OCCUPANCY_PERCENT' AS KPI,
+   MonthOwned AS Period,
+	--RentableDays, DaysRented, 
+	DaysRented / RentableDays AS DATA_POINT,
+   I.KPI_TARGET AS TARGET_DATA_POINT,      
+   I.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
+   I.REPORT_URL
+FROM (
+	--days owned
+	SELECT MonthOwned,sum(rentable_days) RentableDays
+	FROM (
+		SELECT DISTINCT date_trunc('month', DATE) MonthOwned,yardi_property_code,
+			CASE 
+				WHEN stabilization_date <= last_day_of_month
+					THEN CASE 
+							WHEN stabilization_date BETWEEN first_day_of_month
+									AND last_day_of_month
+								THEN datediff(day, stabilization_date, last_day_of_month) + 1
+							ELSE days_in_month
+							END
+				END AS rentable_days
+		FROM datahub.DATE
+		CROSS JOIN (
+			SELECT yardi_property_code
+				,acquisition_date
+				,economic_occupancy_status
+				,stabilization_date
+			FROM datahub.property)
+		--  where 
+		--   yardi_property_code in ('h0000145','h0000146' )
+		WHERE DATE <= getdate()
+			AND DATE > '2018-01-01'
+		-- Stazbilization
+		--and stabilization_date < first_day_of_month
+		-- Stazbilization
+		ORDER BY date_trunc('month', DATE)) A
+	GROUP BY MonthOwned
+	ORDER BY MonthOwned
+	) HomesOwned
+INNER JOIN
+	(
+	SELECT MonthRented,sum(RentedDays) DaysRented
+	FROM (
+		SELECT DISTINCT date_trunc('month', DATE) MonthRented
+			,first_day_of_month
+			,last_day_of_month
+			,OccupancyStartDate
+			,ERD
+			,p.yardi_property_code,
+			 CASE 
+				WHEN (
+						first_day_of_month BETWEEN OccupancyStartDate
+							AND ERD
+						OR last_day_of_month BETWEEN OccupancyStartDate
+							AND ERD
+						)
+					AND stabilization_date <= last_day_of_month
+					THEN CASE 
+							WHEN OccupancyStartDate > first_day_of_month
+								THEN datediff(day, OccupancyStartDate, last_day_of_month) + 1
+							ELSE CASE 
+									WHEN ERD < last_day_of_month
+										THEN datediff(day, first_day_of_month, ERD) + 1
+									ELSE days_in_month
+									END
+							END
+				ELSE 0
+				END AS RentedDays
+		FROM datahub.DATE
+		CROSS JOIN (
+			-- Days Rented
+			--select * from lease where yardi_property_code ='h0000145'
+			-- Total Days leased
+			-- 1:43PM - results check by Becky
+			-- Returns date ranges of leased.
+			SELECT a.yardi_property_code
+				,a.Resident_id
+				,to_date(OccupancyStartDate) OccupancyStartDate
+				,to_date(CASE 
+						WHEN ERD > getdate()
+							THEN getdate()
+						ELSE ERD
+						END) ERD
+			FROM (
+				SELECT p.yardi_property_code
+					,Resident_id
+					,min(to_date(move_in_Date)) OccupancyStartDate
+				FROM datahub.lease l
+				INNER JOIN datahub.property p ON p.yardi_property_code = l.yardi_property_code
+				-- where yardi_property_code = 'h0000145' 
+				-- Stabilized
+				--where economic_occupancy_status='Occupied'
+				--where master_status = 'Stabilized Leased'
+				-- Stabilized
+				GROUP BY p.yardi_property_code
+					,resident_id) a
+			INNER JOIN (
+				SELECT l.yardi_property_code
+					,r.Resident_id
+					,max(to_date(lease_end_date))
+					,max(to_date(economic_responsibilty_date))
+					,CASE 
+						WHEN CASE 
+								WHEN max(to_date(economic_responsibilty_date)) IS NOT NULL
+									THEN max(to_date(economic_responsibilty_date))
+								ELSE max(to_date(lease_end_date))
+								END > to_date(getdate())
+							THEN getdate()
+						ELSE CASE 
+								WHEN max(to_date(economic_responsibilty_date)) IS NOT NULL
+									THEN max(to_date(economic_responsibilty_date))
+								ELSE max(to_date(lease_end_date))
+								END
+						END ERD
+				FROM datahub.lease l
+				INNER JOIN datahub.resident r ON l.resident_id = r.resident_id
+				INNER JOIN (
+					SELECT resident_id,max(Lease_id) MaxLeaseID
+					FROM datahub.lease
+					GROUP BY resident_id
+					) MaxLease ON maxlease.resident_id = l.resident_id
+				WHERE
+					--l.yardi_property_code = 'h0000145' and 
+					r.resident_status <> 'Future'
+				GROUP BY l.yardi_property_code
+					,r.resident_id
+				) b ON a.yardi_property_code = b.yardi_property_code
+				AND a.Resident_id = b.resident_id
+				-- End Date ranges
+                ) A
+		INNER JOIN datahub.property p ON p.yardi_property_code = a.yardi_property_code
+        
+		WHERE DATE <= getdate()
+			AND DATE > '2018-01-01') D
+	GROUP BY MonthRented
+	ORDER BY MonthRented
+	)RentedDays ON HomesOwned.MonthOwned = RentedDays.MonthRented
+    CROSS JOIN (
+                  SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+                  FROM DATAHUB.DATA_DICTIONARY
+                  WHERE TABLE_NAME = 'KPI_COMPANY' AND FIELD_NAME ='STABILIZED_ECONOMIC_OCCUPANCY_PERCENT') I
+
+UNION
+
+-- ECONOMIC_OCCUPANCY_PERCENT
+SELECT 
+ 'OCCUPANCY' AS CATEGORY,
+    ' ECONOMIC_OCCUPANCY_PERCENT' AS KPI,
+MonthOwned AS PERIOD,
+    --RentableDays, DaysRented, 
+    DaysRented / RentableDays AS DATA_POINT,
+   I.KPI_TARGET AS TARGET_DATA_POINT,      
+   I.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
+   I.REPORT_URL
+FROM (
+   SELECT MonthOwned,
+          sum(rentable_days) RentableDays
+   FROM (
+      SELECT DISTINCT date_trunc('month', DATE) MonthOwned
+          , yardi_property_code
+          , CASE WHEN acquisition_date <= last_day_of_month THEN CASE WHEN acquisition_date BETWEEN first_day_of_month AND last_day_of_month THEN datediff(day, acquisition_date, last_day_of_month) + 1 ELSE days_in_month END END AS rentable_days
+      FROM datahub.DATE
+      CROSS JOIN (
+       SELECT yardi_property_code
+        , acquisition_date
+        , economic_occupancy_status
+       FROM datahub.property
+       )
+      --  where 
+      --   yardi_property_code in ('h0000145','h0000146' )
+      WHERE DATE <= getdate()
+       AND DATE > '2018-01-01'
+      ORDER BY date_trunc('month', DATE)
+      ) A
+ GROUP BY MonthOwned
+ ORDER BY MonthOwned
+ ) HomesOwned
+INNER JOIN
+  (SELECT MonthRented
+          , sum(RentedDays) DaysRented
+      FROM (
+       SELECT DISTINCT date_trunc('month', DATE) MonthRented
+        , first_day_of_month
+        , last_day_of_month
+        , OccupancyStartDate
+        , ERD
+        , yardi_property_code
+        , CASE 
+         WHEN first_day_of_month BETWEEN OccupancyStartDate
+           AND ERD
+          OR last_day_of_month BETWEEN OccupancyStartDate
+           AND ERD
+          THEN CASE 
+            WHEN OccupancyStartDate > first_day_of_month
+             THEN datediff(day, OccupancyStartDate, last_day_of_month) + 1
+            ELSE CASE 
+              WHEN ERD < last_day_of_month
+               THEN datediff(day, first_day_of_month, ERD) + 1
+              ELSE days_in_month
+              END
+            END
+         ELSE 0
+         END AS RentedDays
+       FROM datahub.DATE
+       CROSS JOIN (
+        -- Days Rented
+        --select * from lease where yardi_property_code ='h0000145'
+        -- Total Days leased
+        -- 1:43PM - results check by Becky
+        -- Returns date ranges of leased.
+        SELECT a.yardi_property_code
+         , a.Resident_id
+         , to_date(OccupancyStartDate) OccupancyStartDate
+         , to_date(CASE 
+           WHEN ERD > getdate()
+            THEN getdate()
+           ELSE ERD
+           END) ERD
+         ,
+        FROM (
+         SELECT p.yardi_property_code
+          , Resident_id
+          , min(to_date(move_in_Date)) OccupancyStartDate
+          ,
+         FROM datahub.lease l
+         INNER JOIN datahub.property p ON p.yardi_property_code = l.yardi_property_code
+         -- where yardi_property_code = 'h0000145' 
+         GROUP BY p.yardi_property_code
+          , resident_id
+         ) a
+        INNER JOIN (
+         SELECT l.yardi_property_code
+          , r.Resident_id
+          , max(to_date(lease_end_date))
+          , max(to_date(economic_responsibilty_date))
+          , CASE 
+           WHEN CASE 
+             WHEN max(to_date(economic_responsibilty_date)) IS NOT NULL
+              THEN max(to_date(economic_responsibilty_date))
+             ELSE max(to_date(lease_end_date))
+             END > to_date(getdate())
+            THEN getdate()
+           ELSE CASE 
+             WHEN max(to_date(economic_responsibilty_date)) IS NOT NULL
+              THEN max(to_date(economic_responsibilty_date))
+             ELSE max(to_date(lease_end_date))
+             END
+           END ERD
+         FROM datahub.lease l
+         INNER JOIN datahub.resident r ON l.resident_id = r.resident_id
+         INNER JOIN (
+          SELECT resident_id
+           , max(Lease_id) MaxLeaseID
+          FROM datahub.lease
+          GROUP BY resident_id
+          ) MaxLease ON maxlease.resident_id = l.resident_id
+         WHERE
+          --l.yardi_property_code = 'h0000145' and 
+          r.resident_status <> 'Future'
+         GROUP BY l.yardi_property_code
+          , r.resident_id
+         ) b ON a.yardi_property_code = b.yardi_property_code
+         AND a.Resident_id = b.resident_id
+         -- End Date ranges
+        ) A
+       WHERE DATE <= getdate()
+        AND DATE > '2018-01-01'
+       ) D
+      GROUP BY MonthRented
+      ORDER BY MonthRented
+      ) RentedDays ON HomesOwned.MonthOwned = RentedDays.MonthRented
+       CROSS JOIN (
+                   SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.DATA_DICTIONARY
+    WHERE TABLE_NAME = 'KPI_COMPANY'
+      AND FIELD_NAME = 'ECONOMIC_OCCUPANCY_PERCENT') I
 ORDER BY CATEGORY, PERIOD
 ;
 
