@@ -882,6 +882,38 @@ VALUES  (
     '/exportdata/',
     '1'
 	),(
+    'Resident List for The Pines at Ocala',
+	'Weekly',
+	'every Monday / Friday',
+	'9:00am cst',
+	'every Monday / Friday at 9:00am cst',
+	'Kairos Living Residents List for The Pines at Ocala',
+	'The Pines at Ocala Weekly Import',
+	'The Pines at Ocala Weekly Import',
+	'Resident List for The Pines at Ocala',
+	'Resident List for The Pines at Ocala',
+	'susan@sadoffandfischercpa.com',
+	'tyates@kairosliving.com;  jcoopmans@kairosliving.com',
+    '<html>Hello!<br><br>Please find attached our updated residents list for The Pines at Ocala. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+	'/exportdata/',
+	'1'
+	),(
+    'Move Out Extension Candidates',
+	'Monthly',
+	'25',
+	'9:00',
+	'Every 25th of the Month at 9AM Central Time',
+	'Monthly Move Out Extension Candidates',
+	'Move Out Extension Candidates',
+	'Move Out Extension Candidates',
+	'Move Out Extension Candidates',
+	'Move Out Extension Candidates',
+	'ahaines@kairosliving.com;bmodesty@kairosliving.com',
+	'vyates@kairosliving.com',
+	'<html>Hi there,<br><br>Please see attached the list of residents who potentially qualify for a move out extension.<br><br>Thank you!</html>',
+	'/exportdata/',
+	'1'
+	),(
 	'Kairos Living Address Changes Not Matching Yardi'
 	,'Address'
 	,'Changed Address'
