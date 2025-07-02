@@ -892,7 +892,7 @@ VALUES  (
 	'The Pines at Ocala Weekly Import',
 	'Resident List for The Pines at Ocala',
 	'Resident List for The Pines at Ocala',
-	'susan@sadoffandfischercpa.com',
+	'susan@sadoffandfischercpa.com; mtucker@ntactsecurity.com',
 	'tyates@kairosliving.com;  jcoopmans@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list for The Pines at Ocala. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
 	'/exportdata/',
