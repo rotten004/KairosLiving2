@@ -1015,7 +1015,7 @@ VALUES  (
 	,'Kairos_Jetty_Updates'
 	,'Kairos Living Address Changes.txt'
 	,'jmoran@sayrhino.com'
-	,'vyates@kairosliving.com'
+	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com'
 	,'<HTML><br>Jetty Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
@@ -1030,7 +1030,7 @@ VALUES  (
 	,'Kairos_Rhino_Updates'
 	,'Kairos Living Address Changes.txt'
 	,'support@sayrhino.com'
-	,'vyates@kairosliving.com'
+	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com'
 	,'<HTML><br>Rhino Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
@@ -1045,7 +1045,7 @@ VALUES  (
 	,'Kairos_HouseLens_Updates'
 	,'Kairos Living Address Changes.txt'
 	,'mcrone@houselens.com;dferrer@seek-now.com'
-	,'vyates@kairosliving.com'
+	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com;wyerxa@kairosliving.com'
 	,'<HTML><br>HouseLens Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
@@ -1060,7 +1060,7 @@ VALUES  (
 	,'Kairos_Leasing_Updates'
 	,'Kairos Living Address Changes.txt'
 	,'leasing@kairosliving.com'
-	,'alista@kairosliving.com;lbishop@kairosliving.com'
+	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com'
 	,'<HTML><br>Leasing Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file. Please work with RentCafe support to graveyard and recreated the impacted properties.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
@@ -1109,21 +1109,6 @@ VALUES  (
 	,'<HTML><br>Conservice Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
-	'PossessionPartner'
-	,'Address'
-	,'Notification of Address Changes'
-	,'NA'
-	,'NA Address'
-	,'Kairos Living - Notification of Address Changes'
-	,'Kairos Living - Notification of Address Changes'
-	,''
-	,'Kairos_PossessionPartner_Updates'
-	,'Kairos Living Address Changes.txt'
-	,'tsychareun@possessionpartner.com'
-	,'scooper@kairosliving.com'
-	,'<HTML><br>Possession Partner Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
-	,'/exportdata/','1'
-	),(
 	'ResidentInterface'
 	,'Address'
 	,'Notification of Address Changes'
@@ -1134,7 +1119,7 @@ VALUES  (
 	,''
 	,'Kairos_ResidentInterface_Updates'
 	,'Kairos Living Address Changes.txt'
-	,'nam@residentinterface.com'
+	,'nam@hunterwarfield.com'
 	,'scooper@kairosliving.com'
 	,'<HTML><br>Resident Interface Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
@@ -1166,9 +1151,9 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'jessica.bailey@alliant.com'
 	,'accountingfinance@kairosliving.com'
-	,'<HTML><br>Flex Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Alliant Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
-	)	,(
+	),(
 	'RentCheck_AddressChange'
 	,'Address'
 	,'Notification of Address Changes'
@@ -1181,7 +1166,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'lucy@rentcheck.com'
 	,'rchio@kairosliving.com'
-	,'<HTML><br>Flex Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>RentCheck Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'PropertyManagement'

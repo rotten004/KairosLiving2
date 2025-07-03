@@ -12,6 +12,8 @@ SELECT DISTINCT id AS Salesforce_ID
   ,state__c AS Validated_State
   ,left(zip1__c,5) AS Validated_Zip
   ,ADDRESS_VERIFICATION_TIME_STAMP__C AS  Validation_Timestamp
+  ,Approved_For_Address_Pipeline__c
+  ,Address_Change_Type__c
 FROM 
   SALESFORCE.HOMES
 Where 
