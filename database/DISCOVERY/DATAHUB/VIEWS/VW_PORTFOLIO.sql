@@ -40,7 +40,9 @@ create or replace view DATAHUB.VW_PORTFOLIO(
 	RENTCHECK_URL,
 	RENTLY_URL,
 	seeker360assets_landingpageurl,
-    economic_occupancy_status
+    economic_occupancy_status,
+    FLOORPLAN,
+    MAILBOX_INFORMATION
 ) as
 SELECT DISTINCT p.YARDI_PROPERTY_CODE
 	, p.ADDRESS
@@ -82,6 +84,8 @@ SELECT DISTINCT p.YARDI_PROPERTY_CODE
 	, p.RENTLY_URL
 	, a.seeker360assets_landingpageurl
 	, p.economic_occupancy_status
+	, p.floorplan
+    , p.mailbox_information
 FROM DATAHUB.PROPERTY AS p
 INNER JOIN (
 	SELECT pm2.yardi_property_code
