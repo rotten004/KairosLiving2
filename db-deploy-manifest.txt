@@ -41,4 +41,4 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_RENTLY/TABLES/URL_LISTINGS/URL_LISTINGS.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING.sql
