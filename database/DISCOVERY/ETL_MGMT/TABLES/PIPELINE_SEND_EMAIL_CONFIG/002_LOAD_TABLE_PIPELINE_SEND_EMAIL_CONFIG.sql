@@ -971,7 +971,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'anthonywilk@pwsc.com'
 	,'pcole@kairosliving.com'
-	,'<HTML><br>HomePro Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>HomePro Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'LeaseTrack_AddressChange'
@@ -986,7 +986,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'help@leasetrack.com;mharding@leasetrack.ai'
 	,'vyates@kairosliving.com'
-	,'<HTML><br>LeaseTrack Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>LeaseTrack Team,Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'ResidentShield_AddressChange'
@@ -1001,7 +1001,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'jody.long@yardi.com'
 	,'vyates@kairosliving.com'
-	,'<HTML><br>Resident Shield Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Resident Shield Team,Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Jetty_AddressChange'
@@ -1016,7 +1016,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'jmoran@sayrhino.com'
 	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com'
-	,'<HTML><br>Jetty Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Jetty Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Rhino_AddressChange'
@@ -1031,7 +1031,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'support@sayrhino.com'
 	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com'
-	,'<HTML><br>Rhino Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Rhino Team,Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'HouseLens_AddressChange'
@@ -1046,7 +1046,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'mcrone@houselens.com;dferrer@seek-now.com'
 	,'vyates@kairosliving.com;alista@kairosliving.com;lbishop@kairosliving.com;wyerxa@kairosliving.com'
-	,'<HTML><br>HouseLens Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>HouseLens Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Leasing Team'
@@ -1076,7 +1076,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'kairoshoa@associationonline.com'
 	,'tyates@kairosliving.com'
-	,'<HTML><br>Association Online Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Association Online Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'TaskEasy'
@@ -1091,7 +1091,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'arynne.mehl@taskeasy.com'
 	,'tyates@kairosliving.com'
-	,'<HTML><br>Task Easy Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Task Easy Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Conservice'
@@ -1106,7 +1106,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'abushnell@conservice.com;scottjones@conservice.com'
 	,'tyates@kairosliving.com'
-	,'<HTML><br>Conservice Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Conservice Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'ResidentInterface'
@@ -1121,7 +1121,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'nam@hunterwarfield.com'
 	,'scooper@kairosliving.com'
-	,'<HTML><br>Resident Interface Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Resident Interface Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Flex_AddressChange'
@@ -1136,7 +1136,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'chantee@getflex.com;felix@getflex.com'
 	,'scooper@kairosliving.com'
-	,'<HTML><br>Flex Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Flex Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Alliant_AddressChange'
@@ -1151,7 +1151,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'jessica.bailey@alliant.com'
 	,'accountingfinance@kairosliving.com'
-	,'<HTML><br>Alliant Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>Alliant Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'RentCheck_AddressChange'
@@ -1166,7 +1166,7 @@ VALUES  (
 	,'Kairos Living Address Changes.txt'
 	,'lucy@rentcheck.com'
 	,'rchio@kairosliving.com'
-	,'<HTML><br>RentCheck Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'<HTML><br>RentCheck Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'PropertyManagement'
