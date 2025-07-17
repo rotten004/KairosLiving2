@@ -915,7 +915,7 @@ VALUES  (
 	'1'
 	),(
 	'Kairos Living Address Changes Not Matching Yardi'
-	,'Address'
+	,'Address Internal'
 	,'Changed Address'
 	,'NA'
 	,'NA Address'
@@ -929,8 +929,8 @@ VALUES  (
 	,'<HTML><br>Kairos Technology Team,<br><br>There are validated Salesforce addresses where the homes ID is not in Yardi. Please see list attached.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
-	'Kairos Living Address Changes'
-	,'Address'
+	'Kairos Living Address Changes Technology FullList'
+	,'Address Internal'
 	,'Changed Addresses'
 	,'NA'
 	,'NA Address'
@@ -938,14 +938,14 @@ VALUES  (
 	,'Notification of Address Changes'
 	,''
 	,'Kairos_Technology_Updates'
-	,'Kairos Living Address Changes.txt'
+	,'Kairos Living Address Changes FullList.txt'
 	,'techsupport@kairosliving.com'
-	,'jsaxon@kairosliving.com'
-	,'<HTML><br>Kairos Technology Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br>Thank you,<br>Kairos Living</HTML>'
+	,'deisenstein@kairosliving.com'
+	,'<HTML><br>Kairos Technology Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file. Changes noted as MAJOR have been broadcast out to all partners. Changes noted as MINOR are for internal reference. All address changes need to be loaded to Yardi.<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'
 	),(
 	'Kairos Living Accounting'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -960,7 +960,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'HomePro'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -975,7 +975,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'LeaseTrack_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -990,7 +990,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'ResidentShield_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1005,7 +1005,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Jetty_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1020,7 +1020,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Rhino_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1035,7 +1035,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'HouseLens_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1050,7 +1050,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Leasing Team'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1065,7 +1065,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Association Online_AddressChanges'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1080,7 +1080,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'TaskEasy'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1095,7 +1095,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Conservice'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1110,7 +1110,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'ResidentInterface'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1125,7 +1125,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Flex_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1140,7 +1140,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'Alliant_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1155,7 +1155,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'RentCheck_AddressChange'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
@@ -1170,7 +1170,7 @@ VALUES  (
 	,'/exportdata/','1'
 	),(
 	'PropertyManagement'
-	,'Address'
+	,'Address - Partners'
 	,'Notification of Address Changes'
 	,'NA'
 	,'NA Address'
