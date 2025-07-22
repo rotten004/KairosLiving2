@@ -41,6 +41,6 @@
 
 #################################################################
 
-
+## change to link
  database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING.sql
  
