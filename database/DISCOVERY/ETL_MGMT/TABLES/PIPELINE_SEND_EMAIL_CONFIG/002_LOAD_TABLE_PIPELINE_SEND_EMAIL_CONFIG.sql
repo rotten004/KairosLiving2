@@ -836,7 +836,7 @@ VALUES  (
     ,'/exportdata/','1'
     ),(
 	'Atlanta Community Services'
-	,'MONTHLY'
+	,'Monthly'
 	,'1'
 	,'08:00'
 	,'Every 1st of the month at 8AM Central Time'
@@ -844,9 +844,9 @@ VALUES  (
 	,'ACS Monthly Import'
 	,'ACS Monthly Import'
 	,'Atlanta Community Services'
-	,'Atlanta Community Services'
-	,'sherry@atlantacommunityservices.com;  s.vernon@atlantacommunityservices.com'
-	,'tyates@kairosliving.com;  jcoopmans@kairosliving.com;  botten@kairosliving.com'
+	,'Atlanta Community Services.txt'
+	,'sherry@atlantacommunityservices.com;s.vernon@atlantacommunityservices.com'
+	,'tyates@kairosliving.com;jcoopmans@kairosliving.com;botten@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the monthly inspection report for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),(
@@ -891,9 +891,9 @@ VALUES  (
 	'The Pines at Ocala Weekly Import',
 	'The Pines at Ocala Weekly Import',
 	'Resident List for The Pines at Ocala',
-	'Resident List for The Pines at Ocala',
-	'susan@sadoffandfischercpa.com; mtucker@ntactsecurity.com',
-	'tyates@kairosliving.com;  jcoopmans@kairosliving.com',
+	'Resident List for The Pines at Ocala.txt',
+	'susan@sadoffandfischercpa.com',
+	'tyates@kairosliving.com;jcoopmans@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list for The Pines at Ocala. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
 	'/exportdata/',
 	'1'
@@ -907,9 +907,9 @@ VALUES  (
 	'The Pines at Ocala Weekly Import',
 	'The Pines at Ocala Weekly Import',
 	'Resident List for The Pines at Ocala',
-	'Resident List for The Pines at Ocala',
-	'susan@sadoffandfischercpa.com; mtucker@ntactsecurity.com',
-	'tyates@kairosliving.com;  jcoopmans@kairosliving.com',
+	'Resident List for The Pines at Ocala.txt',
+	'susan@sadoffandfischercpa.com',
+	'tyates@kairosliving.com;jcoopmans@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list for The Pines at Ocala. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
 	'/exportdata/',
 	'1'
@@ -923,7 +923,7 @@ VALUES  (
 	'Move Out Extension Candidates',
 	'Move Out Extension Candidates',
 	'Move Out Extension Candidates',
-	'Move Out Extension Candidates',
+	'Move Out Extension Candidates.txt',
 	'ahaines@kairosliving.com;bmodesty@kairosliving.com',
 	'vyates@kairosliving.com',
 	'<html>Hi there,<br><br>Please see attached the list of residents who potentially qualify for a move out extension.<br><br>Thank you!</html>',
@@ -939,7 +939,7 @@ VALUES  (
 	'Rejected Invoice Spreadsheet',
 	'Rejected Invoice Spreadsheet',
 	'Rejected Invoice Spreadsheet',
-	'Rejected Invoice Spreadsheet',
+	'Rejected Invoice Spreadsheet.txt',
 	'imacias@kairosliving.com;kmontiegel@kairosliving.com;aphipps@kairosliving.com',
 	'',
 	'<html>Hello!<br>Please see attached spreadsheet for rejected invoices.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
