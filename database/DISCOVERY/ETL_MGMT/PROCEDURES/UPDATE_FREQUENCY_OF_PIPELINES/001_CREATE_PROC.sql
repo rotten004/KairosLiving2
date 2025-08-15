@@ -42,15 +42,15 @@ where batch_configuration_key in('Land data from Yardi Frequent', 'Stage data fr
 and pipeline_key in ('RAW_YARDI_ETL.DETAIL','RAW_YARDI_ETL.GLDETAIL','RAW_YARDI_ETL.GLTOTAL','RAW_YARDI_ETL.TOTAL', 'RAW_YARDI.TOTAL', 'RAW_YARDI_ETL.AUDITTABLEENTRYDETAIL', 'RAW_YARDI.AUDITTABLEENTRYDETAIL', 'RAW_YARDI_ETL.YSIGNATURE','RAW_YARDI.YSIGNATURE');
 
 
--- update etl_mgmt.batch_pipeline_configuration
--- set batch_configuration_key = 'Land data from Yardi Frequent'
--- where pipeline_key LIKE 'RAW_YARDI_ETL.%'
--- AND batch_configuration_key = 'Land data from Source Systems';
+update etl_mgmt.batch_pipeline_configuration
+set batch_configuration_key = 'Land data from Yardi Frequent'
+where pipeline_key LIKE 'RAW_YARDI_ETL.%'
+AND batch_configuration_key = 'Land data from Source Systems';
 
--- update etl_mgmt.batch_pipeline_configuration
--- set batch_configuration_key = 'Stage data from Yardi Frequent'
--- where pipeline_key LIKE 'RAW_YARDI.%'
--- AND batch_configuration_key = 'Stage data from Landing';
+update etl_mgmt.batch_pipeline_configuration
+set batch_configuration_key = 'Stage data from Yardi Frequent'
+where pipeline_key LIKE 'RAW_YARDI.%'
+AND batch_configuration_key = 'Stage data from Landing';
 
 
 
