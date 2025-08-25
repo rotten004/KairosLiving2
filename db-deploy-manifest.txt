@@ -41,5 +41,4 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_RENTLY/TABLES/URL_LISTINGS/alter.sql
-database/DISCOVERY/RAW_RENTLY/VIEWS/VW_URL_LISTINGS.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_VENDOR.sql
