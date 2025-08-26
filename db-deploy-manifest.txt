@@ -41,4 +41,5 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_VENDOR.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING.sql
