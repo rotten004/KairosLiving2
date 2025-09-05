@@ -797,6 +797,36 @@ LEFT JOIN (
     WHERE TABLE_NAME = 'KPI_COMPANY' AND FIELD_NAME = 'ANNUALIZED_RESIDENT_RETENTION_PERCENT'
 ) dd ON 1=1
 
+
+union all
+
+--KPI PROSPECT_TO_COMPELETED_APP_RATIO
+SELECT     'Leasing'                          AS CATEGORY,
+           'PROSPECT_TO_COMPELETED_APP_RATIO' AS KPI,
+           PERIOD,
+           APPLICATION_DTMCount/FIRST_CONTACT_DTMCount    DATA_POINT,
+           APPLICATION_DTMCount AS POPULATION,
+           d.description                       AS data_point_description,
+           d.report_url
+FROM       (
+                SELECT   to_date(date_trunc('month',FIRST_CONTACT_DTM))         period,
+                         count(FIRST_CONTACT_DTM) FIRST_CONTACT_DTMCount,
+                         count(to_date(date_trunc('month',APPLICATION_DTM))) APPLICATION_DTMCount
+                FROM     lead
+                WHERE    FIRST_CONTACT_DTM IS NOT NULL
+                GROUP BY to_date(date_trunc('month',FIRST_CONTACT_DTM))
+                ORDER BY to_date(date_trunc('month',FIRST_CONTACT_DTM)) ) p
+CROSS JOIN
+           (
+              SELECT description,
+                     kpi_target,
+                     report_url
+              FROM   datahub.data_dictionary
+              WHERE  table_name = 'KPI_LEASING'
+              AND    field_name = 'PROSPECT_TO_COMPELETED_APP_RATIO' ) d
+
+
+
 order by kpi, period ;
 
 /*ROLLBACK*/
