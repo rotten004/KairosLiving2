@@ -460,8 +460,8 @@ union all
 SELECT 'Leasing' AS CATEGORY,
        'THREE_MONTH_EVICTION_RATE' AS KPI,
        to_date(P.DataPointDate) AS PERIOD,
-       EvictionCountThreeMonths AS DATA_POINT,
-       NULL AS POPULATION,
+       EvictionCountThreeMonths/(select count(*) from datahub.property) AS DATA_POINT,
+       (select count(*) from datahub.property) AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL AS REPORT_URL
@@ -501,9 +501,9 @@ select
 'Leasing' as CATEGORY,
 'SIX_MONTH_EVICTION_RATE' AS KPI,
 P.DataPointDate PERIOD,
-null AS POPULATION,
-EvictionCountSixMonths DATAPOINT,
-null population,
+EvictionCountSixMonths/(select count(*) from datahub.property) DATAPOINT,
+(select count(*) from datahub.property) POPULATION,
+d.kpi_target AS TARGET_DATA_POINT,
 d.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
 d.REPORT_URL
 from
@@ -577,7 +577,7 @@ SELECT 'Leasing' AS CATEGORY,
        'TURN_SLA_COMPLIANCE' AS KPI,
        to_date(date_trunc(MONTH, p.PERIOD)) PERIOD,
        CountLessThan60Days/CountInMarketing DATA_POINT,
-       NULL AS POPULATION,
+       CountInMarketing AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL
