@@ -806,13 +806,14 @@ SELECT     'Leasing'                          AS CATEGORY,
            PERIOD,
            APPLICATION_DTMCount/FIRST_CONTACT_DTMCount    DATA_POINT,
            APPLICATION_DTMCount AS POPULATION,
+           d.KPI_TARGET AS TARGET_DATA_POINT,
            d.description                       AS data_point_description,
            d.report_url
 FROM       (
                 SELECT   to_date(date_trunc('month',FIRST_CONTACT_DTM))         period,
                          count(FIRST_CONTACT_DTM) FIRST_CONTACT_DTMCount,
                          count(to_date(date_trunc('month',APPLICATION_DTM))) APPLICATION_DTMCount
-                FROM     lead
+                FROM     DATAHUB.LEAD
                 WHERE    FIRST_CONTACT_DTM IS NOT NULL
                 GROUP BY to_date(date_trunc('month',FIRST_CONTACT_DTM))
                 ORDER BY to_date(date_trunc('month',FIRST_CONTACT_DTM)) ) p
@@ -821,7 +822,7 @@ CROSS JOIN
               SELECT description,
                      kpi_target,
                      report_url
-              FROM   datahub.data_dictionary
+              FROM   DATAHUB.data_dictionary
               WHERE  table_name = 'KPI_LEASING'
               AND    field_name = 'PROSPECT_TO_COMPELETED_APP_RATIO' ) d
 
