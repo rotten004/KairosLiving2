@@ -46,5 +46,6 @@
 ## Added new KPI, " PROSPECT_TO_COMPELETED_APP_RATIO" Qualified LEad and Datat_dictionary table references.
 ## Changed the Eviction Rate queries to divide number of evictions by  the count of properties and use the count of properties as the population. Updated some population values.
 ## Removed duplicate KPIs. Fixed unequal columns in union.
+## Updated VW_KPI_LEASING.sql, Misc adjustments to naming.
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
 
