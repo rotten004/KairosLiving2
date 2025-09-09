@@ -1,7 +1,6 @@
 /*CHANGE*/
 
 
-
 CREATE OR REPLACE VIEW DATAHUB_ETL.VW_KPI_Leasing (
   CATEGORY,
   KPI,
@@ -160,6 +159,7 @@ MainQuery_Turn AS (
 )
 
 /* ---------- UNION ALL chain: every branch returns 8 columns ---------- */
+-- Branch 1
 SELECT
   'Leasing' AS CATEGORY,
   'INITIAL_LEASING_COMPLETION' AS KPI,
@@ -179,6 +179,8 @@ CROSS JOIN (
 
 UNION ALL
 
+
+-- Branch 2
 SELECT
   'Leasing',
   'TURN_LEASING_COMPLETION',
@@ -198,6 +200,8 @@ CROSS JOIN (
 
 UNION ALL
 
+
+-- Branch 3
 /* KPI: APPLICATION_TO_DECISION */
 SELECT 'Leasing' AS CATEGORY,
        'APPLICATION_TO_DECISION' AS KPI,
@@ -227,7 +231,7 @@ CROSS JOIN
   
   
  --KPI APPROVAL_TO_SIGNED_RATIO
- 
+ -- Branch 4
  SELECT 'Leasing' AS CATEGORY,
         'APPROVAL_TO_SIGNED_RATIO' AS KPI,
         to_date(period) as PERIOD,
@@ -259,7 +263,7 @@ CROSS JOIN
 union all
 
 --APP_SUBMITTED_TO LEASE_SIGNED_RATIO
-
+-- Branch 5
 SELECT 'Leasing' AS CATEGORY,
        'APP_SUBMITTED_TO LEASE_SIGNED_RATIO' AS KPI,
        to_date(period) AS  PERIOD,
@@ -289,7 +293,7 @@ CROSS JOIN
 union all
 
 
-
+-- Branch 6
 SELECT 'Leasing' AS CATEGORY,
        'INITIAL_SLA_COMPLIANCE' AS KPI,
        to_date(p.PERIOD) as PERIOD,
@@ -330,7 +334,7 @@ CROSS JOIN
   
   
 --Prospect to Tour
-
+-- Branch 7
 SELECT 'Leasing' AS CATEGORY,
        'PROSPECT_TO_SCHEDULED_TOUR_RATIO' AS KPI,
        to_date(PERIOD) AS PERIOD,
@@ -361,7 +365,7 @@ union all
 
 
 --Prospect to Tour
-
+-- Branch 8
 SELECT 'Leasing' AS CATEGORY,
        'PROSPECT_TO_TOUR_RATIO' AS KPI,
        to_date(PERIOD) AS PERIOD,
@@ -391,40 +395,8 @@ CROSS JOIN
 union all
 
 
-
 --Scheduled to Tour
-
-SELECT 'Leasing' AS CATEGORY,
-       'SCHEDULE_TO_TOUR_RATIO' AS KPI,
-       to_date(PERIOD) as PERIOD,
-       TourCount/ScheduledCount AS DATA_POINT,
-       ScheduledCount/100 AS POPULATION,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-       d.REPORT_URL AS REPORT_URL
-FROM
-  (SELECT to_date(date_trunc('month', SHOWING_SCHEDULED_DTM)) PERIOD,
-          count(SHOWING_SCHEDULED_DTM) ScheduledCount,
-          count(to_date(coalesce(date_trunc('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm)))) TourCount
-   from DATAHUB.LEAD
-   WHERE SHOWING_SCHEDULED_DTM IS NOT NULL
-   GROUP BY to_date(date_trunc('month', SHOWING_SCHEDULED_DTM))) p
-CROSS JOIN
-  (SELECT DESCRIPTION,
-          KPI_TARGET,
-          REPORT_URL
-   FROM DATAHUB.data_dictionary
-   WHERE TABLE_NAME = 'KPI_LEASING'
-     AND FIELD_NAME = 'SCHEDULE_TO_TOUR_RATIO') d
-
-
-
-union all
-
-
-
---Scheduled to Tour
-
+-- Branch 9
 SELECT 'Leasing' AS CATEGORY,
        'SCHEDULE_TO_TOUR_RATIO' AS KPI,
        to_date(PERIOD) AS PERIOD,
@@ -456,12 +428,12 @@ union all
 
 
 -- People evicted 3 months or less from move in
-
+-- Branch 10
 SELECT 'Leasing' AS CATEGORY,
        'THREE_MONTH_EVICTION_RATE' AS KPI,
        to_date(P.DataPointDate) AS PERIOD,
-       EvictionCountThreeMonths/(select count(*) from datahub.property) AS DATA_POINT,
-       (select count(*) from datahub.property) AS POPULATION,
+       EvictionCountThreeMonths/(select count(*) from DATAHUB.property) AS DATA_POINT,
+       (select count(*) from DATAHUB.property) AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL AS REPORT_URL
@@ -497,12 +469,13 @@ Union all
 
 
 -- People evicted 6 months or less from move in
+-- Branch 11
 select 
 'Leasing' as CATEGORY,
 'SIX_MONTH_EVICTION_RATE' AS KPI,
 P.DataPointDate PERIOD,
-EvictionCountSixMonths/(select count(*) from datahub.property) DATAPOINT,
-(select count(*) from datahub.property) POPULATION,
+EvictionCountSixMonths/(select count(*) from DATAHUB.property) DATAPOINT,
+(select count(*) from DATAHUB.property) POPULATION,
 d.kpi_target AS TARGET_DATA_POINT,
 d.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
 d.REPORT_URL
@@ -543,7 +516,7 @@ union all
 
 
 -- Tour to Application
-
+-- Branch 12
 SELECT 'Leasing' AS CATEGORY,
        'TOUR_TO_APP_RATIO' AS KPI,
        to_date(PERIOD) AS PERIOD,
@@ -572,12 +545,12 @@ CROSS JOIN
 
 union all
 
-
+-- Branch 13
 SELECT 'Leasing' AS CATEGORY,
        'TURN_SLA_COMPLIANCE' AS KPI,
        to_date(date_trunc(MONTH, p.PERIOD)) PERIOD,
        CountLessThan60Days/CountInMarketing DATA_POINT,
-       CountInMarketing AS POPULATION,
+       NULL AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL
@@ -610,6 +583,7 @@ CROSS JOIN
 union all
 
 -- RENEWAL_RENTS_VS_UNDERWRITING_PERCENT
+-- Branch 14
 SELECT 
     'KPI_ACQUISITIONS' AS CATEGORY,
     'RENEWAL_RENTS_VS_UNDERWRITING_PERCENT' AS KPI,
@@ -653,7 +627,7 @@ union all
 
 
 --INITIAL_RENTS_VS_UNDERWRITING_PERCENT
-
+-- Branch 15
 SELECT 
     'KPI_ACQUISITIONS' AS CATEGORY,
     'INITIAL_RENTS_VS_UNDERWRITING_PERCENT' AS KPI,
@@ -696,7 +670,7 @@ union all
 
 
 -- ANNUALIZED_RESIDENT_RETENTION_PERCENT
-
+-- Branch 16
 SELECT 
     'LEASING' AS CATEGORY,
     'ANNUALIZED_RESIDENT_RETENTION_PERCENT' AS KPI,
@@ -801,6 +775,7 @@ LEFT JOIN (
 union all
 
 --KPI PROSPECT_TO_COMPELETED_APP_RATIO
+-- Branch 17
 SELECT     'Leasing'                          AS CATEGORY,
            'PROSPECT_TO_COMPELETED_APP_RATIO' AS KPI,
            PERIOD,
