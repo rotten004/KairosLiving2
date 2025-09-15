@@ -41,4 +41,4 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB/VIEWS/VW_API_WORK_ORDERS.sql
+database/DISCOVERY/DATAHUB/TABLES/WORK_ORDER_ATTACHMENTS/WORK_ORDER_ATTACHMENTS.sql
