@@ -42,6 +42,6 @@
 #################################################################
 
 ##Updated VW_KPI_LEASING.sql. Removed code that divided population by 100 in some KPIs.
-database/DISCOVERY/DATAHUB/VIEWS/VW_KPI_LEASING.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
 
 
