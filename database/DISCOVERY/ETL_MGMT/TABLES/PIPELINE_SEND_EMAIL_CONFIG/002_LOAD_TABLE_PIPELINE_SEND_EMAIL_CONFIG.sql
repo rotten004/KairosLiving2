@@ -65,6 +65,38 @@ VALUES  (
 	,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),
+	(
+    'Jetty'
+    ,'Weekly'
+    ,'Wednesday'
+    ,'09:00'
+    ,'Every Wednesday at 9AM Central Time'
+    ,'Kairos Living Property Onboarding List For Jetty'
+    ,'Kairos Living Import - Jetty'
+    ,'Full Property List - Billing'
+    ,'Full Property List - Billing'
+    ,'Jetty - Billing - Full Property List.txt'
+    ,'rauddino@sayrhino.com'
+    ,'leasing@kairosliving.com'
+    ,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+    ,'/exportdata/','1'
+	),
+	(
+    'Jetty'
+    ,'Weekly'
+    ,'Wednesday'
+    ,'09:00'
+    ,'Every Wednesday at 9AM Central Time'
+    ,'Kairos Living Property Onboarding List For Jetty'
+    ,'Kairos Living Import - Jetty'
+    ,'Current Import - Billing'
+    ,'Current Import - Billing'
+    ,'Jetty - Billing - Current Import.txt'
+    ,'rauddino@sayrhino.com'
+    ,'leasing@kairosliving.com'
+    ,'<html>Hello!<br><br>Please find our recent closings and our current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
+    ,'/exportdata/','1'
+	),
 (
 	'Jetty Notice of Claims'
 	,'Weekly'
