@@ -11,7 +11,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_KPI_Leasing (
   DATA_POINT_DESCRIPTION,
   REPORT_URL
 ) AS
-  
+
 WITH
 /* ---------- INITIAL_LEASING_COMPLETION CTEs ---------- */
 DateCTE_Initial AS (
@@ -40,7 +40,7 @@ MainQuery_Initial AS (
         LEAD(Master_status_Start_Date) OVER (
           PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
         ) AS Next_Master_Status_Start_Date
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.VW_property_master_status
     ) A
     WHERE Master_Status = 'Marketing'
       AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = di.DataPointDate
@@ -64,7 +64,7 @@ MainQuery_Initial AS (
         LEAD(Master_status_End_Date) OVER (
           PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
         ) AS Next_Master_Status_End_Date
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
     ) A
     WHERE Master_Status = 'Marketing'
       AND TO_DATE(TRUNC(MSStartDate, 'MONTH')) < di.DataPointDate
@@ -74,18 +74,19 @@ MainQuery_Initial AS (
       )
       AND Yardi_Property_code IN (
         SELECT Yardi_Property_code
-        FROM DATAHUB.property
+        FROM DATAHUB_ETL.vw_property
         WHERE master_status = 'Marketing'
       )
   ) B
   CROSS JOIN LATERAL (
     /* Leased in bucket month */
     SELECT COUNT(*) AS Leased
-    FROM DATAHUB.property_master_status
+    FROM DATAHUB_ETL.vw_property_master_status
     WHERE master_status IN ('Stabilized Leased', 'Other Leased')
       AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = di.DataPointDate
   ) C
-),
+) 
+,
 
 /* ---------- TURN_LEASING_COMPLETION CTEs ---------- */
 DateCTE_Turn AS (
@@ -113,7 +114,7 @@ MainQuery_Turn AS (
         LEAD(Master_status_Start_Date) OVER (
           PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
         ) AS Next_Master_Status_Start_Date
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
     ) A
     WHERE Master_Status = 'Stabilized Marketing'
       AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = dt.DataPointDate
@@ -136,7 +137,7 @@ MainQuery_Turn AS (
         LEAD(Master_status_End_Date) OVER (
           PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
         ) AS Next_Master_Status_End_Date
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
     ) A
     WHERE Master_Status = 'Stabilized Marketing'
       AND TO_DATE(TRUNC(MSStartDate, 'MONTH')) < dt.DataPointDate
@@ -146,13 +147,13 @@ MainQuery_Turn AS (
       )
       AND Yardi_Property_code IN (
         SELECT Yardi_Property_code
-        FROM DATAHUB.property
+        FROM DATAHUB_ETL.vw_property
         WHERE master_status = 'Stabilized Marketing'
       )
   ) B
   CROSS JOIN LATERAL (
     SELECT COUNT(*) AS Leased
-    FROM DATAHUB.property_master_status
+    FROM DATAHUB_ETL.vw_property_master_status
     WHERE master_status IN ('Stabilized Leased', 'Other Leased')
       AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = dt.DataPointDate
   ) C
@@ -215,7 +216,7 @@ FROM
   (SELECT TO_DATE(DATE_TRUNC('month', APPLICATION_DTM)) AS period,
           COUNT(APPLICATION_DTM) AS APPLICATION_DTMCount,
           COUNT(TO_DATE(DATE_TRUNC('month', COALESCE(APPROVAL_DTM, CANCELLED_DTM, DENY_DTM)))) AS DecisionCount
-   from DATAHUB.LEAD
+   from DATAHUB_ETL.VW_LEAD
    WHERE APPLICATION_DTM IS NOT NULL
    GROUP BY TO_DATE(DATE_TRUNC('month', APPLICATION_DTM))) p
 CROSS JOIN
@@ -244,7 +245,7 @@ CROSS JOIN
    (SELECT to_date(date_trunc('month', APPROVAL_DTM)) period,
            count(APPROVAL_DTM) APPROVAL_DTMCount,
            count(to_date(date_trunc('month', LEASE_SIGN_DTM))) LEASE_SIGN_DTMCount
-    from DATAHUB.LEAD
+    from DATAHUB_ETL.VW_LEAD
     WHERE APPROVAL_DTM IS NOT NULL
     GROUP BY to_date(date_trunc('month', APPROVAL_DTM))
     ORDER BY to_date(date_trunc('month', APPROVAL_DTM))) p
@@ -255,9 +256,6 @@ CROSS JOIN
     FROM DATAHUB.data_dictionary
     WHERE TABLE_NAME = 'KPI_LEASING'
       AND field_name = 'APPROVAL_TO_SIGNED_RATIO') d
-
-  
-
 
 
 union all
@@ -276,7 +274,7 @@ FROM
   (SELECT to_date(date_trunc('month', APPLICATION_DTM)) period,
           count(APPLICATION_DTM) APPLICATION_DTMCount,
           count(to_date(date_trunc('month', LEASE_SIGN_DTM))) LEASE_SIGN_DTMCount
-   from DATAHUB.LEAD
+   from DATAHUB_ETL.VW_LEAD
    WHERE APPLICATION_DTM IS NOT NULL
    GROUP BY to_date(date_trunc('month', APPLICATION_DTM))
    ORDER BY to_date(date_trunc('month', APPLICATION_DTM))) p
@@ -309,14 +307,14 @@ FROM
    FROM
      (SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
              count(*) CountLessThan60Days
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
       WHERE master_Status = 'Marketing'
         AND master_status_duration_days <60
       GROUP BY DATE_TRUNC(MONTH, master_status_Start_date)) A
    INNER JOIN
      (SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
              count(*) CountInMarketing
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
       WHERE master_Status = 'Marketing'
       GROUP BY DATE_TRUNC(MONTH, master_status_Start_date)) B ON a.period = b.period) p
 CROSS JOIN
@@ -344,13 +342,13 @@ SELECT 'Leasing' AS CATEGORY,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
 FROM
-  (SELECT to_date(date_trunc('month', FIRST_CONTACT_DTM)) PERIOD,
-          count(FIRST_CONTACT_DTM) FirstContactCount,
+  (SELECT to_date(date_trunc('month', created_dtm)) PERIOD,
+          count(created_dtm) FirstContactCount,
           count(to_date(date_trunc('month', SHOWING_SCHEDULED_DTM))) ScheduleTourCount
-   from DATAHUB.LEAD
-   WHERE FIRST_CONTACT_DTM IS NOT NULL
-   GROUP BY to_date(date_trunc('month', FIRST_CONTACT_DTM))
-   ORDER BY to_date(date_trunc('month', FIRST_CONTACT_DTM))) p
+   from DATAHUB_ETL.VW_LEAD
+   WHERE created_dtm IS NOT NULL
+   GROUP BY to_date(date_trunc('month', created_dtm))
+   ORDER BY to_date(date_trunc('month', created_dtm))) p
 CROSS JOIN
   (SELECT DESCRIPTION,
           KPI_TARGET,
@@ -375,12 +373,12 @@ SELECT 'Leasing' AS CATEGORY,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
 FROM
-  (SELECT to_date(date_trunc('month', FIRST_CONTACT_DTM)) PERIOD,
-          count(FIRST_CONTACT_DTM) FirstContactCount,
+  (SELECT to_date(date_trunc('month', created_dtm)) PERIOD,
+          count(created_dtm) FirstContactCount,
           count(to_date(coalesce(date_trunc('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm)))) TourCount
-   from DATAHUB.LEAD
-   WHERE FIRST_CONTACT_DTM IS NOT NULL
-   GROUP BY to_date(date_trunc('month', FIRST_CONTACT_DTM))) p
+   from DATAHUB_ETL.VW_LEAD
+   WHERE created_dtm IS NOT NULL
+   GROUP BY to_date(date_trunc('month', created_dtm))) p
 CROSS JOIN
   (SELECT DESCRIPTION,
           KPI_TARGET,
@@ -409,7 +407,7 @@ FROM
   (SELECT to_date(date_trunc('month', SHOWING_SCHEDULED_DTM)) PERIOD,
           count(SHOWING_SCHEDULED_DTM) ScheduledCount,
           count(to_date(coalesce(date_trunc('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm)))) TourCount
-   from DATAHUB.LEAD
+   from DATAHUB_ETL.VW_LEAD
    WHERE SHOWING_SCHEDULED_DTM IS NOT NULL
    GROUP BY to_date(date_trunc('month', SHOWING_SCHEDULED_DTM))) p
 CROSS JOIN
@@ -432,8 +430,8 @@ union all
 SELECT 'Leasing' AS CATEGORY,
        'THREE_MONTH_EVICTION_RATE' AS KPI,
        to_date(P.DataPointDate) AS PERIOD,
-       EvictionCountThreeMonths/(select count(*) from DATAHUB.property) AS DATA_POINT,
-       (select count(*) from DATAHUB.property) AS POPULATION,
+       EvictionCountThreeMonths/(select count(*) from DATAHUB_ETL.vw_property) AS DATA_POINT,
+       (select count(*) from DATAHUB_ETL.vw_property) AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL AS REPORT_URL
@@ -474,8 +472,8 @@ select
 'Leasing' as CATEGORY,
 'SIX_MONTH_EVICTION_RATE' AS KPI,
 P.DataPointDate PERIOD,
-EvictionCountSixMonths/(select count(*) from DATAHUB.property) DATAPOINT,
-(select count(*) from DATAHUB.property) POPULATION,
+EvictionCountSixMonths/(select count(*) from DATAHUB_ETL.vw_property) DATAPOINT,
+(select count(*) from DATAHUB_ETL.vw_property) POPULATION,
 d.kpi_target AS TARGET_DATA_POINT,
 d.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
 d.REPORT_URL
@@ -483,7 +481,7 @@ from
 ( select a.DataPointDate,ifnull(EvictionCountSixMonths,0) EvictionCountSixMonths from
 (
 SELECT DATE_TRUNC(month,d.Date) DataPointDate
-  FROM datahub.Date d
+  FROM DATAHUB.Date d
   WHERE d.Date >= '2019-01-01' AND d.Date <= last_day (getdate())
   GROUP BY DATE_TRUNC(month,d.Date) 
   ) A
@@ -529,7 +527,7 @@ FROM
   (SELECT to_date(coalesce(date_trunc('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm))) PERIOD,
           count(coalesce(first_showing_dtm, last_showing_dtm)) ShowingCount,
           count(application_dtm) ApplicationCount
-   from DATAHUB.LEAD
+   from DATAHUB_ETL.VW_LEAD
    WHERE (first_showing_dtm IS NOT NULL
           OR last_showing_dtm IS NOT NULL)
    GROUP BY coalesce(date_trunc('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm))) p
@@ -561,14 +559,14 @@ FROM
    FROM
      (SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
              count(*) CountLessThan60Days
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
       WHERE master_Status = 'Stabilized Marketing'
         AND master_status_duration_days <60
       GROUP BY DATE_TRUNC(MONTH, master_status_Start_date)) A
    INNER JOIN
      (SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
              count(*) CountInMarketing
-      FROM DATAHUB.property_master_status
+      FROM DATAHUB_ETL.vw_property_master_status
       WHERE master_Status = 'Stabilized Marketing'
       GROUP BY DATE_TRUNC(MONTH, master_status_Start_date)) B ON a.period = b.period) p
 CROSS JOIN
@@ -606,7 +604,7 @@ FROM (
         lh.base_rent,
         pu.GROSS_POTENTIAL_RENT / 12 AS GPRent,
         RANK() OVER (PARTITION BY pu.property_id ORDER BY pu.property_id,lh.dtleasefrom ASC) AS rnk
-    FROM DATAHUB.PROPERTY_UNDERWRITING pu
+    FROM DATAHUB_ETL.VW_PROPERTY_UNDERWRITING pu
     INNER JOIN RAW_YARDI.KL_LEASE_HISTORY_TEMP lh 
         ON lh.hproperty = pu.property_id
     WHERE lh.lease_status IN ('Current', 'Past')
@@ -650,7 +648,7 @@ FROM (
         lh.base_rent,
         pu.GROSS_POTENTIAL_RENT / 12 AS GPRent,
         RANK() OVER (PARTITION BY pu.property_id ORDER BY lh.dtleasefrom ASC) AS rnk
-    FROM DATAHUB.PROPERTY_UNDERWRITING pu
+    FROM DATAHUB_ETL.VW_PROPERTY_UNDERWRITING pu
     INNER JOIN RAW_YARDI.KL_LEASE_HISTORY_TEMP lh 
         ON lh.hproperty = pu.property_id
     WHERE lh.lease_status IN ('Current', 'Past')
@@ -693,8 +691,8 @@ FROM (
         SELECT DISTINCT 
             r.resident_ID,
             DATE_TRUNC('month', l.move_out_date) AS move_out_date
-        FROM DATAHUB.lease l
-        INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+        FROM DATAHUB_ETL.vw_lease l
+        INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
         WHERE l.move_out_date IS NOT NULL
           AND r.resident_status_code <= 4
           AND l.move_out_date <= DATE_TRUNC('month', CURRENT_DATE)
@@ -715,8 +713,8 @@ INNER JOIN (
         SELECT DISTINCT 
             l.resident_id,
             DATE_TRUNC('month', l.move_in_date) AS move_in_date
-        FROM DATAHUB.lease l
-        INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+        FROM DATAHUB_ETL.vw_lease l
+        INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
         WHERE r.resident_status_code <= 4
           AND DATE_TRUNC('month', l.move_in_date) <= DATE_TRUNC('month', CURRENT_DATE)
           AND DATE_TRUNC('month', l.move_in_date) >= DATEADD('month', -12, DATE_TRUNC('month', CURRENT_DATE))
@@ -739,8 +737,8 @@ INNER JOIN (
             SELECT DISTINCT 
                 r.resident_ID,
                 DATE_TRUNC('month', l.move_out_date) AS move_out_date
-            FROM DATAHUB.lease l
-            INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+            FROM DATAHUB_ETL.vw_lease l
+            INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
             WHERE l.move_out_date IS NOT NULL
               AND r.resident_status_code <= 4
               AND l.move_out_date <= DATE_TRUNC('month', CURRENT_DATE)
@@ -758,8 +756,8 @@ INNER JOIN (
             SELECT DISTINCT 
                 l.resident_id,
                 DATE_TRUNC('month', l.move_in_date) AS move_in_date
-            FROM DATAHUB.lease l
-            INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+            FROM DATAHUB_ETL.vw_lease l
+            INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
             WHERE r.resident_status_code <= 4
         )
         GROUP BY DATE_TRUNC('month', move_in_date)
@@ -779,19 +777,19 @@ union all
 SELECT     'Leasing'                          AS CATEGORY,
            'PROSPECT_TO_COMPELETED_APP_RATIO' AS KPI,
            PERIOD,
-           APPLICATION_DTMCount/FIRST_CONTACT_DTMCount    DATA_POINT,
+           APPLICATION_DTMCount/created_dtmCount    DATA_POINT,
            APPLICATION_DTMCount AS POPULATION,
            d.KPI_TARGET AS TARGET_DATA_POINT,
            d.description                       AS data_point_description,
            d.report_url
 FROM       (
-                SELECT   to_date(date_trunc('month',FIRST_CONTACT_DTM))         period,
-                         count(FIRST_CONTACT_DTM) FIRST_CONTACT_DTMCount,
+                SELECT   to_date(date_trunc('month',created_dtm))         period,
+                         count(created_dtm) created_dtmCount,
                          count(to_date(date_trunc('month',APPLICATION_DTM))) APPLICATION_DTMCount
-                FROM     DATAHUB.LEAD
-                WHERE    FIRST_CONTACT_DTM IS NOT NULL
-                GROUP BY to_date(date_trunc('month',FIRST_CONTACT_DTM))
-                ORDER BY to_date(date_trunc('month',FIRST_CONTACT_DTM)) ) p
+                FROM     DATAHUB_ETL.VW_LEAD
+                WHERE    created_dtm IS NOT NULL
+                GROUP BY to_date(date_trunc('month',created_dtm))
+                ORDER BY to_date(date_trunc('month',created_dtm)) ) p
 CROSS JOIN
            (
               SELECT description,
@@ -804,7 +802,6 @@ CROSS JOIN
 
 
 order by kpi, period ;
-
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB_ETL.VW_KPI_LEASING;
 

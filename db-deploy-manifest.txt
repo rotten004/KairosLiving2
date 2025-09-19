@@ -41,7 +41,8 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_ACTIVITY.sql
+##Updated VW_KPI_LEASING.sql. Removed code that divided population by 100 in some KPIs.
+#Replaced references to DATAHUB.LEAD with DATAHUB_ETL and references to table to views to avoid referencing tables in process of loading and could possibly be empty.
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
 
 
