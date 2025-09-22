@@ -1,4 +1,4 @@
- /*CHANGE*/ 
+	 /*CHANGE*/ 
 TRUNCATE ETL_MGMT.PIPELINE_SEND_EMAIL_CONFIG;
 INSERT INTO  ETL_MGMT.PIPELINE_SEND_EMAIL_CONFIG (
 	THIRD_PARTY
@@ -444,37 +444,6 @@ VALUES  (
 	,'essence.auto.fee.govern.achieve@addtodropbox.com;william@esusu.org'
 	,'propertymgr@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached.Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. IF you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
-	,'/exportdata/','1'
-	),
-        (
-	'Renters Warehouse'
-	,'Daily'
-	,'Daily'
-	,'10:00'
-	,'Every Day at 10 AM Central TIME'
-	,'Alabama Vacant Property Report for Kairos Living'
-	,'Alabama Vacant Property Report for Kairos Living'
-	,'Listed Propperties'
-	,'Listed Propperties'
-	,'Renters Warehouse - Listed Properties.txt'
-	,'anorman@renterswarehouse.com'
-	,''
-	,'<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
-	,'/exportdata/','1'
-	),(
-	'Renters Warehouse'
-	,'Daily'
-	,'Daily'
-	,'10:00'
-	,'Every Day at 10 AM Central TIME'
-	,'Alabama Vacant Property Report for Kairos Living'
-	,'Alabama Vacant Property Report for Kairos Living'
-	,'Applicants Last 60 Days'
-	,'Applicants Last 60 Days'
-	,'Renters Warehouse - Applicants Last 60 Days.txt'
-	,'anorman@renterswarehouse.com'
-	,''
-	,'<html>Hi All,<br><b>Please see attached our current vacant properties in Alabama.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),(
 	'ResidentShield'
@@ -977,6 +946,36 @@ VALUES  (
 	'<html>Hello!<br>Please see attached spreadsheet for rejected invoices.<br><br>Thank you!<br>Kairos Living<br><br>CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
 	'/exportdata/',
 	'1'
+	),(
+    'AL Realtor Referral – Huntsville & Tuscaloosa',
+	'Daily',
+	'Daily',
+	'8:30',
+	'Every Day at 8:30AM Central Time',
+	'Vacant Property Listing for Kairos Living',
+	'AL Realtor Referral – Huntsville & Tuscaloosa',
+	'Listed Properties',
+	'Listed Properties',
+	'AL Realtor Referral – Huntsville & Tuscaloosa - Listed Properties.txt',
+	'jessica@youvegotaccess.com',
+	'leasing@kairosliving.com;wyerxa@kairosliving.com',
+	'<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+	'/exportdata/','1'
+	),(
+    'AL Realtor Referral – Huntsville & Tuscaloosa',
+	'Daily',
+	'Daily',
+	'8:30',
+	'Every Day at 8:30AM Central Time',
+	'Vacant Property Listing for Kairos Living',
+	'AL Realtor Referral – Huntsville & Tuscaloosa',
+	'Open Applicants',
+	'Open Applicants',
+	'AL Realtor Referral – Huntsville & Tuscaloosa - Open Applicants.txt',
+	'jessica@youvegotaccess.com',
+	'leasing@kairosliving.com;wyerxa@kairosliving.com',
+    '<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+	'/exportdata/','1'
 	),(
 	'Kairos Living Address Changes Not Matching Yardi'
 	,'Address Internal'

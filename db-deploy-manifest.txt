@@ -43,6 +43,7 @@
 
 ##Updated VW_KPI_LEASING.sql. Removed code that divided population by 100 in some KPIs.
 #Replaced references to DATAHUB.LEAD with DATAHUB_ETL and references to table to views to avoid referencing tables in process of loading and could possibly be empty.
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
+## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
 
+database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_SEND_EMAIL_CONFIG/002_LOAD_TABLE_PIPELINE_SEND_EMAIL_CONFIG.sql 
 
