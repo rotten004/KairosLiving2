@@ -13,192 +13,189 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_KPI_Leasing (
 ) AS
 
 WITH
-/* ---------- INITIAL_LEASING_COMPLETION CTEs ---------- */
-DateCTE_Initial AS (
-  SELECT DISTINCT DATE_TRUNC('month', d.Date) AS DataPointDate
-  FROM DATAHUB.Date d
-  WHERE d.Date >= '2019-01-01' AND d.Date <= LAST_DAY(CURRENT_DATE())
+-- earliest log per property
+first_log AS (
+  SELECT PROPERTY_ID, MIN(MASTER_STATUS_START_DATE) AS first_log_dt
+  FROM DATAHUB.PROPERTY_MASTER_STATUS
+  GROUP BY PROPERTY_ID
 ),
-MainQuery_Initial AS (
+-- seed from PROPERTY so every property has at least one starting row
+seed AS (
   SELECT
-    di.DataPointDate,
-    A.EnteredMarketing,
-    B.MarketingPrior,
-    C.Leased,
-    (A.EnteredMarketing + B.MarketingPrior) / NULLIF(C.Leased, 0) AS DATA_POINT
-  FROM DateCTE_Initial di
-  CROSS JOIN LATERAL (
-    /* Entered into Marketing in bucket month */
-    SELECT COUNT(*) AS EnteredMarketing
-    FROM (
-      SELECT
-        Yardi_Property_code,
-        Master_Status,
-        Master_status_Start_Date,
-        TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') AS MSStartDate,
-        TO_DATE(Master_status_End_Date) AS MSEndDate,
-        LEAD(Master_status_Start_Date) OVER (
-          PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
-        ) AS Next_Master_Status_Start_Date
-      FROM DATAHUB_ETL.VW_property_master_status
-    ) A
-    WHERE Master_Status = 'Marketing'
-      AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = di.DataPointDate
-      AND (
-        Next_Master_Status_Start_Date IS NULL
-        OR DATE_TRUNC('month', Next_Master_Status_Start_Date) > LAST_DAY(di.DataPointDate)
-      )
-  ) A
-  CROSS JOIN LATERAL (
-    /* Already in Marketing prior to bucket month */
-    SELECT COUNT(*) AS MarketingPrior
-    FROM (
-      SELECT
-        Yardi_Property_code,
-        Master_Status,
-        TO_DATE(Master_status_Start_Date) AS MSStartDate,
-        TO_DATE(Master_status_End_Date) AS MSEndDate,
-        LEAD(Master_status_Start_Date) OVER (
-          PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
-        ) AS Next_Master_Status_Start_Date,
-        LEAD(Master_status_End_Date) OVER (
-          PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
-        ) AS Next_Master_Status_End_Date
-      FROM DATAHUB_ETL.vw_property_master_status
-    ) A
-    WHERE Master_Status = 'Marketing'
-      AND TO_DATE(TRUNC(MSStartDate, 'MONTH')) < di.DataPointDate
-      AND (
-        TO_DATE(TRUNC(Next_Master_Status_End_Date, 'MONTH')) > LAST_DAY(di.DataPointDate)
-        OR Next_Master_Status_Start_Date IS NULL
-      )
-      AND Yardi_Property_code IN (
-        SELECT Yardi_Property_code
-        FROM DATAHUB_ETL.vw_property
-        WHERE master_status = 'Marketing'
-      )
-  ) B
-  CROSS JOIN LATERAL (
-    /* Leased in bucket month */
-    SELECT COUNT(*) AS Leased
-    FROM DATAHUB_ETL.vw_property_master_status
-    WHERE master_status IN ('Stabilized Leased', 'Other Leased')
-      AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = di.DataPointDate
-  ) C
-) 
-,
-
-/* ---------- TURN_LEASING_COMPLETION CTEs ---------- */
-DateCTE_Turn AS (
-  SELECT DISTINCT DATE_TRUNC('month', d.Date) AS DataPointDate
-  FROM DATAHUB.Date d
-  WHERE d.Date >= '2019-01-01' AND d.Date <= LAST_DAY(CURRENT_DATE())
+    p.PROPERTY_ID,
+    p.MASTER_STATUS,
+    LEAST(p.MASTER_STATUS_START_DATE, COALESCE(fl.first_log_dt, p.MASTER_STATUS_START_DATE))
+      AS MASTER_STATUS_START_DATE
+  FROM DATAHUB.PROPERTY p
+  LEFT JOIN first_log fl USING (PROPERTY_ID)
 ),
-MainQuery_Turn AS (
+-- union of log + seed (3 columns only)
+base AS (
+  SELECT PROPERTY_ID, MASTER_STATUS, MASTER_STATUS_START_DATE
+  FROM DATAHUB.PROPERTY_MASTER_STATUS
+  UNION ALL
+  SELECT PROPERTY_ID, MASTER_STATUS, MASTER_STATUS_START_DATE
+  FROM seed
+),
+-- month boundaries to cover data range
+bounds AS (
   SELECT
-    dt.DataPointDate,
-    A.EnteredMarketing,
-    B.MarketingPrior,
-    C.Leased,
-    (A.EnteredMarketing + B.MarketingPrior) / NULLIF(C.Leased, 0) AS DATAPOINT
-  FROM DateCTE_Turn dt
-  CROSS JOIN LATERAL (
-    SELECT COUNT(*) AS EnteredMarketing
-    FROM (
-      SELECT
-        Yardi_Property_code,
-        Master_Status,
-        Master_status_Start_Date,
-        TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') AS MSStartDate,
-        TO_DATE(Master_status_End_Date) AS MSEndDate,
-        LEAD(Master_status_Start_Date) OVER (
-          PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
-        ) AS Next_Master_Status_Start_Date
-      FROM DATAHUB_ETL.vw_property_master_status
-    ) A
-    WHERE Master_Status = 'Stabilized Marketing'
-      AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = dt.DataPointDate
-      AND (
-        Next_Master_Status_Start_Date IS NULL
-        OR DATE_TRUNC('month', Next_Master_Status_Start_Date) > LAST_DAY(dt.DataPointDate)
-      )
-  ) A
-  CROSS JOIN LATERAL (
-    SELECT COUNT(*) AS MarketingPrior
-    FROM (
-      SELECT
-        Yardi_Property_code,
-        Master_Status,
-        TO_DATE(Master_status_Start_Date) AS MSStartDate,
-        TO_DATE(Master_status_End_Date) AS MSEndDate,
-        LEAD(Master_status_Start_Date) OVER (
-          PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
-        ) AS Next_Master_Status_Start_Date,
-        LEAD(Master_status_End_Date) OVER (
-          PARTITION BY Yardi_Property_code ORDER BY Master_status_Start_Date
-        ) AS Next_Master_Status_End_Date
-      FROM DATAHUB_ETL.vw_property_master_status
-    ) A
-    WHERE Master_Status = 'Stabilized Marketing'
-      AND TO_DATE(TRUNC(MSStartDate, 'MONTH')) < dt.DataPointDate
-      AND (
-        TO_DATE(TRUNC(Next_Master_Status_End_Date, 'MONTH')) > LAST_DAY(dt.DataPointDate)
-        OR Next_Master_Status_Start_Date IS NULL
-      )
-      AND Yardi_Property_code IN (
-        SELECT Yardi_Property_code
-        FROM DATAHUB_ETL.vw_property
-        WHERE master_status = 'Stabilized Marketing'
-      )
-  ) B
-  CROSS JOIN LATERAL (
-    SELECT COUNT(*) AS Leased
-    FROM DATAHUB_ETL.vw_property_master_status
-    WHERE master_status IN ('Stabilized Leased', 'Other Leased')
-      AND TRUNC(TO_DATE(Master_status_Start_Date), 'MONTH') = dt.DataPointDate
-  ) C
+    DATE_TRUNC('month', MIN(MASTER_STATUS_START_DATE)) AS min_m,
+    DATE_TRUNC('month', MAX(MASTER_STATUS_START_DATE)) AS max_m
+  FROM base
+),
+-- generate month-ends
+months AS (
+  SELECT LAST_DAY(DATEADD('month', SEQ4(), b.min_m)) AS MONTH_END
+  FROM TABLE(GENERATOR(ROWCOUNT => 10000)) g
+  JOIN bounds b
+    ON DATEADD('month', SEQ4(), b.min_m) <= b.max_m
+),
+-- snapshot as-of each month end: latest change on/before month_end, one row per (month_end, property)
+snapshot AS (
+  SELECT
+    m.MONTH_END,
+    b.PROPERTY_ID,
+    b.MASTER_STATUS,
+    b.MASTER_STATUS_START_DATE
+  FROM months m
+  JOIN base b
+    ON b.MASTER_STATUS_START_DATE <= m.MONTH_END
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY m.MONTH_END, b.PROPERTY_ID
+    ORDER BY b.MASTER_STATUS_START_DATE DESC
+  ) = 1
 )
 
 /* ---------- UNION ALL chain: every branch returns 8 columns ---------- */
 -- Branch 1
-SELECT
-  'Leasing' AS CATEGORY,
-  'INITIAL_LEASING_COMPLETION' AS KPI,
-  m.DataPointDate AS PERIOD,
-  COALESCE((m.EnteredMarketing + m.MarketingPrior) / NULLIF(m.Leased, 0), 0) AS DATA_POINT,
-  NULL AS POPULATION,
-  d.kpi_target AS TARGET_DATA_POINT,
-  d.description AS DATA_POINT_DESCRIPTION,
-  d.report_url AS REPORT_URL
-FROM MainQuery_Initial m
-CROSS JOIN (
-  SELECT description, kpi_target, report_url
-  FROM DATAHUB.data_dictionary
-  WHERE table_name = 'KPI_LEASING'
-    AND field_name = 'INITIAL_LEASING_COMPLETION'
-) d
+ /* KPI: TURN_LEASING_COMPLETION */
+select 
+  CATEGORY, 
+  KPI, 
+  PERIOD, 
+  leased /(priorto + EnteredBefore) DATA_POINT ,
+  Leased AS POPULATION,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.description AS DATA_POINT_DESCRIPTION,
+       d.report_url AS REPORT_URL
+from 
+  (
+    select 
+      * 
+    from 
+      (
+        SELECT 
+          'Leasing' AS CATEGORY, 
+          'TURN_LEASING_COMPLETION' AS KPI, 
+          MONTH_END as PERIOD, 
+          SUM (
+            CASE WHEN MASTER_STATUS = 'Stabilized Leased' 
+            AND MASTER_STATUS_START_DATE >= DATE_TRUNC('month', MONTH_END) 
+            AND MASTER_STATUS_START_DATE <= MONTH_END THEN 1 ELSE 0 END
+          ) Leased, 
+          
+          /* Already in Marketing before the month */
+          SUM(
+            CASE WHEN MASTER_STATUS = 'Stabilized Marketing' 
+            AND MASTER_STATUS_START_DATE < DATE_TRUNC('month', MONTH_END) THEN 1 ELSE 0 END
+          ) PriorTo, 
+          
+          /* Entered Marketing during the month */
+          SUM(
+            CASE WHEN MASTER_STATUS = 'Stabilized Marketing' 
+            AND MASTER_STATUS_START_DATE >= DATE_TRUNC('month', MONTH_END) 
+            AND MASTER_STATUS_START_DATE <= MONTH_END THEN 1 ELSE 0 END
+          ) EnteredBefore, 
+          -- ) AS DATA_POINT
+        FROM 
+          snapshot 
+        GROUP BY 
+          CATEGORY, 
+          KPI, 
+          PERIOD
+      ) A
+  ) AA 
 
-UNION ALL
+  CROSS 
+  JOIN (
+    SELECT 
+      description, 
+      kpi_target, 
+      report_url 
+    FROM 
+      DATAHUB.data_dictionary 
+    WHERE 
+      table_name = 'KPI_LEASING' 
+      AND field_name = 'INITIAL_LEASING_COMPLETION'
+  ) d
+    where (priorto + EnteredBefore) >0
 
 
--- Branch 2
-SELECT
-  'Leasing' AS CATEGORY, 
-  'TURN_LEASING_COMPLETION'AS KPI, 
-  to_date(m.DataPointDate) as PERIOD,
-  COALESCE((m.EnteredMarketing + m.MarketingPrior) / NULLIF(m.Leased, 0), 0) as DATA_POINT,
-  NULL as POPULATION,
-  d.kpi_target AS TARGET_DATA_POINT,
-  d.description AS DATA_POINT_DESCRIPTION,
-  d.report_url AS REPORT_URL
-FROM MainQuery_Turn m
-CROSS JOIN (
-  SELECT description, kpi_target, report_url
-  FROM DATAHUB.data_dictionary
-  WHERE table_name = 'KPI_LEASING'
-    AND field_name = 'TURN_LEASING_COMPLETION'
-) d
+ UNion All
 
+ -- Branch 2
+ /* KPI: INITIAL_LEASING_COMPLETION */
+select 
+  CATEGORY, 
+  KPI, 
+  PERIOD, 
+  leased /(priorto + EnteredBefore) DATA_POINT ,
+  Leased AS POPULATION,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.description AS DATA_POINT_DESCRIPTION,
+       d.report_url AS REPORT_URL
+from 
+  (
+    select 
+      * 
+    from 
+      (
+        SELECT 
+          'Leasing' AS CATEGORY, 
+          'INITIAL_LEASING_COMPLETION' AS KPI, 
+          MONTH_END as PERIOD, 
+          SUM (
+            CASE WHEN MASTER_STATUS = 'Stabilized Leased' 
+            AND MASTER_STATUS_START_DATE >= DATE_TRUNC('month', MONTH_END) 
+            AND MASTER_STATUS_START_DATE <= MONTH_END THEN 1 ELSE 0 END
+          ) Leased, 
+          
+          /* Already in Marketing before the month */
+          SUM(
+            CASE WHEN MASTER_STATUS = 'Marketing' 
+            AND MASTER_STATUS_START_DATE < DATE_TRUNC('month', MONTH_END) THEN 1 ELSE 0 END
+          ) PriorTo, 
+          
+          /* Entered Marketing during the month */
+          SUM(
+            CASE WHEN MASTER_STATUS = 'Marketing' 
+            AND MASTER_STATUS_START_DATE >= DATE_TRUNC('month', MONTH_END) 
+            AND MASTER_STATUS_START_DATE <= MONTH_END THEN 1 ELSE 0 END
+          ) EnteredBefore, 
+          -- ) AS DATA_POINT
+        FROM 
+          snapshot 
+        GROUP BY 
+          CATEGORY, 
+          KPI, 
+          PERIOD
+      ) A
+  ) AA 
+
+  CROSS 
+  JOIN (
+    SELECT 
+      description, 
+      kpi_target, 
+      report_url 
+    FROM 
+      DATAHUB.data_dictionary 
+    WHERE 
+      table_name = 'KPI_LEASING' 
+      AND field_name = 'INITIAL_LEASING_COMPLETION'
+  ) d
+    where (priorto + EnteredBefore) >0
 UNION ALL
 
 
