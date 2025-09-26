@@ -75,7 +75,7 @@ select
   KPI, 
   PERIOD, 
   leased /(priorto + EnteredBefore) DATA_POINT ,
-  Leased AS POPULATION,
+  (priorto + EnteredBefore) AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
        d.description AS DATA_POINT_DESCRIPTION,
        d.report_url AS REPORT_URL
@@ -141,7 +141,7 @@ select
   KPI, 
   PERIOD, 
   leased /(priorto + EnteredBefore) DATA_POINT ,
-  Leased AS POPULATION,
+  (priorto + EnteredBefore) AS POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
        d.description AS DATA_POINT_DESCRIPTION,
        d.report_url AS REPORT_URL
@@ -198,7 +198,7 @@ from
     where (priorto + EnteredBefore) >0
 UNION ALL
 
-
+-- **************************************
 -- Branch 3
 /* KPI: APPLICATION_TO_DECISION */
 SELECT 'Leasing' AS CATEGORY,
@@ -233,7 +233,7 @@ CROSS JOIN
  SELECT 'Leasing' AS CATEGORY,
         'APPROVAL_TO_SIGNED_RATIO' AS KPI,
         to_date(period) as PERIOD,
-        LEASE_SIGN_DTMCount/APPROVAL_DTMCount as DATA_POINT,
+       LEASE_SIGN_DTMCount/ APPROVAL_DTMCount as DATA_POINT,
         APPROVAL_DTMCount AS POPULATION,
         d.kpi_target AS TARGET_DATA_POINT,
         d.description AS DATA_POINT_DESCRIPTION,
@@ -327,13 +327,14 @@ CROSS JOIN
   union all
   
   
-  
+-- ******************************************  
 --Prospect to Tour
 -- Branch 7
 SELECT 'Leasing' AS CATEGORY,
        'PROSPECT_TO_SCHEDULED_TOUR_RATIO' AS KPI,
        to_date(PERIOD) AS PERIOD,
-       ScheduleTourCount/FirstContactCount AS DATA_POINT,
+       --ScheduleTourCount/FirstContactCount AS DATA_POINT,
+      ScheduleTourCount/ FirstContactCount AS DATA_POINT,
        FirstContactCount POPULATION,
        d.kpi_target AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
@@ -358,7 +359,7 @@ CROSS JOIN
 
 union all
 
-
+-- ***********************************
 --Prospect to Tour
 -- Branch 8
 SELECT 'Leasing' AS CATEGORY,
@@ -775,7 +776,7 @@ SELECT     'Leasing'                          AS CATEGORY,
            'PROSPECT_TO_COMPELETED_APP_RATIO' AS KPI,
            PERIOD,
            APPLICATION_DTMCount/created_dtmCount    DATA_POINT,
-           APPLICATION_DTMCount AS POPULATION,
+           created_dtmCount AS POPULATION,
            d.KPI_TARGET AS TARGET_DATA_POINT,
            d.description                       AS data_point_description,
            d.report_url
