@@ -40,5 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-# Modified 4 population sources and one KPI calulation forumla
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
+# added INSPECTION table in non-etl schema
+database/DISCOVERY/RAW_SEEKNOW/TABLES/INSPECTION.sql
