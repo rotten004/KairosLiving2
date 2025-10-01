@@ -40,7 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Modified 4 population sources and one KPI calulation forumla
-## Removed division by 100 of Population for KPI  APPLICATION_TO_DECISION
-## Added NUMERATOR and DENOMINATOR so that we can more clearly indicate volume for KPI calculations, specifically for the Lead KPIs
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_LEASING.sql
+
+
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SERVICES.sql
