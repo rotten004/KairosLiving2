@@ -7,6 +7,8 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_KPI_Leasing (
   PERIOD,
   DATA_POINT,
   POPULATION,
+  NUMERATOR,
+  DENOMINATOR,
   TARGET_DATA_POINT,
   DATA_POINT_DESCRIPTION,
   REPORT_URL
@@ -76,6 +78,8 @@ select
   PERIOD, 
   leased /(priorto + EnteredBefore) DATA_POINT ,
   (priorto + EnteredBefore) AS POPULATION,
+  leased as NUMERATOR,
+ (priorto + EnteredBefore) as DENOMINATOR,
        d.kpi_target AS TARGET_DATA_POINT,
        d.description AS DATA_POINT_DESCRIPTION,
        d.report_url AS REPORT_URL
@@ -142,6 +146,8 @@ select
   PERIOD, 
   leased /(priorto + EnteredBefore) DATA_POINT ,
   (priorto + EnteredBefore) AS POPULATION,
+  leased as NUMERATOR,
+ (priorto + EnteredBefore) as DENOMINATOR,
        d.kpi_target AS TARGET_DATA_POINT,
        d.description AS DATA_POINT_DESCRIPTION,
        d.report_url AS REPORT_URL
@@ -205,7 +211,9 @@ SELECT 'Leasing' AS CATEGORY,
        'APPLICATION_TO_DECISION' AS KPI,
        to_date(p.period) AS PERIOD,
        p.DecisionCount::FLOAT / NULLIF(p.APPLICATION_DTMCount, 0) AS DATA_POINT,
-       p.APPLICATION_DTMCount::FLOAT / 100 AS POPULATION,
+       p.APPLICATION_DTMCount::FLOAT  AS POPULATION,
+       p.DecisionCount as NUMERATOR,
+       p.APPLICATION_DTMCount as DENOMINATOR,
        d.kpi_target AS TARGET_DATA_POINT,
        d.description AS DATA_POINT_DESCRIPTION,
        d.report_url AS REPORT_URL
@@ -235,6 +243,8 @@ CROSS JOIN
         to_date(period) as PERIOD,
        LEASE_SIGN_DTMCount/ APPROVAL_DTMCount as DATA_POINT,
         APPROVAL_DTMCount AS POPULATION,
+        LEASE_SIGN_DTMCount as NUMERATOR,
+       APPROVAL_DTMCount as DENOMINATOR,
         d.kpi_target AS TARGET_DATA_POINT,
         d.description AS DATA_POINT_DESCRIPTION,
         d.report_url AS REPORT_URL
@@ -263,7 +273,11 @@ SELECT 'Leasing' AS CATEGORY,
        'APP_SUBMITTED_TO LEASE_SIGNED_RATIO' AS KPI,
        to_date(period) AS  PERIOD,
        LEASE_SIGN_DTMCount/APPLICATION_DTMCount as DATA_POINT,
-       APPLICATION_DTMCount AS POPULATION,
+       LEASE_SIGN_DTMCount AS POPULATION,
+       
+        LEASE_SIGN_DTMCount as NUMERATOR,
+       APPLICATION_DTMCount as DENOMINATOR,
+       
        d.kpi_target AS TARGET_DATA_POINT,
        d.description AS DATA_POINT_DESCRIPTION,
        d.report_url AS REPORT_URL
@@ -294,6 +308,8 @@ SELECT 'Leasing' AS CATEGORY,
        to_date(p.PERIOD) as PERIOD,
        CountLessThan60Days/CountInMarketing DATAPOINT,
        CountInMarketing AS POPULATION,
+        CountLessThan60Days as NUMERATOR,
+       CountInMarketing as DENOMINATOR,
        d.kpi_target AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
@@ -336,6 +352,10 @@ SELECT 'Leasing' AS CATEGORY,
        --ScheduleTourCount/FirstContactCount AS DATA_POINT,
       ScheduleTourCount/ FirstContactCount AS DATA_POINT,
        FirstContactCount POPULATION,
+
+  ScheduleTourCount as NUMERATOR,
+       FirstContactCount as DENOMINATOR,
+       
        d.kpi_target AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
@@ -367,6 +387,10 @@ SELECT 'Leasing' AS CATEGORY,
        to_date(PERIOD) AS PERIOD,
        TourCount/FirstContactCount AS DATAPOINT,
        FirstContactCount AS POPULATION,
+       
+  TourCount as NUMERATOR,
+       FirstContactCount as DENOMINATOR,
+       
        d.kpi_target AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
@@ -397,7 +421,11 @@ SELECT 'Leasing' AS CATEGORY,
        'SCHEDULE_TO_TOUR_RATIO' AS KPI,
        to_date(PERIOD) AS PERIOD,
        TourCount/ScheduledCount AS DATA_POINT,
-       ScheduledCount AS POPULATION,
+       TourCount AS POPULATION,
+
+  TourCount as NUMERATOR,
+       ScheduledCount as DENOMINATOR,
+       
        d.kpi_target AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
@@ -430,6 +458,12 @@ SELECT 'Leasing' AS CATEGORY,
        to_date(P.DataPointDate) AS PERIOD,
        EvictionCountThreeMonths/(select count(*) from DATAHUB_ETL.vw_property) AS DATA_POINT,
        (select count(*) from DATAHUB_ETL.vw_property) AS POPULATION,
+
+
+  EvictionCountThreeMonths as NUMERATOR,
+       (select count(*) from DATAHUB_ETL.vw_property) as DENOMINATOR,
+       
+     
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL AS REPORT_URL
@@ -472,6 +506,12 @@ select
 P.DataPointDate PERIOD,
 EvictionCountSixMonths/(select count(*) from DATAHUB_ETL.vw_property) DATAPOINT,
 (select count(*) from DATAHUB_ETL.vw_property) POPULATION,
+
+
+  EvictionCountSixMonths as NUMERATOR,
+       (select count(*) from DATAHUB_ETL.vw_property) as DENOMINATOR,
+       
+
 d.kpi_target AS TARGET_DATA_POINT,
 d.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
 d.REPORT_URL
@@ -518,6 +558,11 @@ SELECT 'Leasing' AS CATEGORY,
        to_date(PERIOD) AS PERIOD,
        ApplicationCount/ShowingCount AS DATA_POINT,
        ShowingCount AS POPULATION,
+       
+  ApplicationCount as NUMERATOR,
+      ShowingCount as DENOMINATOR,
+       
+
        d.kpi_target AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL AS REPORT_URL
@@ -547,6 +592,11 @@ SELECT 'Leasing' AS CATEGORY,
        to_date(date_trunc(MONTH, p.PERIOD)) PERIOD,
        CountLessThan60Days/CountInMarketing DATA_POINT,
        CountInMarketing AS POPULATION,
+              
+  CountLessThan60Days as NUMERATOR,
+      CountInMarketing as DENOMINATOR,
+       
+
        d.kpi_target AS TARGET_DATA_POINT,
             d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
             d.REPORT_URL
@@ -591,6 +641,11 @@ SELECT
         END, 
     4)) AS DATA_POINT,
     null AS POPULATION,
+                  
+  null as NUMERATOR,
+      null as DENOMINATOR,
+       
+
     d.KPI_TARGET AS TARGET_DATA_POINT,
     d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     d.REPORT_URL
@@ -635,6 +690,11 @@ SELECT
         END, 
     4)) AS DATA_POINT,
     null AS POPOULATION,
+                  
+  null as NUMERATOR,
+      null as DENOMINATOR,
+       
+
     d.KPI_TARGET AS TARGET_DATA_POINT,
     d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     d.REPORT_URL
@@ -673,6 +733,11 @@ SELECT
     TO_DATE(TO_CHAR(MoveOutMonth)) AS PERIOD,
     (1 - ((Accumulated_Moveouts / b.Months) * 12) / NULLIF(ResidentCount, 0)) AS DATA_POINT,
     null AS POPULATION,
+                  
+  null as NUMERATOR,
+      null as DENOMINATOR,
+       
+
     dd.KPI_TARGET AS TARGET_DATA_POINT,
     dd.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     dd.REPORT_URL
@@ -777,6 +842,11 @@ SELECT     'Leasing'                          AS CATEGORY,
            PERIOD,
            APPLICATION_DTMCount/created_dtmCount    DATA_POINT,
            created_dtmCount AS POPULATION,
+                         
+  APPLICATION_DTMCount as NUMERATOR,
+      created_dtmCount as DENOMINATOR,
+       
+
            d.KPI_TARGET AS TARGET_DATA_POINT,
            d.description                       AS data_point_description,
            d.report_url
@@ -799,7 +869,7 @@ CROSS JOIN
 
 
 
-order by kpi, period ;
+order by CATEGORY,kpi, period ;
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB_ETL.VW_KPI_LEASING;
 
