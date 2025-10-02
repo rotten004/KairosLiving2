@@ -1167,7 +1167,7 @@ VALUES  (
 	,''
 	,'Kairos_Conservice_Updates'
 	,'Kairos Living Address Changes.txt'
-	,'abushnell@conservice.com;scottjones@conservice.com'
+	,'abushnell@conservice.com;dhemmert@conservice.com'
 	,'tyates@kairosliving.com'
 	,'<HTML><br>Conservice Team,<br><br>Please note that there has been a change in the property address for one or more of our Homes. Details of the changes are in the attached file.<br><br><b>Reminder:</b> You are receiving this email because we recently updated property addresses to reflect USPS-recommended changes. These updates help ensure our recrds remain accurate and current. Some changes are minor (e.g. Lane to Ln), while others may be more significant (e.g. 100 Dawson St to 100 SW Dawson St).<br><br>Thank you,<br>Kairos Living</HTML>'
 	,'/exportdata/','1'

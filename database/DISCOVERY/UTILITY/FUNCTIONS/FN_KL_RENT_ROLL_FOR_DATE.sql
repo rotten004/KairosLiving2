@@ -11,6 +11,8 @@ CREATE OR REPLACE FUNCTION UTILITY.FN_KL_RENT_ROLL_FOR_DATE (CalculationPeriod d
 
 /*01.09.2024 - BO - Added new deposit types and base rent/amenity break out */		
 
+/*09.30.2025 - BO - Worked in updates for Deferred deposits */		
+
 /*SET CalculationPeriod = TO_DATE('10/31/2019','AUTO');*/
 
 AS
@@ -77,7 +79,7 @@ SELECT
 	,CASE WHEN IFNULL(LeaseMonthAdditionalCharges."Additional Rent",0.00) < 0 THEN 0 -- Added 7.7.2021 
 		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthAdditionalCharges."Additional Rent",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
 		  ELSE 0.00 END AS "Additional Recurring Charges (Per Month)"
-	,IFNULL(sd."Security Deposit",0.00) AS "Security Deposit"
+	,IFNULL(sd."Security Deposit",0.00) + IFNULL(Installments.Deposit_Installments,0.00) AS "Security Deposit"
 	,IFNULL(pd."Pet Deposit",0.00) AS "Pet Deposit"
 	,IFNULL(lmr."Last Months Rent",0.00) AS "Last Months Rent"
 	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Jetty Bond','Multiple','Traditional & Jetty Bond','Traditional & Other Deposit Alternative','The Guarantors','Traditonal & The Guarantors') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
@@ -85,6 +87,7 @@ SELECT
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Other Deposit Alternative' THEN GUESTCARD_APPROVAL.sd_actual
 		  WHEN GUESTCARD_APPROVAL.deposit_type IN('Multiple','Traditional & Jetty Bond','Traditional & Other Deposit Alternative') THEN GUESTCARD_APPROVAL.sd_actual
+		  WHEN GUESTCARD_APPROVAL.deposit_type LIKE 'Deferred &%' AND GUESTCARD_APPROVAL.deposit_type <> 'Deferred & Traditional' THEN GUESTCARD_APPROVAL.sd_jetty
 		  ELSE 0.00 END AS "Jetty Deposit"
 	,CASE WHEN GUESTCARD_APPROVAL.deposit_type IN('Rhino','Traditional & Rhino') AND GUESTCARD_APPROVAL.sd_jetty IS NOT NULL AND GUESTCARD_APPROVAL.sd_jetty <> 0 THEN GUESTCARD_APPROVAL.sd_jetty
 		  WHEN GUESTCARD_APPROVAL.deposit_type = 'Rhino' THEN GUESTCARD_APPROVAL.sd_actual
@@ -332,6 +335,19 @@ LEFT OUTER JOIN
 			UPOSTDATE  >= DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),1) AND 
 			UPOSTDATE <= CalculationPeriod 
 			GROUP BY HPERSON) AS LeaseMonthAmenityOnlyCharges ON LeaseMonthAmenityOnlyCharges.HPERSON = Tenant 
+
+
+LEFT OUTER JOIN 
+	(SELECT
+			 hTenant
+			,hproperty
+			,SUM(Receipt_Amount) AS Deposit_Installments
+		FROM RAW_YARDI.KL_TRANSACTIONS_RECEIPTS 
+		WHERE Charge_Code = 'sdinstal'
+		and Transaction_Type = 'Receipt'
+		AND Charge_Post_Month <= CalculationPeriod
+		GROUP BY hTenant,hproperty) Installments ON Installments.hproperty = PROPERTY.HMY 
+												AND Installments.hTenant = Tenant.HMYPERSON			
 
       
 LEFT OUTER JOIN
