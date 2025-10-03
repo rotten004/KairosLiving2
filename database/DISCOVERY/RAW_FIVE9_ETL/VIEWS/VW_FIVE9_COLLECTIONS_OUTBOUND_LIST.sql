@@ -19,7 +19,8 @@ CREATE OR REPLACE VIEW RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST (
         10.02.2025 - BO - Filtered out Do Not Call residents (KL_TENANT.DO_NOT_CALL)
                           Transposed call list, roommates are no longer their own record, but are horizonal (RM Cell 1 and 2)
                           Updated PERSON_ID to be HTENANT (will help with screenpop)
-
+        10.03.2025 - BO - Marked residents who moved out before 9/1/2023 as "Excluded" status, so they don't get assinged a campaign
+                          Updated balance to include bad debt recovery
 
 */
 
@@ -27,11 +28,13 @@ CREATE OR REPLACE VIEW RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST (
 WITH balances AS (
     SELECT
         tnt.RESIDENT_ID,
-        tnt.RESIDENT_STATUS,
+        CASE WHEN tnt.KL_MOVE_OUT_DATE <= '9/01/2023' THEN 'Past - Excluded' 
+             ELSE tnt.RESIDENT_STATUS 
+             END AS RESIDENT_STATUS,
         tnt.HTENANT,
         SUM(ch.CHARGE_AMOUNT) AS CHARGED,
-        IFNULL(SUM(rcv.Receipts), 0) AS COLLECTED,
-        SUM(ch.CHARGE_AMOUNT) - IFNULL(SUM(rcv.Receipts), 0) AS BALANCE_OWED,
+        IFNULL(SUM(rcv.Receipts), 0) + IFNULL(SUM(rcv.Bad_Debt_Recovery), 0) AS COLLECTED,
+        SUM(ch.CHARGE_AMOUNT) - IFNULL(SUM(rcv.Receipts), 0) - IFNULL(SUM(rcv.Bad_Debt_Recovery), 0)  AS BALANCE_OWED,
         IFNULL(SUM(rcv.Write_Offs), 0) AS WRITTEN_OFF
     FROM RAW_YARDI.KL_TRANSACTIONS_CHARGES ch
     LEFT JOIN RAW_YARDI.KL_TENANT tnt
@@ -40,15 +43,17 @@ WITH balances AS (
         SELECT
             CHARGE_ID,
             SUM(CASE WHEN TRANSACTION_TYPE <> 'Write Off' THEN RECEIPT_AMOUNT END) AS Receipts,
-            SUM(CASE WHEN TRANSACTION_TYPE = 'Write Off'  THEN RECEIPT_AMOUNT END) AS Write_Offs
+            SUM(CASE WHEN TRANSACTION_TYPE = 'Write Off'  THEN RECEIPT_AMOUNT END) AS Write_Offs,
+            SUM(CASE WHEN CHARGE_CODE IN('bdrecov ','bdrecov2') THEN RECEIPT_AMOUNT END) AS Bad_Debt_Recovery, /*this is represented in recipts, but need to offset the charge*/
+            
         FROM RAW_YARDI.KL_TRANSACTIONS_RECEIPTS
         GROUP BY CHARGE_ID
     ) rcv
         ON rcv.CHARGE_ID = ch.CHARGE_ID
-    WHERE ch.TRANSACTION_TYPE <> 'Write Off'                      -- Exclude charges written off
+    WHERE ch.TRANSACTION_TYPE <> 'Write Off'                        -- Exclude charges written off
       AND ch.CHARGE_POST_MONTH <= CURRENT_DATE()                  -- Exclude not-due charges
       AND TRIM(ch.CHARGE_CODE) NOT IN ('haprenth')                -- Exclude HAP portion
-    GROUP BY tnt.RESIDENT_ID, tnt.RESIDENT_STATUS, tnt.HTENANT
+    GROUP BY tnt.RESIDENT_ID, tnt.RESIDENT_STATUS, tnt.HTENANT, tnt.KL_MOVE_OUT_DATE
 ),
 
 details AS (
@@ -281,6 +286,7 @@ FROM full_list
 WHERE cell IS NOT NULL
 ORDER BY 1
 ;
+
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST;
