@@ -90,8 +90,8 @@ SELECT DISTINCT
     kl_prop.region AS REGION,
     kl_prop.market_msa AS MARKET_MSA,
     kl_prop.SERVICE_AREA AS SERVICE_AREA,
-    COALESCE(ul.LATITUDE, kl_prop.latitude) AS LATITUDE,
-    COALESCE(ul.LONGITUDE, kl_prop.longitude) AS LONGITUDE,
+    COALESCE(ap.LATITUDE, ul.LATITUDE, kl_prop.latitude) AS LATITUDE,
+    COALESCE(ap.LONGITUDE, ul.LONGITUDE, kl_prop.longitude) AS LONGITUDE,    
     kl_prop.legal_entity AS LEGAL_ENTITY,
     kl_prop.direct_owner AS DIRECT_OWNER,
     kl_prop.deal_name AS DEAL_NAME,
@@ -226,6 +226,14 @@ LEFT JOIN (
         AND UPPER(PROPERTY_NAME) NOT LIKE '%BAD HUB%'
 ) rade ON UPPER(prop.SCODE) = UPPER(rade.API_CODE)
 LEFT JOIN RAW_RENTLY.VW_URL_LISTINGS ul ON prop.SCODE = ul.YARDI_PROPERTY_CODE
+LEFT JOIN (
+    SELECT DISTINCT
+        API_CODE,
+        LATITUDE,
+        LONGITUDE
+    FROM RAW_RENTLY_ETL.API_PROPERTIES
+    WHERE UPPER(HOME_NAME) NOT LIKE '%BAD HUB%'
+) ap ON prop.SCODE = ap.API_CODE
 LEFT JOIN (
     SELECT *
     FROM RAW_YARDI.PROPBUT_VALUATIONS v1
