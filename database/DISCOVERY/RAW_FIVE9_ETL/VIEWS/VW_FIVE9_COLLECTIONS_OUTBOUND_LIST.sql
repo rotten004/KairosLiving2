@@ -21,6 +21,7 @@ CREATE OR REPLACE VIEW RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST (
                           Updated PERSON_ID to be HTENANT (will help with screenpop)
         10.03.2025 - BO - Marked residents who moved out before 9/1/2023 as "Excluded" status, so they don't get assinged a campaign
                           Updated balance to include bad debt recovery
+        10.08.2025 - BO - Marked any residents who moved out more than 5 years (60 months ago) as Excluded per contact laws                          
 
 */
 
@@ -28,7 +29,8 @@ CREATE OR REPLACE VIEW RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST (
 WITH balances AS (
     SELECT
         tnt.RESIDENT_ID,
-        CASE WHEN tnt.KL_MOVE_OUT_DATE <= '9/01/2023' THEN 'Past - Excluded' 
+        CASE WHEN tnt.RESIDENT_STATUS = 'Past' AND tnt.KL_MOVE_OUT_DATE <= '9/01/2023' THEN 'Past - Excluded' 
+             WHEN tnt.RESIDENT_STATUS = 'Past' AND  DATEDIFF(MONTH,KL_MOVE_OUT_DATE,CURRENT_DATE()) >=60 THEN 'Past - Excluded'
              ELSE tnt.RESIDENT_STATUS 
              END AS RESIDENT_STATUS,
         tnt.HTENANT,

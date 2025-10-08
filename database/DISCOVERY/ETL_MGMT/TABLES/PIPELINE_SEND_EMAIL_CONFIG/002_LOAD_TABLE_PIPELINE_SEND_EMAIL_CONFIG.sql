@@ -108,10 +108,10 @@ VALUES  (
 	,'Sheet 1'
 	,'Upcoming Move Outs'
 	,'Jetty Notice of Claims.txt'
-	,'rauddino@sayrhino.com'
-	,'leasing@kairosliving.com;mpina@kairosliving.com;tenantbilling@kairosliving.com'
+	, NULL
+	, NULL
 	,'<html>Hi Jetty Team,<br><br>In an effort to prepare for any potential upcoming claims, find attached our list of residents who have recently moved out.<br>Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error,please notify the sender immediately and delete it from your system.</html>'
-	,'/exportdata/','1'
+	,'/exportdata/','0'
 ),
 (
 	'Ocala'
