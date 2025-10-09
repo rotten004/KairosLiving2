@@ -41,6 +41,7 @@
 
 #################################################################
 
+## removed tenant_history
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
 
 

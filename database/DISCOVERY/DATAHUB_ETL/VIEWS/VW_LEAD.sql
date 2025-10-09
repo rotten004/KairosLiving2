@@ -95,21 +95,11 @@ FROM (
         SP.DTAPPROVE,
         SP.DTCANCEL,
         SP.DTDENY,
-        CASE
-        WHEN SKLT.MARKET_SUBSIDY = 'Subsidy' THEN SKLT.LEASE_SIGN_DATE
-        ELSE COALESCE(TH.LEASE_SIGN_DATE, SKLT.LEASE_SIGN_DATE) END AS LEASE_SIGN_DATE,
+        SKLT.LEASE_SIGN_DATE,
         SP.HPROPERTY
     FROM RAW_YARDI.PROSPECT SP
         LEFT OUTER JOIN RAW_YARDI.KL_TENANT SKLT
-            ON SKLT.HTENANT = SP.HTENANT
-        LEFT OUTER JOIN (
-            SELECT
-                HTENT,
-                MIN(DTOCCURRED) AS LEASE_SIGN_DATE
-            FROM RAW_YARDI.TENANT_HISTORY
-            WHERE SEVENT = 'Lease Signed'
-            GROUP BY HTENT
-         ) TH ON TH.HTENT = SP.HTENANT         
+            ON SKLT.HTENANT = SP.HTENANT      
         LEFT OUTER JOIN RAW_YARDI.GUESTCARD_APPROVAL GCA
             ON GCA.hcode = SKLT.HPROSPECT
     WHERE SP.SSTATUS IN ('Resident', 'Approved')
@@ -207,21 +197,11 @@ FROM SALESFORCE.LEAD_LEASING LL
             SP.DTAPPROVE,
             SP.DTCANCEL,
             SP.DTDENY,
-            CASE
-            WHEN SKLT.MARKET_SUBSIDY = 'Subsidy' THEN SKLT.LEASE_SIGN_DATE
-            ELSE COALESCE(TH.LEASE_SIGN_DATE, SKLT.LEASE_SIGN_DATE) END AS LEASE_SIGN_DATE,
+            SKLT.LEASE_SIGN_DATE,
             SP.HPROPERTY
         FROM RAW_YARDI.PROSPECT SP
             LEFT OUTER JOIN RAW_YARDI.KL_TENANT SKLT
                 ON SKLT.HTENANT = SP.HTENANT
-            LEFT OUTER JOIN (
-                SELECT
-                    HTENT,
-                    MIN(DTOCCURRED) AS LEASE_SIGN_DATE
-                FROM RAW_YARDI.TENANT_HISTORY
-                WHERE SEVENT = 'Lease Signed'
-                GROUP BY HTENT
-             ) TH ON TH.HTENT = SP.HTENANT 
             LEFT OUTER JOIN RAW_YARDI.GUESTCARD_APPROVAL GCA
                 ON GCA.hcode = SKLT.HPROSPECT
         WHERE SP.SSTATUS IN ('Resident', 'Approved')
