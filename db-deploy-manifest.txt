@@ -41,7 +41,8 @@
 
 #################################################################
 
-## removed tenant_history
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_HOA.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_DEVICE.sql
 
 
