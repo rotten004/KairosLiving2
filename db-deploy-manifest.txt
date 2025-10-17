@@ -41,8 +41,4 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_HOA.sql
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_DEVICE.sql
-
-
+database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql
