@@ -1,0 +1,649 @@
+/*CHANGE*/
+CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
+(
+
+    LEAD_COMMUNICATION_KEY,
+    COMMUNICATION_DTM_UTC,
+    COMMUNICATION_DTM_CST,
+    LEAD_KEY,
+    SOURCE,
+    COMMUNICATION_TYPE,
+    COMMUNICATION_DIRECTION,
+    SENDER_FIRST_NAME,
+    SENDER_LAST_NAME,
+    SENDER_PHONE_NUMBER,
+    SENDER_EMAIL_ADDRESS,
+    SENDER_CC_EMAIL_ADDRESS,
+    SENDER_BCC_EMAIL_ADDRESS,
+    RECEIVER_FIRST_NAME,
+    RECEIVER_LAST_NAME,
+    RECEIVER_PHONE_NUMBER,
+    RECEIVER_EMAIL_ADDRESS,
+    RECEIVER_CC_EMAIL_ADDRESS,
+    RECEIVER_BCC_EMAIL_ADDRESS,
+    MESSAGE_SUBJECT,
+    MESSAGE_CONTENT,
+    CALL_CAMPAIGN_TYPE,
+    CALL_DISPOSITION,
+    CALL_DURATION,
+    CALL_GROUP,
+    CALL_TYPE,
+    CALL_IVR_PATH,
+    KAIROS_DEPARTMENT,
+    SUPPORT_EMAIL_ADDRESS,
+    AGENT_NAME,
+    AGENT_EMAIL_ADDRESS,
+    RELATED_INTERACTION_START_DTM,
+    RELATED_INTERACTION_END_DTM,
+    RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+    RELATED_INTERACTION_RESOLVE_DTM
+    ) as
+
+    
+        SELECT
+            hash(TIMESTAMP__C, FROM_ADDRESS__C, l.TABLE_KEY) AS LEAD_COMMUNICATION_KEY,
+            TIMESTAMP__C AS COMMUNICATION_DTM_UTC,
+            CONVERT_TIMEZONE('UTC', 'America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
+            LEAD_KEY,
+            'SalesForce' AS SOURCE,
+            case when left(communicationtype__c,5)='Email' then 'Email' else 'SMS' End AS COMMUNICATION_TYPE,
+            CAST(NULL AS VARCHAR) AS COMMUNICATION_DIRECTION,
+            CAST(NULL AS VARCHAR) AS SENDER_FIRST_NAME,
+            CAST(NULL AS VARCHAR) AS SENDER_LAST_NAME,
+            CASE
+                WHEN (
+                    LEFT(FROM_ADDRESS__C, 1) = '+'
+                    OR REGEXP_LIKE(LEFT(FROM_ADDRESS__C, 1), '^[0-9]')
+                ) THEN CAST(FROM_ADDRESS__C AS VARCHAR)
+                ELSE CAST(NULL AS VARCHAR)
+            END AS SENDER_PHONE_NUMBER,
+            CAST(NULL AS VARCHAR) AS SENDER_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS SENDER_CC_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS SENDER_BCC_EMAIL_ADDRESS,
+            SPLIT_PART(leadname, ' ', 1) AS RECEIVER_FIRST_NAME,
+            SPLIT_PART(leadname, ' ', 2) AS RECEIVER_LAST_NAME,
+            CASE
+                WHEN (
+                    LEFT(TO_ADDRESS__C, 1) = '+'
+                    OR REGEXP_LIKE(LEFT(TO_ADDRESS__C, 1), '^[0-9]')
+                ) THEN CAST(TO_ADDRESS__C AS VARCHAR)
+                ELSE CAST(NULL AS VARCHAR)
+            END AS RECEIVER_PHONE_NUMBER,
+            CASE
+                WHEN (
+                    LEFT(TO_ADDRESS__C, 1) = '+'
+                    OR REGEXP_LIKE(LEFT(TO_ADDRESS__C, 1), '^[0-9]')
+                ) THEN CAST(NULL AS VARCHAR)
+                ELSE REGEXP_SUBSTR(
+                    TO_ADDRESS__C,
+                    '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
+                )
+            END AS RECEIVER_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS RECEIVER_CC_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS RECEIVER_BCC_EMAIL_ADDRESS,
+            CAST(Email_subject__C AS VARCHAR) AS MESSAGE_SUBJECT,
+            CAST(
+                COALESCE(Email_message_content__C, SMS_MESSAGE_CONTENT__C) AS VARCHAR
+            ) AS MESSAGE_CONTENT,
+            CAST(NULL AS VARCHAR) AS CALL_CAMPAIGN_TYPE,
+            CAST(NULL AS VARCHAR) AS CALL_DISPOSITION,
+            CAST(NULL AS VARCHAR) AS CALL_DURATION,
+            CAST('derived' AS VARCHAR) AS CALL_GROUP,
+            CAST(TRIGGERING_EVENT__C AS VARCHAR) AS CALL_TYPE,
+            CAST(NULL AS VARCHAR) AS CALL_IVR_PATH,
+            CAST('Leasing' AS VARCHAR) AS KAIROS_DEPARTMENT,
+            CAST(NULL AS VARCHAR) AS SUPPORT_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS AGENT_NAME,
+            CAST(NULL AS VARCHAR) AS AGENT_EMAIL_ADDRESS,
+            TIMESTAMP__C AS RELATED_INTERACTION_START_DTM,
+            TIMESTAMP__C AS RELATED_INTERACTION_END_DTM,
+            NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+            NULL AS RELATED_INTERACTION_RESOLVE_DTM
+        FROM
+            SALESFORCE.EMAIL_SMS_COMMUNICATION_LOG l
+            LEFT OUTER JOIN (
+                SELECT
+                    DISTINCT name AS leadname,
+                    id
+                FROM
+                    salesforce.lead_Leasing
+            ) ll ON l.related_to__c = ll.id
+            LEFT OUTER JOIN datahub_etl.vw_lead ON (
+                To_ADDRESS__C NOT LIKE '%@%'
+                AND TRY_TO_NUMBER(REGEXP_REPLACE(To_ADDRESS__C, '[^0-9]', '')) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+            )
+            OR (
+                To_ADDRESS__C LIKE '%@%'
+                AND To_ADDRESS__C = EMAIL_ADDRESS
+            )
+        -- WHERE
+        --     l.CREATEDDATE > '2025-01-01'
+            AND communicationtype__c = 'Email'
+        UNION ALL
+        SELECT
+            hash(i.CONTACTID) AS LEAD_COMMUNICATION_KEY,
+            contactstart AS COMMUNICATION_DTM_UTC,
+            CONVERT_TIMEZONE('UTC', 'America/Chicago', contactstart) AS COMMUNICATION_DTM_CST,
+            LEAD_KEY,
+            CAST('InContact' AS VARCHAR) AS SOURCE,
+            CAST(
+                CASE
+                    WHEN mediatypename = 'Call' THEN 'Call'
+                    ELSE 'Text'
+                END AS VARCHAR
+            ) AS COMMUNICATION_TYPE,
+            CAST(NULL AS VARCHAR) AS COMMUNICATION_DIRECTION,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN First_Name
+                ELSE agentfirstname
+            END AS SENDER_FIRST_NAME,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN last_Name
+                ELSE agentLastname
+            END AS SENDER_LAST_NAME,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN phone_number
+                ELSE NULL
+            END AS SENDER_PHONE_NUMBER,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN EMAIL_Address
+                ELSE A.AGENTEMAIL
+            END AS SENDER_EMAIL_ADDRESS,
+            NULL AS SENDER_CC_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS SENDER_BCC_EMAIL_ADDRESS,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN agentFirstName
+                ELSE firstname
+            END AS RECEIVER_FIRST_NAME,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN agentlastName
+                ELSE agentlastname
+            END AS RECEIVER_LAST_NAME,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN NULL
+                ELSE phone_number
+            END AS RECEIVER_PHONE_NUMBER,
+            CASE
+                WHEN skillname IN (
+                    'Brokerage SMS - IB',
+                    'Construction SMS - IB',
+                    'Leasing SMS - IB',
+                    'Management SMS - IB',
+                    'Renewal SMS - IB',
+                    'Vendor SMS - IB',
+                    'Vendor Sourcing SMS - IB'
+                ) THEN A.AGENTEMAIL
+                ELSE EMAIL_Address
+            END AS RECEIVER_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS RECEIVER_CC_EMAIL_ADDRESS,
+            CAST(NULL AS VARCHAR) AS RECEIVER_BCC_EMAIL_ADDRESS,
+            CAST(SkillName AS VARCHAR) AS MESSAGE_SUBJECT,
+            CAST(Dispositionnotes AS VARCHAR) AS MESSAGE_CONTENT,
+            CAST(NULL AS VARCHAR) AS CALL_CAMPAIGN_TYPE,
+            CAST(
+                CASE
+                    WHEN primarydispositionid = '10540' THEN 'Billing Questions'
+                    WHEN primarydispositionid = '10541' THEN 'Maintenance Concerns'
+                    WHEN primarydispositionid = '10542' THEN 'Leasing Concerns'
+                    WHEN primarydispositionid = '10543' THEN 'Renewal Questions'
+                    WHEN primarydispositionid = '10544' THEN 'HCV Ledger Inquiry'
+                    WHEN primarydispositionid = '10545' THEN 'Wrong Number'
+                    WHEN primarydispositionid = '10546' THEN 'Disconnected Number'
+                    WHEN primarydispositionid = '10547' THEN 'Resident Hung Up'
+                    WHEN primarydispositionid = '10548' THEN 'Call Back Requested'
+                    WHEN primarydispositionid = '10549' THEN 'RI Questions'
+                    WHEN primarydispositionid = '10550' THEN 'Utility Disputes'
+                    WHEN primarydispositionid = '1073741929' THEN 'Billing Question Resolved'
+                    WHEN primarydispositionid = '1073741930' THEN 'Service Request Not In Scope'
+                    WHEN primarydispositionid = '1073741931' THEN 'Service Request Accepted'
+                    WHEN primarydispositionid = '1073741932' THEN 'Billing Question Escalated'
+                    WHEN primarydispositionid = '1073741933' THEN 'Eviction Questions Answered'
+                    WHEN primarydispositionid = '1073741934' THEN 'Rent Paid Over the Phone'
+                    WHEN primarydispositionid = '1073741935' THEN 'Unsuccessful Rent Payment'
+                    WHEN primarydispositionid = '1073741936' THEN 'Move In Questions Answered'
+                    WHEN primarydispositionid = '1073741937' THEN 'Move Out Questions Answered'
+                    WHEN primarydispositionid = '1073741938' THEN 'Left Voicemail'
+                    WHEN primarydispositionid = '1073741939' THEN 'Unable to Leave Voicemail'
+                    WHEN primarydispositionid = '1073741940' THEN 'Promise to Pay'
+                    WHEN primarydispositionid = '1073741941' THEN 'No Payment Expected'
+                    WHEN primarydispositionid = '1073741942' THEN 'Work Order Follow Up'
+                    WHEN primarydispositionid = '1073741943' THEN 'Work Order Issues / Escalations Needed'
+                    WHEN primarydispositionid = '1073741944' THEN 'Work Order Complete'
+                    WHEN primarydispositionid = '1073741945' THEN 'Critical Move In Issues / Escalations Needed'
+                    WHEN primarydispositionid = '1073741946' THEN 'Move Out Issues / Escalations Needed'
+                    WHEN primarydispositionid = '1073741947' THEN 'Interested in Renewal'
+                    WHEN primarydispositionid = '1073741948' THEN 'Not Interested in Renewal'
+                    WHEN primarydispositionid = '1073741949' THEN 'Renewal Issues / Escalations Needed'
+                    WHEN primarydispositionid = '1073741950' THEN 'Listing Information Given'
+                    WHEN primarydispositionid = '1073741951' THEN 'Transferred to Third Party'
+                    WHEN primarydispositionid = '1073741952' THEN 'Showing Process Explained'
+                    WHEN primarydispositionid = '1073741953' THEN 'Application Questions Answered'
+                    WHEN primarydispositionid = '1073741954' THEN 'Documents Will Be Emailed'
+                    WHEN primarydispositionid = '1073741955' THEN 'Lease Signed'
+                    WHEN primarydispositionid = '1073741956' THEN 'Renewal Signed'
+                    WHEN primarydispositionid = '1073741957' THEN 'Lease Questions Answered'
+                    WHEN primarydispositionid = '1073741958' THEN 'Lease Issues / Escalations Needed'
+                    WHEN primarydispositionid = '1073741959' THEN 'Showing Issue Reported'
+                    WHEN primarydispositionid = '1073741960' THEN 'Showing Successful Wants to Apply'
+                    WHEN primarydispositionid = '1073741961' THEN 'Showing Successful Not Interested'
+                    WHEN primarydispositionid = '11569' THEN 'Invoicing - Answered'
+                    WHEN primarydispositionid = '11570' THEN 'Invoicing - Pending'
+                    WHEN primarydispositionid = '11571' THEN 'VendorCafe Inquiry'
+                    WHEN primarydispositionid = '11572' THEN 'Follow Up / Feedback'
+                    WHEN primarydispositionid = '11573' THEN 'Relationship Call'
+                    WHEN primarydispositionid = '11574' THEN 'Onboarding Questions'
+                    WHEN primarydispositionid = '11575' THEN 'Onboarding Follow Up'
+                    WHEN primarydispositionid = '12104' THEN 'Insurance Agent Check'
+                    WHEN primarydispositionid = '7318' THEN 'Negotiated Price'
+                    WHEN primarydispositionid = '7585' THEN 'Seller Received Offer'
+                    WHEN primarydispositionid = '7586' THEN 'Seller Response Pending'
+                    WHEN primarydispositionid = '7587' THEN 'Broker Contact Requested'
+                    WHEN primarydispositionid = '7588' THEN 'Seller Counteroffer Active'
+                    WHEN primarydispositionid = '7589' THEN 'Buyer Counteroffer Active'
+                    WHEN primarydispositionid = '7590' THEN 'Accepted Offer'
+                    WHEN primarydispositionid = '7591' THEN 'New Lead'
+                    WHEN primarydispositionid = '7592' THEN 'Pre-Offer Question'
+                    WHEN primarydispositionid = '7593' THEN 'Offer Negotiation'
+                    WHEN primarydispositionid = '7594' THEN 'Offer Acceptance'
+                    WHEN primarydispositionid = '7595' THEN 'Offer Question'
+                    WHEN primarydispositionid = '7596' THEN 'Under Contract Question'
+                    WHEN primarydispositionid = '7597' THEN 'Inspection Question'
+                    WHEN primarydispositionid = '7598' THEN 'Closing Question'
+                    WHEN primarydispositionid = '7599' THEN 'Closing Cost Question'
+                    WHEN primarydispositionid = '7600' THEN 'Request to Follow Up'
+                    WHEN primarydispositionid = '7601' THEN 'Request to Delay Process'
+                    WHEN primarydispositionid = '7602' THEN 'Current Tenant Discussion'
+                    WHEN primarydispositionid = '7603' THEN 'Inspection Rescheduling'
+                    WHEN primarydispositionid = '7604' THEN 'Repair Credit Question'
+                    WHEN primarydispositionid = '7605' THEN 'Repair Credit Negotiation'
+                    WHEN primarydispositionid = '7606' THEN 'Accept Repair Credit'
+                    WHEN primarydispositionid = '7607' THEN 'Decline Repair Credit'
+                    WHEN primarydispositionid = '7608' THEN 'Contract Termination'
+                    WHEN primarydispositionid = '7628' THEN 'Do Not Call'
+                    WHEN primarydispositionid = '7629' THEN 'Offer Rejection'
+                    WHEN primarydispositionid = '7630' THEN 'Request To Renew Offer'
+                    WHEN primarydispositionid = '7631' THEN 'Request To Follow Up – Specific Date'
+                    WHEN primarydispositionid = '7632' THEN 'Request To Follow Up – No Date'
+                    WHEN primarydispositionid = '9703' THEN 'Answered, Not Interested'
+                    WHEN primarydispositionid = '9704' THEN 'Answered, Interested'
+                    WHEN primarydispositionid = '9705' THEN 'Answered, New Contact Provided'
+                    WHEN primarydispositionid = '9800' THEN 'Initial Rehab Questions Resolved'
+                    WHEN primarydispositionid = '9801' THEN 'Turnover Question Resolved'
+                    WHEN primarydispositionid = '9802' THEN 'New Build Question Resolved'
+                    WHEN primarydispositionid = '9803' THEN 'Bid or Estimate Question Resolved'
+                    WHEN primarydispositionid = '9804' THEN 'Rently Question Resolved'
+                    WHEN primarydispositionid = '9805' THEN 'Transferred Internally'
+                    WHEN primarydispositionid = '9964' THEN 'Unable to Gain Access'
+                    WHEN primarydispositionid = '9965' THEN 'Will Not Qualify'
+                    WHEN primarydispositionid = '9966' THEN 'Lease Execution Call'
+                    WHEN primarydispositionid = '9967' THEN 'Guarantor Requested'
+                    WHEN primarydispositionid = '9968' THEN 'Verification of Employment'
+                    WHEN primarydispositionid = '9969' THEN 'Sent Rently Showing Link'
+                    WHEN primarydispositionid = '9970' THEN 'Requested Cancellation'
+                    WHEN primarydispositionid = '9971' THEN 'Jetty/Rhino Questions Answered'
+                    WHEN primarydispositionid = '9972' THEN 'Utility Questions Answered'
+                    WHEN primarydispositionid = '9973' THEN 'Renters Insurance Questions Answered'
+                    WHEN primarydispositionid = '9974' THEN 'Payment Made Over Phone'
+                    WHEN primarydispositionid = '9975' THEN 'Work Order Created'
+                    WHEN primarydispositionid = '9976' THEN 'Renewal Questions Answered'
+                    WHEN primarydispositionid = '9977' THEN 'Short Term Lease Requested'
+                    WHEN primarydispositionid = '9978' THEN 'Lease Generation/Resident Portal Issues'
+                    WHEN primarydispositionid = '9979' THEN 'Lease Adjustment Needed'
+                    WHEN primarydispositionid = '9980' THEN 'Rent Negotiation'
+                    WHEN primarydispositionid = '9981' THEN 'HCV Questions Answered'
+                    WHEN primarydispositionid = '9982' THEN 'RFTA Packet Requested'
+                    WHEN primarydispositionid = '9983' THEN 'Future Resident Outreach'
+                    WHEN primarydispositionid = '9984' THEN 'Housing Authority Outreach'
+                    WHEN primarydispositionid = '9985' THEN 'Inspection Follow Up'
+                    WHEN primarydispositionid = '9986' THEN 'Missing HAP Payment'
+                    WHEN primarydispositionid = '9988' THEN 'Request for Payment'
+                    ELSE 'None'
+                END AS VARCHAR
+            ) AS CALL_DISPOSITION,
+            CAST(NULL AS VARCHAR) AS CALL_DURATION,
+            CAST(NULL AS VARCHAR) AS CALL_GROUP,
+            CAST(Skillname AS VARCHAR) AS CALL_TYPE,
+            CAST(NULL AS VARCHAR) AS CALL_IVR_PATH,
+            CAST(Teamname AS VARCHAR) AS KAIROS_DEPARTMENT,
+            CAST(NULL AS VARCHAR) AS SUPPORT_EMAIL_ADDRESS,
+            CAST(
+                COALESCE(TEAMNAME, POINTOFCONTACTNAME) AS VARCHAR
+            ) AS AGENT_NAME,
+            CAST(NULL AS VARCHAR) AS AGENT_EMAIL_ADDRESS,
+            CAST(contactstart AS VARCHAR) AS RELATED_INTERACTION_START_DTM,
+            CAST(contactstart AS VARCHAR) AS RELATED_INTERACTION_END_DTM,
+            CAST(NULL AS VARCHAR) AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+            CAST(NULL AS VARCHAR) AS RELATED_INTERACTION_RESOLVE_DTM
+        FROM
+            RAW_INCONTACT.INCONTACT_COMPLETED I
+            LEFT OUTER JOIN (
+                SELECT
+                    agentid,
+                    firstname AgentFirstName,
+                    lastname AgentLastName,
+                    emailaddress AgentEMail
+                FROM
+                    RAW_INCONTACT.AGENTS
+            ) A ON A.agentid = I.agentid
+            LEFT OUTER JOIN datahub_etl.vw_lead ON CAST(REGEXP_REPLACE(fromaddr, '[^0-9]', '') AS INT) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+        -- WHERE
+        --     CONTACTSTART > '2025-01-01'
+        UNION ALL
+        SELECT
+            hash(call_ID) AS LEAD_COMMUNICATION_KEY,
+            try_to_date(Timestamp) AS COMMUNICATION_DTM_UTC,
+            CONVERT_TIMEZONE('America/New_York', 'America/Chicago', try_to_Date(Timestamp)) AS COMMUNICATION_DTM_CST,
+            LEAD_KEY,
+            'Five9' AS SOURCE,
+            'Call' AS COMMUNICATION_TYPE,
+            CAST(NULL AS VARCHAR) AS COMMUNICATION_DIRECTION,
+            CASE
+                WHEN CALL_TYPE IN (
+                    'Inbound',
+                    'Inbound Voicemail',
+                    '3rd party transfer'
+                ) THEN SPLIT_PART(CUSTOMER_NAME, ' ', 1)
+                WHEN CALL_TYPE IN (
+                    'Outbound',
+                    'Manual',
+                    'Outbound Voicemail',
+                    'Queue Callback',
+                    '3rd party conference'
+                ) THEN SPLIT_PART(AGENT_NAME, ' ', 1)
+                ELSE NULL
+            END AS SENDER_FIRST_NAME,
+            CASE
+                WHEN CALL_TYPE IN (
+                    'Inbound',
+                    'Inbound Voicemail',
+                    '3rd party transfer'
+                ) THEN SPLIT_PART(CUSTOMER_NAME, ' ', 2)
+                WHEN CALL_TYPE IN (
+                    'Outbound',
+                    'Manual',
+                    'Outbound Voicemail',
+                    'Queue Callback',
+                    '3rd party conference'
+                ) THEN SPLIT_PART(AGENT_NAME, ' ', 2)
+                ELSE NULL
+            END AS SENDER_LAST_NAME,
+            CAST(ANI AS VARCHAR) AS SENDER_PHONE_NUMBER,
+            CASE
+                WHEN CALL_TYPE IN (
+                    'Inbound',
+                    'Inbound Voicemail',
+                    '3rd party transfer'
+                ) THEN SPLIT_PART(EMAIL, ' ', 1)
+                WHEN CALL_TYPE IN (
+                    'Outbound',
+                    'Manual',
+                    'Outbound Voicemail',
+                    'Queue Callback',
+                    '3rd party conference'
+                ) THEN SPLIT_PART(AGENT_EMAIL, ' ', 1)
+                ELSE NULL
+            END AS SENDER_EMAIL_ADDRESS,
+            NULL AS SENDER_CC_EMAIL_ADDRESS,
+            NULL AS SENDER_BCC_EMAIL_ADDRESS,
+            CASE
+                WHEN CALL_TYPE IN (
+                    'Inbound',
+                    'Inbound Voicemail',
+                    '3rd party transfer'
+                ) THEN SPLIT_PART(AGENT_NAME, ' ', 1)
+                WHEN CALL_TYPE IN (
+                    'Outbound',
+                    'Manual',
+                    'Outbound Voicemail',
+                    'Queue Callback',
+                    '3rd party conference'
+                ) THEN SPLIT_PART(CUSTOMER_NAME, ' ', 1)
+                ELSE NULL
+            END AS RECEIVER_FIRST_NAME,
+            CASE
+                WHEN CALL_TYPE IN (
+                    'Inbound',
+                    'Inbound Voicemail',
+                    '3rd party transfer'
+                ) THEN SPLIT_PART(AGENT_NAME, ' ', 2)
+                WHEN CALL_TYPE IN (
+                    'Outbound',
+                    'Manual',
+                    'Outbound Voicemail',
+                    'Queue Callback',
+                    '3rd party conference'
+                ) THEN SPLIT_PART(CUSTOMER_NAME, ' ', 2)
+                ELSE NULL
+            END AS RECEIVER_LAST_NAME,
+            CAST(COALESCE(NUMBER1, NUMBER2, NUMBER3) AS VARCHAR) AS RECEIVER_PHONE_NUMBER,
+            CASE
+                WHEN CALL_TYPE IN (
+                    'Inbound',
+                    'Inbound Voicemail',
+                    '3rd party transfer'
+                ) THEN SPLIT_PART(AGENT_EMAIL, ' ', 1)
+                WHEN CALL_TYPE IN (
+                    'Outbound',
+                    'Manual',
+                    'Outbound Voicemail',
+                    'Queue Callback',
+                    '3rd party conference'
+                ) THEN SPLIT_PART(EMAIL, ' ', 1)
+                ELSE NULL
+            END AS RECEIVER_EMAIL_ADDRESS,
+            NULL AS RECEIVER_CC_EMAIL_ADDRESS,
+            NULL AS RECEIVER_BCC_EMAIL_ADDRESS,
+            Disposition AS MESSAGE_SUBJECT,
+            Notes AS MESSAGE_CONTENT,
+            CAMPAIGN AS CALL_CAMPAIGN_TYPE,
+            Disposition AS CALL_DISPOSITION,
+            NULL AS CALL_DURATION,
+            NULL AS CALL_GROUP,
+            STUDIO_ROUTE_VALUE AS CALL_TYPE,
+            IVR_PATH AS CALL_IVR_PATH,
+            CAMPAIGN AS KAIROS_DEPARTMENT,
+            AGENT_EMAIL AS SUPPORT_EMAIL_ADDRESS,
+            AGENT_NAME AS AGENT_NAME,
+            AGENT_EMAIL AS AGENT_EMAIL_ADDRESS,
+            try_to_date(try_to_date(Timestamp)) AS RELATED_INTERACTION_START_DTM,
+            try_to_date(Timestamp) AS RELATED_INTERACTION_END_DTM,
+            NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+            NULL AS RELATED_INTERACTION_RESOLVE_DTM
+        FROM
+            RAW_FIVE9_ETL.CALL_LOG_YESTERDAY_MOST_FIELDS Five9
+            INNER JOIN datahub_etl.vw_lead ON (
+                CAST(REGEXP_REPLACE(NUMBER1, '[^0-9]', '') AS INT) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+                OR CAST(REGEXP_REPLACE(NUMBER2, '[^0-9]', '') AS INT) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+                OR CAST(REGEXP_REPLACE(NUMBER3, '[^0-9]', '') AS INT) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+            )
+        -- WHERE
+        --     timestamp > '2025-01-01'
+union all
+        SELECT
+            hash(SESSION_GUID) AS LEAD_COMMUNICATION_KEY,
+            try_to_date(Timestamp) AS COMMUNICATION_DTM_UTC,
+            CONVERT_TIMEZONE('America/New_York', 'America/Chicago', Try_to_Date(Timestamp)) AS COMMUNICATION_DTM_CST,
+            LEAD_KEY,
+            'Five9' AS SOURCE,
+            'SMS' AS COMMUNICATION_TYPE,
+ 
+            CASE
+                WHEN right(campaign,2)='IB' THEN 'Inbound'
+                WHEN right(campaign,2)='OB' THEN 'Outbound'
+                ELSE NULL
+            END AS COMMUNICATION_DIRECTION,
+
+            CASE
+                WHEN right(campaign,2)='IB' THEN SPLIT_PART(CUSTOMER_NAME, ' ', 1)
+                WHEN right(campaign,2)='OB'THEN SPLIT_PART(AGENT_NAME, ' ', 1)
+                ELSE NULL
+            END AS SENDER_FIRST_NAME,
+
+            
+            CASE
+                WHEN right(campaign,2)='IB' THEN SPLIT_PART(CUSTOMER_NAME, ' ', 2)
+                WHEN right(campaign,2)='OB'THEN SPLIT_PART(AGENT_NAME, ' ', 2)
+                ELSE NULL
+            END AS SENDER_LAST_NAME,
+            case when from_address like '%@anonymous.com' then left(from_address,POSITION('@anonymous.com',from_address)) END AS SENDER_PHONE_NUMBER,
+            case when from_address not like '%@anonymous.com' then from_address END AS SENDER_EMAIL_ADDRESS,
+
+            NULL AS SENDER_CC_EMAIL_ADDRESS,
+            NULL AS SENDER_BCC_EMAIL_ADDRESS,
+            CASE
+                WHEN right(campaign,2)='IB' THEN SPLIT_PART(AGENT_NAME, ' ', 1)
+                WHEN right(campaign,2)='OB'THEN SPLIT_PART( CUSTOMER_NAME, ' ', 1)
+                ELSE NULL
+            END AS SENDER_FIRST_NAME,
+
+            
+            CASE
+                WHEN right(campaign,2)='IB' THEN SPLIT_PART( AGENT_NAME , ' ', 2)
+                WHEN right(campaign,2)='OB'THEN SPLIT_PART(CUSTOMER_NAME, ' ', 2)
+                ELSE NULL
+            END AS SENDER_LAST_NAME,
+            
+            case when to_address like '%@anonymous.com' then left(to_address,POSITION('@anonymous.com',to_address)) END AS RECEIVER_PHONE_NUMBER,
+            case when to_address not like '%@anonymous.com' then to_address END AS RECEIVER_EMAIL_ADDRESS,
+            
+            NULL AS RECEIVER_CC_EMAIL_ADDRESS,
+            NULL AS RECEIVER_BCC_EMAIL_ADDRESS,
+            null AS MESSAGE_SUBJECT,
+            chat_question AS MESSAGE_CONTENT,
+            CAMPAIGN AS CALL_CAMPAIGN_TYPE,
+            Disposition AS CALL_DISPOSITION,
+            INTERACTION_TIME AS CALL_DURATION,
+            NULL AS CALL_GROUP,
+            null AS CALL_TYPE,
+            null AS CALL_IVR_PATH,
+            SPLIT_PART( campaign , ' ', 1) AS KAIROS_DEPARTMENT,
+            null AS SUPPORT_EMAIL_ADDRESS,
+            AGENT_NAME AS AGENT_NAME,
+            null AS AGENT_EMAIL_ADDRESS,
+            try_to_date(Timestamp) AS RELATED_INTERACTION_START_DTM,
+            try_to_date(Timestamp) AS RELATED_INTERACTION_END_DTM,
+            NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+            NULL AS RELATED_INTERACTION_RESOLVE_DTM
+            --select  timestamp
+            
+        FROM
+        RAW_FIVE9_ETL.DIGITAL_CHANNEL_LOG_YESTERDAY 
+        left outer JOIN datahub_etl.vw_lead ON (
+           ( case when to_address like '%@anonymous.com' then right(REPLACE(SPLIT_PART(to_address, '@', 1), '+', ''),10) End)  = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+        OR (case when from_address like '%@anonymous.com' then right(REPLACE(SPLIT_PART(from_address, '@', 1), '+', ''),10) End) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+         OR right(TRY_TO_NUMBER(customer_name),10) = TRY_TO_NUMBER(REGEXP_REPLACE(phone_number, '[^0-9]', ''))
+        OR (case when from_address not like '%@anonymous.com' then from_address End) = EMAIL_ADDRESS
+        OR (case when to_address not like '%@anonymous.com' then to_address End) = EMAIL_ADDRESS
+        )
+        -- WHERE
+        --     timestamp > '2025-01-01'
+
+
+
+
+            
+        UNION ALL
+        SELECT
+            hash(TICKETS.TICKETS_KEY, CREATED_AT) AS LEAD_COMMUNICATION_KEY,
+            CREATED_AT AS COMMUNICATION_DTM_UTC,
+            CONVERT_TIMEZONE('UTC', 'America/Chicago', CREATED_AT) AS COMMUNICATION_DTM_CST,
+            LEAD_KEY,
+            'FreshDesk' AS SOURCE,
+            'Email' AS COMMUNICATION_TYPE,
+            CAST(NULL AS VARCHAR) AS COMMUNICATION_DIRECTION,
+            first_name AS SENDER_FIRST_NAME,
+            last_name AS SENDER_LAST_NAME,
+            CAST(NULL AS VARCHAR) AS SENDER_PHONE_NUMBER,
+            TRIM(Requester_Email, '[]"') AS SENDER_EMAIL_ADDRESS,
+            NULL AS SENDER_CC_EMAIL_ADDRESS,
+            NULL AS SENDER_BCC_EMAIL_ADDRESS,
+            first_name AS RECEIVER_FIRST_NAME,
+            last_name AS RECEIVER_LAST_NAME,
+            CAST(NULL AS VARCHAR) AS RECEIVER_PHONE_NUMBER,
+            REGEXP_SUBSTR(
+                TRIM(
+                    REGEXP_REPLACE(to_EMAILS, '.*<(.+?)>.*', '\\1'),
+                    '[]"'
+                ),
+                '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'
+            ) AS RECEIVER_EMAIL_ADDRESS,
+            TRIM(REPLY_CC_EMAILS, '[]"') AS RECEIVER_CC_EMAIL_ADDRESS,
+            NULL AS RECEIVER_BCC_EMAIL_ADDRESS,
+            Subject AS MESSAGE_SUBJECT,
+            NULL AS MESSAGE_CONTENT,
+            NULL AS CALL_CAMPAIGN_TYPE,
+            CAST(Status AS VARCHAR) AS CALL_DISPOSITION,
+            NULL AS CALL_DURATION,
+            NULL AS CALL_GROUP,
+            Type AS CALL_TYPE,
+            NULL AS CALL_IVR_PATH,
+            TRIM(TO_EMAILS, '[]"') AS KAIROS_DEPARTMENT,
+            SUPPORT_EMAIL AS SUPPORT_EMAIL_ADDRESS,
+            NULL AS AGENT_NAME,
+            NULL AS AGENT_EMAIL_ADDRESS,
+            CREATED_AT AS RELATED_INTERACTION_START_DTM,
+            CREATED_AT AS RELATED_INTERACTION_END_DTM,
+            NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+            NULL AS RELATED_INTERACTION_RESOLVE_DTM
+        FROM
+            RAW_FRESHDESK.TICKETS
+            LEFT OUTER JOIN datahub_etl.vw_lead ON REQUESTER_EMAIL = vw_lead.email_address
+    ;
+    /*ROLLBACK*/
+    DROP VIEW IF EXISTS DATAHUB_ETL.VW_LEAD_COMMUNICATION;
