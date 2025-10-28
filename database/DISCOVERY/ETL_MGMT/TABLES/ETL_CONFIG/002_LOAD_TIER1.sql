@@ -1036,7 +1036,7 @@ FROM VALUES
 ,"DESTINATION_TABLE_NAME":"TASK"
 ,"MergeType":"TYPE2"
 ,"BlobContainer":"source"
-,"SelectColumnSQL":"SELECT Id, WhoId, WhatId, WhoCount, WhatCount, Subject, ActivityDate, Status, Priority, IsHighPriority, OwnerId, Description, IsDeleted, AccountId, IsClosed, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById, SystemModstamp, IsArchived, CallDurationInSeconds, CallType, CallDisposition, CallObject, ReminderDateTime, IsReminderSet, TaskSubtype, CompletedDateTime, Related_Deal_Stage__c, Opportunity__c, Created_from_InContact__c, Non_Relatable_emails__c, Case__c, Opportunity_Record_Type__c, Opportunity_Stage_Name__c, Case_Origin__c, Type__c, Call_Attempt_Number__c, Call_Result__c, Rently_Subject__c, Yardi_Property_Code__c, Property_Id__c, Address__c, Inbound_Outbound__c, Contact_Type__c FROM Task WHERE Five9Queue__c IN ('')"
+,"SelectColumnSQL":"SELECT Id, WhoId, WhatId, WhoCount, WhatCount, Subject, ActivityDate, Status, Priority, IsHighPriority, OwnerId, Description, IsDeleted, AccountId, IsClosed, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById, SystemModstamp, IsArchived, CallDurationInSeconds, CallType, CallDisposition, CallObject, ReminderDateTime, IsReminderSet, TaskSubtype, CompletedDateTime, Related_Deal_Stage__c, Opportunity__c, Created_from_InContact__c, Non_Relatable_emails__c, Case__c, Opportunity_Record_Type__c, Opportunity_Stage_Name__c, Case_Origin__c, Type__c, Call_Attempt_Number__c, Call_Result__c, Rently_Subject__c, Yardi_Property_Code__c, Property_Id__c, Address__c, Inbound_Outbound__c, Contact_Type__c FROM Task WHERE Five9Queue__c IN ('''')"
 ,"CDCType":"0"
 ,"SYS_CHANGE_VERSION_START":"0"
 ,"DESTINATION_VIEW_NAME":""
