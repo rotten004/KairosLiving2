@@ -41,4 +41,5 @@
 
 #################################################################
 
-database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/TEST_NEW.sql
+## Update query to pull out Task records from Salesforce, removing the Five9 SMS that are causing problems
+database/DISCOVERY/ETL_MGMT/TABLES/ETL_CONFIG/002_LOAD_TIER1.sql
