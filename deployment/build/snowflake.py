@@ -23,9 +23,10 @@ def get_conn(database, account = None, user = None, password = None, role = None
     if user and password: 
         kwargs['user'] = user
         kwargs['password'] = password
-    elif config['SNOWFLAKE']['USER'] and config['SNOWFLAKE']['PASSWORD']:
+    elif config['SNOWFLAKE']['USER'] and config['SNOWFLAKE']['PRIVATE_KEY']:
         kwargs['user'] = config['SNOWFLAKE']['USER']
-        kwargs['password'] = config['SNOWFLAKE']['PASSWORD']
+        kwargs['private_key'] = config['SNOWFLAKE']['PRIVATE_KEY']
+        print("PRIVATE_KEY:", config['SNOWFLAKE']['PRIVATE_KEY'])
     else:
         log.error('snowflake username and password must be provided')
         sys.exit(1)
