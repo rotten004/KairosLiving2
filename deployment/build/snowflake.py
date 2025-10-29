@@ -13,6 +13,10 @@ from cryptography.hazmat.primitives import serialization
 ###############################################################################
 def get_conn(database, account = None, user = None, private_key = None, role = None, warehouse = None):
 
+    # Fix escaped newlines if the key came from Azure Key Vault
+    if "\\n" in private_key:
+        private_key = private_key.replace("\\n", "\n")
+
     private_key_obj = serialization.load_pem_private_key(
         private_key.encode(),
         password=None,
