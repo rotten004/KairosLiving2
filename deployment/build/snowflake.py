@@ -14,8 +14,7 @@ from cryptography.hazmat.primitives import serialization
 def get_conn(database, account = None, user = None, password = None, role = None, warehouse = None):
 
     private_key = config['SNOWFLAKE_V2']['PRIVATE_KEY']
-    print("PRIVATE_KEY first:", private_key)
-        
+
     private_key_obj = serialization.load_pem_private_key(
         private_key.encode(),
         password=None,
@@ -42,12 +41,10 @@ def get_conn(database, account = None, user = None, password = None, role = None
     if user and private_key: 
         kwargs['user'] = user
         kwargs['private_key'] = private_key_bytes
-        kwargs['authenticator']= 'SNOWFLAKE_JWT'
-        print("PRIVATE_KEY IF:", private_key)
+        kwargs['authenticator']= 'SNOWFLAKE_JWT'        
     elif config['SNOWFLAKE']['USER'] and config['SNOWFLAKE']['PRIVATE_KEY']:
         kwargs['user'] = config['SNOWFLAKE']['USER']
         kwargs['private_key'] = config['SNOWFLAKE']['PRIVATE_KEY']
-        print("PRIVATE_KEY ELSEIF:", config['SNOWFLAKE']['PRIVATE_KEY'])
     else:
         log.error('snowflake username and password must be provided')
         sys.exit(1)
