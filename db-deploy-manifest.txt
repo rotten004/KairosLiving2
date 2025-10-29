@@ -40,5 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## test DB 29 Oct
+## test DB 29.1 Oct
 database/DISCOVERY/RAW_SWIDGET_ETL/TABLES/TEST_NEW.sql
