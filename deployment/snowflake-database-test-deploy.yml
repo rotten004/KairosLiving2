@@ -185,7 +185,6 @@ stages:
                   db = '$(snowflake-db-name)'
                   kwargs = {'account':'$(SnowflakeAccount)'}
                   kwargs['user'] = '$(SnowflakeDeployUser)'
-                  kwargs['password'] = '$(SnowflakeDeployPrivateKey)'
                   kwargs['role'] = '$(snowflake-role)'
                   with build.snowflake.get_conn(db, **kwargs) as conn:
                     build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(rollback-file)')
@@ -202,7 +201,6 @@ stages:
                   db = '$(snowflake-db-name)'
                   kwargs = {'account':'$(SnowflakeAccount)'}
                   kwargs['user'] = '$(SnowflakeDeployUser)'
-                  kwargs['password'] = '$(SnowflakeDeployPrivateKey)'
                   kwargs['role'] = '$(snowflake-role)'
                   with build.snowflake.get_conn(db, **kwargs) as conn:
                     build.snowflake.run_db_file(conn, db=db, file='$(build-output-dir)/$(change-file)')

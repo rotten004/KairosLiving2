@@ -11,13 +11,11 @@ from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import serialization
  
 ###############################################################################
-def get_conn(database, account = None, user = None, private_key = None, role = None, warehouse = None):
+def get_conn(database, account = None, user = None, password = None, role = None, warehouse = None):
 
+    private_key = config['SNOWFLAKE_V2']['PRIVATE_KEY']
     print("PRIVATE_KEY first:", private_key)
-    # Fix escaped newlines if the key came from Azure Key Vault
-    if "\\n" in private_key:
-        private_key = private_key.replace("\\n", "\n")
-
+        
     private_key_obj = serialization.load_pem_private_key(
         private_key.encode(),
         password=None,
