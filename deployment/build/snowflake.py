@@ -7,8 +7,24 @@ from build import artifacts
 
 log = logging.getLogger()
 
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives import serialization
+ 
 ###############################################################################
-def get_conn(database, account = None, user = None, password = None, role = None, warehouse = None):
+def get_conn(database, account = None, user = None, private_key = None, role = None, warehouse = None):
+
+    private_key_obj = serialization.load_pem_private_key(
+        private_key.encode(),
+        password=None,
+        backend=default_backend()
+    )
+    
+    # Convert to DER (binary) PKCS8 format
+    private_key_bytes = private_key_obj.private_bytes(
+        encoding=serialization.Encoding.DER,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption()
+    )
 
     kwargs = {'database': database}
 
@@ -20,13 +36,15 @@ def get_conn(database, account = None, user = None, password = None, role = None
         log.error('snowflake account must be provided')
         sys.exit(1)
     
-    if user and password: 
+    if user and private_key: 
         kwargs['user'] = user
-        kwargs['password'] = password
+        kwargs['private_key'] = private_key_bytes
+        kwargs['authenticator']= 'SNOWFLAKE_JWT'
+        print("PRIVATE_KEY IF:", private_key)
     elif config['SNOWFLAKE']['USER'] and config['SNOWFLAKE']['PRIVATE_KEY']:
         kwargs['user'] = config['SNOWFLAKE']['USER']
         kwargs['private_key'] = config['SNOWFLAKE']['PRIVATE_KEY']
-        print("PRIVATE_KEY:", config['SNOWFLAKE']['PRIVATE_KEY'])
+        print("PRIVATE_KEY ELSEIF:", config['SNOWFLAKE']['PRIVATE_KEY'])
     else:
         log.error('snowflake username and password must be provided')
         sys.exit(1)
