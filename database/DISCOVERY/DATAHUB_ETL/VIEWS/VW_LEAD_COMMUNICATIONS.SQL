@@ -55,7 +55,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
         when left(communicationtype__c, 5) = 'Email' then 'Email'
         else 'SMS'
     End AS COMMUNICATION_TYPE,
-    CAST(NULL AS VARCHAR) AS COMMUNICATION_DIRECTION,
+    'Outbound' AS COMMUNICATION_DIRECTION,
     CAST(NULL AS VARCHAR) AS SENDER_FIRST_NAME,
     CAST(NULL AS VARCHAR) AS SENDER_LAST_NAME,
     CASE
@@ -107,6 +107,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     TIMESTAMP__C AS RELATED_INTERACTION_END_DTM,
     NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
     NULL AS RELATED_INTERACTION_RESOLVE_DTM
+    -- select *
 FROM
     SALESFORCE.EMAIL_SMS_COMMUNICATION_LOG l
     LEFT OUTER JOIN (
@@ -121,91 +122,9 @@ FROM
             salesforce.lead_Leasing
     ) ll ON l.related_to__c = ll.id
 
-union 
---
--- SalesForce SMS
---
--- SalesForce SMS
---
---Branch 2
-SELECT
-    HASH(TIMESTAMP__C, FROM_ADDRESS__C, l.TABLE_KEY) AS LEAD_COMMUNICATION_KEY,
-    TIMESTAMP__C AS COMMUNICATION_DTM_UTC,
-    CONVERT_TIMEZONE('UTC', 'America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
-    hash(To_ADDRESS__C) as LEAD_KEY,
 
-    'SalesForce' AS SOURCE,
-    case
-        when left(communicationtype__c, 5) = 'Email' then 'Email'
-        else 'SMS'
-    End AS COMMUNICATION_TYPE,
-    CAST(NULL AS VARCHAR) AS COMMUNICATION_DIRECTION,
-    CAST(NULL AS VARCHAR) AS SENDER_FIRST_NAME,
-    CAST(NULL AS VARCHAR) AS SENDER_LAST_NAME,
-    CASE
-        WHEN (
-            LEFT(FROM_ADDRESS__C, 1) = '+'
-            OR REGEXP_LIKE(LEFT(FROM_ADDRESS__C, 1), '^[0-9]')
-        ) THEN CAST(FROM_ADDRESS__C AS VARCHAR)
-        ELSE CAST(NULL AS VARCHAR)
-    END AS SENDER_PHONE_NUMBER,
-    CAST(NULL AS VARCHAR) AS SENDER_EMAIL_ADDRESS,
-    CAST(NULL AS VARCHAR) AS SENDER_CC_EMAIL_ADDRESS,
-    CAST(NULL AS VARCHAR) AS SENDER_BCC_EMAIL_ADDRESS,
-    SPLIT_PART(ll.first_name, ' ', 1) AS RECEIVER_FIRST_NAME,
-    SPLIT_PART(ll.last_name, ' ', 2) AS RECEIVER_LAST_NAME,
-    CASE
-        WHEN (
-            LEFT(TO_ADDRESS__C, 1) = '+'
-            OR REGEXP_LIKE(LEFT(TO_ADDRESS__C, 1), '^[0-9]')
-        ) THEN CAST(TO_ADDRESS__C AS VARCHAR)
-        ELSE CAST(NULL AS VARCHAR)
-    END AS RECEIVER_PHONE_NUMBER,
-    CASE
-        WHEN (
-            LEFT(TO_ADDRESS__C, 1) = '+'
-            OR REGEXP_LIKE(LEFT(TO_ADDRESS__C, 1), '^[0-9]')
-        ) THEN CAST(NULL AS VARCHAR)
-        ELSE REGEXP_SUBSTR(
-            TO_ADDRESS__C,
-            '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
-        )
-    END AS RECEIVER_EMAIL_ADDRESS,
-    CAST(NULL AS VARCHAR) AS RECEIVER_CC_EMAIL_ADDRESS,
-    CAST(NULL AS VARCHAR) AS RECEIVER_BCC_EMAIL_ADDRESS,
-    CAST(Email_subject__C AS VARCHAR) AS MESSAGE_SUBJECT,
-    CAST(
-        COALESCE(Email_message_content__C, SMS_MESSAGE_CONTENT__C) AS VARCHAR
-    ) AS MESSAGE_CONTENT,
-    CAST(NULL AS VARCHAR) AS CALL_CAMPAIGN_TYPE,
-    CAST(NULL AS VARCHAR) AS CALL_DISPOSITION,
-    CAST(NULL AS VARCHAR) AS CALL_DURATION,
-    CAST('derived' AS VARCHAR) AS CALL_GROUP,
-    CAST(TRIGGERING_EVENT__C AS VARCHAR) AS CALL_TYPE,
-    CAST(NULL AS VARCHAR) AS CALL_IVR_PATH,
-    CAST('Leasing' AS VARCHAR) AS KAIROS_DEPARTMENT,
-    CAST(NULL AS VARCHAR) AS SUPPORT_EMAIL_ADDRESS,
-    CAST(NULL AS VARCHAR) AS AGENT_NAME,
-    CAST(NULL AS VARCHAR) AS AGENT_EMAIL_ADDRESS,
-    TIMESTAMP__C AS RELATED_INTERACTION_START_DTM,
-    TIMESTAMP__C AS RELATED_INTERACTION_END_DTM,
-    NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
-    NULL AS RELATED_INTERACTION_RESOLVE_DTM
-FROM
-    SALESFORCE.EMAIL_SMS_COMMUNICATION_LOG l
-    LEFT OUTER JOIN (
-        SELECT
-            DISTINCT name AS leadname,
-            id,
-            INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
-            INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
-            PRIMARY_CONTACT_PHONE__C AS PHONE_NUMBER,
-            PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
-        FROM
-            salesforce.lead_Leasing
-    ) ll ON l.related_to__c = ll.id
 
-        UNION ALL
+        UNION
 --
 -- InContact
 --
@@ -514,7 +433,7 @@ LEFT OUTER JOIN (
 
 
     
-        UNION ALL
+        UNION
 
 --
 -- Five9 Most Fields
@@ -554,7 +473,7 @@ LEFT OUTER JOIN (
                     'Queue Callback',
                     '3rd party conference'
                 ) THEN 'Outbound'
-                ELSE NULL
+                ELSE CALL_TYPE
             END AS COMMUNICATION_DIRECTION,
 
             CASE
@@ -672,7 +591,8 @@ LEFT OUTER JOIN (
             -- select *
         FROM
             RAW_FIVE9_ETL.CALL_LOG_YESTERDAY_MOST_FIELDS Five9
-        union all
+        where call_type not in ( 'Visual' ,'Station', 'Internal', 'Test manual','1')
+        union
 --
 -- Five9 Digital
 --
@@ -697,7 +617,7 @@ LEFT OUTER JOIN (
             CASE
                 WHEN right(campaign, 2) = 'IB' THEN 'Inbound'
                 WHEN right(campaign, 2) = 'OB' THEN 'Outbound'
-                ELSE NULL
+                ELSE campaign
             END AS COMMUNICATION_DIRECTION,
             CASE
                 WHEN right(campaign, 2) = 'IB' THEN SPLIT_PART(CUSTOMER_NAME, ' ', 1)
@@ -779,8 +699,9 @@ LEFT OUTER JOIN (
         FROM
             salesforce.lead_Leasing
     ) lt ON to_address = lt.EMAIL_ADDRESS
+    where campaign not in ('Kairos Main SMS OB-Test') and campaign is not null
     
-        UNION ALL
+        UNION
 --
 -- Fresh Desk
 --
@@ -801,6 +722,7 @@ SELECT distinct
             case
                 when TICKETS.Source = '1' then 'Inbound'
                 when TICKETS.source = '10' then 'Outbound'
+                else cast(TICKETS.Source as varchar)
             END AS COMMUNICATION_DIRECTION,
             lf.first_name AS SENDER_FIRST_NAME,
             lf.last_name AS SENDER_LAST_NAME,
@@ -863,6 +785,7 @@ SELECT distinct
         FROM
             salesforce.lead_Leasing
     ) lt ON TRIM(Requester_Email, '[]"') = lt.EMAIL_ADDRESS
+where TICKETS.source in ('10','1')
     ;
     /*ROLLBACK*/
     DROP VIEW IF EXISTS DATAHUB_ETL.VW_LEAD_COMMUNICATION;
