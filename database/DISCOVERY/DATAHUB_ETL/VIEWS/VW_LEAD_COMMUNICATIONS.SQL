@@ -789,3 +789,4 @@ where TICKETS.source in ('10','1')
     ;
     /*ROLLBACK*/
     DROP VIEW IF EXISTS DATAHUB_ETL.VW_LEAD_COMMUNICATION;
+    
