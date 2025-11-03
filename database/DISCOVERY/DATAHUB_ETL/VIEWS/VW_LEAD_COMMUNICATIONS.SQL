@@ -39,13 +39,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     RELATED_INTERACTION_RESOLVE_DTM
     ) as
 
---
--- SalesForce Comminucation Log
---
--- SalesForce Comminucation Log
---
---Branch 1
-        SELECT
+ SELECT
     HASH(TIMESTAMP__C, FROM_ADDRESS__C, l.TABLE_KEY) AS LEAD_COMMUNICATION_KEY,
     TIMESTAMP__C AS COMMUNICATION_DTM_UTC,
     CONVERT_TIMEZONE('UTC', 'America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
@@ -56,7 +50,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
         else 'SMS'
     End AS COMMUNICATION_TYPE,
     'Outbound' AS COMMUNICATION_DIRECTION,
-    CAST(NULL AS VARCHAR) AS SENDER_FIRST_NAME,
+    'Kairos' AS SENDER_FIRST_NAME,
     CAST(NULL AS VARCHAR) AS SENDER_LAST_NAME,
     CASE
         WHEN (
@@ -68,8 +62,8 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     CAST(NULL AS VARCHAR) AS SENDER_EMAIL_ADDRESS,
     CAST(NULL AS VARCHAR) AS SENDER_CC_EMAIL_ADDRESS,
     CAST(NULL AS VARCHAR) AS SENDER_BCC_EMAIL_ADDRESS,
-    SPLIT_PART(ll.first_name, ' ', 1) AS RECEIVER_FIRST_NAME,
-    SPLIT_PART(ll.last_name, ' ', 2) AS RECEIVER_LAST_NAME,
+    ll.first_name AS RECEIVER_FIRST_NAME,
+    ll.last_name AS RECEIVER_LAST_NAME,
     CASE
         WHEN (
             LEFT(TO_ADDRESS__C, 1) = '+'
@@ -130,7 +124,7 @@ FROM
 --
 -- InContact
 --
---Branch 3
+--Branch 2
         SELECT
             hash(i.CONTACTID) AS LEAD_COMMUNICATION_KEY,
             contactstart AS COMMUNICATION_DTM_UTC,
@@ -440,7 +434,7 @@ LEFT OUTER JOIN (
 --
 -- Five9 Most Fields
 --
---Branch 4
+--Branch 3
         
        SELECT Distinct
             hash(call_ID) AS LEAD_COMMUNICATION_KEY,
@@ -598,7 +592,7 @@ LEFT OUTER JOIN (
 --
 -- Five9 Digital
 --
---Branch 5
+--Branch 4
                     SELECT distinct
             hash(SESSION_GUID) AS LEAD_COMMUNICATION_KEY,
             try_to_date(Timestamp) AS COMMUNICATION_DTM_UTC,
@@ -608,7 +602,8 @@ LEFT OUTER JOIN (
                 Try_to_Date(Timestamp)
             ) AS COMMUNICATION_DTM_CST,
 
-            case when lt.phone_number is not null then hash(lt.PHONE_NUMBER) 
+     Case
+            when  lt.phone_number is not null then hash(lt.PHONE_NUMBER) 
             when lf.phone_number is not null then hash(lf.PHONE_NUMBER)
             else null end As Lead_Key ,
 
@@ -644,12 +639,12 @@ LEFT OUTER JOIN (
                 WHEN right(campaign, 2) = 'IB' THEN SPLIT_PART(AGENT_NAME, ' ', 1)
                 WHEN right(campaign, 2) = 'OB' THEN SPLIT_PART(CUSTOMER_NAME, ' ', 1)
                 ELSE NULL
-            END AS SENDER_FIRST_NAME,
+            END AS RECEIVER_FIRST_NAME,
             CASE
                 WHEN right(campaign, 2) = 'IB' THEN SPLIT_PART(AGENT_NAME, ' ', 2)
                 WHEN right(campaign, 2) = 'OB' THEN SPLIT_PART(CUSTOMER_NAME, ' ', 2)
                 ELSE NULL
-            END AS SENDER_LAST_NAME,
+            END AS  RECEIVER__LAST_NAME,
             case
                 when to_address like '%@anonymous.com' then left(to_address, POSITION('@anonymous.com', to_address))
             END AS RECEIVER_PHONE_NUMBER,
@@ -677,7 +672,9 @@ LEFT OUTER JOIN (
             --select  *
         FROM
             RAW_FIVE9_ETL.DIGITAL_CHANNEL_LOG_YESTERDAY 
-            LEFT OUTER JOIN (
+            LEFT OUTER JOIN 
+            -- On Emails
+            (
         SELECT
             DISTINCT name AS leadname,
             id,
@@ -687,8 +684,13 @@ LEFT OUTER JOIN (
             PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
         FROM
             salesforce.lead_Leasing
-    ) lf ON from_address = lf.EMAIL_ADDRESS
-     LEFT OUTER JOIN (
+    ) lf ON (coalesce (
+            case when from_address like '%@%' and from_address not like '%kairosliving.com' then from_address End, 
+            case when to_address like '%@%' and from_address not like '%kairosliving.com' then to_address End)
+            ) = lf.EMAIL_ADDRESS
+     LEFT OUTER JOIN 
+    -- On Phone numbers
+     (
         SELECT
             DISTINCT name AS leadname,
             id,
@@ -698,8 +700,17 @@ LEFT OUTER JOIN (
             PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
         FROM
             salesforce.lead_Leasing
-    ) lt ON to_address = lt.EMAIL_ADDRESS
-    where campaign not in ('Kairos Main SMS OB-Test') and campaign is not null
+    ) lt ON 
+    (
+    case 
+        when customer_name not like '%@%' and TRY_TO_NUMBER(customer_name) is not null then replace(customer_name, '+','')
+        when customer_name like '%@anonymous.com' then replace(split_part(customer_name,'@',1),'+','')
+        when TRY_TO_NUMBER(customer_name) is null then split_part(to_address,'@','0')
+        else null
+    End
+        )= lt.phone_number
+
+    where campaign not in ('Kairos Main SMS OB-Test') and campaign is not null 
     
         UNION
 --
@@ -707,7 +718,7 @@ LEFT OUTER JOIN (
 --
 -- Fresh Desk
 --
---Branch 6
+--Branch 5
         
 SELECT distinct
             hash(TICKETS.TICKETS_KEY, CREATED_AT) AS LEAD_COMMUNICATION_KEY,
@@ -786,7 +797,7 @@ SELECT distinct
             salesforce.lead_Leasing
     ) lt ON TRIM(Requester_Email, '[]"') = lt.EMAIL_ADDRESS
 where TICKETS.source in ('10','1')
+    
     ;
     /*ROLLBACK*/
     DROP VIEW IF EXISTS DATAHUB_ETL.VW_LEAD_COMMUNICATION;
-    
