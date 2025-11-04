@@ -6,6 +6,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     COMMUNICATION_DTM_UTC,
     COMMUNICATION_DTM_CST,
     LEAD_KEY,
+    PRIMARY_LEAD_NAME,
     SOURCE,
     COMMUNICATION_TYPE,
     COMMUNICATION_DIRECTION,
@@ -39,11 +40,18 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     RELATED_INTERACTION_RESOLVE_DTM
     ) as
 
+ --
+-- SalesForce Comminucation Log
+--
+-- SalesForce Comminucation Log
+--
+--Branch 1
  SELECT
     HASH(TIMESTAMP__C, FROM_ADDRESS__C, l.TABLE_KEY) AS LEAD_COMMUNICATION_KEY,
     TIMESTAMP__C AS COMMUNICATION_DTM_UTC,
-    CONVERT_TIMEZONE('UTC', 'America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
+    CONVERT_TIMEZONE( 'UTC','America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
     hash(To_ADDRESS__C) as LEAD_KEY,
+    leadname_A as Primary_Lead_Name,
     'SalesForce' AS SOURCE,
     case
         when left(communicationtype__c, 5) = 'Email' then 'Email'
@@ -106,7 +114,7 @@ FROM
     SALESFORCE.EMAIL_SMS_COMMUNICATION_LOG l
     LEFT OUTER JOIN (
         SELECT
-            DISTINCT name AS leadname,
+            DISTINCT name AS leadname_a,
             id,
             INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
             INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -128,8 +136,9 @@ FROM
         SELECT
             hash(i.CONTACTID) AS LEAD_COMMUNICATION_KEY,
             contactstart AS COMMUNICATION_DTM_UTC,
-            CONVERT_TIMEZONE('UTC', 'America/Chicago', contactstart) AS COMMUNICATION_DTM_CST,
+            CONVERT_TIMEZONE( 'UTC','America/Chicago', contactstart) AS COMMUNICATION_DTM_CST,
             hash(se.phone_number) as LEAD_KEY,
+            coalesce(leadname_A, leadname_B) as Primary_Lead_Name,
             CAST('InContact' AS VARCHAR) AS SOURCE,
             CAST(
                 CASE
@@ -401,7 +410,7 @@ FROM
  
 LEFT OUTER JOIN (
         SELECT
-            DISTINCT name AS leadname,
+            DISTINCT name AS leadname_a,
             id,
             INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
             INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -413,7 +422,7 @@ LEFT OUTER JOIN (
  
 LEFT OUTER JOIN (
         SELECT
-            DISTINCT name AS leadname,
+            DISTINCT name AS leadname_b,
             id,
             INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
             INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -435,14 +444,18 @@ LEFT OUTER JOIN (
 -- Five9 Most Fields
 --
 --Branch 3
-        
+        -- check for try_to_Datetime
        SELECT Distinct
             hash(call_ID) AS LEAD_COMMUNICATION_KEY,
-            try_to_date(Timestamp) AS COMMUNICATION_DTM_UTC,
+           CONVERT_TIMEZONE(
+                'America/Denver',
+                'UTC',
+                to_timestamp(Timestamp)
+            ) AS COMMUNICATION_DTM_UTC,
             CONVERT_TIMEZONE(
-                'America/New_York',
+                'America/Denver',
                 'America/Chicago',
-                try_to_Date(Timestamp)
+                to_timestamp(Timestamp)
             ) AS COMMUNICATION_DTM_CST,
             case 
             when DNIS in ( SELECT DISTINCT  PRIMARY_CONTACT_PHONE__C AS PHONE_NUMBER FROM salesforce.lead_Leasing )
@@ -451,6 +464,7 @@ LEFT OUTER JOIN (
             then hash(ANI)
             ELSE NULL
              END AS LEAD_KEY,
+            Customer_name as Primary_Lead_Name,
             
            'Five9' AS SOURCE,
             'Call' AS COMMUNICATION_TYPE,
@@ -582,10 +596,13 @@ LEFT OUTER JOIN (
             try_to_date(Timestamp) AS RELATED_INTERACTION_END_DTM,
             NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
             NULL AS RELATED_INTERACTION_RESOLVE_DTM
-            -- select *
+            -- select ANI, DNIS
         FROM
             RAW_FIVE9_ETL.CALL_LOG_YESTERDAY_MOST_FIELDS Five9
-        where call_type not in ( 'Visual' ,'Station', 'Internal', 'Test manual','1')
+        where call_type not in ( 'Visual' ,'Station', 'Internal', 'Test manual','1') and try_to_date(timestamp) is not null
+
+
+        
         union
 --
 -- Five9 Digital
@@ -595,18 +612,22 @@ LEFT OUTER JOIN (
 --Branch 4
                     SELECT distinct
             hash(SESSION_GUID) AS LEAD_COMMUNICATION_KEY,
-            try_to_date(Timestamp) AS COMMUNICATION_DTM_UTC,
+             CONVERT_TIMEZONE(
+                'America/Denver',
+                'UTC',
+                to_timestamp(Timestamp)
+            ) AS COMMUNICATION_DTM_UTC,
             CONVERT_TIMEZONE(
-                'America/New_York',
+                'America/Denver',
                 'America/Chicago',
-                Try_to_Date(Timestamp)
+                to_timestamp(Timestamp)
             ) AS COMMUNICATION_DTM_CST,
 
      Case
             when  lt.phone_number is not null then hash(lt.PHONE_NUMBER) 
             when lf.phone_number is not null then hash(lf.PHONE_NUMBER)
             else null end As Lead_Key ,
-
+             coalesce(leadname_A, leadname_B) as Primary_Lead_Name,
             'Five9' AS SOURCE,
             'SMS' AS COMMUNICATION_TYPE,
             CASE
@@ -671,12 +692,12 @@ LEFT OUTER JOIN (
             NULL AS RELATED_INTERACTION_RESOLVE_DTM --
             --select  *
         FROM
-            RAW_FIVE9_ETL.DIGITAL_CHANNEL_LOG_YESTERDAY 
+            RAW_FIVE9_ETL.DIGITAL_CHANNEL_LOG_YESTERDAY --where customer_name like '%Deserae%'
             LEFT OUTER JOIN 
             -- On Emails
             (
         SELECT
-            DISTINCT name AS leadname,
+            DISTINCT name AS leadname_a,
             id,
             INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
             INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -692,7 +713,7 @@ LEFT OUTER JOIN (
     -- On Phone numbers
      (
         SELECT
-            DISTINCT name AS leadname,
+            DISTINCT name AS leadname_B,
             id,
             INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
             INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -709,8 +730,8 @@ LEFT OUTER JOIN (
         else null
     End
         )= lt.phone_number
-
-    where campaign not in ('Kairos Main SMS OB-Test') and campaign is not null 
+            
+ where campaign not in ('Kairos Main SMS OB-Test') and campaign is not null and  try_to_date(timestamp) is not null
     
         UNION
 --
@@ -722,12 +743,13 @@ LEFT OUTER JOIN (
         
 SELECT distinct
             hash(TICKETS.TICKETS_KEY, CREATED_AT) AS LEAD_COMMUNICATION_KEY,
-            CREATED_AT AS COMMUNICATION_DTM_UTC,
-            CONVERT_TIMEZONE('UTC', 'America/Chicago', CREATED_AT) AS COMMUNICATION_DTM_CST,
+            to_timestamp(CREATED_AT) AS COMMUNICATION_DTM_UTC,
+            CONVERT_TIMEZONE('UTC','America/Chicago', COMMUNICATION_DTM_UTC) AS COMMUNICATION_DTM_CST,
             case 
             when lt.phone_number is not null then  hash(lt.PHONE_NUMBER) 
             when lf.phone_number is not null then  hash(lf.PHONE_NUMBER)
             else null end As Lead_Key ,
+             coalesce(leadname_A, leadname_B) as Primary_Lead_Name,
             'FreshDesk' AS SOURCE,
             'Email' AS COMMUNICATION_TYPE,
             case
@@ -776,7 +798,7 @@ SELECT distinct
                        LEFT OUTER JOIN (
         SELECT
             DISTINCT 
-             name AS leadname,
+             name AS leadname_a,
              id,
              INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
              INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -787,7 +809,7 @@ SELECT distinct
     ) lf ON TRIM(to_EMAILS, '[]"') = lf.EMAIL_ADDRESS
      LEFT OUTER JOIN (
         SELECT
-            DISTINCT name AS leadname,
+            DISTINCT name AS leadname_b,
             id,
             INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
             INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
@@ -797,7 +819,6 @@ SELECT distinct
             salesforce.lead_Leasing
     ) lt ON TRIM(Requester_Email, '[]"') = lt.EMAIL_ADDRESS
 where TICKETS.source in ('10','1')
-    
     ;
     /*ROLLBACK*/
     DROP VIEW IF EXISTS DATAHUB_ETL.VW_LEAD_COMMUNICATION;

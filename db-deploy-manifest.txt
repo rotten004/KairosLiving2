@@ -40,4 +40,8 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-##test
+## Lead Activity - Changed Findigs timezones
+## LEAD_COMMUNICATION - changed Time Zones, added PRIMARY_CONTACT_NAME
+##
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_ACTIVITY.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
