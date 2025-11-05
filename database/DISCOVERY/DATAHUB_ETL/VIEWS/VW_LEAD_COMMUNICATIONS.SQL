@@ -40,7 +40,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     RELATED_INTERACTION_RESOLVE_DTM
     ) as
 
- --
+--
 -- SalesForce Comminucation Log
 --
 -- SalesForce Comminucation Log
@@ -51,7 +51,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     TIMESTAMP__C AS COMMUNICATION_DTM_UTC,
     CONVERT_TIMEZONE( 'UTC','America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
     hash(To_ADDRESS__C) as LEAD_KEY,
-    leadname_A as Primary_Lead_Name,
+    concat(INITCAP(SPLIT_PART(LL.LEADNAME_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(LL.LEADNAME_a, ' ', -1))) as Primary_Lead_Name,
     'SalesForce' AS SOURCE,
     case
         when left(communicationtype__c, 5) = 'Email' then 'Email'
@@ -138,7 +138,7 @@ FROM
             contactstart AS COMMUNICATION_DTM_UTC,
             CONVERT_TIMEZONE( 'UTC','America/Chicago', contactstart) AS COMMUNICATION_DTM_CST,
             hash(se.phone_number) as LEAD_KEY,
-            coalesce(leadname_A, leadname_B) as Primary_Lead_Name,
+            concat(INITCAP(SPLIT_PART(re.LEADNAME_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(se.LEADNAME_b, ' ', -1))) as Primary_Lead_Name,
             CAST('InContact' AS VARCHAR) AS SOURCE,
             CAST(
                 CASE
@@ -147,17 +147,10 @@ FROM
                 END AS VARCHAR
             ) AS COMMUNICATION_TYPE,
             CASE
-                WHEN skillname IN (
-                    'Brokerage SMS - IB',
-                    'Construction SMS - IB',
-                    'Leasing SMS - IB',
-                    'Management SMS - IB',
-                    'Renewal SMS - IB',
-                    'Vendor SMS - IB',
-                    'Vendor Sourcing SMS - IB'
-                ) then 'Inbound'
-                Else 'Outbound'
-            END as COMMUNICATION_DIRECTION,
+                when  ( se.email_address is null or re.email_address is null )
+                 then 'Outbound'
+                Else 'Inbound'
+            END as COMMUNICATION_DIRECTION,   
             CASE
                 WHEN skillname IN (
                     'Brokerage SMS - IB',
@@ -208,30 +201,8 @@ FROM
             END AS SENDER_EMAIL_ADDRESS,
             NULL AS SENDER_CC_EMAIL_ADDRESS,
             CAST(NULL AS VARCHAR) AS SENDER_BCC_EMAIL_ADDRESS,
-            CASE
-                WHEN skillname IN (
-                    'Brokerage SMS - IB',
-                    'Construction SMS - IB',
-                    'Leasing SMS - IB',
-                    'Management SMS - IB',
-                    'Renewal SMS - IB',
-                    'Vendor SMS - IB',
-                    'Vendor Sourcing SMS - IB'
-                ) THEN agentFirstName
-                ELSE i.firstname
-            END AS RECEIVER_FIRST_NAME,
-            CASE
-                WHEN skillname IN (
-                    'Brokerage SMS - IB',
-                    'Construction SMS - IB',
-                    'Leasing SMS - IB',
-                    'Management SMS - IB',
-                    'Renewal SMS - IB',
-                    'Vendor SMS - IB',
-                    'Vendor Sourcing SMS - IB'
-                ) THEN agentlastName
-                ELSE agentlastname
-            END AS RECEIVER_LAST_NAME,
+            re.First_name AS RECEIVER_FIRST_NAME,
+              re.Last_name AS RECEIVER_Last_NAME,
             CASE
                 WHEN skillname IN (
                     'Brokerage SMS - IB',
@@ -432,10 +403,6 @@ LEFT OUTER JOIN (
             salesforce.lead_Leasing
     ) SE ON  se.PHONE_NUMBER = fromaddr
 
-
-
-
-    
         UNION
 
 --
@@ -464,8 +431,8 @@ LEFT OUTER JOIN (
             then hash(ANI)
             ELSE NULL
              END AS LEAD_KEY,
-            Customer_name as Primary_Lead_Name,
-            
+           -- Customer_name as Primary_Lead_Name,
+            concat(INITCAP(SPLIT_PART(Customer_name, ' ', 1)), ' ', INITCAP(SPLIT_PART(Customer_name, ' ', -1))) as Primary_Lead_Name,
            'Five9' AS SOURCE,
             'Call' AS COMMUNICATION_TYPE,
             CASE
@@ -627,7 +594,8 @@ LEFT OUTER JOIN (
             when  lt.phone_number is not null then hash(lt.PHONE_NUMBER) 
             when lf.phone_number is not null then hash(lf.PHONE_NUMBER)
             else null end As Lead_Key ,
-             coalesce(leadname_A, leadname_B) as Primary_Lead_Name,
+           -- coalesce( concat(lt.first_name, ' ', lt.Last_name),  concat(lf.first_name, ' ', lf.Last_name)) as Primary_Lead_Name,
+            concat(INITCAP(SPLIT_PART(lf.leadname_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(lt.leadname_b, ' ', -1))) as Primary_Lead_Name,
             'Five9' AS SOURCE,
             'SMS' AS COMMUNICATION_TYPE,
             CASE
@@ -749,22 +717,30 @@ SELECT distinct
             when lt.phone_number is not null then  hash(lt.PHONE_NUMBER) 
             when lf.phone_number is not null then  hash(lf.PHONE_NUMBER)
             else null end As Lead_Key ,
-             coalesce(leadname_A, leadname_B) as Primary_Lead_Name,
+          --  coalesce( concat(lt.first_name, ' ', lt.Last_name),  concat(lf.first_name, ' ', lf.Last_name)) as Primary_Lead_Name,
+            concat(INITCAP(SPLIT_PART(lf.leadname_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(lt.leadname_b, ' ', -1))) as Primary_Lead_Name,
+   
             'FreshDesk' AS SOURCE,
             'Email' AS COMMUNICATION_TYPE,
+            -- case
+            --     when TICKETS.Source = '1' then 'Inbound'
+            --     when TICKETS.source = '10' then 'Outbound'
+            --     else cast(TICKETS.Source as varchar)
+            -- END AS COMMUNICATION_DIRECTION,
             case
-                when TICKETS.Source = '1' then 'Inbound'
-                when TICKETS.source = '10' then 'Outbound'
-                else cast(TICKETS.Source as varchar)
+                when to_emails like '%Kairos' then 'Inbound'
+               -- when requester_email like = '10' then 'Outbound'
+                else 'Outbound'
             END AS COMMUNICATION_DIRECTION,
-            lf.first_name AS SENDER_FIRST_NAME,
-            lf.last_name AS SENDER_LAST_NAME,
+            
+            lt.first_name AS SENDER_FIRST_NAME,
+            lt.last_name AS SENDER_LAST_NAME,
             CAST(NULL AS VARCHAR) AS SENDER_PHONE_NUMBER,
             TRIM(Requester_Email, '[]"') AS SENDER_EMAIL_ADDRESS,
             NULL AS SENDER_CC_EMAIL_ADDRESS,
             NULL AS SENDER_BCC_EMAIL_ADDRESS,
-          lt.first_name AS RECEIVER_FIRST_NAME,
-           lt.last_name AS RECEIVER_LAST_NAME,
+          lf.first_name AS RECEIVER_FIRST_NAME,
+           lf.last_name AS RECEIVER_LAST_NAME,
             CAST(NULL AS VARCHAR) AS RECEIVER_PHONE_NUMBER,
             REGEXP_SUBSTR(
                 TRIM(
@@ -791,7 +767,7 @@ SELECT distinct
             CREATED_AT AS RELATED_INTERACTION_END_DTM,
             NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
             NULL AS RELATED_INTERACTION_RESOLVE_DTM 
-            -- select *
+            -- select  distinct requester_email,to_EMAILS , case when Source = '1' then 'Inbound' when source = '10' then 'Outbound' else null End As Direction
 
         FROM
             RAW_FRESHDESK.TICKETS

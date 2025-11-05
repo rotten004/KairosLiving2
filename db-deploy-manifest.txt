@@ -40,8 +40,7 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-##Fixed the Communication Direction 
-##database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
+##FFixed Primay Contact Name, InBound/Outbound issues, Receiever names for InContact
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
 
-database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_SEND_EMAIL_CONFIG/002_LOAD_TABLE_PIPELINE_SEND_EMAIL_CONFIG.sql
 
