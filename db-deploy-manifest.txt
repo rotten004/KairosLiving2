@@ -40,7 +40,7 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-##FFixed Primay Contact Name, InBound/Outbound issues, Receiever names for InContact
+##Added more left joins to salesforce_leasing to get more names via phone and email.
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
 
 

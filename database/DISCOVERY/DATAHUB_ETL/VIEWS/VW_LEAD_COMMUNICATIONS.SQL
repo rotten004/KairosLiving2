@@ -51,7 +51,15 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
     TIMESTAMP__C AS COMMUNICATION_DTM_UTC,
     CONVERT_TIMEZONE( 'UTC','America/Chicago', TIMESTAMP__C) AS COMMUNICATION_DTM_CST,
     hash(To_ADDRESS__C) as LEAD_KEY,
-    concat(INITCAP(SPLIT_PART(LL.LEADNAME_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(LL.LEADNAME_a, ' ', -1))) as Primary_Lead_Name,
+    case 
+        when LL.LEADNAME_a is not  null then 
+            concat(INITCAP(SPLIT_PART(LL.LEADNAME_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(LL.LEADNAME_a, ' ', -1))) 
+        when    Le.LEADNAME_a  is not  null then 
+            concat(INITCAP(SPLIT_PART(Le.LEADNAME_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(Le.LEADNAME_a, ' ', -1)))
+        when   Lp.LEADNAME_a is not  null then 
+            concat(INITCAP(SPLIT_PART(Lp.LEADNAME_a, ' ', 1)), ' ', INITCAP(SPLIT_PART(Lp.LEADNAME_a, ' ', -1)))
+        End
+        as Primary_Lead_Name,
     'SalesForce' AS SOURCE,
     case
         when left(communicationtype__c, 5) = 'Email' then 'Email'
@@ -77,7 +85,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION
             LEFT(TO_ADDRESS__C, 1) = '+'
             OR REGEXP_LIKE(LEFT(TO_ADDRESS__C, 1), '^[0-9]')
         ) THEN CAST(TO_ADDRESS__C AS VARCHAR)
-        ELSE CAST(NULL AS VARCHAR)
+        ELSE ll.phone_number
     END AS RECEIVER_PHONE_NUMBER,
     CASE
         WHEN (
@@ -123,6 +131,28 @@ FROM
         FROM
             salesforce.lead_Leasing
     ) ll ON l.related_to__c = ll.id
+    LEFT OUTER JOIN (
+        SELECT
+            DISTINCT name AS leadname_a,
+            id,
+            INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
+            INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
+            PRIMARY_CONTACT_PHONE__C AS PHONE_NUMBER,
+            PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
+        FROM
+            salesforce.lead_Leasing
+    ) le ON RECEIVER_EMAIL_ADDRESS = le.EMAIL_ADDRESS
+    LEFT OUTER JOIN (
+        SELECT
+            DISTINCT name AS leadname_a,
+            id,
+            INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
+            INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
+            PRIMARY_CONTACT_PHONE__C AS PHONE_NUMBER,
+            PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
+        FROM
+            salesforce.lead_Leasing
+    ) lp ON RECEIVER_PHONE_NUMBER = lp.phone_number
 
 
 
