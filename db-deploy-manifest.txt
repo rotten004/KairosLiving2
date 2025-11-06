@@ -40,7 +40,7 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-##Added more left joins to salesforce_leasing to get more names via phone and email.
+## Fixed Five9 (second Query) and Freshdesk Primary Lead name
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
 
 
