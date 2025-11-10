@@ -41,6 +41,5 @@
 
 #################################################################
 
+## switched tables for lease signed
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_ACTIVITY.sql
-
-
