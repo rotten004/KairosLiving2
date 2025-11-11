@@ -14,7 +14,6 @@ CREATE OR REPLACE TABLE raw_yardi.propbut_listing
     DescriptionHeader           VARCHAR(200),
     DescriptionBody             VARCHAR(600),
     DescriptionDisclaimer       VARCHAR(600),
-    Amenities                   VARCHAR(400),
     ListingStatus               VARCHAR(50),
     PhotoURL                    VARCHAR(200),
     VideoURL                    VARCHAR(200),
@@ -26,6 +25,8 @@ CREATE OR REPLACE TABLE raw_yardi.propbut_listing
     DefaultSettings             VARCHAR(50),
     Lockbox                     VARCHAR(100),
     PetsOk                      VARCHAR(50),
+    CommunityAmenities          VARCHAR(400),
+    Amenities                   VARCHAR(400),    
     etl_inserted_by             VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm            TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
