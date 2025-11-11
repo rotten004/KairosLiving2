@@ -40,9 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Updated VW_LEAD_COMMUNICATIONS.SQL
-## Refactored Hash to ensure unique results.
-## Also, Refactored to return only one result from left joins on lead_leasing to eliminate duplicate LEAD_COMMUNICATION_KEYs
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
 
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING.sql
 
