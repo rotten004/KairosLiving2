@@ -38,7 +38,7 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
     RELATED_INTERACTION_FIRST_RESPONSE_DTM,
     RELATED_INTERACTION_RESOLVE_DTM
 ) as 
-        -- SalesForce Comminucation Log -SMS
+               -- SalesForce Comminucation Log -SMS
         --
         -- SalesForce Comminucation Log
         -- 150,128
@@ -502,6 +502,7 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
             --
             --Branch 4
             -- check for try_to_Datetime
+            -- 6812662663243466423
 
                 SELECT
                     distinct 
@@ -532,9 +533,9 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
                         ELSE NULL
                     END AS LEAD_KEY,
                     concat(
-                        INITCAP(SPLIT_PART(Customer_name, ' ', 1)),
+                        INITCAP(SPLIT_PART(coalesce(lp1.leadname,lp2.leadname), ' ', 1)),
                         ' ',
-                        INITCAP(SPLIT_PART(Customer_name, ' ', -1))
+                        INITCAP(SPLIT_PART(coalesce(lp1.leadname,lp2.leadname), ' ', -1))
                     ) as Primary_Lead_Name,
                     'Five9' AS SOURCE,
                     'Call' AS COMMUNICATION_TYPE,
@@ -632,6 +633,9 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
                         ELSE NULL
                     END AS RECEIVER_LAST_NAME,
                     CAST(COALESCE(NUMBER1, NUMBER2, NUMBER3) AS VARCHAR) AS RECEIVER_PHONE_NUMBER,
+
+
+                    
                     CASE
                         WHEN CALL_TYPE IN (
                             'Inbound',
@@ -664,10 +668,50 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
                     try_to_date(try_to_date(Timestamp)) AS RELATED_INTERACTION_START_DTM,
                     try_to_date(Timestamp) AS RELATED_INTERACTION_END_DTM,
                     NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
-                    NULL AS RELATED_INTERACTION_RESOLVE_DTM 
+                    NULL AS RELATED_INTERACTION_RESOLVE_DTM,
                     -- select call_ID,Timestamp, DNIS,ANI
                 FROM
                     RAW_FIVE9_ETL.CALL_LOG_YESTERDAY_MOST_FIELDS Five9
+                 LEFT OUTER JOIN -- On Phone numbers
+                    (
+                        SELECT
+                            DISTINCT name AS leadname,
+                            id,
+                            INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
+                            INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
+                            PRIMARY_CONTACT_PHONE__C AS PHONE_NUMBER,
+                            PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
+                        FROM
+                            salesforce.lead_Leasing
+                             WHERE
+                    IS_CURRENT = TRUE QUALIFY ROW_NUMBER() OVER (
+                        PARTITION BY PRIMARY_CONTACT_EMAIL__C
+                        ORDER BY
+                            PRIMARY_CONTACT_EMAIL__C,
+                            street
+                    ) = 1
+                    ) lp1 ON lp1.PHONE_NUMBER = ANI
+                    LEFT OUTER JOIN -- On Phone numbers
+                    (
+                        SELECT
+                            DISTINCT name AS leadname,
+                            id,
+                            INITCAP(SPLIT_PART(NAME, ' ', 1)) AS FIRST_NAME,
+                            INITCAP(SPLIT_PART(NAME, ' ', -1)) AS LAST_NAME,
+                            PRIMARY_CONTACT_PHONE__C AS PHONE_NUMBER,
+                            PRIMARY_CONTACT_EMAIL__C AS EMAIL_ADDRESS,
+                        FROM
+                            salesforce.lead_Leasing
+                             WHERE
+                    IS_CURRENT = TRUE QUALIFY ROW_NUMBER() OVER (
+                        PARTITION BY PRIMARY_CONTACT_EMAIL__C
+                        ORDER BY
+                            PRIMARY_CONTACT_EMAIL__C,
+                            street
+                    ) = 1
+                    ) lp2 ON lp1.PHONE_NUMBER = DNIS
+                    
+                    
                 where
                     call_type not in (
                         'Visual',
@@ -677,6 +721,7 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
                         '1'
                     )
                     and try_to_date(timestamp) is not null
+                -- and PRIMARY_LEAD_NAME = 'Justin Slaughter'
                     
            
         union
@@ -735,10 +780,12 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
                         ELSE NULL
                     END AS SENDER_LAST_NAME,
                     case
-                        when from_address like '%@anonymous.com' then left(
-                            from_address,
-                            POSITION('@anonymous.com', from_address)
-                        )
+                        when from_address like '%@anonymous.com' then 
+                        CASE 
+                                WHEN LENGTH(REGEXP_REPLACE(from_address, '[^0-9]', '')) >= 10 
+                                THEN RIGHT(REGEXP_REPLACE(from_address, '[^0-9]', ''), 10)
+                                ELSE NULL
+                            END   
                     END AS SENDER_PHONE_NUMBER,
                     case
                         when from_address not like '%@anonymous.com' then from_address
@@ -756,10 +803,12 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
                         ELSE NULL
                     END AS RECEIVER__LAST_NAME,
                     case
-                        when to_address like '%@anonymous.com' then left(
-                            to_address,
-                            POSITION('@anonymous.com', to_address)
-                        )
+                        when to_address like '%@anonymous.com' then 
+                        CASE 
+                                WHEN LENGTH(REGEXP_REPLACE(to_address, '[^0-9]', '')) >= 10 
+                                THEN RIGHT(REGEXP_REPLACE(to_address, '[^0-9]', ''), 10)
+                                ELSE NULL
+                            END   
                     END AS RECEIVER_PHONE_NUMBER,
                     case
                         when to_address not like '%@anonymous.com' then to_address
