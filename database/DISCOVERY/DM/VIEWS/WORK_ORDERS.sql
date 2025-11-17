@@ -72,6 +72,7 @@ SELECT WORK_ORDER_ID AS "Work Order ID"
 	,STATUS_SCAN_IN_PROGRESS_DURATION_DAYS AS "Status Scan In Progress Duration Days"    
 	,STATUS_SCAN_RECEIVED_DURATION_DAYS AS "Status Scan Received Duration Days"    
 	,STATUS_VENDOR_CONFIRMED_DURATION_DAYS AS "Status Vendor Confirmed Duration Days"     
+      ,STATUS_VENDOR_INVOICING_DURATION_DAYS AS "Status Vendor Invoicing Duration Days"     
 FROM DM.FACT_WORK_ORDERS;
 
 /*ROLLBACK*/
