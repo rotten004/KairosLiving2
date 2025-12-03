@@ -40,6 +40,10 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Updated VW_LEAD_COMMUNICATIONS.SQL
-## Refactored queries to better get to and from, ensure primary lead names and Lead_keys are properly created.
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
+## SIBI webhooks tables
+database/DISCOVERY/RAW_SIBI_ETL/TABLES/WEBHOOK_EVENTS.sql
+database/DISCOVERY/RAW_SIBI_ETL/TABLES/ORDERS.sql
+database/DISCOVERY/RAW_SIBI_ETL/TABLES/ORDER_EXCEPTIONS.sql
+database/DISCOVERY/RAW_SIBI_ETL/TABLES/INVOICES.sql
+database/DISCOVERY/RAW_SIBI_ETL/TABLES/ASSETS.sql
+database/DISCOVERY/RAW_SIBI_ETL/TABLES/OFFERS.sql
