@@ -38,146 +38,131 @@ OR REPLACE VIEW DATAHUB_ETL.VW_LEAD_COMMUNICATION (
     RELATED_INTERACTION_FIRST_RESPONSE_DTM,
     RELATED_INTERACTION_RESOLVE_DTM
 ) as 
-    -- Fresh Desk
+      -- Fresh Desk
     -- Branch 1
     --
-   -- WITH DedupedLeasing AS (
-   --      SELECT DISTINCT
-   --          NAME,
-   --          PRIMARY_CONTACT_EMAIL__C,
-   --          PRIMARY_CONTACT_PHONE__C
-   --      FROM salesforce.lead_leasing
-   --      WHERE IS_CURRENT = 'TRUE'
-   --  ),
-   --  UniqueTicketsWithRequesterLL AS (
-   --      SELECT 
-   --          UUID_STRING() AS ticket_guid,
-   --          t.*,
-   --          SenderLeadLeasing.NAME AS SenderLeadLeasingNAME,
-   --          SenderLeadLeasing.PRIMARY_CONTACT_EMAIL__C AS SenderLeadLeasingEmail,
-   --          SenderLeadLeasing.PRIMARY_CONTACT_PHONE__C AS SenderLeadLeasingPhone,
-   --          'requester_match' AS match_type
-   --                  -- select distinct requester_email, to_emails
-   --      FROM raw_freshdesk.tickets t --where REQUESTER_EMAIL like '%kenseulaharris@yahoo.com%' or to_emails like '%kenseulaharris@yahoo.com%'
-   --      LEFT OUTER JOIN DedupedLeasing SenderLeadLeasing
-   --          ON t.Requester_Email = SenderLeadLeasing.PRIMARY_CONTACT_EMAIL__C 
-   --  ),
-   --  FlattenedEmail AS (
-   --      SELECT 
-   --          ut.ticket_guid,
-   --          ut.to_Emails AS raw_to_emails,
-   --          CASE 
-   --              WHEN TRIM(f.value::STRING) LIKE '%<%>%' THEN 
-   --                  REGEXP_SUBSTR(TRIM(f.value::STRING), '<([^>]+)>', 1, 1, 'e', 1)
-   --              ELSE 
-   --                  REGEXP_REPLACE(TRIM(f.value::STRING), '["\']', '')
-   --          END AS cleaned_email
-   --      FROM UniqueTicketsWithRequesterLL ut,
-   --      LATERAL FLATTEN(input => ut.to_Emails) f
-   --      -- WHERE LOWER(TRIM(f.value::STRING)) NOT LIKE '%kairos%'
-   --      --     AND LOWER(TRIM(f.value::STRING)) NOT LIKE '%gurus%'
-   --  ),
-   --  UniqueWithToEmails AS (
-   --      SELECT 
-   --          ut.*,
-   --          fe.raw_to_emails AS flattened_raw_to_emails,
-   --          fe.cleaned_email AS flattened_cleaned_email
-   --      FROM UniqueTicketsWithRequesterLL ut
-   --      LEFT OUTER JOIN FlattenedEmail fe
-   --          ON ut.ticket_guid = fe.ticket_guid
-   --  )
-   --  SELECT DISTINCT 
-   --      hash(concat(uwt.TICKETS_KEY, CREATED_AT)) AS LEAD_COMMUNICATION_KEY,
-   --      to_timestamp(CREATED_AT) AS COMMUNICATION_DTM_UTC,
-   --      CONVERT_TIMEZONE('UTC', 'America/Chicago', COMMUNICATION_DTM_UTC) AS COMMUNICATION_DTM_CST,
-   --      hash(coalesce(SenderLeadLeasingPhone, ReceiverLeadLeasing.PRIMARY_CONTACT_PHONE__C)) AS Lead_Key,
-   --      concat(
-   --          INITCAP(SPLIT_PART(coalesce(SenderLeadLeasingNAME, ReceiverLeadLeasing.name), ' ', 1)),
-   --          ' ',
-   --          INITCAP(SPLIT_PART(coalesce(SenderLeadLeasingNAME, ReceiverLeadLeasing.name), ' ', -1))
-   --      ) AS Primary_Lead_Name, 
-   --      'FreshDesk' AS SOURCE,
-   --      'Email' AS COMMUNICATION_TYPE,
-   --      case when SenderLeadLeasingNAME is not null then 'Inbound' else 'Outbound' end as COMMUNICATION_DIRECTION,
-        
-        
-   --      --case when SenderLeadLeasingNAME is not null then SenderLeadLeasingPhone else ReceiverLeadLeasing.PRIMARY_CONTACT_PHONE__C end as ContactPhone,
-        
+WITH DedupedLeasing AS (
+    SELECT DISTINCT
+        NAME,
+        PRIMARY_CONTACT_EMAIL__C,
+        PRIMARY_CONTACT_PHONE__C
+    FROM salesforce.lead_leasing
+    WHERE IS_CURRENT = 'TRUE'
+),
+UniqueTicketsWithRequesterLL AS (
+    SELECT 
+        UUID_STRING() AS ticket_guid,
+        t.*,
+        SenderLeadLeasing.NAME AS SenderLeadLeasingNAME,
+        SenderLeadLeasing.PRIMARY_CONTACT_EMAIL__C AS SenderLeadLeasingEmail,
+        SenderLeadLeasing.PRIMARY_CONTACT_PHONE__C AS SenderLeadLeasingPhone,
+        'requester_match' AS match_type
+        --select *
+    FROM raw_freshdesk.tickets t
+    LEFT OUTER JOIN DedupedLeasing SenderLeadLeasing
+        ON t.Requester_Email = SenderLeadLeasing.PRIMARY_CONTACT_EMAIL__C 
+    WHERE t.Requester_Email IS NOT NULL  -- Exclude null requester emails
+),
+FlattenedEmail AS (
+    SELECT 
+        ut.ticket_guid,
+        ut.to_Emails AS raw_to_emails,
+        CASE 
+            WHEN TRIM(f.value::STRING) LIKE '%<%>%' THEN 
+                REGEXP_SUBSTR(TRIM(f.value::STRING), '<([^>]+)>', 1, 1, 'e', 1)
+            ELSE 
+                REGEXP_REPLACE(TRIM(f.value::STRING), '["\']', '')
+        END AS cleaned_email
+    FROM UniqueTicketsWithRequesterLL ut,
+    LATERAL FLATTEN(input => ut.to_Emails) f
+),
+UniqueWithToEmails AS (
+    SELECT 
+        ut.*,
+        fe.raw_to_emails AS flattened_raw_to_emails,
+        fe.cleaned_email AS flattened_cleaned_email
+    FROM UniqueTicketsWithRequesterLL ut
+    LEFT OUTER JOIN FlattenedEmail fe
+        ON ut.ticket_guid = fe.ticket_guid
+)
+SELECT DISTINCT 
+    hash(concat(uwt.TICKETS_KEY, CREATED_AT)) AS LEAD_COMMUNICATION_KEY,
+    to_timestamp(CREATED_AT) AS COMMUNICATION_DTM_UTC,
+    CONVERT_TIMEZONE('UTC', 'America/Chicago', COMMUNICATION_DTM_UTC) AS COMMUNICATION_DTM_CST,
+    hash(coalesce(SenderLeadLeasingPhone, ReceiverLeadLeasing.PRIMARY_CONTACT_PHONE__C)) AS Lead_Key,
+    concat(
+        INITCAP(SPLIT_PART(coalesce(SenderLeadLeasingNAME, ReceiverLeadLeasing.name), ' ', 1)),
+        ' ',
+        INITCAP(SPLIT_PART(coalesce(SenderLeadLeasingNAME, ReceiverLeadLeasing.name), ' ', -1))
+    ) AS Primary_Lead_Name, 
+    'FreshDesk' AS SOURCE,
+    'Email' AS COMMUNICATION_TYPE,
+    case when SenderLeadLeasingNAME is not null then 'Inbound' else 'Outbound' end as COMMUNICATION_DIRECTION,
+    
+    case when SenderLeadLeasingNAME is not null then
+        INITCAP(SPLIT_PART(SenderLeadLeasingNAME, ' ', 1)) 
+    end AS SENDER_FIRST_NAME,
 
-   --      case when SenderLeadLeasingNAME is not null then
-   --          INITCAP(SPLIT_PART(SenderLeadLeasingNAME, ' ', 1)) 
-   --      end
-   --      AS SENDER_FIRST_NAME,
+    case when SenderLeadLeasingNAME is not null then
+         INITCAP(SPLIT_PART(SenderLeadLeasingNAME, ' ', -1))
+    end AS SENDER_last_NAME,
 
-   --      case when SenderLeadLeasingNAME is not null then
-   --           INITCAP(SPLIT_PART(SenderLeadLeasingNAME, ' ', -1))
-   --          end
-   --      AS SENDER_last_NAME,
+    case when SenderLeadLeasingNAME is not null then
+        SenderLeadLeasingphone
+    end AS SENDER_PHONE_NUMBER,
 
+    case when SenderLeadLeasingNAME is not null then
+         SenderLeadLeasingEMail
+    end AS SENDER_EMAIL_ADDRESS,
+    
+    NULL AS SENDER_CC_EMAIL_ADDRESS,
+    NULL AS SENDER_BCC_EMAIL_ADDRESS,
 
-   --      case when SenderLeadLeasingNAME is not null then
-   --          SenderLeadLeasingphone
+    case when ReceiverLeadLeasing.name is not null then
+         INITCAP(SPLIT_PART(ReceiverLeadLeasing.name, ' ', 1))
+    end AS RECEIVER_FIRST_NAME,
 
-   --          end
-   --      AS SENDER_PHONE_NUMBER,
+    case when ReceiverLeadLeasing.name is not null then
+        INITCAP(SPLIT_PART(ReceiverLeadLeasing.name, ' ', -1))
+    end AS RECEIVER_LAST_NAME,
+    
+    case when ReceiverLeadLeasing.name is not null then
+        ReceiverLeadLeasing.PRIMARY_CONTACT_PHONE__C
+    end AS RECEIVER_PHONE_NUMBER,
+    
+    case when ReceiverLeadLeasing.name is not null then
+          ReceiverLeadLeasing.PRIMARY_CONTACT_EMAIL__C
+    end AS RECEIVER_EMAIL_ADDRESS,
+    
+    TRIM(REPLY_CC_EMAILS, '[]"') AS RECEIVER_CC_EMAIL_ADDRESS,
+    NULL AS RECEIVER_BCC_EMAIL_ADDRESS,
+    Subject AS MESSAGE_SUBJECT,
+    concat('https://kairosliving.freshdesk.com/a/tickets/',cast(ID as varchar))  AS MESSAGE_CONTENT,
+    NULL AS CALL_CAMPAIGN_TYPE,
+    CAST(Status AS VARCHAR) AS CALL_DISPOSITION,
+    NULL AS CALL_DURATION,
+    NULL AS CALL_GROUP,
+    Type AS CALL_TYPE,
+    NULL AS CALL_IVR_PATH,
+    TRIM(TO_EMAILS, '[]"') AS KAIROS_DEPARTMENT,
+    SUPPORT_EMAIL AS SUPPORT_EMAIL_ADDRESS,
+    NULL AS AGENT_NAME,
+    NULL AS AGENT_EMAIL_ADDRESS,
+    CREATED_AT AS RELATED_INTERACTION_START_DTM,
+    CREATED_AT AS RELATED_INTERACTION_END_DTM,
+    NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
+    NULL AS RELATED_INTERACTION_RESOLVE_DTM
 
-   --      case when SenderLeadLeasingNAME is not null then
-   --           SenderLeadLeasingEMail
-   --          end
-   --       AS SENDER_EMAIL_ADDRESS,
-   --      NULL AS SENDER_CC_EMAIL_ADDRESS,
-   --      NULL AS SENDER_BCC_EMAIL_ADDRESS,
-
-   --      case when ReceiverLeadLeasing.name is not null then
-   --           INITCAP(SPLIT_PART(ReceiverLeadLeasing.name, ' ', 1))
-   --          end
-   --       AS RECEIVER_FIRST_NAME,
-
-   --      case when ReceiverLeadLeasing.name is not null then
-   --          INITCAP(SPLIT_PART(ReceiverLeadLeasing.name, ' ', -1))
-   --          end
-   --       AS RECEIVER_LAST_NAME,
-   --               case when ReceiverLeadLeasing.name is not null then
-   --          ReceiverLeadLeasing.PRIMARY_CONTACT_PHONE__C
-   --          end
-   --       AS RECEIVER_PHONE_NUMBER,
-   --               case when ReceiverLeadLeasing.name is not null then
-   --            ReceiverLeadLeasing.PRIMARY_CONTACT_EMAIL__C
-   --          end
-   --       AS RECEIVER_EMAIL_ADDRESS,
-   --      TRIM(REPLY_CC_EMAILS, '[]"') AS RECEIVER_CC_EMAIL_ADDRESS,
-   --      NULL AS RECEIVER_BCC_EMAIL_ADDRESS,
-   --      Subject AS MESSAGE_SUBJECT,
-   --      NULL AS MESSAGE_CONTENT,
-   --      NULL AS CALL_CAMPAIGN_TYPE,
-   --      CAST(Status AS VARCHAR) AS CALL_DISPOSITION,
-   --      NULL AS CALL_DURATION,
-   --      NULL AS CALL_GROUP,
-   --      Type AS CALL_TYPE,
-   --      NULL AS CALL_IVR_PATH,
-   --      TRIM(TO_EMAILS, '[]"') AS KAIROS_DEPARTMENT,
-   --      SUPPORT_EMAIL AS SUPPORT_EMAIL_ADDRESS,
-   --      NULL AS AGENT_NAME,
-   --      NULL AS AGENT_EMAIL_ADDRESS,
-   --      CREATED_AT AS RELATED_INTERACTION_START_DTM,
-   --      CREATED_AT AS RELATED_INTERACTION_END_DTM,
-   --      NULL AS RELATED_INTERACTION_FIRST_RESPONSE_DTM,
-   --      NULL AS RELATED_INTERACTION_RESOLVE_DTM
-
-   --  FROM UniqueWithToEmails uwt
-   --  LEFT JOIN DedupedLeasing ReceiverLeadLeasing
-   --      ON uwt.flattened_cleaned_email = ReceiverLeadLeasing.PRIMARY_CONTACT_EMAIL__C
-   --    --  and LOWER(TRIM(f.value::STRING)) NOT LIKE '%kairos%'
-   --      --     AND LOWER(TRIM(f.value::STRING)) NOT LIKE '%gurus%'
-   --  WHERE uwt.source IN ('10', '1') 
+FROM UniqueWithToEmails uwt
+LEFT JOIN DedupedLeasing ReceiverLeadLeasing
+    ON uwt.flattened_cleaned_email = ReceiverLeadLeasing.PRIMARY_CONTACT_EMAIL__C
+WHERE uwt.source IN ('10', '1')
+    AND (uwt.SenderLeadLeasingEmail IS NOT NULL 
+         OR ReceiverLeadLeasing.PRIMARY_CONTACT_EMAIL__C IS NOT NULL)
 
 
 
-
-
-
-
-   -- UNION
+    UNION
 
     -- SalesForce Communication Log - SMS
     -- Branch 2
@@ -369,12 +354,14 @@ SELECT DISTINCT
         contactstart AS COMMUNICATION_DTM_UTC,
         CONVERT_TIMEZONE('UTC', 'America/Chicago', contactstart) AS COMMUNICATION_DTM_CST,
         hash(case when right(skillname,2) = 'OB' then ifnull(ToAddrPhone.phone_number,toaddr)  else  FromAddressPhone.phone_number end) AS LEAD_KEY,
+       -- toaddr,
         case when coalesce(FromAddressPhone.leadname,ToAddrPhone.leadname) is null then cast(toaddr as varchar) 
         else
             concat(INITCAP(SPLIT_PART(coalesce(FromAddressPhone.leadname,ToAddrPhone.leadname), ' ', 1)), 
                 ' ', 
                 INITCAP(SPLIT_PART(coalesce(FromAddressPhone.leadname,ToAddrPhone.leadname), ' ', -1)))
         end as Primary_lead_name,
+        
         CAST('InContact' AS VARCHAR) AS SOURCE,
         CAST(CASE WHEN mediatypename = 'Call' THEN 'Call' ELSE 'Text' END AS VARCHAR) AS COMMUNICATION_TYPE,
         -- CASE WHEN fromaddr IN ('3123243485', '5126310126', '7085819230', '8476168202', '8722492201', '8722981526') 
@@ -562,7 +549,7 @@ SELECT DISTINCT
         QUALIFY ROW_NUMBER() OVER (PARTITION BY PRIMARY_CONTACT_PHONE__C ORDER BY PRIMARY_CONTACT_PHONE__C, street) = 1
     ) ToAddrPhone ON ToAddrPhone.PHONE_NUMBER = toaddr
     where toaddr is not null
---and sender_first_name ='Haley'
+and PRIMARY_LEAD_NAME ='Angie Williams'
 
 
     UNION
@@ -612,8 +599,8 @@ hash(coalesce(ANIPhoneNumber.phone_number, DNISPhoneNumber.phone_number, Custome
 
         
         CASE
-            WHEN CALL_TYPE IN ('Inbound', 'Inbound Voicemail', '3rd party transfer') THEN SPLIT_PART(ifnull(coalesce(ANIPhoneNumber.leadname, DNISPhoneNumber.leadname,CustomerName.leadname),customer_name), ' ', 2)
-            WHEN CALL_TYPE IN ('Outbound', 'Manual', 'Outbound Voicemail', 'Queue Callback', '3rd party conference') THEN SPLIT_PART(AGENT_NAME, ' ', 2)
+            WHEN CALL_TYPE IN ('Inbound', 'Inbound Voicemail', '3rd party transfer') THEN SPLIT_PART(ifnull(coalesce(ANIPhoneNumber.leadname, DNISPhoneNumber.leadname,CustomerName.leadname),customer_name), ' ', -1)
+            WHEN CALL_TYPE IN ('Outbound', 'Manual', 'Outbound Voicemail', 'Queue Callback', '3rd party conference') THEN SPLIT_PART(AGENT_NAME, ' ', -1)
             ELSE NULL
         END AS SENDER_LAST_NAME,
         
@@ -635,8 +622,8 @@ hash(coalesce(ANIPhoneNumber.phone_number, DNISPhoneNumber.phone_number, Custome
             ELSE NULL
         END AS RECEIVER_FIRST_NAME,
         CASE
-            WHEN CALL_TYPE IN ('Inbound', 'Inbound Voicemail', '3rd party transfer') THEN SPLIT_PART(AGENT_NAME, ' ', 2)
-            WHEN CALL_TYPE IN ('Outbound', 'Manual', 'Outbound Voicemail', 'Queue Callback', '3rd party conference') THEN SPLIT_PART(ifnull(CustomerName.leadname,customer_name), ' ', 2)
+            WHEN CALL_TYPE IN ('Inbound', 'Inbound Voicemail', '3rd party transfer') THEN SPLIT_PART(AGENT_NAME, ' ', -1)
+            WHEN CALL_TYPE IN ('Outbound', 'Manual', 'Outbound Voicemail', 'Queue Callback', '3rd party conference') THEN SPLIT_PART(ifnull(CustomerName.leadname,customer_name), ' ', -1)
             ELSE NULL
         END AS RECEIVER_LAST_NAME,
         case when COMMUNICATION_DIRECTION ='Outbound' then DNIS  end   AS RECEIVER_PHONE_NUMBER,
@@ -841,7 +828,6 @@ LEFT OUTER JOIN (
     QUALIFY ROW_NUMBER() OVER (PARTITION BY PRIMARY_CONTACT_PHONE__C ORDER BY PRIMARY_CONTACT_PHONE__C, street) = 1
 ) CustomerLeadName ON CustomerLeadName.leadname = Customer_name
 WHERE campaign NOT IN ('Kairos Main SMS OB-Test') AND campaign IS NOT NULL AND try_to_date(timestamp) IS NOT NULL
-    
                     ;
     /*ROLLBACK*/
     DROP VIEW IF EXISTS DATAHUB_ETL.VW_LEAD_COMMUNICATION;
