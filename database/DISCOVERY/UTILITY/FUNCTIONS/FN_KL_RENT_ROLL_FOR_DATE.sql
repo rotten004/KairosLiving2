@@ -358,6 +358,7 @@ LEFT OUTER JOIN
 
 WHERE LEFT(PROPERTY.SCODE,1) = 'h'
 AND SFHHome.dtPurchase <= CalculationPeriod
+AND IFNULL(PROPBUT_UNDERWRITING.dtSold,'12/31/2999') > CalculationPeriod
 AND UNIT.EXCLUDE = 0
 
 $$;

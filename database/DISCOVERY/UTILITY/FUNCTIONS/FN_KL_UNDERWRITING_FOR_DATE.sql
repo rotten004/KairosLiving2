@@ -73,7 +73,7 @@ LEFT OUTER JOIN
 WHERE 
 	KL_PROPERTY.ACQUISITION_DATE IS NOT NULL AND 
 	KL_PROPERTY.ACQUISITION_DATE <= CalculationPeriod AND
-    (KL_PROPERTY.sale_date IS NULL OR KL_PROPERTY.sale_date >= CalculationPeriod) AND 
+    (KL_PROPERTY.sale_date IS NULL OR KL_PROPERTY.sale_date > CalculationPeriod) AND 
 	LEFT(KL_PROPERTY.YARDI_ID,1) = 'h'
 
  $$;
