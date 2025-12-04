@@ -549,7 +549,7 @@ SELECT DISTINCT
         QUALIFY ROW_NUMBER() OVER (PARTITION BY PRIMARY_CONTACT_PHONE__C ORDER BY PRIMARY_CONTACT_PHONE__C, street) = 1
     ) ToAddrPhone ON ToAddrPhone.PHONE_NUMBER = toaddr
     where toaddr is not null
-and PRIMARY_LEAD_NAME ='Angie Williams'
+
 
 
     UNION
