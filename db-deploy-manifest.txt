@@ -40,6 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Removed leftover filter from InContact.
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING.SQL
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY.SQL
