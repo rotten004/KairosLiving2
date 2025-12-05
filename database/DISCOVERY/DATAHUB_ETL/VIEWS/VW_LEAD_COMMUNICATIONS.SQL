@@ -341,7 +341,7 @@ SELECT DISTINCT
         QUALIFY ROW_NUMBER() OVER (PARTITION BY PRIMARY_CONTACT_EMAIL__C ORDER BY PRIMARY_CONTACT_EMAIL__C, street) = 1
     ) ToAddress ON To_ADDRESS__C = ToAddress.EMAIL_ADDRESS
     
-    WHERE l.is_current = TRUE AND LEFT(l.communicationtype__c, 5) = 'Email' and TO_ADDRESS__C is not null
+    WHERE l.is_current = TRUE AND l.communicationtype__c = 'Email' and TO_ADDRESS__C is not null
    -- ) where primary_lead_name = 'Nakeshia Uzzi'
 
     UNION
