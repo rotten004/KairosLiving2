@@ -40,6 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Changed the Salesforce email filter to look for = "email" Instead of  looking at the Left 5 for "email. The latter returned an extra record when the communication type was "Email/SMS"
+## Removed InContact filter, " where toaddr is not null" that was filtering out legit records.
 
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD_COMMUNICATIONS.SQL
