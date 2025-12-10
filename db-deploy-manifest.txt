@@ -41,5 +41,5 @@
 
 #################################################################
 
-## edit asset view
+## edit assets view
 database/DISCOVERY/RAW_SEEKNOW/VIEWS/vw_assets_latest.sql
