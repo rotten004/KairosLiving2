@@ -8,6 +8,8 @@ CREATE OR REPLACE TABLE raw_yardi_etl.kl_wo_status_map
     status                                  VARCHAR(200),
     kl_status_class                         VARCHAR(200),
     kl_status                               VARCHAR(200),
+    kos_status                              VARCHAR(200),
+    Yardi_Primary                           INT,
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
