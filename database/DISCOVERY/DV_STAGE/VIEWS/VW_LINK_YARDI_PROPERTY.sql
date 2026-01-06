@@ -58,7 +58,6 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,CONCAT('https://homes.rently.com/homes-for-rent/properties/',rently.rently_id,'?source=iframe&companyid=22411')      AS Rently_Marketing_Link
       ,IFF(kl_prop.latitude BETWEEN -90 AND 90,kl_prop.latitude,0)          AS Latitude
       ,IFF(kl_prop.longitude BETWEEN -180 AND 180,kl_prop.longitude,0)      AS Longitude
-      -- Start New Fields
       ,rently.status_title                          AS Rently_Property_Status
       ,tent.status                                  AS Tenant_Status
       ,unit.srent                                   AS Listed_Rental_Price
@@ -69,11 +68,15 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,'1900-01-01'                                 AS Concession_Start_Date
       ,'1900-01-01'                                 AS Concession_End_Date
       ,REPLACE(rc_url.rentcafeapplicanturl , 'guestlogin.aspx', 'oleapplication.aspx?stepname=rentaloptions')               AS Application_Link
+      -- Start New Fields
+      ,f.listing_url                                AS Findigs_Application_Link
+      ,kl_prop.sale_date                            AS Property_Sale_Date
+      -- End New Fields   
       ,marketing.MarketingStrategy                  AS Marketing_Strategy
       ,CASE WHEN LENGTH(marketing.ListingAgent) > 12 AND RIGHT(marketing.listingagent,1) =')'
         THEN substr(marketing.ListingAgent,0,(LENGTH(marketing.ListingAgent)-11))
         ELSE marketing.listingagent END             AS Listing_Agent
-      -- End New Fields      
+   
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')
@@ -138,10 +141,19 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
                     FROM RAW_RENTLY.PROPERTIES
                     GROUP BY UPPER(TRIM(UNIT_NUMBER)))
     ) AS                                            rently          ON upper(trim(rently.unit_number)) = upper(trim(kl_prop.rent_cafe_code_2))
+  LEFT OUTER JOIN (
+        -- properties that should have findigs link
+        SELECT 
+            PMS_UNIT_ID,
+            CONCAT('https://rent.findigs.com/', FINDIGS_UNIT_ID) AS LISTING_URL,
+            LISTING_MANAGE_URL
+        FROM RAW_FINDIGS_ETL.LISTINGS l
+        WHERE l.ETL_INSERTED_DTM = (SELECT MAX(ETL_INSERTED_DTM) FROM RAW_FINDIGS_ETL.LISTINGS)
+            AND l.LISTING_IS_PRIVATE = FALSE
+    ) f ON LOWER(kl_prop.YARDI_ID) = LOWER(SPLIT_PART(f.PMS_UNIT_ID, '|', 1))
   LEFT OUTER JOIN                                   prsp            ON prsp.hProperty = prop.hmy 
   LEFT OUTER JOIN                                   lead            ON lead.Yardi_Property_Code__c = prop.sCode 
- WHERE Formatted_Address_ID IS NOT NULL 
-       QUALIFY ROW_NUMBER() OVER (PARTITION BY Formatted_Address_ID ORDER BY greatest_etl_inserted_date DESC) = 1
+ WHERE Formatted_Address_ID IS NOT NULL
 ;
 
 /*ROLLBACK*/

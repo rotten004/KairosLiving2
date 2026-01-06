@@ -31,6 +31,17 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROSPECTS (
     ,Yardi_Prospect_Code__c             VARCHAR
     ,Yardi_Prospect_URL__c              VARCHAR
     ,Prospect_Name__c                   VARCHAR
+    -- Begin New Fields
+    ,Findigs_Applicant_Email__c            VARCHAR
+    ,Findigs_Applicant_Phone_Number__c     VARCHAR
+    ,Findigs_Applicant_Status__c           VARCHAR
+    ,Findigs_Application_Link__c           VARCHAR
+    ,Findigs_Group_Status__c               VARCHAR
+    ,Findigs_Group_Submitted_At__c        TIMESTAMP_NTZ(9)
+    ,Findigs_Group_Workflow_Status__c      VARCHAR
+    ,Findigs_Group_Workflow_Status_At__c  TIMESTAMP_NTZ(9)
+    ,Findigs_Group_Review_URL__c          VARCHAR
+    -- End New Fields
 	,ETL_INSERTED_DATE                  TIMESTAMP_NTZ(9)    NOT NULL 
 	,ETL_INSERTED_BY                    VARCHAR(100)        NOT NULL 
 	,IS_CURRENT                         BOOLEAN             NOT NULL 

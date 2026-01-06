@@ -44,11 +44,30 @@ SELECT
     ,Call_Result__c
     ,Rently_Subject__c
     ,Yardi_Property_Code__c
-    -- Start New Fields
 	,Property_Id__c
     ,Address__c
     ,Inbound_Outbound__c
     ,Contact_Type__c
+	-- START NEW FIELDS
+	,NULL AS Five9AgentExtension__c
+	,NULL AS Five9AgentName__c
+	,NULL AS Five9Agent__c
+	,NULL AS Five9ANI__c
+	,NULL AS Five9CallType__c
+	,NULL AS Five9Campaign__c
+	,NULL AS Five9DistributionMode__c
+	,NULL AS Five9DNIS__c
+	,NULL AS Five9EscalatedCallID__c
+	,NULL AS Five9HandleTime__c
+	,NULL AS Five9InteractionDuration__c
+	,NULL AS Five9MediaSubtype__c
+	,NULL AS Five9Queue__c
+	,NULL AS Five9SessionID__c
+	,NULL AS Five9TalkAndHoldTimeInSeconds__c
+	,NULL AS Five9TaskType__c
+	,NULL AS Five9WrapTime__c
+	,NULL AS Five9__Five9SessionID__c
+	,NULL AS Five9__Five9TaskType__c
 	-- End New Fields
 	,ETL_INSERTED_DATE 
 	,ETL_INSERTED_BY 

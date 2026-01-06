@@ -49,7 +49,12 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_YARDI_PROPERTY (
     ,Rently_ID__c                           NUMBER(38,0)
     ,Rently_Marketing_Link__c               VARCHAR
     ,YardiGeoloc__Latitude__s               VARCHAR
-    ,YardiGeoloc__Longitude__s              VARCHAR    
+    ,YardiGeoloc__Longitude__s              VARCHAR
+    -- Begin New Fields
+    ,Findigs_Application_Link__c            VARCHAR
+    ,Short_URL_Findigs_Application_Link__c  VARCHAR
+    ,Property_Sale_Date__c                  TIMESTAMP_NTZ(9)
+    -- End New Fields    
     
 	,ETL_INSERTED_DATE                      TIMESTAMP_NTZ(9)    NOT NULL 
 	,ETL_INSERTED_BY                        VARCHAR(100)        NOT NULL 

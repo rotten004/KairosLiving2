@@ -362,6 +362,23 @@ CREATE OR REPLACE TABLE SALESFORCE.OPPORTUNITY (
     ,Zillow_Link__c                            VARCHAR(1000)
     ,Zillow_Rent__c                            NUMBER(38,0)
     ,Zip__c                                    VARCHAR(255)
+    -- Start New Fields
+    ,Property_Type__c                          VARCHAR(255)
+    ,Latitude__c                               NUMBER(18,8)
+    ,Longitude__c                              NUMBER(18,8)
+    ,Average_Rent__c                           NUMBER(18,0)
+    ,Occupancy__c                              NUMBER(18,0)
+    ,Gross_Yield_Kairos_Bid__c                 NUMBER(18,2)
+    ,Cap_Rate_Kairos_Bid__c                    NUMBER(18,2)
+    ,Discount_to_Value__c                      NUMBER(18,2)
+    ,Kairos_Bid__c                             NUMBER(18,0)
+    ,Kairos_Bid_vs_Asking_Bid__c               NUMBER(18,2)
+    ,Current_Owner__c                          VARCHAR(255)
+    ,Call_for_Offers_Date__c                   DATE
+    ,Deal_Status__c                            VARCHAR(255)
+    ,KL_NOI__c                                 NUMBER(18,0)
+    ,Seller_NOI__c                             NUMBER(18,0)
+    -- End New Fields
 	,ETL_INSERTED_DATE                         TIMESTAMP_NTZ(9) NOT NULL
 	,ETL_INSERTED_BY                           VARCHAR(100) NOT NULL
 	,IS_CURRENT                                BOOLEAN NOT NULL

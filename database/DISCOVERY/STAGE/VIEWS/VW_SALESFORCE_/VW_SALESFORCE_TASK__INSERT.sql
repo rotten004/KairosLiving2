@@ -44,11 +44,30 @@ WITH CTE AS (
         ,NULLIF(t.$40::STRING,'')                                AS Call_Result__c
         ,NULLIF(t.$41::STRING,'')                                AS Rently_Subject__c
         ,NULLIF(t.$42::STRING,'')                                AS Yardi_Property_Code__c
-        -- Start New Additions
         ,NULLIF(t.$43::STRING,'')                                AS Property_Id__c
         ,NULLIF(t.$44::STRING,'')                                AS Address__c
         ,NULLIF(t.$45::STRING,'')                                AS Inbound_Outbound__c
         ,NULLIF(t.$46::STRING,'')                                AS Contact_Type__c
+        -- Start New Additions
+        ,NULLIF(t.$47::STRING,'')                                AS Five9AgentExtension__c
+        ,NULLIF(t.$48::STRING,'')                                AS Five9AgentName__c
+        ,NULLIF(t.$49::STRING,'')                                AS Five9Agent__c
+        ,NULLIF(t.$50::STRING,'')                                AS Five9ANI__c
+        ,NULLIF(t.$51::STRING,'')                                AS Five9CallType__c
+        ,NULLIF(t.$52::STRING,'')                                AS Five9Campaign__c
+        ,NULLIF(t.$53::STRING,'')                                AS Five9DistributionMode__c
+        ,NULLIF(t.$54::STRING,'')                                AS Five9DNIS__c
+        ,NULLIF(t.$55::STRING,'')                                AS Five9EscalatedCallID__c
+        ,NULLIF(t.$56::STRING,'')                                AS Five9HandleTime__c
+        ,NULLIF(t.$57::STRING,'')                                AS Five9InteractionDuration__c
+        ,NULLIF(t.$58::STRING,'')                                AS Five9MediaSubtype__c
+        ,NULLIF(t.$59::STRING,'')                                AS Five9Queue__c
+        ,NULLIF(t.$60::STRING,'')                                AS Five9SessionID__c
+        ,NULLIF(t.$61::STRING,'')                                AS Five9TalkAndHoldTimeInSeconds__c
+        ,NULLIF(t.$62::STRING,'')                                AS Five9TaskType__c
+        ,NULLIF(t.$63::STRING,'')                                AS Five9WrapTime__c
+        ,NULLIF(t.$64::STRING,'')                                AS Five9__Five9SessionID__c
+        ,NULLIF(t.$65::STRING,'')                                AS Five9__Five9TaskType__c
     FROM @STAGE.AZSTAGE/SALESFORCE/TASK/TASK.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL
 )
@@ -96,11 +115,30 @@ SELECT Id
     ,Call_Result__c
     ,Rently_Subject__c
     ,Yardi_Property_Code__c
-    -- Start new fields
     ,Property_Id__c
     ,Address__c
     ,Inbound_Outbound__c
     ,Contact_Type__c
+    -- Start new fields
+    ,Five9AgentExtension__c
+    ,Five9AgentName__c
+    ,Five9Agent__c
+    ,Five9ANI__c
+    ,Five9CallType__c
+    ,Five9Campaign__c
+    ,Five9DistributionMode__c
+    ,Five9DNIS__c
+    ,Five9EscalatedCallID__c
+    ,Five9HandleTime__c
+    ,Five9InteractionDuration__c
+    ,Five9MediaSubtype__c
+    ,Five9Queue__c
+    ,Five9SessionID__c
+    ,Five9TalkAndHoldTimeInSeconds__c
+    ,Five9TaskType__c
+    ,Five9WrapTime__c
+    ,Five9__Five9SessionID__c
+    ,Five9__Five9TaskType__c
     -- End new fields
     ,CURRENT_TIMESTAMP::timestamp_ntz(9)         AS etl_inserted_date
     ,CURRENT_USER()                              AS etl_inserted_by

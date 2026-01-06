@@ -24,7 +24,6 @@ CREATE OR REPLACE TABLE dv.link_yardi_property (
    ,Rently_Marketing_Link       VARCHAR
    ,Latitude                    NUMBER(16,10)
    ,Longitude                   NUMBER(16,10)
-   -- Start New Fields
    ,Rently_Property_Status      VARCHAR
    ,Tenant_Status               VARCHAR
    ,Listed_Rental_Price         NUMBER(5,0)
@@ -37,6 +36,9 @@ CREATE OR REPLACE TABLE dv.link_yardi_property (
    ,Application_Link            VARCHAR
    ,Marketing_Strategy          VARCHAR
    ,Listing_Agent               VARCHAR
+   -- Begin New Fields
+   ,Findigs_Application_Link    VARCHAR
+   ,Property_Sale_Date          DATE
    -- End New Fields
    ,etl_inserted_date      	    TIMESTAMP_NTZ(9) 	NOT NULL
    ,etl_inserted_by        	    VARCHAR(100) 		NOT NULL

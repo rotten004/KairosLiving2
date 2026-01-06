@@ -361,7 +361,23 @@ WITH CTE AS (
           ,NULLIF(t.$358::STRING,'')                        AS Zillow_Link__c
           ,TRY_TO_NUMBER(NULLIF(t.$359::STRING,''),38,0)    AS Zillow_Rent__c
           ,NULLIF(t.$360::STRING,'')                        AS Zip__c
-	 FROM @STAGE.AZSTAGE/SALESFORCE/OPPORTUNITY/OPPORTUNITY.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
+          --Begin New Fields
+          ,NULLIF(t.$361::STRING,'')                        AS Property_Type__c
+          ,TRY_TO_NUMBER(NULLIF(t.$362::STRING,''),12,6)    AS Latitude__c
+          ,TRY_TO_NUMBER(NULLIF(t.$363::STRING,''),12,6)    AS Longitude__c
+          ,TRY_TO_NUMBER(NULLIF(t.$364::STRING,''),38,0)    AS Average_Rent__c
+          ,TRY_TO_NUMBER(NULLIF(t.$365::STRING,''),16,2)    AS Occupancy__c
+          ,TRY_TO_NUMBER(NULLIF(t.$366::STRING,''),16,2)    AS Gross_Yield_Kairos_Bid__c
+          ,TRY_TO_NUMBER(NULLIF(t.$367::STRING,''),16,2)    AS Cap_Rate_Kairos_Bid__c
+          ,TRY_TO_NUMBER(NULLIF(t.$368::STRING,''),16,2)    AS Discount_to_Value__c
+          ,TRY_TO_NUMBER(NULLIF(t.$369::STRING,''),38,0)    AS Kairos_Bid__c
+          ,TRY_TO_NUMBER(NULLIF(t.$370::STRING,''),38,0)    AS Kairos_Bid_vs_Asking_Bid__c
+          ,NULLIF(t.$371::STRING,'')                        AS Current_Owner__c
+          ,TRY_TO_DATE(NULLIF(t.$372::STRING,''))           AS Call_for_Offers_Date__c
+          ,NULLIF(t.$373::STRING,'')                        AS Deal_Status__c
+          ,TRY_TO_NUMBER(NULLIF(t.$374::STRING,''),38,0)    AS KL_NOI__c
+          ,TRY_TO_NUMBER(NULLIF(t.$375::STRING,''),38,0)    AS Seller_NOI__c
+     FROM @STAGE.AZSTAGE/SALESFORCE/OPPORTUNITY/OPPORTUNITY.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
     WHERE ID IS NOT NULL AND Name IS NOT NULL AND RecordTypeId IS NOT NULL
 )
 SELECT Id
@@ -723,7 +739,24 @@ SELECT Id
         ,Zestimate__c
         ,Zillow_Link__c
         ,Zillow_Rent__c
-        ,Zip__c         
+        ,Zip__c
+        --Begin New Fields
+        ,Property_Type__c
+        ,Latitude__c
+        ,Longitude__c
+        ,Average_Rent__c
+        ,Occupancy__c
+        ,Gross_Yield_Kairos_Bid__c
+        ,Cap_Rate_Kairos_Bid__c
+        ,Discount_to_Value__c
+        ,Kairos_Bid__c
+        ,Kairos_Bid_vs_Asking_Bid__c
+        ,Current_Owner__c
+        ,Call_for_Offers_Date__c
+        ,Deal_Status__c
+        ,KL_NOI__c
+        ,Seller_NOI__c
+        -- End New Fields         
         ,CURRENT_TIMESTAMP::timestamp_ntz(9)    AS etl_inserted_date
         ,CURRENT_USER()                         AS etl_inserted_by
         ,TRUE                                   AS is_current

@@ -52,6 +52,10 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROPERTY (
     ,Yardi_Property_URL__c                      VARCHAR
     ,Zip__c                                     VARCHAR(15)
 
+    ,Findigs_Application_Link__c                VARCHAR
+    ,Short_URL_Findigs_Application_Link__c      VARCHAR
+    ,Property_Sale_Date__c                      TIMESTAMP_NTZ(9)
+
 	,ETL_INSERTED_DATE                          TIMESTAMP_NTZ(9)    NOT NULL 
 	,ETL_INSERTED_BY                            VARCHAR(100)        NOT NULL 
 	,IS_CURRENT                                 BOOLEAN             NOT NULL 

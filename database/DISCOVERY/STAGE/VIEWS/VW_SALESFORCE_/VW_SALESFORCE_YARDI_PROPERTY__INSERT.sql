@@ -36,7 +36,6 @@ WITH CTE AS (
           ,NULLIF(t.$33::STRING,'')                         AS Rently_Marketing_Link__c
           ,NULLIF(t.$34::STRING,'')                         AS YardiGeoloc__Latitude__s
           ,NULLIF(t.$35::STRING,'')                         AS YardiGeoloc__Longitude__s
-          -- Begin New Fields
           ,NULLIF(t.$36::STRING,'')                         AS Rently_Property_Status__c
           ,NULLIF(t.$37::STRING,'')                         AS Tenant_Status__c
           ,TRY_TO_NUMBER(NULLIF(t.$38::STRING,''))          AS Listed_Rental_Price__c
@@ -51,6 +50,10 @@ WITH CTE AS (
           ,NULLIF(t.$47::STRING,'')                         AS Listing_Agent__c
           ,NULLIF(t.$48::STRING,'')                         AS Short_URL_Application_Link__c
           ,NULLIF(t.$49::STRING,'')                         AS Short_URL_Rently_Marketing_Link__c
+          -- Begin New Fields
+          ,NULLIF(t.$50::STRING,'')                         AS Findigs_Application_Link__c
+          ,NULLIF(t.$51::STRING,'')                         AS Short_URL_Findigs_Application_Link__c
+          ,NULLIF(t.$52::STRING,'')                         AS Property_Sale_Date__c
           -- End New Fields
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROPERTY/YARDI_PROPERTY.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL 
@@ -109,7 +112,11 @@ SELECT Id
       ,Rently_Marketing_Link__c
       ,YardiGeoloc__Latitude__s
       ,YardiGeoloc__Longitude__s
-       
+      -- Begin New Fields
+      ,Findigs_Application_Link__c
+      ,Short_URL_Findigs_Application_Link__c
+      ,Property_Sale_Date__c
+       -- End New Fields
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current

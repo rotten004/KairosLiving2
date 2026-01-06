@@ -24,6 +24,20 @@ LEFT JOIN raw_yardi.pmuser           AS pu ON pu.hmy = ph.husermodifiedby
     FROM raw_yardi.prospect
     WHERE hparent = 0
 )
+,findigs AS (
+  SELECT pms_applicant_id
+    ,applicant_phone_number
+    ,applicant_email
+    ,applicant_status
+    ,application_last_updated_at
+    ,group_status
+    ,group_submitted_at
+    ,group_workflow_status
+    ,group_workflow_status_at
+    ,group_review_url
+    ,group_comments
+  FROM raw_findigs_etl.applications
+)
 SELECT emails.Email_Address                                     AS Email 
       ,prsp.sCode                                               AS Yardi_Prospect_Code 
       ,IFF(prsp.hParent = 0,TRUE,FALSE)::BOOLEAN                AS Is_Primary_Applicant 
@@ -41,9 +55,23 @@ SELECT emails.Email_Address                                     AS Email
       ,notes.Last_Yardi_Contact_Note
       ,sfrce.ID                                                 AS Yardi_Property
       ,CONCAT('https://www.yardipca.com/75881kairospc/pages/SFHProspect.aspx?ProspectId=',prsp.hmy) AS  Yardi_Prospect_URL 
+      -- Begin New Fields
+      ,findigs.pms_applicant_id                                 AS Findigs_Application_Link
+      ,findigs.applicant_phone_number                           AS Findigs_Applicant_Phone_Number
+      ,findigs.applicant_email                                  AS Findigs_Applicant_Email
+      ,findigs.applicant_status                                 AS Findigs_Applicant_Status
+      ,findigs.group_status                                     AS Findigs_Group_Status
+      ,findigs.group_submitted_at                               AS Findigs_Group_Submitted_At
+      ,findigs.group_workflow_status                            AS Findigs_Group_Workflow_Status
+      ,findigs.group_workflow_status_at                         AS Findigs_Group_Workflow_Status_At
+      ,findigs.group_review_url                                 AS Findigs_Group_Review_URL
+      ,findigs.group_comments                                   AS Findigs_Group_Comments
+      -- End New Fields. Note changes made to greatest_etl_inserted_date below to include findigs fields
       ,GREATEST(NVL(prsp.dtLastModified,'1900-01-01 00:00:00.000')
                --,NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(notes.Last_Yardi_Contact_Date,'1900-01-01 00:00:00.000')
+               ,NVL(findigs.application_last_updated_at,'1900-01-01 00:00:00.000')  
+               ,NVL(findigs.group_workflow_status_at,'1900-01-01 00:00:00.000')
                 )::TIMESTAMP_NTZ(9)                             AS greatest_etl_inserted_date
       ,CURRENT_USER()                                           AS etl_inserted_by
   FROM emails 
@@ -52,7 +80,9 @@ SELECT emails.Email_Address                                     AS Email
   JOIN salesforce.yardi_property AS sfrce       ON sfrce.yardi_property_code__c = prop.scode and sfrce.is_current = true
   LEFT JOIN                         notes       ON notes.Prospect = prsp.hmy
   LEFT JOIN                         primary_app ON primary_app.hmy = prsp.hparent
-       QUALIFY ROW_NUMBER() OVER (PARTITION BY Email ORDER BY greatest_etl_inserted_date DESC) = 1;
+  LEFT JOIN                         findigs     ON UPPER(TRIM(findigs.applicant_email)) = emails.Email_Address
+       QUALIFY ROW_NUMBER() OVER (PARTITION BY Email ORDER BY greatest_etl_inserted_date DESC) = 1
+;
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS dv_stage.vw_link_yardi_prospects;

@@ -31,6 +31,16 @@ WITH CTE AS (
           ,NULLIF(t.$28::STRING,'')                                     AS Yardi_Prospect_Code__c
           ,NULLIF(t.$29::STRING,'')                                     AS Yardi_Prospect_URL__c
           ,NULLIF(t.$30::STRING,'')                                     AS Prospect_Name__c
+          -- Begin New Fields
+          ,NULLIF(t.$31::STRING,'')                                     AS Findigs_Applicant_Email__c
+          ,NULLIF(t.$32::STRING,'')                                     AS Findigs_Applicant_Phone_Number__c
+          ,NULLIF(t.$33::STRING,'')                                     AS Findigs_Applicant_Status__c
+          ,NULLIF(t.$34::STRING,'')                                     AS Findigs_Application_Link__c
+          ,NULLIF(t.$35::STRING,'')                                     AS Findigs_Group_Status__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$36::STRING,''))                   AS Findigs_Group_Submitted_At__c
+          ,NULLIF(t.$37::STRING,'')                                     AS Findigs_Group_Workflow_Status__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$38::STRING,''))                   AS Findigs_Group_Workflow_Status_At__c
+          ,NULLIF(t.$39::STRING,'')                                     AS Findigs_Group_Review_URL__c
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROSPECTS/YARDI_PROSPECTS.csv (file_format => 'STAGE.CSV_FORMAT') AS t
      WHERE Id IS NOT NULL AND Email__c IS NOT NULL
 )
@@ -64,6 +74,17 @@ SELECT Id
       ,Yardi_Prospect_Code__c
       ,Yardi_Prospect_URL__c
       ,Prospect_Name__c
+      -- Begin New Fields
+        ,Findigs_Applicant_Email__c
+        ,Findigs_Applicant_Phone_Number__c
+        ,Findigs_Applicant_Status__c
+        ,Findigs_Application_Link__c
+        ,Findigs_Group_Status__c
+        ,Findigs_Group_Submitted_At__c
+        ,Findigs_Group_Workflow_Status__c
+        ,Findigs_Group_Workflow_Status_At__c
+        ,Findigs_Group_Review_URL__c
+     -- End New Fields
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current

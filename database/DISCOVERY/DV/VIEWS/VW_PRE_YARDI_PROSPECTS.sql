@@ -18,9 +18,21 @@ SELECT sp.id                            AS "Id"
       ,yp.Last_Yardi_Contact_Note       AS "Last_Yardi_Contact_Note__c"
       ,yp.Yardi_Property                AS "Yardi_Property__c"
       ,yp.Yardi_Prospect_URL            AS "Yardi_Prospect_URL__c"
+      -- Begin New Fields
+      ,yp.Findigs_Application_Link      AS "Findigs_Application_Link__c"
+      ,yp.Findigs_Applicant_Phone_Number AS "Findigs_Applicant_Phone_Number__c"
+      ,yp.Findigs_Applicant_Email       AS "Findigs_Applicant_Email__c" 
+      ,yp.Findigs_Applicant_Status      AS "Findigs_Applicant_Status__c"
+      ,yp.Findigs_Group_Status          AS "Findigs_Group_Status__c"
+      ,yp.Findigs_Group_Submitted_At    AS "Findigs_Group_Submitted_At__c"
+      ,yp.Findigs_Group_Workflow_Status AS "Findigs_Group_Workflow_Status__c"
+      ,yp.Findigs_Group_Workflow_Status_At AS "Findigs_Group_Workflow_Status_At__c"
+      ,yp.Findigs_Group_Review_URL      AS "Findigs_Group_Review_URL__c"
+      ,yp.Findigs_Group_Comments        AS "Findigs_Group_Comments__c"
+      -- End New Fields
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_prospects AS yp 
-  LEFT JOIN SALESFORCE.YARDI_PROSPECTS AS sp ON sp.Email__c = yp.email and sp.is_current = true
+  LEFT JOIN SALESFORCE.YARDI_PROSPECTS AS sp ON sp.Email__c = yp.email and sp.is_current = true  and sp.lastmodifieddate >= CURRENT_DATE() - 30
     QUALIFY ROW_NUMBER() OVER (PARTITION BY yp.email ORDER BY yp.etl_inserted_date DESC) = 1
 ;
 

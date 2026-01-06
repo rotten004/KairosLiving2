@@ -23,7 +23,6 @@ SELECT sp.id                                      AS "Id"
       ,yp.Rently_Marketing_Link                   AS "Rently_Marketing_Link__c"
       ,yp.Latitude                                AS "YardiGeoloc__Latitude__s"
       ,yp.Longitude                               AS "YardiGeoloc__Longitude__s"
-      -- Start New Fields
       ,yp.Rently_Property_Status                  AS "Rently_Property_Status__c"
       ,yp.Tenant_Status                           AS "Tenant_Status__c"
       ,yp.Listed_Rental_Price                     AS "Listed_Rental_Price__c"
@@ -38,6 +37,10 @@ SELECT sp.id                                      AS "Id"
       ,yp.Listing_Agent                           AS "Listing_Agent__c"
       ,sp.Short_URL_Application_Link__c           AS "Short_URL_Application_Link__c"
       ,sp.Short_URL_Rently_Marketing_Link__c      AS "Short_URL_Rently_Marketing_Link__c"
+      -- Start New Fields
+      ,yp.Findigs_Application_Link                AS "Findigs_Application_Link__c"
+      ,sp.Short_URL_Findigs_Application_Link__c   AS "Short_URL_Findigs_Application_Link__c"
+      ,yp.Property_Sale_Date                      AS "Property_Sale_Date__c"
       -- End New Fields
       ,CONCAT(NULLIF(yp.Address,''),' ',NULLIF(yp.city,''),' ',NULLIF(yp.state,''),' ',NULLIF(yp.zip,''))   AS "Name"
       ,yp.etl_inserted_date 

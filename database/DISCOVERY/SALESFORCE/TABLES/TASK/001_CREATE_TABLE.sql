@@ -44,11 +44,30 @@
     ,Call_Result__c                 VARCHAR(255)
     ,Rently_Subject__c              VARCHAR(255)
     ,Yardi_Property_Code__c         VARCHAR(255)
-    -- START NEW FIELDS
     ,Property_Id__c                 VARCHAR(255)
     ,Address__c                     VARCHAR(255)
     ,Inbound_Outbound__c            VARCHAR(255)
     ,Contact_Type__c                VARCHAR(255)
+    -- START NEW FIELDS
+    ,Five9AgentExtension__c         VARCHAR(100)
+    ,Five9AgentName__c              VARCHAR(100)
+    ,Five9Agent__c                  VARCHAR(100)
+    ,Five9ANI__c                    VARCHAR(100)
+    ,Five9CallType__c               VARCHAR(100)
+    ,Five9Campaign__c               VARCHAR(250)
+    ,Five9DistributionMode__c       VARCHAR(100)
+    ,Five9DNIS__c                   VARCHAR(100)
+    ,Five9EscalatedCallID__c        VARCHAR(150)
+    ,Five9HandleTime__c             VARCHAR(150)
+    ,Five9InteractionDuration__c    VARCHAR(150)
+    ,Five9MediaSubtype__c           VARCHAR(250)
+    ,Five9Queue__c                  VARCHAR(250)
+    ,Five9SessionID__c              VARCHAR(250)
+    ,Five9TalkAndHoldTimeInSeconds__c NUMBER(18,0)
+    ,Five9TaskType__c               VARCHAR(250)
+    ,Five9WrapTime__c               VARCHAR(250)
+    ,Five9__Five9SessionID__c       VARCHAR(50)
+    ,Five9__Five9TaskType__c        VARCHAR(100)
     -- END NEW FIELDS
     ,ETL_INSERTED_DATE              TIMESTAMP_NTZ(9) NOT NULL 
     ,ETL_INSERTED_BY                VARCHAR(100) NOT NULL 

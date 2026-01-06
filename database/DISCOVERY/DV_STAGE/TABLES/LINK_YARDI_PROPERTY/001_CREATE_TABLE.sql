@@ -23,7 +23,6 @@ CREATE OR REPLACE TABLE dv_stage.link_yardi_property (
    ,Rently_Marketing_Link       VARCHAR
    ,Latitude                    VARCHAR
    ,Longitude                   VARCHAR
--- Start New Fields
    ,Rently_Property_Status      VARCHAR
    ,Tenant_Status               VARCHAR
    ,Listed_Rental_Price         NUMBER(5,0)
@@ -34,9 +33,12 @@ CREATE OR REPLACE TABLE dv_stage.link_yardi_property (
    ,Concession_Start_Date       DATE
    ,Concession_End_Date         DATE
    ,Application_Link            VARCHAR
+   -- Start New Fields
+   ,Findigs_Application_Link    VARCHAR
+   ,Property_Sale_Date          TIMESTAMP_NTZ(9)
+   -- End New Fields
    ,Marketing_Strategy          VARCHAR
    ,Listing_Agent               VARCHAR
--- End New Fields
    ,etl_inserted_date           TIMESTAMP_NTZ(9)    NOT NULL 
    ,etl_inserted_by             VARCHAR(50)         NOT NULL
    ,etl_task_key                NUMBER(38,0) 	    NOT NULL       
