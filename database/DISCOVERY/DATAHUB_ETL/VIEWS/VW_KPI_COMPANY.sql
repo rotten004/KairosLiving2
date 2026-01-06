@@ -150,7 +150,9 @@ FROM (
 
 UNION
 
--- HOMES_UNDER_MANAGEMENT (Total)
+-- HOMES_UNDER_MANAGEMENT (Total) 
+/*
+
 SELECT
     'ACQUISITIONS' AS CATEGORY,
     'HOMES_UNDER_MANAGEMENT' AS KPI,
@@ -165,7 +167,7 @@ FROM (
             COUNT(*) AS HOMES_ACQUIRED
         FROM RAW_YARDI.KL_PROPERTY 
         WHERE LEFT(YARDI_ID, 1) = 'h'
-            AND ACQUISITION_DATE IS NOT NULL
+            AND ACQUISITION_DATE IS NOT NULL 
         GROUP BY PERIOD    
     ) p
     CROSS JOIN (
@@ -174,6 +176,41 @@ FROM (
         WHERE TABLE_NAME = 'KPI_COMPANY'
             AND FIELD_NAME = 'HOMES_UNDER_MANAGEMENT'
     ) d
+*/
+-- Refactored to use date table instead of Acquisition date.
+-- Counts homes acquired during the month
+-- returns months without acquisitions.
+
+SELECT
+    'ACQUISITIONS' AS CATEGORY,
+    'HOMES_UNDER_MANAGEMENT' AS KPI,
+    DATE_TRUNC('MONTH', dt.DATE) AS PERIOD,
+    COUNT(p.YARDI_ID) AS DATA_POINT,
+    d.KPI_TARGET AS TARGET_DATA_POINT,
+    d.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
+    d.REPORT_URL
+FROM DATAHUB.DATE dt
+CROSS JOIN (
+    SELECT  DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.DATA_DICTIONARY
+    WHERE TABLE_NAME = 'KPI_COMPANY'
+        AND FIELD_NAME = 'HOMES_UNDER_MANAGEMENT'
+) d
+LEFT JOIN RAW_YARDI.KL_PROPERTY p
+    ON LEFT(p.YARDI_ID, 1) = 'h'
+    AND p.ACQUISITION_DATE IS NOT NULL
+    AND p.ACQUISITION_DATE <= LAST_DAY(dt.DATE)
+    AND (p.SALE_DATE IS NULL OR p.SALE_DATE > LAST_DAY(dt.DATE))
+WHERE dt.DATE = LAST_DAY(dt.DATE)  -- Only end-of-month dates
+    AND dt.DATE <= LAST_DAY(CURRENT_DATE())  -- Limit to current month
+GROUP BY 
+    DATE_TRUNC('MONTH', dt.DATE),
+    d.KPI_TARGET,
+    d.DESCRIPTION,
+    d.REPORT_URL
+HAVING COUNT(p.YARDI_ID) > 0  -- Only return rows where homes under management > 0
+
+
 
 UNION
 
@@ -246,6 +283,8 @@ GROUP BY PERIOD, TARGET_DATA_POINT, DATA_POINT_DESCRIPTION, REPORT_URL
 UNION
 
 -- OCCUPANCY_PERCENT (calculated as physical daily occupancy)
+-- refactored to exclude sold homes.Line 336, "and (p.Sale_Date is null or p.SALE_DATE >d.DT)"
+
 SELECT 
     'OCCUPANCY' AS CATEGORY,
     'OCCUPANCY_PERCENT' AS KPI,
@@ -262,7 +301,7 @@ FROM (
         --d.DAYS_IN_MONTH,
         COUNT(p.YARDI_ID) AS DAYS_IN_MONTH
     FROM (
-        SELECT YARDI_ID, ACQUISITION_DATE
+        SELECT YARDI_ID, ACQUISITION_DATE, SALE_DATE
         FROM RAW_YARDI.KL_PROPERTY
         WHERE LEFT(YARDI_ID, 1) = 'h'
             AND ACQUISITION_DATE IS NOT NULL
@@ -272,7 +311,7 @@ FROM (
             FROM DM.DIM_DATE
             WHERE DT <= GETDATE()
         ) d
-    WHERE p.ACQUISITION_DATE <= d.DT 
+    WHERE p.ACQUISITION_DATE <= d.DT and (p.Sale_Date is null or p.SALE_DATE >d.DT)
     GROUP BY p.YARDI_ID, 
         FIRST_DAY_OF_MONTH, 
         d.DAYS_IN_MONTH
@@ -307,6 +346,7 @@ GROUP BY PERIOD, TARGET_DATA_POINT, DATA_POINT_DESCRIPTION, REPORT_URL
 UNION
 
 -- STABILIZED_OCCUPANCY_PERCENT (calculated as stabilized daily occupancy)
+-- Refactored to exclude sold homes.Line 399, "and (p.Sale_Date is null or p.SALE_DATE >d.DT)"
 SELECT 
     'OCCUPANCY' AS CATEGORY,
     'STABILIZED_OCCUPANCY_PERCENT' AS KPI,
@@ -323,7 +363,7 @@ FROM (
         --d.DAYS_IN_MONTH,
         COUNT(p.YARDI_ID) AS DAYS_IN_MONTH
     FROM (
-        SELECT YARDI_ID, ACQUISITION_DATE, STABILIZATION_DATE
+        SELECT YARDI_ID, ACQUISITION_DATE, STABILIZATION_DATE, SALE_DATE
         FROM RAW_YARDI.KL_PROPERTY
         WHERE LEFT(YARDI_ID, 1) = 'h'
             AND ACQUISITION_DATE IS NOT NULL
@@ -334,7 +374,7 @@ FROM (
             FROM DM.DIM_DATE
             WHERE DT <= GETDATE()
         ) d
-    WHERE p.ACQUISITION_DATE <= d.DT 
+    WHERE p.ACQUISITION_DATE <= d.DT and (p.Sale_Date is null or p.SALE_DATE >d.DT)
         AND p.STABILIZATION_DATE <= d.DT 
     GROUP BY p.YARDI_ID, 
         FIRST_DAY_OF_MONTH, 
@@ -378,7 +418,7 @@ SELECT 'LEASING' AS CATEGORY,
        d.KPI_TARGET AS TARGET_DATA_POINT,
        d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        d.REPORT_URL
-FROM DATAHUB.lease l
+FROM DATAHUB_ETL.vw_lease l
 INNER JOIN
   (SELECT l.property_id,
           l.lease_Id,
@@ -386,7 +426,7 @@ INNER JOIN
           COALESCE( LAG(l.lease_start_date, -1) OVER (PARTITION BY l.property_id, l.RESIDENT_ID ORDER BY lease_start_date), '1/1/1900') AS Lease_renewed_date,
           COALESCE(LAG(base_rent, -1) OVER (PARTITION BY l.property_id, l.RESIDENT_ID
                                             ORDER BY lease_start_date), 0) AS next_lease_amount
-   FROM DATAHUB.lease l
+   FROM DATAHUB_ETL.vw_lease l
    WHERE l.lease_classification NOT IN ('Month to Month Lease',
                                         'Lease Proposal')
      AND l.property_id <> 9541 -- excluding property with lots of test activity.
@@ -431,8 +471,8 @@ FROM (
         SELECT DISTINCT 
             r.resident_ID,
             DATE_TRUNC('month', l.move_out_date) AS move_out_date
-        FROM DATAHUB.lease l
-        INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+        FROM DATAHUB_ETL.vw_lease l
+        INNER JOIN DATAHUB_ETL.VW_resident r ON r.resident_id = l.resident_id
         WHERE l.move_out_date IS NOT NULL
           AND r.resident_status_code <= 4
           AND l.move_out_date <= DATE_TRUNC('month', CURRENT_DATE)
@@ -453,8 +493,8 @@ INNER JOIN (
         SELECT DISTINCT 
             l.resident_id,
             DATE_TRUNC('month', l.move_in_date) AS move_in_date
-        FROM DATAHUB.lease l
-        INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+        FROM DATAHUB_ETL.vw_lease l
+        INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
         WHERE r.resident_status_code <= 4
           AND DATE_TRUNC('month', l.move_in_date) <= DATE_TRUNC('month', CURRENT_DATE)
           AND DATE_TRUNC('month', l.move_in_date) >= DATEADD('month', -12, DATE_TRUNC('month', CURRENT_DATE))
@@ -477,8 +517,8 @@ INNER JOIN (
             SELECT DISTINCT 
                 r.resident_ID,
                 DATE_TRUNC('month', l.move_out_date) AS move_out_date
-            FROM DATAHUB.lease l
-            INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+            FROM DATAHUB_ETL.vw_lease l
+            INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
             WHERE l.move_out_date IS NOT NULL
               AND r.resident_status_code <= 4
               AND l.move_out_date <= DATE_TRUNC('month', CURRENT_DATE)
@@ -496,8 +536,8 @@ INNER JOIN (
             SELECT DISTINCT 
                 l.resident_id,
                 DATE_TRUNC('month', l.move_in_date) AS move_in_date
-            FROM DATAHUB.lease l
-            INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+            FROM DATAHUB_ETL.vw_lease l
+            INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
             WHERE r.resident_status_code <= 4
         )
         GROUP BY DATE_TRUNC('month', move_in_date)
@@ -543,8 +583,8 @@ FROM (
                 SELECT DISTINCT 
                     r.resident_ID,
                     DATE_TRUNC('month', l.move_out_date) AS move_out_date
-                FROM DATAHUB.lease l
-                INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+                FROM DATAHUB_ETL.vw_lease l
+                INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
                 WHERE l.move_out_date IS NOT NULL
                     AND r.resident_status_code <= 4
             ) moveout_distinct
@@ -562,8 +602,8 @@ FROM (
                 SELECT DISTINCT 
                     l.resident_id,
                     DATE_TRUNC('month', l.move_in_date) AS move_in_date
-                FROM DATAHUB.lease l
-                INNER JOIN DATAHUB.resident r ON r.resident_id = l.resident_id
+                FROM DATAHUB_ETL.vw_lease l
+                INNER JOIN DATAHUB_ETL.vw_resident r ON r.resident_id = l.resident_id
                 WHERE r.resident_status_code <= 4
             ) movein_distinct
             GROUP BY DATE_TRUNC('month', move_in_date)
@@ -640,7 +680,7 @@ FROM (
             ,LAG(master_status, 3, NULL) OVER (
                 PARTITION BY yardi_property_code ORDER BY master_status_start_date
             ) AS ThirdLastStatus
-        FROM DISCOVERY_PROD.DATAHUB.PROPERTY_MASTER_STATUS
+        FROM DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS
     ) base_data
     WHERE CurrentStatus IN (
         'Other Leased'
@@ -773,7 +813,7 @@ FROM (
 							,BALANCE
 						)
 					
-					UNION ALL
+					union
 					
 					/*Actual Data, book adjusts*/
 					(
@@ -839,7 +879,7 @@ FROM (
 			-- Operating Expense
 			-- Operating Expense
 			
-			UNION ALL
+			union
 			
 			SELECT 'Operating Expense' AS "Income Type"
 				,*
@@ -908,7 +948,7 @@ FROM (
 							,BALANCE
 						)
 					
-					UNION ALL
+					union
 					
 					/*Actual Data, book adjusts*/
 					(
@@ -978,7 +1018,7 @@ FROM (
 			-- Cap Exp
 			-- Cap Exp
 			
-			UNION ALL
+			union
 			
 			SELECT 'Cap Ex' AS "Income Type"
 				,*
@@ -1044,7 +1084,7 @@ FROM (
 							,BALANCE
 						)
 					
-					UNION ALL
+					union
 					
 					/*Actual Data, book adjusts*/
 					(
@@ -1152,7 +1192,7 @@ SELECT
     D.KPI_TARGET AS TARGET_DATA_POINT,
     D.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     D.REPORT_URL
-FROM DATAHUB.PROPERTY_MASTER_STATUS P
+FROM DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS P
 CROSS JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
@@ -1176,7 +1216,7 @@ SELECT
     D.KPI_TARGET AS TARGET_DATA_POINT,
     D.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     D.REPORT_URL
-FROM DATAHUB.PROPERTY_MASTER_STATUS P
+FROM DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS P
 CROSS JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
@@ -1199,8 +1239,8 @@ SELECT
     dd.KPI_TARGET AS TARGET_DATA_POINT,
     dd.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     dd.REPORT_URL
-FROM DATAHUB.LEASE lease
-JOIN DATAHUB.PROPERTY property ON lease.property_id = property.property_id
+FROM DATAHUB_ETL.vw_lease lease
+JOIN DATAHUB_ETL.VW_PROPERTY property ON lease.property_id = property.property_id
 CROSS JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
@@ -1222,8 +1262,8 @@ SELECT
     dd.KPI_TARGET AS TARGET_DATA_POINT,
     dd.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     dd.REPORT_URL
-FROM DATAHUB.LEASE lease
-JOIN DATAHUB.PROPERTY property ON lease.property_id = property.property_id
+FROM DATAHUB_ETL.vw_lease lease
+JOIN DATAHUB_ETL.VW_PROPERTY property ON lease.property_id = property.property_id
 CROSS JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
@@ -1245,7 +1285,7 @@ SELECT
     D.KPI_TARGET AS TARGET_DATA_POINT,
     D.DESCRIPTION AS DATA_POINT_DESCRIPTION,
     D.REPORT_URL
-FROM DATAHUB.PROPERTY_MASTER_STATUS P
+FROM DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS P
 CROSS JOIN (
     SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
     FROM DATAHUB.DATA_DICTIONARY
@@ -1289,7 +1329,7 @@ FROM (
 				,acquisition_date
 				,economic_occupancy_status
 				,stabilization_date
-			FROM datahub.property)
+			FROM DATAHUB_ETL.VW_PROPERTY)
 		--  where 
 		--   yardi_property_code in ('h0000145','h0000146' )
 		WHERE DATE <= getdate()
@@ -1349,8 +1389,8 @@ INNER JOIN
 				SELECT p.yardi_property_code
 					,Resident_id
 					,min(to_date(move_in_Date)) OccupancyStartDate
-				FROM datahub.lease l
-				INNER JOIN datahub.property p ON p.yardi_property_code = l.yardi_property_code
+				FROM DATAHUB_ETL.vw_lease l
+				INNER JOIN DATAHUB_ETL.VW_PROPERTY p ON p.yardi_property_code = l.yardi_property_code
 				-- where yardi_property_code = 'h0000145' 
 				-- Stabilized
 				--where economic_occupancy_status='Occupied'
@@ -1376,11 +1416,11 @@ INNER JOIN
 								ELSE max(to_date(lease_end_date))
 								END
 						END ERD
-				FROM datahub.lease l
-				INNER JOIN datahub.resident r ON l.resident_id = r.resident_id
+				FROM DATAHUB_ETL.vw_lease l
+				INNER JOIN DATAHUB_ETL.vw_resident r ON l.resident_id = r.resident_id
 				INNER JOIN (
 					SELECT resident_id,max(Lease_id) MaxLeaseID
-					FROM datahub.lease
+					FROM DATAHUB_ETL.vw_lease
 					GROUP BY resident_id
 					) MaxLease ON maxlease.resident_id = l.resident_id
 				WHERE
@@ -1392,7 +1432,7 @@ INNER JOIN
 				AND a.Resident_id = b.resident_id
 				-- End Date ranges
                 ) A
-		INNER JOIN datahub.property p ON p.yardi_property_code = a.yardi_property_code
+		INNER JOIN DATAHUB_ETL.VW_PROPERTY p ON p.yardi_property_code = a.yardi_property_code
         
 		WHERE DATE <= getdate()
 			AND DATE > '2018-01-01') D
@@ -1428,7 +1468,7 @@ FROM (
        SELECT yardi_property_code
         , acquisition_date
         , economic_occupancy_status
-       FROM datahub.property
+       FROM DATAHUB_ETL.VW_PROPERTY
        )
       --  where 
       --   yardi_property_code in ('h0000145','h0000146' )
@@ -1486,8 +1526,8 @@ INNER JOIN
           , Resident_id
           , min(to_date(move_in_Date)) OccupancyStartDate
           ,
-         FROM datahub.lease l
-         INNER JOIN datahub.property p ON p.yardi_property_code = l.yardi_property_code
+         FROM DATAHUB_ETL.vw_lease l
+         INNER JOIN DATAHUB_ETL.VW_PROPERTY p ON p.yardi_property_code = l.yardi_property_code
          -- where yardi_property_code = 'h0000145' 
          GROUP BY p.yardi_property_code
           , resident_id
@@ -1510,12 +1550,12 @@ INNER JOIN
              ELSE max(to_date(lease_end_date))
              END
            END ERD
-         FROM datahub.lease l
-         INNER JOIN datahub.resident r ON l.resident_id = r.resident_id
+         FROM DATAHUB_ETL.vw_lease l
+         INNER JOIN DATAHUB_ETL.vw_resident r ON l.resident_id = r.resident_id
          INNER JOIN (
           SELECT resident_id
            , max(Lease_id) MaxLeaseID
-          FROM datahub.lease
+          FROM DATAHUB_ETL.vw_lease
           GROUP BY resident_id
           ) MaxLease ON maxlease.resident_id = l.resident_id
          WHERE
