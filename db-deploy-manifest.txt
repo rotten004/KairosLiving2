@@ -41,5 +41,5 @@
 
 #################################################################
 
-## added 3 columns
+## added 4 columns
 database/DISCOVERY/DATAHUB/VIEWS/VW_API_WORK_ORDERS.sql
