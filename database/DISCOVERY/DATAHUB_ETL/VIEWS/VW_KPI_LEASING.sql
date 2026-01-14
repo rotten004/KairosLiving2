@@ -36,11 +36,83 @@ lead_base_data AS (
         TO_DATE(DATE_TRUNC('month', showing_scheduled_dtm)) AS showing_scheduled_month,
         TO_DATE(DATE_TRUNC('month', approval_dtm)) AS approval_month,
         TO_DATE(DATE_TRUNC('month', lease_sign_dtm)) AS lease_sign_month,
-        TO_DATE(COALESCE(DATE_TRUNC('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm))) AS coalesced_showing_month,
+        TO_DATE(COALESCE(DATE_TRUNC('month', first_showing_dtm), DATE_TRUNC('month', last_showing_dtm))) AS completed_tour_month,
         TO_DATE(DATE_TRUNC('month', COALESCE(approval_dtm, cancelled_dtm, deny_dtm))) AS decision_month
     FROM DATAHUB_ETL.VW_LEAD
 ),
 
+ Decision_Counts as (
+ SELECT 
+        decision_month as PERIOD,
+        COUNT(approval_month) as Decision_Count
+    FROM lead_base_data
+    where decision_month is not null
+    GROUP BY decision_month
+ ),
+
+  Approved_Application_Counts as (
+ SELECT 
+        approval_month as PERIOD,
+        COUNT(approval_month) as Approved_Application_Count
+    FROM lead_base_data
+    where approval_month is not null
+    GROUP BY approval_month
+ ),
+
+
+ Completed_Tour_Counts as (
+ SELECT 
+        completed_tour_month as PERIOD,
+        COUNT(completed_tour_month) as COMPLETED_TOUR_COUNT
+    FROM lead_base_data
+    where completed_tour_month is not null
+    GROUP BY completed_tour_month
+ ),
+
+ 
+ Created_Counts as (
+ -- (Prospects)
+ SELECT 
+        created_month as PERIOD,
+       COUNT(created_dtm) as Created_Count
+    FROM lead_base_data
+    where created_month is not null
+    GROUP BY created_month
+ ),
+ 
+
+ Scheduled_Tour_Counts as (
+ SELECT 
+        showing_scheduled_month as PERIOD,
+       COUNT(showing_scheduled_month) as Scheduled_Tour_Count
+    FROM lead_base_data
+    where showing_scheduled_month is not null
+    GROUP BY showing_scheduled_month
+
+
+ ),
+
+
+  Started_Application_Counts as (
+ SELECT 
+        application_month as PERIOD,
+       COUNT(application_month) as Started_Application_Count
+    FROM lead_base_data
+    where application_month is not null
+    GROUP BY application_month
+ ),
+ 
+ Lease_Signed_Counts as (
+ SELECT 
+        lease_sign_month as PERIOD,
+       COUNT(lease_sign_month) as Lease_Signed_Count
+    FROM lead_base_data
+    -- make sure there was an application approval so renewed leases are excluded
+    where lease_sign_month is not null and approval_dtm is not null
+    GROUP BY lease_sign_month
+ ),
+
+ 
 -- ============================================================================
 -- PROPERTY SNAPSHOT CTE - Used by branches 1, 2, 6, 13
 -- ============================================================================
@@ -102,9 +174,255 @@ snapshot AS (
 
 /* ---------- UNION ALL chain: every branch returns 10 columns ---------- */
 
+/* ----------Ratios ---------- */
+
 -- ============================================================================
--- Branch 1: TURN_LEASING_COMPLETION
+-- BRANCH 1: PROSPECT_TO_COMPLETED_TOUR_RATIO
 -- ============================================================================
+
+select 
+'Leasing' AS CATEGORY,
+'PROSPECT_TO_COMPLETED_TOUR_RATIO' AS KPI,
+a.PERIOD,
+Completed_Tour_Count / Created_Count AS DATA_POINT,
+created_Count AS POPULATION,
+Completed_Tour_Count as NUMERATOR,
+Created_Count as DENOMINATOR,       
+d.kpi_target AS TARGET_DATA_POINT,
+d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+d.REPORT_URL AS REPORT_URL
+from Completed_Tour_Counts a inner join Created_Counts b  on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'PROSPECT_TO_COMPLETED_TOUR_RATIO'
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 2: SCHEDULED_TOUR_TO_COMPLETED_TOUR_RATIO
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'SCHEDULED_TOUR_TO_COMPLETED_TOUR_RATIO' AS KPI,
+       a.PERIOD AS PERIOD,
+       Completed_Tour_Count / Scheduled_Tour_Count AS DATA_POINT,
+       Scheduled_Tour_Count AS POPULATION,
+       Completed_Tour_Count as NUMERATOR,
+      Scheduled_Tour_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL AS REPORT_URL
+       from Completed_Tour_Counts a inner join Scheduled_Tour_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'SCHEDULED_TOUR_TO_COMPLETED_TOUR_RATIO'
+) d
+
+union all    
+
+-- ============================================================================
+-- BRANCH 3: TOUR_TO_APPLICATION_STARTED_RATIO
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'TOUR_TO_APPLICATION_STARTED_RATIO' AS KPI,
+       a.PERIOD AS PERIOD,
+       Started_Application_Count / Completed_Tour_Count AS DATA_POINT,
+       Completed_Tour_Count AS POPULATION,
+       Started_Application_Count as NUMERATOR,
+       Completed_Tour_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL AS REPORT_URL
+from Started_Application_Counts a inner join Completed_Tour_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'TOUR_TO_APPLICATION_STARTED_RATIO'
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 4: APPLICATION_STARTED_TO_LEASE_SIGNED_RATIO
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'APPLICATION_STARTED_TO_LEASE_SIGNED_RATIO' AS KPI,
+       a.period AS PERIOD,
+       Lease_Signed_Count / Started_Application_Count as DATA_POINT,
+      Started_Application_Count AS POPULATION,
+       Lease_Signed_Count as NUMERATOR,
+       Started_Application_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.description AS DATA_POINT_DESCRIPTION,
+       d.report_url AS REPORT_URL
+from Lease_Signed_Counts a inner join Started_Application_Counts B on a.period = b.period
+
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'APPLICATION_STARTED_TO_LEASE_SIGNED_RATIO'
+) d
+union all
+
+-- ============================================================================
+-- BRANCH 5: APPROVAL_TO_SIGNED_RATIO
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'APPROVAL_TO_SIGNED_RATIO' AS KPI,
+       a.period as PERIOD,
+       Lease_Signed_Count /Approved_Application_Count as DATA_POINT,
+       Approved_Application_Count AS POPULATION,
+      Lease_Signed_Count as NUMERATOR,
+      Approved_Application_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.description AS DATA_POINT_DESCRIPTION,
+       d.report_url AS REPORT_URL
+       from Approved_Application_Counts a inner join Lease_Signed_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'APPROVAL_TO_SIGNED_RATIO'
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 6: APPLICATION_STARTED_TO_DECISION
+-- ============================================================================
+
+select
+ 'Leasing' AS CATEGORY, 
+       'APPLICATION_STARTED_TO_DECISION' AS KPI,
+       a.period AS PERIOD,
+       Decision_Count/ Started_Application_Count AS DATA_POINT,
+       Started_Application_Count::FLOAT AS POPULATION,
+       Decision_Count as NUMERATOR,
+      Started_Application_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.description AS DATA_POINT_DESCRIPTION,
+       d.report_url AS REPORT_URL
+       from Decision_Counts a inner join Started_Application_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'APPLICATION_STARTED_TO_DECISION'
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 7: PROSPECT_TO_SCHEDULED_TOUR_RATIO
+-- ============================================================================
+
+SELECT  
+-- Prospect = Created_DTM
+       'Leasing' AS CATEGORY,
+       'PROSPECT_TO_SCHEDULED_TOUR_RATIO' AS KPI,
+       a.PERIOD AS PERIOD,
+       Scheduled_Tour_Count / Created_Count AS DATA_POINT,
+       Created_Count as POPULATION,
+      Scheduled_Tour_Count as NUMERATOR,
+       Created_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL AS REPORT_URL
+from Scheduled_Tour_Counts a inner join Created_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'PROSPECT_TO_SCHEDULED_TOUR_RATIO' 
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 8: COMPLETED_TOUR_TO_APPLICATION_STARTED_RATIO
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'COMPLETED_TOUR_TO_APPLICATION_STARTED' AS KPI,
+       a.PERIOD AS PERIOD,
+       Started_Application_Count / Completed_Tour_Count AS DATA_POINT,
+       Completed_Tour_Count AS POPULATION,
+       Started_Application_Count as NUMERATOR,
+      Completed_Tour_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL AS REPORT_URL
+from Started_Application_Counts a inner join Completed_Tour_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'COMPLETED_TOUR_TO_APPLICATION_STARTED'
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 9: PROSPECT_TO_STARTED_APPLICATION_RATIO
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'PROSPECT_TO_STARTED_APPLICATION_RATIO' AS KPI,
+       a.PERIOD AS PERIOD,
+       Started_Application_Count / Created_Count AS DATA_POINT,
+       Created_Count AS POPULATION,
+       Started_Application_Count as NUMERATOR,
+       Created_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL AS REPORT_URL
+       from Started_Application_Counts a inner join  Created_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME =  'PROSPECT_TO_STARTED_APPLICATION_RATIO'
+) d
+
+union all
+
+-- ============================================================================
+-- BRANCH 10: COMPLETED_TOUR_TO_APPLICATION_APPROVED
+-- ============================================================================
+
+SELECT  
+       'Leasing' AS CATEGORY,
+       'COMPLETED_TOUR_TO_APPLICATION_APPROVED' AS KPI,
+       a.PERIOD AS PERIOD,
+       Approved_Application_Count / Completed_Tour_Count AS DATA_POINT,
+       Completed_Tour_Count AS POPULATION,
+       Approved_Application_Count as NUMERATOR,
+       Completed_Tour_Count as DENOMINATOR,
+       d.kpi_target AS TARGET_DATA_POINT,
+       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
+       d.REPORT_URL AS REPORT_URL
+       from Approved_Application_Counts a inner join  Completed_Tour_Counts b on a.period = b.period
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.data_dictionary
+    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME =  'COMPLETED_TOUR_TO_APPLICATION_APPROVED'
+) d
+
+union all
+
+/* ---------- Other KPIs ---------- */
+
+-- ============================================================================
+-- BRANCH 11: TURN_LEASING_COMPLETION
+-- ============================================================================
+
 select 
   CATEGORY, 
   KPI, 
@@ -169,8 +487,9 @@ from
 UNION ALL
 
 -- ============================================================================
--- Branch 2: INITIAL_LEASING_COMPLETION
+-- BRANCH 12: INITIAL_LEASING_COMPLETION
 -- ============================================================================
+
 select 
   CATEGORY, 
   KPI, 
@@ -235,101 +554,9 @@ from
 UNION ALL
 
 -- ============================================================================
--- Branch 3: APPLICATION_TO_DECISION (OPTIMIZED - uses lead_base_data)
+-- BRANCH 13: INITIAL_SLA_COMPLIANCE
 -- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY, 
-       'APPLICATION_TO_DECISION' AS KPI,
-       p.period AS PERIOD,
-       p.DecisionCount::FLOAT / NULLIF(p.APPLICATION_DTMCount, 0) AS DATA_POINT,
-       p.APPLICATION_DTMCount::FLOAT AS POPULATION,
-       p.DecisionCount as NUMERATOR,
-       p.APPLICATION_DTMCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.description AS DATA_POINT_DESCRIPTION,
-       d.report_url AS REPORT_URL
-FROM (
-    SELECT 
-        application_month AS period,
-        COUNT(application_dtm) AS APPLICATION_DTMCount,
-        COUNT(decision_month) AS DecisionCount
-    FROM lead_base_data
-    WHERE application_dtm IS NOT NULL
-    GROUP BY application_month
-) p
-CROSS JOIN (
-    SELECT description, kpi_target, report_url
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND field_name = 'APPLICATION_TO_DECISION'
-) d
 
-UNION ALL
-
--- ============================================================================
--- Branch 4: APPROVAL_TO_SIGNED_RATIO (OPTIMIZED - uses lead_base_data)
--- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY,
-       'APPROVAL_TO_SIGNED_RATIO' AS KPI,
-       p.period as PERIOD,
-       p.LEASE_SIGN_DTMCount / p.APPROVAL_DTMCount as DATA_POINT,
-       p.APPROVAL_DTMCount AS POPULATION,
-       p.LEASE_SIGN_DTMCount as NUMERATOR,
-       p.APPROVAL_DTMCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.description AS DATA_POINT_DESCRIPTION,
-       d.report_url AS REPORT_URL
-FROM (
-    SELECT 
-        approval_month as period,
-        COUNT(approval_dtm) as APPROVAL_DTMCount,
-        COUNT(lease_sign_month) as LEASE_SIGN_DTMCount
-    FROM lead_base_data
-    WHERE approval_dtm IS NOT NULL
-    GROUP BY approval_month
-) p
-CROSS JOIN (
-    SELECT description, kpi_target, report_url
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND field_name = 'APPROVAL_TO_SIGNED_RATIO'
-) d
-
-UNION ALL
-
--- ============================================================================
--- Branch 5: APP_SUBMITTED_TO LEASE_SIGNED_RATIO (OPTIMIZED - uses lead_base_data)
--- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY,
-       'APP_SUBMITTED_TO LEASE_SIGNED_RATIO' AS KPI,
-       p.period AS PERIOD,
-       p.LEASE_SIGN_DTMCount / p.APPLICATION_DTMCount as DATA_POINT,
-       p.APPLICATION_DTMCount AS POPULATION,
-       p.LEASE_SIGN_DTMCount as NUMERATOR,
-       p.APPLICATION_DTMCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.description AS DATA_POINT_DESCRIPTION,
-       d.report_url AS REPORT_URL
-FROM (
-    SELECT 
-        application_month as period,
-        COUNT(application_dtm) as APPLICATION_DTMCount,
-        COUNT(lease_sign_month) as LEASE_SIGN_DTMCount
-    FROM lead_base_data
-    WHERE application_dtm IS NOT NULL
-    GROUP BY application_month
-) p
-CROSS JOIN (
-    SELECT description, kpi_target, report_url
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND field_name = 'APP_SUBMITTED_TO LEASE_SIGNED_RATIO'
-) d
-
-UNION ALL
-
--- ============================================================================
--- Branch 6: INITIAL_SLA_COMPLIANCE
--- ============================================================================
 SELECT  
        'Leasing' AS CATEGORY,
        'INITIAL_SLA_COMPLIANCE' AS KPI,
@@ -346,6 +573,7 @@ FROM (
            A.CountLessThan60Days,
            B.CountInMarketing
     FROM (
+        -- Count properties in Marketing status with duration < 60 days
         SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
                count(*) CountLessThan60Days
         FROM DATAHUB_ETL.vw_property_master_status
@@ -354,6 +582,7 @@ FROM (
         GROUP BY DATE_TRUNC(MONTH, master_status_Start_date)
     ) A
     INNER JOIN (
+        -- Count all properties entering Marketing status
         SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
                count(*) CountInMarketing
         FROM DATAHUB_ETL.vw_property_master_status
@@ -370,101 +599,9 @@ CROSS JOIN (
 UNION ALL
 
 -- ============================================================================
--- Branch 7: PROSPECT_TO_SCHEDULED_TOUR_RATIO (OPTIMIZED - uses lead_base_data)
+-- BRANCH 14: THREE_MONTH_EVICTION_RATE
 -- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY,
-       'PROSPECT_TO_SCHEDULED_TOUR_RATIO' AS KPI,
-       p.PERIOD AS PERIOD,
-       p.ScheduleTourCount / p.FirstContactCount AS DATA_POINT,
-       p.FirstContactCount as POPULATION,
-       p.ScheduleTourCount as NUMERATOR,
-       p.FirstContactCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-       d.REPORT_URL AS REPORT_URL
-FROM (
-    SELECT 
-        created_month as PERIOD,
-        COUNT(created_dtm) as FirstContactCount,
-        COUNT(showing_scheduled_month) as ScheduleTourCount
-    FROM lead_base_data
-    WHERE created_dtm IS NOT NULL
-    GROUP BY created_month
-) p
-CROSS JOIN (
-    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'PROSPECT_TO_SCHEDULED_TOUR_RATIO'
-) d
 
-UNION ALL
-
--- ============================================================================
--- Branch 8: PROSPECT_TO_TOUR_RATIO (OPTIMIZED - uses lead_base_data)
--- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY,
-       'PROSPECT_TO_TOUR_RATIO' AS KPI,
-       p.PERIOD AS PERIOD,
-       p.TourCount / p.FirstContactCount AS DATAPOINT,
-       p.FirstContactCount AS POPULATION,
-       p.TourCount as NUMERATOR,
-       p.FirstContactCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-       d.REPORT_URL AS REPORT_URL
-FROM (
-    SELECT 
-        created_month as PERIOD,
-        COUNT(created_dtm) as FirstContactCount,
-        COUNT(coalesced_showing_month) as TourCount
-    FROM lead_base_data
-    WHERE created_dtm IS NOT NULL
-    GROUP BY created_month
-) p
-CROSS JOIN (
-    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'PROSPECT_TO_TOUR_RATIO'
-) d
-
-UNION ALL
-
--- ============================================================================
--- Branch 9: SCHEDULE_TO_TOUR_RATIO (OPTIMIZED - uses lead_base_data)
--- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY,
-       'SCHEDULE_TO_TOUR_RATIO' AS KPI,
-       p.PERIOD AS PERIOD,
-       p.TourCount / p.ScheduledCount AS DATA_POINT,
-       p.ScheduledCount AS POPULATION,
-       p.TourCount as NUMERATOR,
-       p.ScheduledCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-       d.REPORT_URL AS REPORT_URL
-FROM (
-    SELECT 
-        showing_scheduled_month as PERIOD,
-        COUNT(showing_scheduled_dtm) as ScheduledCount,
-        COUNT(coalesced_showing_month) as TourCount
-    FROM lead_base_data
-    WHERE showing_scheduled_dtm IS NOT NULL
-    GROUP BY showing_scheduled_month
-) p
-CROSS JOIN (
-    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'SCHEDULE_TO_TOUR_RATIO'
-) d
-
-UNION ALL
-
--- ============================================================================
--- Branch 10: THREE_MONTH_EVICTION_RATE
--- ============================================================================
 SELECT  
        'Leasing' AS CATEGORY,
        'THREE_MONTH_EVICTION_RATE' AS KPI,
@@ -480,6 +617,7 @@ FROM (
     SELECT a.DataPointDate,
            ifnull(EvictionCountThreeMonths, 0) EvictionCountThreeMonths
     FROM (
+        -- Generate all months from 2019-01-01 to current month
         SELECT DATE_TRUNC(MONTH, d.Date) DataPointDate
         FROM DATAHUB.Date d
         WHERE d.Date >= '2019-01-01'
@@ -487,6 +625,7 @@ FROM (
         GROUP BY DATE_TRUNC(MONTH, d.Date)
     ) A
     LEFT OUTER JOIN (
+        -- Count evictions where tenant stayed 3 months or less
         SELECT DATE_TRUNC(MONTH, move_out_date) DataPointDate,
                count(*) EvictionCountThreeMonths
         FROM RAW_YARDI.KL_TENANT t
@@ -507,8 +646,9 @@ CROSS JOIN (
 UNION ALL
 
 -- ============================================================================
--- Branch 11: SIX_MONTH_EVICTION_RATE
+-- BRANCH 15: SIX_MONTH_EVICTION_RATE
 -- ============================================================================
+
 SELECT 
        'Leasing' as CATEGORY,
        'SIX_MONTH_EVICTION_RATE' AS KPI,
@@ -524,6 +664,7 @@ FROM (
     SELECT a.DataPointDate, 
            ifnull(EvictionCountSixMonths, 0) EvictionCountSixMonths 
     FROM (
+        -- Generate all months from 2019-01-01 to current month
         SELECT DATE_TRUNC(month, d.Date) DataPointDate
         FROM DATAHUB.Date d
         WHERE d.Date >= '2019-01-01' 
@@ -531,6 +672,7 @@ FROM (
         GROUP BY DATE_TRUNC(month, d.Date) 
     ) A
     LEFT OUTER JOIN (
+        -- Count evictions where tenant stayed 4-6 months
         SELECT date_trunc(month, move_out_date) DataPointDate, 
                count(*) EvictionCountSixMonths
         FROM RAW_YARDI.KL_TENANT t
@@ -552,39 +694,9 @@ CROSS JOIN (
 UNION ALL
 
 -- ============================================================================
--- Branch 12: TOUR_TO_APP_RATIO (OPTIMIZED - uses lead_base_data)
+-- BRANCH 16: TURN_SLA_COMPLIANCE
 -- ============================================================================
-SELECT  
-       'Leasing' AS CATEGORY,
-       'TOUR_TO_APP_RATIO' AS KPI,
-       p.PERIOD AS PERIOD,
-       p.ApplicationCount / p.ShowingCount AS DATA_POINT,
-       p.ShowingCount AS POPULATION,
-       p.ApplicationCount as NUMERATOR,
-       p.ShowingCount as DENOMINATOR,
-       d.kpi_target AS TARGET_DATA_POINT,
-       d.DESCRIPTION AS DATA_POINT_DESCRIPTION,
-       d.REPORT_URL AS REPORT_URL
-FROM (
-    SELECT 
-        coalesced_showing_month as PERIOD,
-        COUNT(COALESCE(first_showing_dtm, last_showing_dtm)) as ShowingCount,
-        COUNT(application_dtm) as ApplicationCount
-    FROM lead_base_data
-    WHERE first_showing_dtm IS NOT NULL OR last_showing_dtm IS NOT NULL
-    GROUP BY coalesced_showing_month
-) p
-CROSS JOIN (
-    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
-    FROM DATAHUB.data_dictionary
-    WHERE TABLE_NAME = 'KPI_LEASING' AND FIELD_NAME = 'TOUR_TO_APP_RATIO'
-) d
 
-UNION ALL
-
--- ============================================================================
--- Branch 13: TURN_SLA_COMPLIANCE
--- ============================================================================
 SELECT  
        'Leasing' AS CATEGORY,
        'TURN_SLA_COMPLIANCE' AS KPI,
@@ -601,6 +713,7 @@ FROM (
            A.CountLessThan60Days,
            B.CountInMarketing
     FROM (
+        -- Count properties in Stabilized Marketing status with duration < 60 days
         SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
                count(*) CountLessThan60Days
         FROM DATAHUB_ETL.vw_property_master_status
@@ -609,6 +722,7 @@ FROM (
         GROUP BY DATE_TRUNC(MONTH, master_status_Start_date)
     ) A
     INNER JOIN (
+        -- Count all properties entering Stabilized Marketing status
         SELECT DATE_TRUNC(MONTH, master_status_Start_date) PERIOD,
                count(*) CountInMarketing
         FROM DATAHUB_ETL.vw_property_master_status
@@ -625,8 +739,9 @@ CROSS JOIN (
 UNION ALL
 
 -- ============================================================================
--- Branch 14: RENEWAL_RENTS_VS_UNDERWRITING_PERCENT
+-- BRANCH 17: RENEWAL_RENTS_VS_UNDERWRITING_PERCENT
 -- ============================================================================
+
 SELECT  
        'LEASING' AS CATEGORY,
        'RENEWAL_RENTS_VS_UNDERWRITING_PERCENT' AS KPI,
@@ -650,6 +765,7 @@ FROM (
         lh.dtleasefrom,
         lh.base_rent,
         pu.GROSS_POTENTIAL_RENT / 12 AS GPRent,
+        -- Rank leases by date to identify renewals (rnk > 1)
         RANK() OVER (PARTITION BY pu.property_id ORDER BY pu.property_id, lh.dtleasefrom ASC) AS rnk
     FROM DATAHUB_ETL.VW_PROPERTY_UNDERWRITING pu
     INNER JOIN RAW_YARDI.KL_LEASE_HISTORY_TEMP lh 
@@ -662,15 +778,16 @@ CROSS JOIN (
     WHERE TABLE_NAME = 'KPI_ACQUISITIONS'
       AND FIELD_NAME = 'RENEWAL_RENTS_VS_UNDERWRITING_PERCENT'
 ) d
-WHERE lh.rnk > 1
+WHERE lh.rnk > 1  -- Exclude first lease (initial lease)
   AND dtleasefrom IS NOT NULL
 GROUP BY CATEGORY, KPI, PERIOD, TARGET_DATA_POINT, DATA_POINT_DESCRIPTION, REPORT_URL
 
 UNION ALL
 
 -- ============================================================================
--- Branch 15: INITIAL_RENTS_VS_UNDERWRITING_PERCENT
+-- BRANCH 18: INITIAL_RENTS_VS_UNDERWRITING_PERCENT
 -- ============================================================================
+
 SELECT 
        'LEASING' AS CATEGORY,
        'INITIAL_RENTS_VS_UNDERWRITING_PERCENT' AS KPI,
@@ -694,6 +811,7 @@ FROM (
         lh.dtleasefrom,
         lh.base_rent,
         pu.GROSS_POTENTIAL_RENT / 12 AS GPRent,
+        -- Rank leases by date to identify initial lease (rnk = 1)
         RANK() OVER (PARTITION BY pu.property_id ORDER BY lh.dtleasefrom ASC) AS rnk
     FROM DATAHUB_ETL.VW_PROPERTY_UNDERWRITING pu
     INNER JOIN RAW_YARDI.KL_LEASE_HISTORY_TEMP lh 
@@ -706,19 +824,21 @@ CROSS JOIN (
     WHERE TABLE_NAME = 'KPI_ACQUISITIONS'
       AND FIELD_NAME = 'INITIAL_RENTS_VS_UNDERWRITING_PERCENT'
 ) d
-WHERE lh.rnk = 1
+WHERE lh.rnk = 1  -- Only include first lease (initial lease)
   AND dtleasefrom IS NOT NULL
 GROUP BY CATEGORY, KPI, PERIOD, TARGET_DATA_POINT, DATA_POINT_DESCRIPTION, REPORT_URL
 
 UNION ALL
 
 -- ============================================================================
--- Branch 16: ANNUALIZED_RESIDENT_RETENTION_PERCENT
+-- BRANCH 19: ANNUALIZED_RESIDENT_RETENTION_PERCENT
 -- ============================================================================
+
 SELECT 
        'LEASING' AS CATEGORY,
        'ANNUALIZED_RESIDENT_RETENTION_PERCENT' AS KPI,
        TO_DATE(TO_CHAR(MoveOutMonth)) AS PERIOD,
+       -- Annualized retention rate formula
        (1 - ((Accumulated_Moveouts / b.Months) * 12) / NULLIF(ResidentCount, 0)) AS DATA_POINT,
        null AS POPULATION,
        null as NUMERATOR,
@@ -727,6 +847,7 @@ SELECT
        dd.DESCRIPTION AS DATA_POINT_DESCRIPTION,
        dd.REPORT_URL
 FROM (
+    -- Calculate monthly moveouts with running totals for trailing 12 months
     SELECT 
         DATE_TRUNC('month', move_out_date) AS MoveOutMonth,
         COUNT(*) AS Moveouts,
@@ -749,6 +870,7 @@ FROM (
     GROUP BY DATE_TRUNC('month', move_out_date)
 ) b 
 INNER JOIN (
+    -- Calculate monthly move-ins with running totals
     SELECT 
         DATE_TRUNC('month', move_in_date) AS MoveInMonth,
         COUNT(*) AS MoveIns,
@@ -768,6 +890,7 @@ INNER JOIN (
     GROUP BY DATE_TRUNC('month', move_in_date)
 ) c ON c.MoveInMonth = b.MoveOutMonth
 INNER JOIN (
+    -- Calculate net resident count at each month
     SELECT 
         MoveOutMonth AS ResidentCountMoveOutMonth, 
         (Accumulated_MoveIns - Accumulated_Moveouts) AS ResidentCount
@@ -811,37 +934,6 @@ LEFT JOIN (
     FROM DATAHUB.DATA_DICTIONARY
     WHERE TABLE_NAME = 'KPI_COMPANY' AND FIELD_NAME = 'ANNUALIZED_RESIDENT_RETENTION_PERCENT'
 ) dd ON 1=1
-
-UNION ALL
-
--- ============================================================================
--- Branch 17: PROSPECT_TO_COMPELETED_APP_RATIO (OPTIMIZED - uses lead_base_data)
--- ============================================================================
-SELECT    
-       'Leasing' AS CATEGORY,
-       'PROSPECT_TO_COMPELETED_APP_RATIO' AS KPI,
-       p.PERIOD,
-       p.APPLICATION_DTMCount / p.created_dtmCount as DATA_POINT,
-       p.created_dtmCount AS POPULATION,
-       p.APPLICATION_DTMCount as NUMERATOR,
-       p.created_dtmCount as DENOMINATOR,
-       d.KPI_TARGET AS TARGET_DATA_POINT,
-       d.description AS data_point_description,
-       d.report_url
-FROM (
-    SELECT 
-        created_month as period,
-        COUNT(created_dtm) as created_dtmCount,
-        COUNT(application_month) as APPLICATION_DTMCount
-    FROM lead_base_data
-    WHERE created_dtm IS NOT NULL
-    GROUP BY created_month
-) p
-CROSS JOIN (
-    SELECT description, kpi_target, report_url
-    FROM DATAHUB.data_dictionary
-    WHERE table_name = 'KPI_LEASING' AND field_name = 'PROSPECT_TO_COMPELETED_APP_RATIO'
-) d
  ;
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB_ETL.VW_KPI_LEASING;
