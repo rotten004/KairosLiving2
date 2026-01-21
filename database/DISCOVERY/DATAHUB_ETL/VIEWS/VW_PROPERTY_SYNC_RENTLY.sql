@@ -1,13 +1,15 @@
 /*CHANGE*/
 
-CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY AS
 SELECT
-    UPPER(KL_PROPERTY.YARDI_ID) AS tag,
-    PROPBUT_LISTING.DESCRIPTIONHEADER AS heading,
+    /* tag */
+    UPPER(KL_PROPERTY.YARDI_ID) AS "tag",
+    PROPBUT_LISTING.DESCRIPTIONHEADER AS "heading",
+
     CASE
         WHEN KL_PROPERTY.PROPERTY_TYPE IN ('Townhouse', 'Duplex', 'Multi') THEN 2
         ELSE 1
-    END AS type,
+    END AS "type",
+
     CONCAT(
         KL_PROPERTY.ADDRESS,
         ' ',
@@ -16,22 +18,31 @@ SELECT
         KL_PROPERTY.STATE,
         ' ',
         KL_PROPERTY.ZIPCODE
-    ) AS address,
-    UNIT.SRENT AS rent,
-    NULL AS deposit,
-    KL_PROPERTY.BEDROOMS AS bedrooms,
-    KL_PROPERTY.BATHROOMS AS bathrooms,
-    PROPBUT_LISTING.PETSOK AS pets,
-    KL_PROPERTY.SQUARE_FEET AS size,
+    ) AS "address",
+
+    UNIT.SRENT AS "rent",
+    NULL AS "deposit",
+    KL_PROPERTY.BEDROOMS AS "bedrooms",
+    KL_PROPERTY.BATHROOMS AS "bathrooms",
+    PROPBUT_LISTING.PETSOK AS "pets",
+    KL_PROPERTY.SQUARE_FEET AS "size",
+
     CONCAT(
         PROPBUT_LISTING.DESCRIPTIONBODY,
-        ' ',
+        CHAR(10),
         PROPBUT_LISTING.DESCRIPTIONDISCLAIMER
-    ) AS description,
-    NULL AS images,
-    PROPBUT_LISTING.LOCKBOX AS lockbox,
-    NULL AS lockbox_instruction,
-    SFHMARKET.SCODE AS market_id,
+    ) AS "description",
+
+    /* IMAGES (SeekNow → Rently fallback) */
+    COALESCE(
+        NULLIF(IM.IMAGES, ARRAY_CONSTRUCT()),
+        RL.IMAGE_JSON
+    ) AS "images",
+
+    PROPBUT_LISTING.LOCKBOX AS "lockbox",
+    NULL AS "lockbox_instruction",
+
+    SFHMARKET.SCODE AS "market_id",
 
     CASE
         WHEN PROPBUT_LISTING.listingstatus IS NULL THEN 'false'
@@ -39,7 +50,7 @@ SELECT
         WHEN PROPBUT_LISTING.listingstatus = 'Auto Showing' THEN 'false'
         WHEN PROPBUT_LISTING.listingstatus = 'Waitlist' THEN 'true'
         WHEN PROPBUT_LISTING.listingstatus = 'Waitlist (Unmarketed)' THEN 'true'
-    END AS prelease,
+    END AS "prelease",
 
     CASE
         WHEN PROPBUT_LISTING.listingstatus IS NULL THEN 'false'
@@ -47,66 +58,90 @@ SELECT
         WHEN PROPBUT_LISTING.listingstatus = 'Auto Showing' THEN 'true'
         WHEN PROPBUT_LISTING.listingstatus = 'Waitlist' THEN 'true'
         WHEN PROPBUT_LISTING.listingstatus = 'Waitlist (Unmarketed)' THEN 'false'
-    END AS active,
+    END AS "active",
 
-    'leasing@kairosliving.com' AS agent_email,
-    '847-616-8202' AS agent_phone,
+    'leasing@kairosliving.com' AS "agent_email",
+    '847-616-8202' AS "agent_phone",
 
     CASE
-        WHEN UNITS.FINDIGS_UNIT_ID IS NOT NULL THEN CONCAT('https://rent.findigs.com/', FINDIGS_UNIT_ID)
-        WHEN RTRIM(ATTRIBUTES.SUBGROUP29) = '.findigg' THEN 'https://rent.findigs.com/0589b10e-06de-4bbd-a6cc-a40e5a5bee6c'
-        WHEN RTRIM(ATTRIBUTES.SUBGROUP29) = '.findigs' THEN 'https://rent.findigs.com/ba513318-90c8-4bb1-8f03-925d97a0c186'
-    END AS application_url,
+        WHEN UNITS.FINDIGS_UNIT_ID IS NOT NULL
+            THEN CONCAT('https://rent.findigs.com/', FINDIGS_UNIT_ID)
+        WHEN RTRIM(ATTRIBUTES.SUBGROUP29) = '.findigg'
+            THEN 'https://rent.findigs.com/0589b10e-06de-4bbd-a6cc-a40e5a5bee6c'
+        WHEN RTRIM(ATTRIBUTES.SUBGROUP29) = '.findigs'
+            THEN 'https://rent.findigs.com/ba513318-90c8-4bb1-8f03-925d97a0c186'
+    END AS "application_url",
 
-    PROPBUT_LISTING.READYDATE AS available_date,
-    PROPBUT_LISTING.VIDEOURL AS video_url,
+    PROPBUT_LISTING.READYDATE AS "available_date",
+
+    /* WALKTHROUGH (SeekNow → Rently fallback) */
+    COALESCE(
+        IM.SEEKER360ASSETS_WALKTHROUGHURL,
+        RL.VIDEO_URL
+    ) AS "video_url",
 
     CASE
         WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes' THEN 'true'
         ELSE 'false'
-    END AS special_offer,
+    END AS "special_offer",
 
     CASE
-        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes' THEN PROPBUT_LISTING.SPECIALOFFERDESCRIPTION
+        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes'
+            THEN PROPBUT_LISTING.SPECIALOFFERDESCRIPTION
         ELSE NULL
-    END AS special_offer_description,
+    END AS "special_offer_description",
 
     CASE
-        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes' THEN PROPBUT_LISTING.SPECIALOFFEREXPIRATION
+        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes'
+            THEN PROPBUT_LISTING.SPECIALOFFEREXPIRATION
         ELSE NULL
-    END AS special_offer_end_date,
+    END AS "special_offer_end_date",
 
-    PROPBUT_LISTING.AMENITIES AS amenities,
-    NULL AS rental_fees
+    PROPBUT_LISTING.AMENITIES AS "amenities",
+    NULL AS "rental_fees"
 
 FROM RAW_YARDI.KL_PROPERTY
-LEFT JOIN RAW_YARDI.PROPBUT_LISTING 
+
+LEFT JOIN RAW_YARDI.PROPBUT_LISTING
     ON PROPBUT_LISTING.HCODE = KL_PROPERTY.HPROPERTY
-LEFT JOIN RAW_YARDI.SFHHOME 
+
+LEFT JOIN RAW_YARDI.SFHHOME
     ON SFHHOME.HPROPERTY = KL_PROPERTY.HPROPERTY
-LEFT JOIN RAW_YARDI.SFHMARKET 
+
+LEFT JOIN RAW_YARDI.SFHMARKET
     ON SFHMARKET.hmy = SFHHOME.HMARKET
-LEFT JOIN RAW_YARDI.UNIT 
+
+LEFT JOIN RAW_YARDI.UNIT
     ON UNIT.HPROPERTY = KL_PROPERTY.HPROPERTY
-LEFT JOIN RAW_YARDI.ATTRIBUTES 
+
+LEFT JOIN RAW_YARDI.ATTRIBUTES
     ON ATTRIBUTES.HPROP = KL_PROPERTY.HPROPERTY
-LEFT JOIN RAW_FINDIGS_ETL.UNITS 
+
+LEFT JOIN RAW_FINDIGS_ETL.UNITS
     ON UPPER(LEFT(UNITS.PMS_UNIT_ID, 8)) = UPPER(KL_PROPERTY.YARDI_ID)
 
-LEFT JOIN RAW_YARDI.SFHUNITDET TechFee 
-    ON TECHFEE.hmarket = SFHHOME.HMARKET
-    AND TECHFEE.HACCT = 392
-    AND TECHFEE.DAMOUNT <> 0
+/* SeekNow (Primary Media Source) */
+LEFT JOIN (
+    SELECT
+        MIN(UPPER(p.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER))
+            AS CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+        a.SEEKER360ASSETS_WALKTHROUGHURL,
+        ARRAY_AGG(p.AI_PHOTO_PATH) AS IMAGES
+    FROM RAW_SEEKNOW.VW_ASSETS_LATEST a
+    INNER JOIN RAW_SEEKNOW.VW_PHOTOS_LATEST p
+        ON a.INSPECTIONID = p.INSPECTIONID
+    WHERE p.SERVICETYPE = 'Rental Marketing'
+      AND p.INSPECTIONSTATUS = 'complete'
+    GROUP BY
+        a.INSPECTIONID,
+        a.SEEKER360ASSETS_WALKTHROUGHURL
+) IM
+    ON IM.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
+       = UPPER(KL_PROPERTY.YARDI_ID)
 
-LEFT JOIN RAW_YARDI.SFHUNITDET PoolMaint 
-    ON PoolMaint.hmarket = SFHHOME.HMARKET
-    AND PoolMaint.HACCT = 409
-    AND PoolMaint.DAMOUNT <> 0
-
-LEFT JOIN RAW_YARDI.SFHUNITDET MoveInFee 
-    ON MoveInFee.hmarket = SFHHOME.HMARKET
-    AND MoveInFee.HACCT = 421
-    AND MoveInFee.DAMOUNT <> 0
+/* Rently (Fallback Media Source) */
+LEFT JOIN RAW_RENTLY.URL_LISTINGS RL
+    ON UPPER(KL_PROPERTY.YARDI_ID) = UPPER(RL.YARDI_PROPERTY_CODE)
 
 WHERE
     (

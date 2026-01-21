@@ -40,5 +40,9 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Initial add of the PROPERTY_OCCUPANCY object
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_OCCUPANCY.sql
+
+database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/add_columns_photos.sql
+database/DISCOVERY/RAW_SEEKNOW/TABLES/add_columns_photos.sql
+database/DISCOVERY/RAW_SEEKNOW_ETL/VIEWS/VW_PHOTOS.sql
+database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
