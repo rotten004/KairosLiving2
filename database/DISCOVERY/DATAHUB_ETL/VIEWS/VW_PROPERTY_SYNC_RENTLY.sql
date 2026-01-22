@@ -127,7 +127,58 @@ SELECT
     END AS "special_offer_end_date",
 
     PROPBUT_LISTING.AMENITIES AS "amenities",
-    NULL AS "rental_fees"
+    ARRAY_COMPACT(
+    ARRAY_CONSTRUCT(
+
+        /* Technology Fee (Monthly) */
+        CASE
+            WHEN TechFee.DAMOUNT IS NOT NULL THEN
+                OBJECT_CONSTRUCT(
+                    'fee_type', 'technology_fee',
+                    'per_item', false,
+                    'price_type', OBJECT_CONSTRUCT(
+                        'type', 'flat_fee',
+                        'price', TechFee.DAMOUNT
+                    ),
+                    'frequency', 'monthly',
+                    'refund', 'non_refundable',
+                    'requirement', 'mandatory'
+                )
+        END,
+
+        /* Pool Maintenance Fee (Monthly, Optional) */
+        CASE
+            WHEN PoolMaint.DAMOUNT IS NOT NULL THEN
+                OBJECT_CONSTRUCT(
+                    'fee_type', 'pool_maintenance_fee',
+                    'per_item', false,
+                    'price_type', OBJECT_CONSTRUCT(
+                        'type', 'flat_fee',
+                        'price', PoolMaint.DAMOUNT
+                    ),
+                    'frequency', 'monthly',
+                    'refund', 'non_refundable',
+                    'requirement', 'mandatory'
+                )
+        END,
+
+        /* Administration Fee (Move-in) */
+        CASE
+            WHEN MoveInFee.DAMOUNT IS NOT NULL THEN
+                OBJECT_CONSTRUCT(
+                    'fee_type', 'administration_fee',
+                    'per_item', false,
+                    'price_type', OBJECT_CONSTRUCT(
+                        'type', 'flat_fee',
+                        'price', MoveInFee.DAMOUNT
+                    ),
+                    'frequency', 'move_in',
+                    'refund', 'non_refundable',
+                    'requirement', 'mandatory'
+                )
+        END
+    )
+) AS "rental_fees"
 
 FROM RAW_YARDI.KL_PROPERTY
 
@@ -171,6 +222,22 @@ LEFT JOIN (
 /* Rently (Fallback Media Source) */
 LEFT JOIN RAW_RENTLY.URL_LISTINGS RL
     ON UPPER(KL_PROPERTY.YARDI_ID) = UPPER(RL.YARDI_PROPERTY_CODE)
+
+/* Rental Fees */
+LEFT JOIN RAW_YARDI.SFHUNITDET TechFee
+    ON TechFee.hmarket = SFHHOME.HMARKET
+   AND TechFee.HACCT = 392
+   AND TechFee.DAMOUNT <> 0
+
+LEFT JOIN RAW_YARDI.SFHUNITDET PoolMaint
+    ON PoolMaint.hmarket = SFHHOME.HMARKET
+   AND PoolMaint.HACCT = 409
+   AND PoolMaint.DAMOUNT <> 0
+
+LEFT JOIN RAW_YARDI.SFHUNITDET MoveInFee
+    ON MoveInFee.hmarket = SFHHOME.HMARKET
+   AND MoveInFee.HACCT = 421
+   AND MoveInFee.DAMOUNT <> 0
 
 WHERE
     (
