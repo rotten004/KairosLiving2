@@ -134,15 +134,15 @@ SELECT
         CASE
             WHEN TechFee.DAMOUNT IS NOT NULL THEN
                 OBJECT_CONSTRUCT(
-                    'fee_type', 'technology_fee',
-                    'per_item', false,
-                    'price_type', OBJECT_CONSTRUCT(
-                        'type', 'flat_fee',
-                        'price', TechFee.DAMOUNT
+                    'FEE_TYPE', 'technology_fee',
+                    'PER_ITEM', false,
+                    'PRICE_TYPE', OBJECT_CONSTRUCT(
+                        'TYPE', 'flat_fee',
+                        'PRICE', TechFee.DAMOUNT
                     ),
-                    'frequency', 'monthly',
-                    'refund', 'non_refundable',
-                    'requirement', 'mandatory'
+                    'FREQUENCY', 'monthly',
+                    'REFUND', 'non_refundable',
+                    'REQUIREMENT', 'mandatory'
                 )
         END,
 
@@ -150,15 +150,15 @@ SELECT
         CASE
             WHEN PoolMaint.DAMOUNT IS NOT NULL THEN
                 OBJECT_CONSTRUCT(
-                    'fee_type', 'pool_maintenance_fee',
-                    'per_item', false,
-                    'price_type', OBJECT_CONSTRUCT(
-                        'type', 'flat_fee',
-                        'price', PoolMaint.DAMOUNT
+                    'FEE_TYPE', 'pool_maintenance_fee',
+                    'PER_ITEM', false,
+                    'PRICE_TYPE', OBJECT_CONSTRUCT(
+                        'TYPE', 'flat_fee',
+                        'PRICE', PoolMaint.DAMOUNT
                     ),
-                    'frequency', 'monthly',
-                    'refund', 'non_refundable',
-                    'requirement', 'mandatory'
+                    'FREQUENCY', 'monthly',
+                    'REFUND', 'non_refundable',
+                    'REQUIREMENT', 'mandatory'
                 )
         END,
 
@@ -166,15 +166,15 @@ SELECT
         CASE
             WHEN MoveInFee.DAMOUNT IS NOT NULL THEN
                 OBJECT_CONSTRUCT(
-                    'fee_type', 'administration_fee',
-                    'per_item', false,
-                    'price_type', OBJECT_CONSTRUCT(
-                        'type', 'flat_fee',
-                        'price', MoveInFee.DAMOUNT
+                    'FEE_TYPE', 'administration_fee',
+                    'PER_ITEM', false,
+                    'PRICE_TYPE', OBJECT_CONSTRUCT(
+                        'TYPE', 'flat_fee',
+                        'PRICE', MoveInFee.DAMOUNT
                     ),
-                    'frequency', 'move_in',
-                    'refund', 'non_refundable',
-                    'requirement', 'mandatory'
+                    'FREQUENCY', 'move_in',
+                    'REFUND', 'non_refundable',
+                    'REQUIREMENT', 'mandatory'
                 )
         END
     )
