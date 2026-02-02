@@ -41,4 +41,6 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
+database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_HOUSESCAN_STATUS_V1.sql
+database/DISCOVERY/KAIROS_API/WEBHOOK/TABLES/alter.sql
+database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_API_PROPERTY_V1.sql
