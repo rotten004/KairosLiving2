@@ -931,6 +931,38 @@ VALUES  (
 	'/exportdata/',
 	'1'
 	),(
+    'Orlando',
+	'Daily',
+	'Daily',
+	'8:30',
+	'Every day at 8:30AM Central Time',
+    'Vacant Property Listing for Kairos Living',
+	'FL Realtor Referral – Orlando',
+	'Listed Properties',
+	'Listed Properties',
+    'FL Realtor Referral – Orlando - Listed Properties.txt',
+    'elizabeth@lanternrealestategroup.com',
+	'leasing@kairosliving.com;wyerxa@kairosliving.com',
+    '<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+	'/exportdata/',
+	'1'
+	),(
+    'Orlando',
+	'Daily',
+	'Daily',
+	'8:30',
+	'Every day at 8:30AM Central Time',
+    'Vacant Property Listing for Kairos Living',
+	'FL Realtor Referral – Orlando',
+	'Open Applicants',
+	'Open Applicants',
+	'FL Realtor Referral – Orlando - Open Applicants.txt',
+	'elizabeth@lanternrealestategroup.com',
+	'leasing@kairosliving.com;wyerxa@kairosliving.com',
+	'<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
+	'/exportdata/',
+	'1'
+	),(
 	'Rejected Invoice Spreadsheet',
 	'Weekly',
 	'Monday',
