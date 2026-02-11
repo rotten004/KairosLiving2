@@ -1,6 +1,3 @@
--- Generated: 2026-01-15 00:00
--- Description: Property occupancy events query combining vacancies, acquisitions, construction, marketing, and leases
---              Returns a timeline of property lifecycle events with associated master status information
 
 /*CHANGE*/
 
@@ -22,6 +19,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_OCCUPANCY (
     MONTH_TO_MONTH_RENT,
     SHORT_TERM_LEASE_RENT,
     ADDITIONAL_RENT,
+    AMENITY_FEE,
     BASE_RENT,
     RESIDENT_KEY,
     RESIDENT_ID,
@@ -33,29 +31,17 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_OCCUPANCY (
     LEASE_SIGN_DATE,
     LEASE_RENEWAL_DATE
 ) AS
--- Generated: 2026-02-10 14:55
--- Description: Property occupancy events query with dual indexing and lease lifecycle dates
---              Combines acquisitions, construction, marketing, and leases with timeline sorting
---              PROPERTY_EVENT_INDEX: Sequential index that resets for each property
---              Added lease_sign_date and lease_renewal_date across all branches
+-- Created 2026-02-11 14:55
 
-SELECT 
 
+SELECT distinct
     -- Property-specific index that resets for each yardi_property_code
-
     PROPERTY_OCCUPANCY_KEY,
     PROPERTY_KEY,
     PROPERTY_ID,
     YARDI_PROPERTY_CODE,
-    ROW_NUMBER() OVER (PARTITION BY yardi_property_code ORDER BY 
-    event_start_date, 
-    CASE event 
-        WHEN 'Acquired' THEN 1
-        WHEN 'Construction' THEN 2
-        WHEN 'Marketing' THEN 3
-        ELSE 4
-    END
-    ) AS PROPERTY_EVENT_INDEX,
+    -- Row number index within each property, ordered by event start date
+    ROW_NUMBER() OVER (PARTITION BY YARDI_PROPERTY_CODE ORDER BY EVENT_START_DATE) AS PROPERTY_EVENT_INDEX,
     EVENT_START_DATE,
     EVENT_END_DATE,
     EVENT_ELAPSED_DAYS,
@@ -67,6 +53,7 @@ SELECT
     MONTH_TO_MONTH_RENT,
     SHORT_TERM_LEASE_RENT,
     ADDITIONAL_RENT,
+    AMENITY_FEE,
     BASE_RENT,
     RESIDENT_KEY,
     RESIDENT_ID,
@@ -103,8 +90,8 @@ FROM
         MONTH_TO_MONTH_RENT,
         SHORT_TERM_LEASE_RENT,
         ADDITIONAL_RENT,
+        AMENITY_FEE,
         BASE_RENT,
- 
         RESIDENT_KEY,
         cast(RESIDENT_ID as integer) as RESIDENT_ID,
         RESIDENT_CODE,
@@ -138,6 +125,7 @@ FROM
             CAST(NULL AS INT) AS  MONTH_TO_MONTH_RENT,
             CAST(NULL AS INT) AS SHORT_TERM_LEASE_RENT,
             CAST(NULL AS INT) AS ADDITIONAL_RENT,
+            CAST(NULL AS INT) AS AMENITY_FEE,
             CAST(NULL AS INT) AS BASE_RENT,
             NULL AS VACANCY_TYPE,
             NULL AS RESIDENT_KEY,
@@ -186,6 +174,7 @@ FROM
             CAST(NULL AS INT) AS  MONTH_TO_MONTH_RENT,
             CAST(NULL AS INT) AS SHORT_TERM_LEASE_RENT,
             CAST(NULL AS INT) AS ADDITIONAL_RENT,
+            CAST(NULL AS INT) AS AMENITY_FEE,
             CAST(NULL AS INT) AS BASE_RENT,
             NULL AS VACANCY_TYPE,
             CAST(NULL AS INT) AS RESIDENT_KEY,
@@ -224,6 +213,7 @@ FROM
             CAST(NULL AS INT) AS MONTH_TO_MONTH_RENT,
             CAST(NULL AS INT) AS SHORT_TERM_LEASE_RENT,
             CAST(NULL AS INT) AS ADDITIONAL_RENT,
+            CAST(NULL AS INT) AS AMENITY_FEE,
             CAST(NULL AS INT) AS BASE_RENT,
             NULL AS VACANCY_TYPE,
             CAST(NULL AS INT) AS RESIDENT_KEY,
@@ -258,11 +248,12 @@ FROM
             'Lease' AS EVENT,
             ms.MASTER_STATUS,
             NULL AS PROPERTY_STATUS,
-            (PET_RENT+ MONTH_TO_MONTH_RENT+ SHORT_TERM_LEASE_RENT+ ADDITIONAL_RENT+ BASE_RENT) as Total_Rent,
+            (PET_RENT+ MONTH_TO_MONTH_RENT+ SHORT_TERM_LEASE_RENT+ ADDITIONAL_RENT+ AMENITY_FEE+ BASE_RENT) as Total_Rent,
             PET_RENT,
             MONTH_TO_MONTH_RENT,
             SHORT_TERM_LEASE_RENT,
             ADDITIONAL_RENT,
+            AMENITY_FEE,
             BASE_RENT,
             LEASE_CLASSIFICATION AS VACANCY_TYPE,
             l.RESIDENT_KEY,
@@ -304,6 +295,7 @@ FROM
             MONTH_TO_MONTH_RENT,
             SHORT_TERM_LEASE_RENT,
             ADDITIONAL_RENT,
+            AMENITY_FEE,
             BASE_RENT,
             LEASE_CLASSIFICATION,
             l.RESIDENT_KEY,
@@ -318,8 +310,18 @@ FROM
 
     -- Filter to specific properties for testing/analysis
     WHERE yardi_property_code like 'h%' 
-   --  and yardi_property_code IN ('h0000145')
+    -- and yardi_property_code IN ('h0000145')
 ) final_results
+
+ORDER BY 
+    YARDI_PROPERTY_CODE, 
+    event_start_date, 
+    CASE event 
+        WHEN 'Acquired' THEN 1
+        WHEN 'Construction' THEN 2
+        WHEN 'Marketing' THEN 3
+        ELSE 4
+    END
 
 
  ;
