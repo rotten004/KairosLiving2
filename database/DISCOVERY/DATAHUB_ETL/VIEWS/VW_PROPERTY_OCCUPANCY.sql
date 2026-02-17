@@ -14,6 +14,7 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_OCCUPANCY (
     EVENT,
     MASTER_STATUS,
     PROPERTY_STATUS,
+    LEASE_CLASSIFICATION,
     TOTAL_RENT,
     PET_RENT,
     MONTH_TO_MONTH_RENT,
@@ -42,12 +43,13 @@ SELECT distinct
     YARDI_PROPERTY_CODE,
     -- Row number index within each property, ordered by event start date
     ROW_NUMBER() OVER (PARTITION BY YARDI_PROPERTY_CODE ORDER BY EVENT_START_DATE) AS PROPERTY_EVENT_INDEX,
-    EVENT_START_DATE,
+ EVENT_START_DATE,
     EVENT_END_DATE,
     EVENT_ELAPSED_DAYS,
     EVENT,
     MASTER_STATUS,
     PROPERTY_STATUS,
+    LEASE_CLASSIFICATION,
     TOTAL_RENT,
     PET_RENT,
     MONTH_TO_MONTH_RENT,
@@ -85,6 +87,7 @@ FROM
             WHEN TRIM(LOWER(MASTER_STATUS)) LIKE '%repair%' 
                 THEN 'Vacant'
         END AS PROPERTY_STATUS,
+        LEASE_CLASSIFICATION,
         Total_Rent,
         PET_RENT,
         MONTH_TO_MONTH_RENT,
@@ -127,7 +130,7 @@ FROM
             CAST(NULL AS INT) AS ADDITIONAL_RENT,
             CAST(NULL AS INT) AS AMENITY_FEE,
             CAST(NULL AS INT) AS BASE_RENT,
-            NULL AS VACANCY_TYPE,
+            NULL AS LEASE_CLASSIFICATION,
             NULL AS RESIDENT_KEY,
             NULL AS RESIDENT_ID,
             NULL AS RESIDENT_CODE,
@@ -141,7 +144,8 @@ FROM
         -- Keep master status by acquisition date (nulls okay if none exists)
         LEFT OUTER JOIN DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS ms 
           ON p.yardi_property_code = ms.yardi_property_code 
-         AND DATE(ms.master_status_start_date) = DATE(acquisition_date)
+         AND DATE(ms.master_status_start_date) = DATE(acquisition_date) 
+         -- where  p.YARDI_PROPERTY_CODE ='h0001364'
         GROUP BY
             HASH(p.property_key, acquisition_date, 'Acquired'),
             p.PROPERTY_KEY,
@@ -176,7 +180,7 @@ FROM
             CAST(NULL AS INT) AS ADDITIONAL_RENT,
             CAST(NULL AS INT) AS AMENITY_FEE,
             CAST(NULL AS INT) AS BASE_RENT,
-            NULL AS VACANCY_TYPE,
+            NULL AS LEASE_CLASSIFICATION,
             CAST(NULL AS INT) AS RESIDENT_KEY,
             CAST(NULL AS VARCHAR) AS RESIDENT_ID,
             CAST(NULL AS VARCHAR) AS RESIDENT_CODE,
@@ -215,7 +219,7 @@ FROM
             CAST(NULL AS INT) AS ADDITIONAL_RENT,
             CAST(NULL AS INT) AS AMENITY_FEE,
             CAST(NULL AS INT) AS BASE_RENT,
-            NULL AS VACANCY_TYPE,
+            NULL AS LEASE_CLASSIFICATION,
             CAST(NULL AS INT) AS RESIDENT_KEY,
             CAST(NULL AS VARCHAR) AS RESIDENT_ID,
             CAST(NULL AS VARCHAR) AS RESIDENT_CODE,
@@ -255,7 +259,7 @@ FROM
             ADDITIONAL_RENT,
             AMENITY_FEE,
             BASE_RENT,
-            LEASE_CLASSIFICATION AS VACANCY_TYPE,
+            LEASE_CLASSIFICATION,
             l.RESIDENT_KEY,
             CAST(l.RESIDENT_ID AS VARCHAR) AS RESIDENT_ID,
             r.RESIDENT_CODE,
@@ -310,7 +314,7 @@ FROM
 
     -- Filter to specific properties for testing/analysis
     WHERE yardi_property_code like 'h%' 
-    -- and yardi_property_code IN ('h0000145')
+    -- and yardi_property_code IN ('h0001364')
 ) final_results
 
 ORDER BY 
@@ -322,7 +326,6 @@ ORDER BY
         WHEN 'Marketing' THEN 3
         ELSE 4
     END
-
 
  ;
 /*ROLLBACK*/

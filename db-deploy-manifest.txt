@@ -40,12 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-#Added floor plan
-database/DISCOVERY/RAW_SEEKNOW/TABLES/PHOTOS_20260216.sql
-database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/drop_column_photo_index.sql
-database/DISCOVERY/RAW_SEEKNOW/TABLES/drop_column_photo_index.sql
-database/DISCOVERY/RAW_SEEKNOW_ETL/TABLES/add_columns_photos.sql
-database/DISCOVERY/RAW_SEEKNOW_ETL/VIEWS/VW_PHOTOS.sql
-database/DISCOVERY/RAW_SEEKNOW/TABLES/add_columns_photos.sql
-database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql
-database/DISCOVERY/KAIROS_API/WEBHOOK/TABLES/SEEKNOW_TMP.sql
+#Added LEASE_CLASSIFICATION
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_OCCUPANCY.sql
