@@ -40,5 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-#Added LEASE_CLASSIFICATION
+#Major refactor to clean up Master Status and Property Status
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_OCCUPANCY.sql

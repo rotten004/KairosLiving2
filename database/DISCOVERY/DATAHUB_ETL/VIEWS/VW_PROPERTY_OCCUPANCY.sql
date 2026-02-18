@@ -34,6 +34,44 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_OCCUPANCY (
 ) AS
 -- Created 2026-02-11 14:55
 
+-- Updated: 2025-02-18 14:30
+-- Description: Property Occupancy Event Timeline - Constructs a chronological history of all 
+--              property lifecycle events for rental properties managed through Yardi.
+--
+-- This query consolidates four distinct event types into a unified timeline:
+--   1. Acquisitions - When properties were purchased/added to the portfolio
+--   2. Construction - Periods when properties are undergoing repairs (In Repair, Stabilized In Repair)
+--   3. Marketing - Periods when properties are being advertised for lease (Marketing, Stabilized Marketing)
+--   4. Leases - Active lease periods including resident details, rent components, and roommate information
+--
+-- The query addresses data quality challenges by deduplicating master status records when multiple 
+-- records share the same start date, keeping only the record with the longest duration (greatest 
+-- end date). It also intelligently fills gaps in MASTER_STATUS using business logic: renewed leases 
+-- default to 'Stabilized Leased', leases following Marketing or Construction events inherit 
+-- 'Stabilized Leased', and new leases adjacent to acquisitions receive 'Other Leased'. When no 
+-- specific rule applies, the query carries forward the most recent non-null master status.
+--
+-- Output includes a PROPERTY_EVENT_INDEX (sequential numbering of events per property), derived 
+-- PROPERTY_STATUS (Vacant/Occupied based on master status or event type), event duration in days, 
+-- and comprehensive lease details including itemized rent components and aggregated roommate names.
+-- Results are ordered chronologically within each property, with same-day events prioritized as:
+-- Acquired → Construction → Marketing → Lease.
+
+WITH deduped_master_status AS (
+    -- Deduplicate master status records when multiple records share the same start date
+    -- Keep the record with the greatest end date (NULLs treated as latest/infinity)
+    SELECT 
+        yardi_property_code,
+        master_status,
+        master_status_start_date,
+        master_status_end_date,
+        ROW_NUMBER() OVER (
+            PARTITION BY yardi_property_code, DATE(master_status_start_date)
+            ORDER BY master_status_end_date DESC NULLS FIRST
+        ) AS rn
+    FROM DATAHUB_ETL.VW_PROPERTY_master_status
+)
+
 
 SELECT distinct
     -- Property-specific index that resets for each yardi_property_code
@@ -47,8 +85,63 @@ SELECT distinct
     EVENT_END_DATE,
     EVENT_ELAPSED_DAYS,
     EVENT,
-    MASTER_STATUS,
-    PROPERTY_STATUS,
+--
+--
+--
+CASE
+  -- Renewed leases with no master status default to Stabilized Leased
+  WHEN MASTER_STATUS IS NULL
+       AND Event = 'Lease'
+       AND Lease_Classification = 'Renewed Lease'
+    THEN 'Stabilized Leased'
+  
+  -- If master status is null and previous event is Marketing or Construction, 
+  -- the property has transitioned to leased status
+  WHEN MASTER_STATUS IS NULL
+       AND LAG(Event) OVER (
+           PARTITION BY yardi_property_code
+           ORDER BY EVENT_START_DATE
+         ) IN ('Marketing', 'Construction')
+    THEN 'Stabilized Leased'
+  
+  -- New leases adjacent to Acquired events get Other Leased status
+  WHEN MASTER_STATUS IS NULL
+       AND Event = 'Lease'
+       AND Lease_Classification = 'New Lease'
+       AND (
+         LEAD(Event) OVER (
+           PARTITION BY yardi_property_code
+           ORDER BY EVENT_START_DATE
+         ) = 'Acquired'
+         OR
+         LAG(Event) OVER (
+           PARTITION BY yardi_property_code
+           ORDER BY EVENT_START_DATE
+         ) = 'Acquired'
+       )
+    THEN 'Other Leased'
+  
+  -- Default: use master status or fall back to previous non-null master status
+  ELSE COALESCE(
+         MASTER_STATUS,
+         LAG(MASTER_STATUS) IGNORE NULLS OVER (
+           PARTITION BY yardi_property_code
+           ORDER BY EVENT_START_DATE
+         )
+       )
+END AS MASTER_STATUS,
+
+
+
+CASE
+  WHEN Event ='Lease' then 'Occupied'
+else
+  PROPERTY_STATUS
+END AS PROPERTY_STATUS,
+
+--
+--
+--
     LEASE_CLASSIFICATION,
     TOTAL_RENT,
     PET_RENT,
@@ -144,8 +237,8 @@ FROM
         -- Keep master status by acquisition date (nulls okay if none exists)
         LEFT OUTER JOIN DATAHUB_ETL.VW_PROPERTY_MASTER_STATUS ms 
           ON p.yardi_property_code = ms.yardi_property_code 
-         AND DATE(ms.master_status_start_date) = DATE(acquisition_date) 
-         -- where  p.YARDI_PROPERTY_CODE ='h0001364'
+         AND DATE(ms.master_status_start_date) <= DATE(acquisition_date) 
+         where  acquisition_date is not null
         GROUP BY
             HASH(p.property_key, acquisition_date, 'Acquired'),
             p.PROPERTY_KEY,
@@ -241,80 +334,90 @@ FROM
         
         UNION ALL
         
-        SELECT 
-            HASH(p.property_key, lease_start_date, 'Lease') AS PROPERTY_OCCUPANCY_KEY,
-            0 AS PROPERTY_MASTER_STATUS_ID,
-            p.PROPERTY_KEY,
-            p.PROPERTY_ID,
-            l.YARDI_property_code,
-            lease_start_date AS EVENT_START_DATE,
-            LEASE_END_DATE AS EVENT_END_DATE,
-            'Lease' AS EVENT,
-            ms.MASTER_STATUS,
-            NULL AS PROPERTY_STATUS,
-            (PET_RENT+ MONTH_TO_MONTH_RENT+ SHORT_TERM_LEASE_RENT+ ADDITIONAL_RENT+ AMENITY_FEE+ BASE_RENT) as Total_Rent,
-            PET_RENT,
-            MONTH_TO_MONTH_RENT,
-            SHORT_TERM_LEASE_RENT,
-            ADDITIONAL_RENT,
-            AMENITY_FEE,
-            BASE_RENT,
-            LEASE_CLASSIFICATION,
-            l.RESIDENT_KEY,
-            CAST(l.RESIDENT_ID AS VARCHAR) AS RESIDENT_ID,
-            r.RESIDENT_CODE,
-            -- Concatenate last name and first name with comma separator
-            CONCAT(r.LAST_NAME, ', ', r.FIRST_NAME) AS RESIDENT_NAME,
-            l.move_in_date,
-            l.move_out_date,
-            -- Aggregates all roommate full names into a single comma-separated string
-            LISTAGG(rm.FIRST_NAME || ' ' || rm.LAST_NAME, ', ') 
-                WITHIN GROUP (ORDER BY rm.LAST_NAME, rm.FIRST_NAME) AS ROOMMATE_NAMES,
-            l.lease_sign_date,
-            l.lease_renewal_date
-        FROM datahub.lease l 
-        INNER JOIN DATAHUB_ETL.VW_PROPERTY p 
-            ON p.property_id = l.property_id
-        Left outer JOIN DATAHUB_ETL.VW_PROPERTY_master_status ms 
-            ON l.yardi_property_code = ms.yardi_property_code 
-            AND DATE(ms.master_status_start_date) = DATE(lease_start_date)
-        INNER JOIN DATAHUB_ETL.VW_RESIDENT r 
-            ON r.resident_code = l.resident_code 
-            AND r.resident_type = 'Resident'
-        -- Left join to get roommate records; rows without roommates will still appear
-        LEFT JOIN DATAHUB_ETL.VW_RESIDENT rm
-            ON rm.resident_code = l.resident_code
-            AND rm.resident_type = 'Roommate'
-        WHERE lease_Classification in ('New Lease', 'Renewed Lease', 'Month to Month Lease') 
-        GROUP BY
-            HASH(p.property_key, lease_start_date, 'Lease'),
-            p.PROPERTY_KEY,
-            p.PROPERTY_ID,
-            l.YARDI_property_code,
-            lease_start_date,
-            LEASE_END_DATE,
-            ms.MASTER_STATUS,
-            Total_rent,
-             PET_RENT,
-            MONTH_TO_MONTH_RENT,
-            SHORT_TERM_LEASE_RENT,
-            ADDITIONAL_RENT,
-            AMENITY_FEE,
-            BASE_RENT,
-            LEASE_CLASSIFICATION,
-            l.RESIDENT_KEY,
-            CAST(l.RESIDENT_ID AS VARCHAR),
-            r.RESIDENT_CODE,
-            CONCAT(r.LAST_NAME, ', ', r.FIRST_NAME),
-            l.move_in_date,
-            l.move_out_date,
-            l.lease_sign_date,
-            l.lease_renewal_date
+
+
+
+
+SELECT 
+    HASH(p.property_key, lease_start_date, 'Lease') AS PROPERTY_OCCUPANCY_KEY,
+    0 AS PROPERTY_MASTER_STATUS_ID,
+    p.PROPERTY_KEY,
+    p.PROPERTY_ID,
+    l.YARDI_property_code,
+    lease_start_date AS EVENT_START_DATE,
+    LEASE_END_DATE AS EVENT_END_DATE,
+    'Lease' AS EVENT,
+    ms.MASTER_STATUS,
+    NULL AS PROPERTY_STATUS,
+    (PET_RENT + MONTH_TO_MONTH_RENT + SHORT_TERM_LEASE_RENT + ADDITIONAL_RENT + AMENITY_FEE + BASE_RENT) AS Total_Rent,
+    PET_RENT,
+    MONTH_TO_MONTH_RENT,
+    SHORT_TERM_LEASE_RENT,
+    ADDITIONAL_RENT,
+    AMENITY_FEE,
+    BASE_RENT,
+    LEASE_CLASSIFICATION,
+    l.RESIDENT_KEY,
+    CAST(l.RESIDENT_ID AS VARCHAR) AS RESIDENT_ID,
+    r.RESIDENT_CODE,
+    -- Concatenate last name and first name with comma separator
+    CONCAT(initcap(r.FIRST_NAME), ', ', initcap(r.LAST_NAME)) AS RESIDENT_NAME,
+    l.move_in_date,
+    l.move_out_date,
+    -- Aggregates all roommate full names into a single comma-separated string
+    LISTAGG(initcap(rm.FIRST_NAME) || ' ' || initcap(rm.LAST_NAME), ', ') 
+        WITHIN GROUP (ORDER BY rm.LAST_NAME, rm.FIRST_NAME) AS ROOMMATE_NAMES,
+    l.lease_sign_date,
+    l.lease_renewal_date
+FROM datahub.lease l 
+INNER JOIN DATAHUB_ETL.VW_PROPERTY p 
+    ON p.property_id = l.property_id
+-- Master status join condition depends on lease classification:
+--   New Lease: match on exact lease start date
+--   Renewed/Month to Month: match where master status started on or before renewal date
+-- Uses deduplicated CTE to ensure only one master status per start date (the one with greatest end date)
+LEFT OUTER JOIN deduped_master_status ms 
+    ON l.yardi_property_code = ms.yardi_property_code 
+    AND DATE(ms.master_status_start_date) = COALESCE(DATE(lease_start_date), DATE(LEASE_RENEWAL_DATE))
+    AND ms.rn = 1  -- Only use the record with the greatest end date for each start date
+INNER JOIN DATAHUB_ETL.VW_RESIDENT r 
+    ON r.resident_code = l.resident_code 
+    AND r.resident_type = 'Resident'
+-- Left join to get roommate records; rows without roommates will still appear
+LEFT JOIN DATAHUB_ETL.VW_RESIDENT rm
+    ON rm.resident_code = l.resident_code
+    AND rm.resident_type = 'Roommate'
+WHERE lease_Classification IN ('New Lease', 'Renewed Lease', 'Month to Month Lease') 
+    AND lease_Status NOT IN ('Proposed', 'Approved', 'Scheduled', 'Denied')
+GROUP BY
+    HASH(p.property_key, lease_start_date, 'Lease'),
+    p.PROPERTY_KEY,
+    p.PROPERTY_ID,
+    l.YARDI_property_code,
+    lease_start_date,
+    LEASE_END_DATE,
+    ms.MASTER_STATUS,
+    Total_rent,
+    PET_RENT,
+    MONTH_TO_MONTH_RENT,
+    SHORT_TERM_LEASE_RENT,
+    ADDITIONAL_RENT,
+    AMENITY_FEE,
+    BASE_RENT,
+    LEASE_CLASSIFICATION,
+    l.RESIDENT_KEY,
+    CAST(l.RESIDENT_ID AS VARCHAR),
+    r.RESIDENT_CODE,
+    RESIDENT_NAME,
+    l.move_in_date,
+    l.move_out_date,
+    l.lease_sign_date,
+    l.lease_renewal_date          
     ) A
 
     -- Filter to specific properties for testing/analysis
     WHERE yardi_property_code like 'h%' 
-    -- and yardi_property_code IN ('h0001364')
+   --  and yardi_property_code IN ('h0005600')
 ) final_results
 
 ORDER BY 
@@ -326,6 +429,8 @@ ORDER BY
         WHEN 'Marketing' THEN 3
         ELSE 4
     END
+
+
 
  ;
 /*ROLLBACK*/
