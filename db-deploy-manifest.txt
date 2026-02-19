@@ -40,5 +40,4 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-# Removed space from literal ECONOMIC_OCCUPANCY_PERCENT
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
+database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql

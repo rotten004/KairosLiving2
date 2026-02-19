@@ -1,15 +1,35 @@
 /*CHANGE*/
 
 CREATE OR REPLACE VIEW RAW_SEEKNOW.VW_PHOTOS_LATEST AS
-WITH DedupedPhotos AS (
-    SELECT 
-        p.*,
-        ROW_NUMBER() OVER (
-            PARTITION BY p.PHOTO_PATH, p.INSPECTIONID 
-            ORDER BY p.INSPECTIONDATE DESC, p.PHOTO_ID DESC
-        ) AS rn
-    FROM RAW_SEEKNOW.PHOTOS p
+WITH DedupedInspection AS (
+    SELECT *
+    FROM (
+        SELECT 
+            i.*,
+            ROW_NUMBER() OVER (
+                PARTITION BY i.INSPECTIONID
+                ORDER BY i.SCHEDULEDSTARTDATETIME DESC
+            ) AS rn
+        FROM RAW_SEEKNOW.INSPECTION i
+        WHERE i.INSPECTIONSTATUS = 'complete'
+    )
+    WHERE rn = 1
+),
+
+DedupedPhotos AS (
+    SELECT *
+    FROM (
+        SELECT 
+            p.*,
+            ROW_NUMBER() OVER (
+                PARTITION BY p.PHOTO_PATH, p.INSPECTIONID
+                ORDER BY p.INSPECTIONDATE DESC, p.PHOTO_ID DESC
+            ) AS rn
+        FROM RAW_SEEKNOW.PHOTOS p
+    )
+    WHERE rn = 1
 )
+
 SELECT 
     i.INSPECTIONID,
     i.INSPECTIONSTATUS,
@@ -38,10 +58,9 @@ SELECT
     p.ID,
     p.AI_SCRIPT_STATUS,
     p.PROPERTY_IMAGE_TYPE
-FROM RAW_SEEKNOW.INSPECTION i
+FROM DedupedInspection i
 INNER JOIN DedupedPhotos p
-    ON i.INSPECTIONID = p.INSPECTIONID
-WHERE p.rn = 1 AND i.INSPECTIONSTATUS='complete';
+    ON i.INSPECTIONID = p.INSPECTIONID;
 
 /*ROLLBACK*/
 DROP VIEW RAW_SEEKNOW.VW_PHOTOS_LATEST;
