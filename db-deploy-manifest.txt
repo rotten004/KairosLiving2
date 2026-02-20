@@ -41,3 +41,5 @@
 
 #################################################################
 database/DISCOVERY/RAW_SEEKNOW/VIEWS/VW_PHOTOS_LATEST.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
+database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_API_PROPERTY_V1.sql

@@ -57,7 +57,12 @@ SELECT
     p.PHOTO_INDEX,
     p.ID,
     p.AI_SCRIPT_STATUS,
-    p.PROPERTY_IMAGE_TYPE
+    p.PROPERTY_IMAGE_TYPE,
+    'https://sakldataservicesprod.blob.core.windows.net/' ||
+    p.PHOTO_PATH ||
+    '?sp=r&st=2026-02-17T11:35:13Z&se=2040-05-17T19:50:13Z&spr=https&sv=2024-11-04&sr=c&sig=6HLKAR%2F%2FVQfSoWaY5uZGNjhQwteOyyLANSBmq7mmk4s%3D'
+    AS PHOTO_URL
+
 FROM DedupedInspection i
 INNER JOIN DedupedPhotos p
     ON i.INSPECTIONID = p.INSPECTIONID;
