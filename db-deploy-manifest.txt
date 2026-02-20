@@ -40,7 +40,7 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## 1. Removed comma from redient name
+## 1. Removed comma from resident name
 ## 2. Ensured that PROPERTY_EVENT_INDEX reflects the same ordering as used in the overall sort
 ## 3. Made sure that any lease right after and Acquired Event is only marked as Other Leased.
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_OCCUPANCY.sql

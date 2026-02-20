@@ -1,3 +1,37 @@
+
+/*CHANGE*/
+
+
+CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_OCCUPANCY (
+    PROPERTY_OCCUPANCY_KEY,
+    PROPERTY_KEY,
+    PROPERTY_ID,
+    YARDI_PROPERTY_CODE,
+    PROPERTY_EVENT_INDEX,
+    EVENT_START_DATE,
+    EVENT_END_DATE,
+    EVENT_ELAPSED_DAYS,
+    EVENT,
+    MASTER_STATUS,
+    PROPERTY_STATUS,
+    LEASE_CLASSIFICATION,
+    TOTAL_RENT,
+    PET_RENT,
+    MONTH_TO_MONTH_RENT,
+    SHORT_TERM_LEASE_RENT,
+    ADDITIONAL_RENT,
+    AMENITY_FEE,
+    BASE_RENT,
+    RESIDENT_KEY,
+    RESIDENT_ID,
+    RESIDENT_CODE,
+    RESIDENT_NAME,
+    ROOMMATE_NAMES,
+    MOVE_IN_DATE,
+    MOVE_OUT_DATE,
+    LEASE_SIGN_DATE,
+    LEASE_RENEWAL_DATE
+) AS
 -- Updated: 2025-02-19 14:50
 -- Description: Property Occupancy Event Timeline - Constructs a chronological history of all 
 --              property lifecycle events for rental properties managed through Yardi.
@@ -383,3 +417,9 @@ ORDER BY
         WHEN 'Marketing' THEN 3
         ELSE 4
     END
+
+
+
+ ;
+/*ROLLBACK*/
+DROP VIEW IF EXISTS DATAHUB_ETL.VW_PROPERTY_OCCUPANCY;
