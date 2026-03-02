@@ -10,6 +10,11 @@ CREATE OR REPLACE TABLE raw_yardi.kl_wo_category_map
     kl_category                             VARCHAR(200),
     kl_team                                 VARCHAR(200),
     kl_warranty_type                        VARCHAR(200),
+    KOS_CATEGORY                            VARCHAR(200),
+    KOS_SUBCATEGORY                         VARCHAR(200),
+    YARDI_TO_KOS                            INT,
+    KOS_TO_YARDI                            INT,
+
     etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
