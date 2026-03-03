@@ -1,0 +1,85 @@
+/*CHANGE*/
+
+
+CREATE OR REPLACE VIEW DATAHUB_ETL.VW_COMMUNITY AS
+WITH src AS (
+    SELECT
+        community_subdivision,
+        address,
+        city    AS city,
+        county  AS county,
+        state   AS state,
+        zipcode AS zip_code,
+        yardi_id
+    FROM RAW_YARDI.KL_PROPERTY
+    WHERE LEFT(yardi_id, 1) = 'u'
+),
+
+ranked AS (
+    SELECT
+        s.*,
+        ROW_NUMBER() OVER (
+            PARTITION BY community_subdivision
+            ORDER BY address NULLS LAST, yardi_id
+        ) AS rn
+    FROM src s
+),
+
+pivoted AS (
+    SELECT
+        community_subdivision,
+
+        /* Location fields from the "primary" record (rn=1) */
+        MAX(CASE WHEN rn = 1 THEN address  END) AS address,
+        MAX(CASE WHEN rn = 1 THEN city     END) AS city,
+        MAX(CASE WHEN rn = 1 THEN county   END) AS county,
+        MAX(CASE WHEN rn = 1 THEN state    END) AS state,
+        MAX(CASE WHEN rn = 1 THEN zip_code END) AS zip_code,
+
+        /* Up to 3 Yardi IDs per community ordered by address */
+        MAX(CASE WHEN rn = 1 THEN yardi_id END) AS yardi_community_code1,
+        MAX(CASE WHEN rn = 2 THEN yardi_id END) AS yardi_community_code2,
+        MAX(CASE WHEN rn = 3 THEN yardi_id END) AS yardi_community_code3
+    FROM ranked
+    GROUP BY community_subdivision
+),
+
+final AS (
+    SELECT
+        community_subdivision ,
+        address,
+        city,
+        county,
+        state,
+        zip_code,
+        yardi_community_code1,
+        yardi_community_code2,
+        yardi_community_code3,
+
+        /* COMMUNITY_CODE derived from CODE1: u -> c */
+        REGEXP_REPLACE(yardi_community_code1, '^u', 'c') AS community_code
+    FROM pivoted
+)
+
+SELECT
+    /* Column order exactly as requested */
+    HASH(
+        UPPER(TRIM(COMMUNITY_SUBDIVISION)),
+        community_code
+    ) AS COMMUNITY_KEY,
+
+    community_code            AS COMMUNITY_CODE,
+    COMMUNITY_SUBDIVISION     AS COMMUNITY_SUBDIVISION,
+    address                   AS ADDRESS,
+    city                      AS CITY,
+    county                    AS COUNTY,
+    state                     AS STATE,
+    zip_code                  AS ZIP_CODE,
+    yardi_community_code1     AS YARDI_COMMUNITY_CODE1,
+    yardi_community_code2     AS YARDI_COMMUNITY_CODE2,
+    yardi_community_code3     AS YARDI_COMMUNITY_CODE3
+FROM final;
+
+
+/*ROLLBACK*/
+DROP VIEW IF EXISTS DATAHUB_ETL.VW_COMMUNITY;
