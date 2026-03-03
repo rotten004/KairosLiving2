@@ -1,17 +1,8 @@
 /*CHANGE*/
 
 
-/*==============================================================================
-Updated on: 2026-03-03 07:56:11 GMT-06:00
-Summary:
-- Build a single “community” row per COMMUNITY_SUBDIVISION from RAW_YARDI.KL_PROPERTY.
-- Determine the “primary” YARDI_ID as the first record when ordered by ADDRESS (NULLS LAST), then YARDI_ID for tie-breaks.
-- COMMUNITY_CODE = primary YARDI_ID with leading 'u' replaced by 'c'.
-- COMMUNITY_KEY = HASH(UPPER(TRIM(COMMUNITY_SUBDIVISION)), COMMUNITY_CODE).
-- YARDI_COMMUNITY_CODE1/2/3 = the first three YARDI_ID values in that same ordered list.
-==============================================================================*/
-
 CREATE OR REPLACE VIEW DATAHUB_ETL.VW_COMMUNITY AS
+
 WITH src AS (
     SELECT
         community_subdivision,
@@ -56,7 +47,7 @@ pivoted AS (
 
 final AS (
     SELECT
-        community_subdivision ,
+        community_subdivision,
         address,
         city,
         county,
@@ -72,15 +63,13 @@ final AS (
 )
 
 SELECT
-    /* Column order exactly as requested */
+    /* Column order exactly as requested, excluding COMMUNITY_CODE and ADDRESS */
     HASH(
         UPPER(TRIM(COMMUNITY_SUBDIVISION)),
         community_code
     ) AS COMMUNITY_KEY,
 
-    community_code            AS COMMUNITY_CODE,
-    COMMUNITY_SUBDIVISION     AS COMMUNITY_SUBDIVISION,
-    address                   AS ADDRESS,
+    COMMUNITY_SUBDIVISION     AS COMMUNITY_NAME,
     city                      AS CITY,
     county                    AS COUNTY,
     state                     AS STATE,
@@ -89,6 +78,7 @@ SELECT
     yardi_community_code2     AS YARDI_COMMUNITY_CODE2,
     yardi_community_code3     AS YARDI_COMMUNITY_CODE3
 FROM final;
+
 
 
 /*ROLLBACK*/
