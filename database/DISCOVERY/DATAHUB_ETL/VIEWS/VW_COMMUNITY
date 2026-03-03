@@ -1,6 +1,16 @@
 /*CHANGE*/
 
 
+/*==============================================================================
+Updated on: 2026-03-03 07:56:11 GMT-06:00
+Summary:
+- Build a single “community” row per COMMUNITY_SUBDIVISION from RAW_YARDI.KL_PROPERTY.
+- Determine the “primary” YARDI_ID as the first record when ordered by ADDRESS (NULLS LAST), then YARDI_ID for tie-breaks.
+- COMMUNITY_CODE = primary YARDI_ID with leading 'u' replaced by 'c'.
+- COMMUNITY_KEY = HASH(UPPER(TRIM(COMMUNITY_SUBDIVISION)), COMMUNITY_CODE).
+- YARDI_COMMUNITY_CODE1/2/3 = the first three YARDI_ID values in that same ordered list.
+==============================================================================*/
+
 CREATE OR REPLACE VIEW DATAHUB_ETL.VW_COMMUNITY AS
 WITH src AS (
     SELECT
