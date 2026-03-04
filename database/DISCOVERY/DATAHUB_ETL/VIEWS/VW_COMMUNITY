@@ -3,32 +3,71 @@
 
 CREATE OR REPLACE VIEW DATAHUB_ETL.VW_COMMUNITY AS
 
-SELECT 
-    HASH(UPPER(TRIM(COMMUNITY_NAME))) AS COMMUNITY_KEY,
-    *
-FROM (
-    SELECT DISTINCT 
-        MAX(COMMUNITY_NAME) AS COMMUNITY_NAME,
-        MAX(City) AS City, 
-        MAX(State) AS State, 
-        MAX(Zip_Code) AS Zip_Code
-    FROM (
-        SELECT DISTINCT 
-            CONCAT(INITCAP(COMMUNITY_SUBDIVISION), ' _ ', INITCAP(CITY)) AS COMMUNITY_NAME,
-            CITY, COUNTY, STATE, ZIP_CODE
-        FROM (
-            SELECT DISTINCT
-                REGEXP_REPLACE(REGEXP_REPLACE(community_subdivision, '^[\\s\\t\\n\\r]+', ''), '[\\s\\t\\n\\r]+$', '') AS COMMUNITY_SUBDIVISION,
-                REGEXP_REPLACE(REGEXP_REPLACE(city, '^[\\s\\t\\n\\r]+', ''), '[\\s\\t\\n\\r]+$', '') AS CITY,
-                county AS COUNTY,
-                state AS STATE,
-                zipcode AS ZIP_CODE
-            FROM RAW_YARDI.KL_PROPERTY
-            WHERE COMMUNITY_SUBDIVISION IS NOT NULL
-        )
-    )
-    GROUP BY INITCAP(COMMUNITY_NAME)
+-- Updated: 2026-03-04 12:00
+-- Description: Extracts unique communities with hashed key and pivots up to 3 matching Yardi community codes into separate columns
+
+WITH cleaned_properties AS (
+    -- Clean and normalize property data
+    SELECT DISTINCT
+        TRIM(REGEXP_REPLACE(community_subdivision, '^[\\s\\t\\n\\r]+|[\\s\\t\\n\\r]+$', '')) AS community_subdivision_clean,
+        TRIM(REGEXP_REPLACE(city, '^[\\s\\t\\n\\r]+|[\\s\\t\\n\\r]+$', '')) AS city_clean,
+        county AS county,
+        state AS state,
+        zipcode AS zip_code,
+        yardi_id
+    FROM RAW_YARDI.KL_PROPERTY
+    WHERE community_subdivision IS NOT NULL
+),
+
+community_base AS (
+    -- Build community name and aggregate location attributes
+    SELECT 
+        CONCAT(INITCAP(community_subdivision_clean), ' _ ', INITCAP(city_clean)) AS community_name,
+        MAX(city_clean) AS city,
+        MAX(state) AS state,
+        MAX(zip_code) AS zip_code
+    FROM cleaned_properties
+    GROUP BY CONCAT(INITCAP(community_subdivision_clean), ' _ ', INITCAP(city_clean))
+),
+
+yardi_matches AS (
+    -- Find matching yardi_ids that start with 'u' and assign row numbers for pivoting
+    SELECT 
+        cb.community_name,
+        cp.yardi_id,
+        ROW_NUMBER() OVER (
+            PARTITION BY cb.community_name 
+            ORDER BY cp.yardi_id
+        ) AS rn
+    FROM community_base cb
+    LEFT JOIN cleaned_properties cp
+        ON INITCAP(cp.community_subdivision_clean) = SPLIT_PART(cb.community_name, ' _ ', 1)
+        AND INITCAP(cp.city_clean) = SPLIT_PART(cb.community_name, ' _ ', 2)
+        AND LEFT(cp.yardi_id, 1) = 'u'
 )
+
+SELECT 
+    HASH(UPPER(TRIM(cb.community_name))) AS community_key,
+    cb.community_name,
+    cb.city,
+    cb.state,
+    cb.zip_code,
+    -- Pivot first 3 yardi_ids into separate columns
+    MAX(CASE WHEN ym.rn = 1 THEN ym.yardi_id END) AS yardi_community_code1,
+    MAX(CASE WHEN ym.rn = 2 THEN ym.yardi_id END) AS yardi_community_code2,
+    MAX(CASE WHEN ym.rn = 3 THEN ym.yardi_id END) AS yardi_community_code3
+FROM community_base cb
+LEFT JOIN yardi_matches ym
+    ON cb.community_name = ym.community_name
+GROUP BY 
+    cb.community_name,
+    cb.city,
+    cb.state,
+    cb.zip_code
+
+
+
+
 ;
 
 
