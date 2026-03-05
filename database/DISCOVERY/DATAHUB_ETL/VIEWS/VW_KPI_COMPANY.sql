@@ -1,5 +1,7 @@
 /*CHANGE*/
 
+
+
 create or replace view DATAHUB_ETL.VW_KPI_COMPANY(
 	CATEGORY,
 	KPI,
@@ -9,6 +11,8 @@ create or replace view DATAHUB_ETL.VW_KPI_COMPANY(
 	DATA_POINT_DESCRIPTION,
 	REPORT_URL
 ) as 
+
+
 
 -- COLLECTION_PERCENT (Total Charges)
 SELECT 
@@ -215,24 +219,37 @@ HAVING COUNT(p.YARDI_ID) > 0  -- Only return rows where homes under management >
 UNION
 
 -- NUMBER_OF_UNITS_ACQUIRED_PER_MONTH 
+-- Updated: 2026-03-05 14:45
+-- Description: Returns monthly count of homes acquired during each month, including zero for months with no acquisitions
+
 SELECT
     'ACQUISITIONS' AS CATEGORY,
     'NUMBER_OF_UNITS_ACQUIRED_PER_MONTH' AS KPI,
-    TO_DATE(CONCAT(LEFT(p.ACQUISITION_DATE, 7), '-01')) AS PERIOD,
-    COUNT(*) AS DATA_POINT,
-    d.KPI_TARGET AS TARGET_DATA_POINT,        
+    DATE_TRUNC('MONTH', dt.DATE) AS PERIOD,
+    COUNT(p.YARDI_ID) AS DATA_POINT,  -- Returns 0 when no acquisitions match
+    d.KPI_TARGET AS TARGET_DATA_POINT,
     d.DESCRIPTION AS DATA_POINT_DESCRIPTION,    
     d.REPORT_URL
-FROM RAW_YARDI.KL_PROPERTY p
-    CROSS JOIN (
-        SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
-        FROM DATAHUB.DATA_DICTIONARY
-        WHERE TABLE_NAME = 'KPI_COMPANY'
-            AND FIELD_NAME = 'NUMBER_OF_UNITS_ACQUIRED_PER_MONTH'
-    ) d
-WHERE LEFT(p.YARDI_ID, 1) = 'h'
+FROM DATAHUB.DATE dt
+CROSS JOIN (
+    SELECT DESCRIPTION, KPI_TARGET, REPORT_URL
+    FROM DATAHUB.DATA_DICTIONARY
+    WHERE TABLE_NAME = 'KPI_COMPANY'
+        AND FIELD_NAME = 'NUMBER_OF_UNITS_ACQUIRED_PER_MONTH'
+) d
+LEFT JOIN RAW_YARDI.KL_PROPERTY p
+    ON LEFT(p.YARDI_ID, 1) = 'h'
     AND p.ACQUISITION_DATE IS NOT NULL
-GROUP BY PERIOD, d.KPI_TARGET, d.DESCRIPTION, d.REPORT_URL
+    -- Match acquisitions that occurred during this month
+    AND TO_DATE(CONCAT(LEFT(p.ACQUISITION_DATE, 7), '-01')) = DATE_TRUNC('MONTH', dt.DATE)
+WHERE dt.DATE = LAST_DAY(dt.DATE)  -- Only end-of-month dates
+    AND dt.DATE <= LAST_DAY(CURRENT_DATE())  -- Limit to current month
+GROUP BY 
+    DATE_TRUNC('MONTH', dt.DATE),
+    d.KPI_TARGET,
+    d.DESCRIPTION,
+    d.REPORT_URL
+
 
 UNION
 
@@ -1300,6 +1317,9 @@ GROUP BY CATEGORY, KPI, PERIOD, D.DESCRIPTION, D.KPI_TARGET, D.REPORT_URL
 UNION
 
 -- STABILIZED_ECONOMIC_OCCUPANCY_PERCENT 
+-- Updated: 2025-03-05 14:30
+-- Description: Calculates Stabilized Economic Occupancy Percent KPI, with rentable_days capped to elapsed days for current month
+
 SELECT 
    'OCCUPANCY' AS CATEGORY,
     'STABILIZED_ECONOMIC_OCCUPANCY_PERCENT' AS KPI,
@@ -1319,8 +1339,16 @@ FROM (
 					THEN CASE 
 							WHEN stabilization_date BETWEEN first_day_of_month
 									AND last_day_of_month
-								THEN datediff(day, stabilization_date, last_day_of_month) + 1
-							ELSE days_in_month
+								-- Property stabilized mid-month: count from stabilization to end of elapsed period
+								THEN datediff(day, stabilization_date, 
+									LEAST(last_day_of_month, CURRENT_DATE())) + 1
+							ELSE 
+								-- Property was already stabilized: use elapsed days for current month, full days for past months
+								CASE 
+									WHEN date_trunc('month', DATE) = date_trunc('month', CURRENT_DATE())
+										THEN DAY(CURRENT_DATE())  -- Only count elapsed days in current month
+									ELSE days_in_month  -- Full month for historical periods
+								END
 							END
 				END AS rentable_days
 		FROM datahub.DATE
@@ -1447,6 +1475,9 @@ INNER JOIN
 UNION
 
 -- ECONOMIC_OCCUPANCY_PERCENT
+-- Updated: 2025-03-05 14:35
+-- Description: Calculates Economic Occupancy Percent KPI, with rentable_days capped to elapsed days for current month
+
 SELECT 
  'OCCUPANCY' AS CATEGORY,
     'ECONOMIC_OCCUPANCY_PERCENT' AS KPI,
@@ -1462,7 +1493,22 @@ FROM (
    FROM (
       SELECT DISTINCT date_trunc('month', DATE) MonthOwned
           , yardi_property_code
-          , CASE WHEN acquisition_date <= last_day_of_month THEN CASE WHEN acquisition_date BETWEEN first_day_of_month AND last_day_of_month THEN datediff(day, acquisition_date, last_day_of_month) + 1 ELSE days_in_month END END AS rentable_days
+          , CASE 
+              WHEN acquisition_date <= last_day_of_month 
+                THEN CASE 
+                    WHEN acquisition_date BETWEEN first_day_of_month AND last_day_of_month 
+                        -- Property acquired mid-month: count from acquisition to end of elapsed period
+                        THEN datediff(day, acquisition_date, 
+                            LEAST(last_day_of_month, CURRENT_DATE())) + 1
+                    ELSE 
+                        -- Property was already acquired: use elapsed days for current month, full days for past months
+                        CASE 
+                            WHEN date_trunc('month', DATE) = date_trunc('month', CURRENT_DATE())
+                                THEN DAY(CURRENT_DATE())  -- Only count elapsed days in current month
+                            ELSE days_in_month  -- Full month for historical periods
+                        END
+                    END 
+            END AS rentable_days
       FROM datahub.DATE
       CROSS JOIN (
        SELECT yardi_property_code
@@ -1580,6 +1626,7 @@ INNER JOIN
       AND FIELD_NAME = 'ECONOMIC_OCCUPANCY_PERCENT') I
 ORDER BY CATEGORY, PERIOD
 ;
+
 
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB.VW_KPI_COMPANY;

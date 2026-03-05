@@ -40,5 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## API key Table
-database/DISCOVERY/KAIROS_API/api_key.sql
+## Reactored Rentable_Days in Economic occupancy percent KPIs to only count the elapsed days of the current month.
+##
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
