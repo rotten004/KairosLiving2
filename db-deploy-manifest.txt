@@ -42,4 +42,4 @@
 #################################################################
 ## Reactored Rentable_Days in Economic occupancy percent KPIs to only count the elapsed days of the current month.
 ##
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_KPI_COMPANY.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql

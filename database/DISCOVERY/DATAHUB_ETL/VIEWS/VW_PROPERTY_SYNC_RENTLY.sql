@@ -89,7 +89,7 @@ SELECT
         WHEN PROPBUT_LISTING.listingstatus = 'Waitlist (Unmarketed)' THEN 'false'
     END AS "active",
 
-    'leasing@kairosliving.com' AS "agent_email",
+    NULL AS "agent_email",
     '847-616-8202' AS "agent_phone",
 
     CASE
