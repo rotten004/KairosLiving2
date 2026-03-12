@@ -10,6 +10,9 @@ CREATE OR REPLACE TABLE raw_yardi_etl.KL_MASTER_STATUS_HISTORY (
 , START_DATE                              DATETIME NULL
 , END_DATE                                DATETIME NULL
 , RANK_ASC                                NUMBER(18,0) NULL
+, NOTABLE_EVENT                           VARCHAR NULL
+, NOTABLE_EVENT_DETAILS                   VARCHAR NULL
+, PRECEDING_MASTER_STATUS                 VARCHAR NULL
 , etl_inserted_by                         VARCHAR            NOT NULL DEFAULT CURRENT_USER
 , etl_inserted_dtm                        TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP
  
