@@ -40,5 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
+## Initial commit of Five 9 Call Log Export, call segment, Agent Productivity
+ database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_CALL.sql
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_WORK_ORDER_INVOICE.sql
