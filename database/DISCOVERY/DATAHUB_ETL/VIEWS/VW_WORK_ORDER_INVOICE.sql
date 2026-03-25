@@ -54,12 +54,15 @@ SELECT DISTINCT
     CASE WHEN INV.iStatus = 4 THEN INV.SDATEMODIFIED ELSE NULL END as PAID_DATE,
     INV.UREF AS INVOICE_NUMBER,
     CASE  
-        WHEN WF.WORKFLOW_STATUS = 'Rejected' THEN 'Rejected'
+        -- 4 = Posted
+        WHEN INV.iStatus = 4 AND WF.WORKFLOW_STATUS IN ('Pending','Approved') THEN 'Paid'
+        -- 2 = Workflow in Progress
+        WHEN INV.iStatus = 2 AND WF.WORKFLOW_STATUS = 'Rejected' THEN 'Rejected'
+        WHEN INV.iStatus = 2 AND WF.WORKFLOW_STATUS = 'Canceled' THEN 'Canceled'
+        WHEN INV.iStatus = 2 AND WF.WORKFLOW_STATUS IN ('Pending','Approved') THEN 'Pending'
         WHEN INV.iStatus = 0 THEN 'Ready for Data Entry'
         WHEN INV.iStatus = 1 THEN 'Keyed'
-        WHEN INV.iStatus = 2 THEN 'Workflow in Progress'
         WHEN INV.iStatus = 3 THEN 'Approved'
-        WHEN INV.iStatus = 4 THEN 'Posted'
     ELSE 'Unknown' END AS INVOICE_STATUS,
     INV.SSOURCE as INVOICE_SOURCE,
     INV.SNOTES as INVOICE_NOTES,

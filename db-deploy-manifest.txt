@@ -41,5 +41,5 @@
 
 #################################################################
 ## Initial commit of Five 9  call segment
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_CALL_SEGMENT.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_WORK_ORDER_INVOICE.sql
 
