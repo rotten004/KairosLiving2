@@ -32,6 +32,9 @@ create or replace view DATAHUB_ETL.VW_PROPERTY(
 	ON_HOLD,
 	ON_HOLD_START_DATE,
 	ON_HOLD_REASON,
+    CONSTRUCTION_CERTIFICATION_WARNINGS,
+    INSPECTION_REQUIREMENTS,
+    OTHER_REQUIREMENTS,
 	COMMUNITY_SUBDIVISION,
 	LOT,
 	LOT_SIZE,
@@ -110,6 +113,9 @@ SELECT DISTINCT
     ktcs.on_hold AS ON_HOLD,
     ktcs.ON_HOLD_START_DATE AS ON_HOLD_START_DATE,
     ktcs.ON_HOLD_REASON AS ON_HOLD_REASON,
+    ktcs.CONSTRUCTION_CERTIFICATION_WARNINGS,
+    pro_auth.INSPECTION_REQUIREMENTS,
+    pro_auth.OTHER_REQUIREMENTS,
     kl_prop.community_subdivision AS COMMUNITY_SUBDIVISION,
     kl_prop.lot AS LOT,
     sfhh.dLotSize AS LOT_SIZE,
@@ -191,7 +197,15 @@ LEFT JOIN (
         cs.master_status_start_date AS MASTER_STATUS_START_DATE,
         cs.on_hold AS ON_HOLD,
         cs.hold_start_date AS ON_HOLD_START_DATE,
-        cs.hold_reason AS ON_HOLD_REASON
+        cs.hold_reason AS ON_HOLD_REASON,
+        CASE 
+            WHEN MASTER_STATUS IS NULL THEN 'Home has not been acquired!'
+            WHEN IFNULL(MASTER_STATUS,'') = 'Sold' THEN 'Home has been disposed!'
+            WHEN IFNULL(MASTER_STATUS,'') IN ('In Repair','Stabilized In Repair') AND CONSTRUCTION_CERT_DATE IS NOT NULL THEN 'Home already certified!'              
+            WHEN ON_HOLD = 'Yes' THEN CONCAT('Home on hold! ',HOLD_REASON)              
+            WHEN IFNULL(MASTER_STATUS,'') NOT IN ('In Repair','Stabilized In Repair') THEN 'Home not in repair!'
+            ELSE NULL 
+        END AS CONSTRUCTION_CERTIFICATION_WARNINGS
     FROM RAW_YARDI.KL_CURRENT_STATUS cs
         LEFT JOIN RAW_YARDI.KL_TENANT klt 
             ON cs.HPROPERTY = klt.HPROPERTY
@@ -247,6 +261,14 @@ LEFT JOIN (
         WHERE v2.hcode = v1.hcode
     )
 ) pro_value ON (prop.hmy = pro_value.hcode)
+LEFT JOIN (
+    SELECT 
+         HCODE AS HPROPERTY 
+        ,NULLIF(LISTAGG((CASE WHEN REQUIREMENT IN ('Inspection at Turn') THEN CONCAT(REQUIREMENT,' - ',REQUIREMENT_DETAILS) END),';'),'') AS INSPECTION_REQUIREMENTS
+        ,NULLIF(LISTAGG((CASE WHEN REQUIREMENT NOT IN ('Inspection at Turn') THEN CONCAT(REQUIREMENT,' - ',REQUIREMENT_DETAILS) END),';'),'') AS OTHER_REQUIREMENTS
+    FROM RAW_YARDI.PROPBUT_AUTHORITY
+    GROUP BY HCODE
+) pro_auth ON prop.HMY = pro_auth.HPROPERTY
 WHERE prop.itype = 3 
     AND LEFT(prop.SCODE, 1) = 'h'
     AND DISPOSITION_DATE IS NULL
