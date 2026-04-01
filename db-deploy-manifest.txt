@@ -15,6 +15,9 @@
 ## database/DISCOVERY/DM/TABLES/FACT_LEASE_HISTORY/001_CREATE_TABLE.sql
 ## database/DISCOVERY/DM/VIEWS/LEASE_HISTORY.sql
 
+## Fix InContact Completed in Code Repo
+## database/DISCOVERY/RAW_INCONTACT_ETL/VIEWS/VW_INCONTACT_COMPLETED.sql
+
 ## Add NVL on Primary_Contact_Email__c in Lead Insert VIEW
 ## database/DISCOVERY/STAGE/VIEWS/VW_SALESFORCE_/VW_SALESFORCE_LEAD__INSERT.sql
 
@@ -37,4 +40,7 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_API_CENTRAL_HUB_REPORTS_V1.sql
+## Initial commit of Five 9  Agent Performance, Session and Message
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_MESSAGE.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_AGENT_SESSION.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_AGENT_PERFORMANCE.sql
