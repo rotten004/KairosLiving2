@@ -37,7 +37,4 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Updated to assign Agent_Skill to Agent Skill instead of Agent
-## (Skill instead of Agent email).
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_CALL.sql
-
+database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_API_CENTRAL_HUB_REPORTS_V1.sql
