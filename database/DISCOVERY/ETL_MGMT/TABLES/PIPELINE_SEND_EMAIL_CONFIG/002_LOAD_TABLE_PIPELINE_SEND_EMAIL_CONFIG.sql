@@ -931,6 +931,38 @@ VALUES  (
 	'/exportdata/',
 	'1'
 	),(
+    'Cent Ops Invoice Review',
+	'Weekly',
+	'Monday',
+	'7:30',
+	'Every Monday at 7:30AM Central Time',
+	'Here are the Cent Ops Invoices Needing Approval',
+	'Cent Ops Invoice Review',
+    'Cent Ops Invoice Review',
+	'Cent Ops Invoice Review',
+	'Cent Ops Invoice Review.txt',
+	'jcoopmans@kairosliving.com;jsaxon@kairosliving.com',
+    NULL,
+	'<html>Hi there,<br><br>Please see attached the invoices pending approval.<br><br>Thank you!</html>',
+	'/exportdata/',
+	'1'
+	),(
+	'Leasing Invoice Review',
+	'Weekly',
+	'Monday',
+	'7:30',
+	'Every Monday at 7:30AM Central Time',
+	'Here are the Leasing Invoices Needing Approval',
+	'Leasing Invoice Review',
+	'Leasing Invoice Review',
+	'Leasing Invoice Review',
+	'Leasing Invoice Review.txt',
+	'cjones@kairosliving.com;jsaxon@kairosliving.com',
+	NUll,
+	'<html>Hi there,<br><br>Please see attached the invoices pending approval.<br><br>Thank you!</html>',
+	'/exportdata/',
+	'1'
+	),(
     'Orlando',
 	'Daily',
 	'Daily',
