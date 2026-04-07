@@ -40,9 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Corrected first two column names, added distinct to Agent_Session select.
-## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_MESSAGE.sql
-## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_AGENT_SESSION.sql
 
-database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_SEND_EMAIL_CONFIG/002_LOAD_TABLE_PIPELINE_SEND_EMAIL_CONFIG.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_WORK_ORDER.sql
 
