@@ -21,13 +21,13 @@ create or replace view DATAHUB_ETL.VW_LEASE(
 	LEASE_RENEWAL_DATE,
 	MOVE_IN_DATE,
 	MOVE_OUT_DATE,
-    RENT,
-    PET_RENT,
-    MONTH_TO_MONTH_RENT,
-    SHORT_TERM_LEASE_RENT,
-    ADDITIONAL_RENT,
-    BASE_RENT,
-    AMENITY_FEE
+	RENT,
+	PET_RENT,
+	MONTH_TO_MONTH_RENT,
+	SHORT_TERM_LEASE_RENT,
+	ADDITIONAL_RENT,
+	BASE_RENT,
+	AMENITY_FEE
 ) as
 SELECT 
     LEASE_KEY,
@@ -40,18 +40,25 @@ SELECT
     RESIDENT_ID,
     RESIDENT_CODE,
     CASE 
-    		WHEN LEASE_STATUS = 'New Tenant Scheduled' THEN 'New Lease'
-    		WHEN LEASE_STATUS = 'Scheduled' THEN 'Renewed Lease'
-    		WHEN LEASE_STATUS = 'Approved' THEN 'Lease Proposal'
-    		WHEN LEASE_STATUS = 'Denied' THEN 'Lease Proposal'
-    		WHEN LEASE_STATUS = 'Proposed' THEN 'Lease Proposal'
-    		WHEN LEASE_STATUS = 'Month to Month' THEN 'Month to Month Lease'
-    		WHEN LEASE_STATUS IN ('Current', 'Past', 'Final') AND LEASE_NUMBER = 1  -- Need to check logic with mike
-    		THEN 'New Lease' 
-    		WHEN LEASE_STATUS IN ('Current', 'Past', 'Final') AND LEASE_NUMBER > 1  -- Need to check logic with mike
-    		THEN 'Renewed Lease' 
-    		ELSE 'Unknown' END AS LEASE_CLASSIFICATION,
-    LEASE_STATUS,
+        WHEN RESIDENT_STATUS = 'Future' THEN 'New Lease'
+        WHEN LEASE_STATUS = 'New Tenant Scheduled' THEN 'New Lease'
+        WHEN LEASE_STATUS = 'Scheduled' THEN 'Renewed Lease'
+        WHEN LEASE_STATUS = 'Approved' THEN 'Lease Proposal'
+        WHEN LEASE_STATUS = 'Denied' THEN 'Lease Proposal'
+        WHEN LEASE_STATUS = 'Proposed' THEN 'Lease Proposal'
+        WHEN LEASE_STATUS = 'Month to Month' THEN 'Month to Month Lease'
+        WHEN LEASE_STATUS IN ('Current', 'Past', 'Final') AND LEASE_NUMBER = 1  -- Need to check logic with mike
+        THEN 'New Lease' 
+        WHEN LEASE_STATUS IN ('Current', 'Past', 'Final') AND LEASE_NUMBER > 1  -- Need to check logic with mike
+        THEN 'Renewed Lease' 
+        ELSE 'Unknown' 
+    END AS LEASE_CLASSIFICATION,
+    CASE 
+        WHEN RESIDENT_STATUS IN ('Current','Notice','Eviction') AND LEASE_STATUS = 'Month to Month' AND LEASE_START_DATE <= current_date() AND LEASE_END_DATE >= current_date() THEN 'Current'
+         WHEN RESIDENT_STATUS = 'Past' AND LEASE_STATUS IN ('Current','Month to Month') AND LEASE_END_DATE >= MOVE_OUT_DATE THEN 'Final'
+         WHEN LEASE_STATUS IN ('Current','Month to Month') AND LEASE_END_DATE < DATEADD(DAY,-1,current_date())  THEN 'Past' /*Need to add one day for the delay in Yardi renewal lease script*/
+         ELSE LEASE_STATUS 
+    END AS LEASE_STATUS,
     LEASE_NUMBER,
     RESIDENT_STATUS,
     LEASE_START_DATE,
@@ -80,7 +87,7 @@ FROM (
         tent.HMYPERSON AS RESIDENT_ID,
         tent.SCODE AS RESIDENT_CODE,
         NVL(stat.STATUS,'Unkown') AS RESIDENT_STATUS, 
-        CASE WHEN hist.LEASE_STATUS = 'Current' AND tent.ISTATUS = 1 THEN 'Final' ELSE COALESCE(hist.LEASE_STATUS, 'New Tenant Scheduled') END AS LEASE_STATUS,
+        hist.LEASE_STATUS AS LEASE_STATUS,
         DENSE_RANK() OVER (PARTITION BY hist.htenant ORDER BY hist.DTLEASEFROM ASC) AS LEASE_NUMBER,
         hist.DTLEASEFROM AS LEASE_START_DATE,
         hist.DTLEASETO AS LEASE_END_DATE,

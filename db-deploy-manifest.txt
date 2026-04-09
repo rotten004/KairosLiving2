@@ -41,5 +41,5 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_WORK_ORDER.sql
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEASE.sql
 
