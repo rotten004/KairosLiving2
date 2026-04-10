@@ -41,5 +41,4 @@
 
 #################################################################
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEASE.sql
-
+database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_API_WORK_ORDER_V1.sql
