@@ -27,6 +27,8 @@ CREATE OR REPLACE TABLE raw_yardi_etl.propbut_listing
     PetsOk                      VARCHAR(50),
     CommunityAmenities          VARCHAR(400),
     Amenities                   VARCHAR(400),      
+    ImportedAmenities           VARCHAR(400),
+    AccessInstruction           VARCHAR(400),
     etl_inserted_by             VARCHAR            NOT NULL DEFAULT CURRENT_USER,
     etl_inserted_dtm            TIMESTAMP_NTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
  
