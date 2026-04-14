@@ -1,6 +1,6 @@
 /*CHANGE*/
 
-reate or replace view KAIROS_API.VW_API_WORK_ORDER_V1 as
+create or replace view KAIROS_API.VW_API_WORK_ORDER_V1 as
 SELECT
     MD5(wo.WORK_ORDER_ID) AS ID,
     wo.WORK_ORDER_ID,
