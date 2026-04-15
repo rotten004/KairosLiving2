@@ -29,7 +29,7 @@ VALUES  (
 	,'Property List'
 	,'SIBI - Property List.txt'
 	,'jake@sibipro.com'
-	,'pcole@kairosliving.com'
+	,'bharmon@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank You!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),
@@ -158,7 +158,7 @@ VALUES  (
 	,'Property List'
 	,'Home Depot Rapid Property Pass.txt'
 	,'RPUpload@homedepot.com'
-	,'pcole@kairosliving.com'
+	,'bharmon@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the current property list For Kairos Living attached. Reach out if you have any questions.<br><br>Thank you! <br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential inFormation and is For the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),
@@ -861,8 +861,8 @@ VALUES  (
     'The Highlands Weekly Import',
     'The Highlands Community Services',
     'The Highlands Community Services.txt',
-    'highlandsmacontreasurer@gmail.com;highlandsmaconpresident@gmail.com',
-    'tyates@kairosliving.com;jcoopmans@kairosliving.com;botten@kairosliving.com',
+    'CommunityCare@Sentrymgt.com;highlandsmaconpresident@gmail.com',
+    'jcoopmans@kairosliving.com;botten@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list to ensure accurate verification of resident status. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
     '/exportdata/',
     '1'
@@ -877,8 +877,8 @@ VALUES  (
     'The Highlands Weekly Import',
     'The Highlands Community Services',
     'The Highlands Community Services.txt',
-    'highlandsmacontreasurer@gmail.com;highlandsmaconpresident@gmail.com',
-    'tyates@kairosliving.com;jcoopmans@kairosliving.com;botten@kairosliving.com',
+    'CommunityCare@Sentrymgt.com;highlandsmaconpresident@gmail.com',
+    'jcoopmans@kairosliving.com;botten@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list to ensure accurate verification of resident status. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
     '/exportdata/',
     '1'
