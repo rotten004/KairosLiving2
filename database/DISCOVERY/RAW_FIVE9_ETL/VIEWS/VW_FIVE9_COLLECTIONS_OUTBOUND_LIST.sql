@@ -22,6 +22,7 @@ CREATE OR REPLACE VIEW RAW_FIVE9_ETL.VW_FIVE9_COLLECTIONS_OUTBOUND_LIST (
         10.03.2025 - BO - Marked residents who moved out before 9/1/2023 as "Excluded" status, so they don't get assinged a campaign
                           Updated balance to include bad debt recovery
         10.08.2025 - BO - Marked any residents who moved out more than 5 years (60 months ago) as Excluded per contact laws                          
+        04.21.2026 - BO - Added more rules for DNC to make sure they are excluded, calling them out in the Balance Query. 
 
 */
 
@@ -31,6 +32,7 @@ WITH balances AS (
         tnt.RESIDENT_ID,
         CASE WHEN tnt.RESIDENT_STATUS = 'Past' AND tnt.KL_MOVE_OUT_DATE <= '9/01/2023' THEN 'Past - Excluded' 
              WHEN tnt.RESIDENT_STATUS = 'Past' AND  DATEDIFF(MONTH,KL_MOVE_OUT_DATE,CURRENT_DATE()) >=60 THEN 'Past - Excluded'
+             WHEN IFNULL(tnt.DO_NOT_CALL,'Call') = 'DNC' THEN CONCAT(tnt.RESIDENT_STATUS,' - ',tnt.DO_NOT_CALL)
              ELSE tnt.RESIDENT_STATUS 
              END AS RESIDENT_STATUS,
         tnt.HTENANT,
@@ -52,23 +54,26 @@ WITH balances AS (
         GROUP BY CHARGE_ID
     ) rcv
         ON rcv.CHARGE_ID = ch.CHARGE_ID
-    WHERE ch.TRANSACTION_TYPE <> 'Write Off'                        -- Exclude charges written off
+    WHERE ch.TRANSACTION_TYPE <> 'Write Off'                      -- Exclude charges written off
       AND ch.CHARGE_POST_MONTH <= CURRENT_DATE()                  -- Exclude not-due charges
       AND TRIM(ch.CHARGE_CODE) NOT IN ('haprenth')                -- Exclude HAP portion
-    GROUP BY tnt.RESIDENT_ID, tnt.RESIDENT_STATUS, tnt.HTENANT, tnt.KL_MOVE_OUT_DATE
+      AND IFNULL(tnt.DO_NOT_CALL,'Call') <> 'DNC'  
+    GROUP BY tnt.RESIDENT_ID, tnt.RESIDENT_STATUS, tnt.HTENANT, tnt.KL_MOVE_OUT_DATE,tnt.DO_NOT_CALL
 ),
 
 details AS (
 
-    WITH roommates_ranked AS (
-        SELECT
-            RESIDENT_ID,
-            CELL,
-            HTENANT,
-            ROW_NUMBER() OVER (PARTITION BY RESIDENT_ID ORDER BY HTENANT) AS rn
-        FROM RAW_YARDI.KL_ROOMMATES
-        WHERE resident_type = 'Roommate'
-    )
+WITH roommates_ranked AS (
+    SELECT
+        r.RESIDENT_ID,
+        r.CELL,
+        r.HTENANT,
+        ROW_NUMBER() OVER (PARTITION BY r.RESIDENT_ID ORDER BY r.HTENANT) AS rn
+    FROM RAW_YARDI.KL_ROOMMATES r
+    JOIN RAW_YARDI.KL_TENANT klt ON klt.HTENANT = r.HTENANT
+    WHERE r.resident_type = 'Roommate'
+)
+    
 
     SELECT
         r.RESIDENT_ID,
@@ -94,7 +99,6 @@ details AS (
         ON sr.RESIDENT_ID = r.RESIDENT_ID
        AND sr.rn = 2
     WHERE r.Resident_TYPE = 'Resident'
-    AND IFNULL(KLT.DO_NOT_CALL,'Call') <> 'DNC'
     ORDER BY r.RESIDENT_ID DESC
 ),
 
