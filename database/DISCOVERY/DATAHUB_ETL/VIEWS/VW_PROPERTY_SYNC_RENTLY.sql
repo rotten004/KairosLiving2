@@ -1,210 +1,226 @@
 /*CHANGE*/
 
-create or replace view DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY(
-	TAG,
-	HEADING,
-	TYPE,
-	ADDRESS,
-	RENT,
-	DEPOSIT,
-	BEDROOMS,
-	BATHROOMS,
-	PETS,
-	SIZE,
-	DESCRIPTION,
-	IMAGES,
-	LOCKBOX,
-	LOCKBOX_INSTRUCTION,
-	MARKET_ID,
-	PRELEASE,
-	ACTIVE,
-	AGENT_EMAIL,
-	AGENT_PHONE,
-	APPLICATION_URL,
-	AVAILABLE_DATE,
-	VIDEO_URL,
-	SPECIAL_OFFER,
-	SPECIAL_OFFER_DESCRIPTION,
-	SPECIAL_OFFER_END_DATE,
-	AMENITIES,
-	RENTAL_FEES
-) as
+CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY (
+    TAG,
+    HEADING,
+    TYPE,
+    ADDRESS,
+    RENT,
+    DEPOSIT,
+    BEDROOMS,
+    BATHROOMS,
+    PETS,
+    SIZE,
+    DESCRIPTION,
+    IMAGES,
+    LOCKBOX,
+    LOCKBOX_INSTRUCTION,
+    MARKET_ID,
+    PRELEASE,
+    ACTIVE,
+    AGENT_EMAIL,
+    AGENT_PHONE,
+    APPLICATION_URL,
+    AVAILABLE_DATE,
+    VIDEO_URL,
+    SPECIAL_OFFER,
+    SPECIAL_OFFER_DESCRIPTION,
+    SPECIAL_OFFER_END_DATE,
+    AMENITIES,
+    RENTAL_FEES
+) AS
+
 SELECT
-    /* tag */
-    UPPER(KL_PROPERTY.YARDI_ID) AS "tag",
-    PROPBUT_LISTING.DESCRIPTIONHEADER AS "heading",
+    UPPER(KP.YARDI_ID) AS TAG,
+
+    COALESCE(PBL.DESCRIPTIONHEADER, '') AS HEADING,
 
     CASE
-        WHEN KL_PROPERTY.PROPERTY_TYPE IN ('Townhouse', 'Duplex', 'Multi') THEN 2
+        WHEN KP.PROPERTY_TYPE IN ('Townhouse', 'Duplex', 'Multi') THEN 2
         ELSE 1
-    END AS "type",
+    END AS TYPE,
 
     CONCAT(
-        KL_PROPERTY.ADDRESS,
-        ' ',
-        KL_PROPERTY.CITY,
-        ', ',
-        KL_PROPERTY.STATE,
-        ' ',
-        KL_PROPERTY.ZIPCODE
-    ) AS "address",
+        KP.ADDRESS, ' ',
+        KP.CITY, ', ',
+        KP.STATE, ' ',
+        KP.ZIPCODE
+    ) AS ADDRESS,
 
-    UNIT.SRENT AS "rent",
-    NULL AS "deposit",
-    KL_PROPERTY.BEDROOMS AS "bedrooms",
-    KL_PROPERTY.BATHROOMS AS "bathrooms",
-    PROPBUT_LISTING.PETSOK AS "pets",
-    KL_PROPERTY.SQUARE_FEET AS "size",
+    U.SRENT AS RENT,
+    NULL AS DEPOSIT,
+
+    KP.BEDROOMS AS BEDROOMS,
+    KP.BATHROOMS AS BATHROOMS,
+    PBL.PETSOK AS PETS,
+    KP.SQUARE_FEET AS SIZE,
 
     CONCAT(
-        PROPBUT_LISTING.DESCRIPTIONBODY,
+        COALESCE(PBL.DESCRIPTIONBODY, ''),
         CHAR(10),
-        PROPBUT_LISTING.DESCRIPTIONDISCLAIMER
-    ) AS "description",
+        COALESCE(PBL.DESCRIPTIONDISCLAIMER, '')
+    ) AS DESCRIPTION,
 
-    /* IMAGES (SeekNow → Rently fallback) */
+    /* Images */
     COALESCE(
         NULLIF(IM.IMAGES, ARRAY_CONSTRUCT()),
         RL.IMAGE_JSON
-    ) AS "images",
+    ) AS IMAGES,
 
-    PROPBUT_LISTING.LOCKBOX AS "lockbox",
-    NULL AS "lockbox_instruction",
+    /* Lockbox */
+    PD.HUB_SERIAL_NUMBER AS LOCKBOX,
+    PBL.ACCESSINSTRUCTION AS LOCKBOX_INSTRUCTION,
 
-    SFHMARKET.SCODE AS "market_id",
+    /* Market ID */
+    NULL AS MARKET_ID,
 
+    /* Prelease */
     CASE
-        WHEN PROPBUT_LISTING.listingstatus IS NULL THEN 'false'
-        WHEN PROPBUT_LISTING.listingstatus = 'Off Market' THEN 'false'
-        WHEN PROPBUT_LISTING.listingstatus = 'Auto Showing' THEN 'false'
-        WHEN PROPBUT_LISTING.listingstatus = 'Waitlist' THEN 'true'
-        WHEN PROPBUT_LISTING.listingstatus = 'Waitlist (Unmarketed)' THEN 'true'
-    END AS "prelease",
+        WHEN PBL.LISTINGSTATUS IN ('Waitlist', 'Waitlist (Unmarketed)') THEN 'true'
+        ELSE 'false'
+    END AS PRELEASE,
 
+    /* Active */
     CASE
-        WHEN PROPBUT_LISTING.listingstatus IS NULL THEN 'false'
-        WHEN PROPBUT_LISTING.listingstatus = 'Off Market' THEN 'false'
-        WHEN PROPBUT_LISTING.listingstatus = 'Auto Showing' THEN 'true'
-        WHEN PROPBUT_LISTING.listingstatus = 'Waitlist' THEN 'true'
-        WHEN PROPBUT_LISTING.listingstatus = 'Waitlist (Unmarketed)' THEN 'false'
-    END AS "active",
+        WHEN PBL.LISTINGSTATUS IN ('Auto Showing', 'Waitlist') THEN 'true'
+        ELSE 'false'
+    END AS ACTIVE,
 
-    NULL AS "agent_email",
-    '847-616-8202' AS "agent_phone",
+    NULL AS AGENT_EMAIL,
+    '847-616-8202' AS AGENT_PHONE,
 
+    /* Application URL */
     CASE
-        WHEN UNITS.FINDIGS_UNIT_ID IS NOT NULL
-            THEN CONCAT('https://rent.findigs.com/', FINDIGS_UNIT_ID)
-        WHEN RTRIM(ATTRIBUTES.SUBGROUP29) = '.findigg'
+        WHEN FDU.FINDIGS_UNIT_ID IS NOT NULL
+            THEN CONCAT('https://rent.findigs.com/', FDU.FINDIGS_UNIT_ID)
+        WHEN RTRIM(A.SUBGROUP29) = '.findigg'
             THEN 'https://rent.findigs.com/0589b10e-06de-4bbd-a6cc-a40e5a5bee6c'
-        WHEN RTRIM(ATTRIBUTES.SUBGROUP29) = '.findigs'
+        WHEN RTRIM(A.SUBGROUP29) = '.findigs'
             THEN 'https://rent.findigs.com/ba513318-90c8-4bb1-8f03-925d97a0c186'
-    END AS "application_url",
+    END AS APPLICATION_URL,
 
-    PROPBUT_LISTING.READYDATE AS "available_date",
+    PBL.READYDATE AS AVAILABLE_DATE,
 
-    /* WALKTHROUGH (SeekNow → Rently fallback) */
+    /* Video */
     COALESCE(
         IM.SEEKER360ASSETS_WALKTHROUGHURL,
         RL.VIDEO_URL
-    ) AS "video_url",
+    ) AS VIDEO_URL,
+
+    CASE WHEN PBL.SPECIALOFFERS = 'Yes' THEN 'true' ELSE 'false' END AS SPECIAL_OFFER,
 
     CASE
-        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes' THEN 'true'
-        ELSE 'false'
-    END AS "special_offer",
-
-    CASE
-        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes'
-            THEN PROPBUT_LISTING.SPECIALOFFERDESCRIPTION
+        WHEN PBL.SPECIALOFFERS = 'Yes'
+        THEN PBL.SPECIALOFFERDESCRIPTION
         ELSE NULL
-    END AS "special_offer_description",
+    END AS SPECIAL_OFFER_DESCRIPTION,
 
     CASE
-        WHEN PROPBUT_LISTING.SPECIALOFFERS = 'Yes'
-            THEN PROPBUT_LISTING.SPECIALOFFEREXPIRATION
+        WHEN PBL.SPECIALOFFERS = 'Yes'
+        THEN PBL.SPECIALOFFEREXPIRATION
         ELSE NULL
-    END AS "special_offer_end_date",
+    END AS SPECIAL_OFFER_END_DATE,
 
-    PROPBUT_LISTING.AMENITIES AS "amenities",
+    /* Amenities */
     ARRAY_COMPACT(
-    ARRAY_CONSTRUCT(
+        ARRAY_CAT(
+            SPLIT(PBL.COMMUNITYAMENITIES, ','),
+            ARRAY_CAT(
+                SPLIT(PBL.AMENITIES, ','),
+                SPLIT(PBL.IMPORTEDAMENITIES, ',')
+            )
+        )
+    ) AS AMENITIES,
 
-        /* Technology Fee (Monthly) */
-        CASE
-            WHEN TechFee.DAMOUNT IS NOT NULL THEN
-                OBJECT_CONSTRUCT(
-                    'FEE_TYPE', 'technology_fee',
-                    'PER_ITEM', false,
-                    'PRICE_TYPE', OBJECT_CONSTRUCT(
-                        'TYPE', 'flat_fee',
-                        'PRICE', TechFee.DAMOUNT
-                    ),
-                    'FREQUENCY', 'monthly',
-                    'REFUND', 'non_refundable',
-                    'REQUIREMENT', 'mandatory'
-                )
-        END,
+    /* Rental Fees */
+    ARRAY_COMPACT(
+        ARRAY_CONSTRUCT(
 
-        /* Pool Maintenance Fee (Monthly, Optional) */
-        CASE
-            WHEN PoolMaint.DAMOUNT IS NOT NULL THEN
-                OBJECT_CONSTRUCT(
-                    'FEE_TYPE', 'pool_maintenance_fee',
-                    'PER_ITEM', false,
-                    'PRICE_TYPE', OBJECT_CONSTRUCT(
-                        'TYPE', 'flat_fee',
-                        'PRICE', PoolMaint.DAMOUNT
-                    ),
-                    'FREQUENCY', 'monthly',
-                    'REFUND', 'non_refundable',
-                    'REQUIREMENT', 'mandatory'
-                )
-        END,
+            /* Technology Fee */
+            CASE
+                WHEN TF.DAMOUNT IS NOT NULL THEN
+                    OBJECT_CONSTRUCT(
+                        'FEE_TYPE', 'technology_fee',
+                        'PER_ITEM', false,
+                        'PRICE_TYPE', OBJECT_CONSTRUCT('TYPE','flat_fee','PRICE',TF.DAMOUNT),
+                        'FREQUENCY', 'monthly',
+                        'REFUND', 'non_refundable',
+                        'REQUIREMENT', 'mandatory'
+                    )
+            END,
 
-        /* Administration Fee (Move-in) */
-        CASE
-            WHEN MoveInFee.DAMOUNT IS NOT NULL THEN
-                OBJECT_CONSTRUCT(
-                    'FEE_TYPE', 'administration_fee',
-                    'PER_ITEM', false,
-                    'PRICE_TYPE', OBJECT_CONSTRUCT(
-                        'TYPE', 'flat_fee',
-                        'PRICE', MoveInFee.DAMOUNT
-                    ),
-                    'FREQUENCY', 'move_in',
-                    'REFUND', 'non_refundable',
-                    'REQUIREMENT', 'mandatory'
-                )
-        END
-    )
-) AS "rental_fees"
+            /* Pool Maintenance Fee */
+            CASE
+                WHEN PMF.DAMOUNT IS NOT NULL THEN
+                    OBJECT_CONSTRUCT(
+                        'FEE_TYPE', 'pool_maintenance_fee',
+                        'PER_ITEM', false,
+                        'PRICE_TYPE', OBJECT_CONSTRUCT('TYPE','flat_fee','PRICE',PMF.DAMOUNT),
+                        'FREQUENCY', 'monthly',
+                        'REFUND', 'non_refundable',
+                        'REQUIREMENT', 'mandatory'
+                    )
+            END,
 
-FROM RAW_YARDI.KL_PROPERTY
+            /* Utilities Admin Fee */
+            OBJECT_CONSTRUCT(
+                'FEE_TYPE', 'utilities_admin_fee',
+                'PER_ITEM', false,
+                'PRICE_TYPE', OBJECT_CONSTRUCT('TYPE','flat_fee','PRICE',9.99),
+                'FREQUENCY', 'monthly',
+                'REFUND', 'non_refundable',
+                'REQUIREMENT', 'mandatory'
+            ),
 
-LEFT JOIN RAW_YARDI.PROPBUT_LISTING
-    ON PROPBUT_LISTING.HCODE = KL_PROPERTY.HPROPERTY
+            /* Move In Fee */
+            CASE
+                WHEN MIF.DAMOUNT IS NOT NULL THEN
+                    OBJECT_CONSTRUCT(
+                        'FEE_TYPE', 'custom_fee',
+                        'FEE_NAME', 'Move In Fee',
+                        'PER_ITEM', false,
+                        'PRICE_TYPE', OBJECT_CONSTRUCT('TYPE','flat_fee','PRICE',MIF.DAMOUNT),
+                        'FREQUENCY', 'move_in',
+                        'REFUND', 'non_refundable',
+                        'REQUIREMENT', 'mandatory'
+                    )
+            END
+        )
+    ) AS RENTAL_FEES
 
-LEFT JOIN RAW_YARDI.SFHHOME
-    ON SFHHOME.HPROPERTY = KL_PROPERTY.HPROPERTY
+FROM RAW_YARDI.KL_PROPERTY KP
 
-LEFT JOIN RAW_YARDI.SFHMARKET
-    ON SFHMARKET.hmy = SFHHOME.HMARKET
+LEFT JOIN RAW_YARDI.PROPBUT_LISTING PBL
+    ON PBL.HCODE = KP.HPROPERTY
 
-LEFT JOIN RAW_YARDI.UNIT
-    ON UNIT.HPROPERTY = KL_PROPERTY.HPROPERTY
+LEFT JOIN RAW_YARDI.SFHHOME SH
+    ON SH.HPROPERTY = KP.HPROPERTY
 
-LEFT JOIN RAW_YARDI.ATTRIBUTES
-    ON ATTRIBUTES.HPROP = KL_PROPERTY.HPROPERTY
+LEFT JOIN RAW_YARDI.UNIT U
+    ON U.HPROPERTY = KP.HPROPERTY
 
-LEFT JOIN RAW_FINDIGS_ETL.UNITS
-    ON UPPER(LEFT(UNITS.PMS_UNIT_ID, 8)) = UPPER(KL_PROPERTY.YARDI_ID)
+LEFT JOIN RAW_YARDI.ATTRIBUTES A
+    ON A.HPROP = KP.HPROPERTY
 
-/* SeekNow (Primary Media Source) */
+LEFT JOIN DATAHUB.PROPERTY_DEVICE PD
+    ON PD.PROPERTY_ID = KP.HPROPERTY
+
+/* FINDIGS (DEDUPED) */
 LEFT JOIN (
     SELECT
-        MIN(UPPER(p.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER))
-            AS CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+        UPPER(LEFT(L.PMS_UNIT_ID, 8)) AS PMS_ID,
+        ANY_VALUE(L.FINDIGS_UNIT_ID) AS FINDIGS_UNIT_ID
+    FROM RAW_FINDIGS_ETL.LISTINGS L
+    WHERE L.LISTING_IS_PRIVATE = 'FALSE'
+      AND L.LISTING_IS_ACTIVE = 'TRUE'
+    GROUP BY UPPER(LEFT(L.PMS_UNIT_ID, 8))
+) FDU
+    ON FDU.PMS_ID = UPPER(KP.YARDI_ID)
+
+/* SEEKNOW */
+LEFT JOIN (
+    SELECT
+        MIN(UPPER(p.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER)) AS CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
         a.SEEKER360ASSETS_WALKTHROUGHURL,
         ARRAY_AGG(p.PHOTO_URL) AS IMAGES
     FROM RAW_SEEKNOW.VW_ASSETS_LATEST a
@@ -212,39 +228,36 @@ LEFT JOIN (
         ON a.INSPECTIONID = p.INSPECTIONID
     WHERE p.SERVICETYPE = 'Rental Marketing'
       AND p.INSPECTIONSTATUS = 'complete'
-    GROUP BY
-        a.INSPECTIONID,
-        a.SEEKER360ASSETS_WALKTHROUGHURL
+    GROUP BY a.INSPECTIONID, a.SEEKER360ASSETS_WALKTHROUGHURL
 ) IM
-    ON IM.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
-       = UPPER(KL_PROPERTY.YARDI_ID)
+    ON IM.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER = UPPER(KP.YARDI_ID)
 
-/* Rently (Fallback Media Source) */
+/* RENTLY */
 LEFT JOIN RAW_RENTLY.URL_LISTINGS RL
-    ON UPPER(KL_PROPERTY.YARDI_ID) = UPPER(RL.YARDI_PROPERTY_CODE)
+    ON UPPER(KP.YARDI_ID) = UPPER(RL.YARDI_PROPERTY_CODE)
 
-/* Rental Fees */
-LEFT JOIN RAW_YARDI.SFHUNITDET TechFee
-    ON TechFee.hmarket = SFHHOME.HMARKET
-   AND TechFee.HACCT = 392
-   AND TechFee.DAMOUNT <> 0
+/* FEES */
+LEFT JOIN RAW_YARDI.SFHUNITDET TF
+    ON TF.hmarket = SH.HMARKET
+   AND TF.HACCT = 392
+   AND TF.DAMOUNT <> 0
 
-LEFT JOIN RAW_YARDI.SFHUNITDET PoolMaint
-    ON PoolMaint.hmarket = SFHHOME.HMARKET
-   AND PoolMaint.HACCT = 409
-   AND PoolMaint.DAMOUNT <> 0
+LEFT JOIN RAW_YARDI.SFHUNITDET PMF
+    ON PMF.hmarket = SH.HMARKET
+   AND PMF.HACCT = 409
+   AND PMF.DAMOUNT <> 0
 
-LEFT JOIN RAW_YARDI.SFHUNITDET MoveInFee
-    ON MoveInFee.hmarket = SFHHOME.HMARKET
-   AND MoveInFee.HACCT = 421
-   AND MoveInFee.DAMOUNT <> 0
+LEFT JOIN RAW_YARDI.SFHUNITDET MIF
+    ON MIF.hmarket = SH.HMARKET
+   AND MIF.HACCT IN (421, 730)
+   AND MIF.DAMOUNT <> 0
 
 WHERE
     (
-        IFNULL(PROPBUT_LISTING.LISTINGSTATUS, 'Off Market') <> 'Off Market'
+        IFNULL(PBL.LISTINGSTATUS, 'Off Market') <> 'Off Market'
         OR (
-            KL_PROPERTY.ACQUISITION_DATE IS NOT NULL
-            AND KL_PROPERTY.SALE_DATE IS NULL
+            KP.ACQUISITION_DATE IS NOT NULL
+            AND KP.SALE_DATE IS NULL
         )
     );
 
