@@ -237,7 +237,7 @@ VALUES  (
 	,'Property List'
 	,'Hunter Warfield - Sheet 1.txt'
 	,'pcheffer@hunterwarfield.com'
-	,'evictions@kairosliving.com;scooper@kairosliving.com;botten@kairosliving.com'
+	,'evictions@kairosliving.com;scooper@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the current property list for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),(
@@ -378,7 +378,7 @@ VALUES  (
 	,'Property List'
 	,'Flex Property Set Up - YARDI PROPERTY LIST_SFR.txt'
 	,'chantee@getflex.com'
-	,'propertymgr@kairosliving.com;scooper@kairosliving.com;bhobbs@kairosliving.com;jsaxon@kairosliving.com;botten@kairosliving.com'
+	,'propertymgr@kairosliving.com;scooper@kairosliving.com;bhobbs@kairosliving.com;jsaxon@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the recent closings for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),
@@ -847,7 +847,7 @@ VALUES  (
 	,'Atlanta Community Services'
 	,'Atlanta Community Services.txt'
 	,'sherry@atlantacommunityservices.com;s.vernon@atlantacommunityservices.com'
-	,'tyates@kairosliving.com;jcoopmans@kairosliving.com;botten@kairosliving.com'
+	,'tyates@kairosliving.com;jcoopmans@kairosliving.com'
 	,'<html>Hello!<br><br>Please find the monthly inspection report for Kairos Living attached. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
 	),(
@@ -862,7 +862,7 @@ VALUES  (
     'The Highlands Community Services',
     'The Highlands Community Services.txt',
     'CommunityCare@Sentrymgt.com;highlandsmaconpresident@gmail.com',
-    'jcoopmans@kairosliving.com;botten@kairosliving.com',
+    'jcoopmans@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list to ensure accurate verification of resident status. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
     '/exportdata/',
     '1'
@@ -878,7 +878,7 @@ VALUES  (
     'The Highlands Community Services',
     'The Highlands Community Services.txt',
     'CommunityCare@Sentrymgt.com;highlandsmaconpresident@gmail.com',
-    'jcoopmans@kairosliving.com;botten@kairosliving.com',
+    'jcoopmans@kairosliving.com',
     '<html>Hello!<br><br>Please find attached our updated residents list to ensure accurate verification of resident status. Reach out if you have any questions.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
     '/exportdata/',
     '1'
