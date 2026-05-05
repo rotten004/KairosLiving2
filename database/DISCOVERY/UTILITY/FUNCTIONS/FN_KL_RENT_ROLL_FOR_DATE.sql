@@ -11,7 +11,9 @@ CREATE OR REPLACE FUNCTION UTILITY.FN_KL_RENT_ROLL_FOR_DATE (CalculationPeriod d
 
 /*01.09.2024 - BO - Added new deposit types and base rent/amenity break out */		
 
-/*09.30.2025 - BO - Worked in updates for Deferred deposits */		
+/*09.30.2025 - BO - Worked in updates for Deferred deposits */	
+
+/*05.04.2026 - BO - Added caluse for Rent / Rent Only for the midmonth lease renewals  */	
 
 /*SET CalculationPeriod = TO_DATE('10/31/2019','AUTO');*/
 
@@ -68,7 +70,9 @@ SELECT
 		  WHEN LeaseAtDate."Lease Start" IS NULL AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes' 
 		  WHEN LeaseAtDate."Lease End" < DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY((CalculationPeriod))) AND OccupiedOnly."Occupancy Status On Date" = 'Occupied' THEN 'Yes'
 		  ELSE 'No' END AS "MTM"
-	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentCharges."Rent",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+	,CASE WHEN  b."Total Days Occupied" > 0 AND Renewals."Renewal Date" IS NOT NULL AND LAST_DAY(LeaseAtDate."Lease Start",'MONTH') = LAST_DAY(CalculationPeriod,'MONTH') AND LeaseAtDate."Lease Start" < LAST_DAY(CalculationPeriod,'MONTH') THEN IFNULL(MostRecentLease.cRENT,0) + IFNULL(Amenity_Fee,0)
+	      	/*^^05.04.2026 - Added clause for if a renewal happens mid month. Want to grab the latest rent, not the mixed rent from the ledger*/
+		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentCharges."Rent",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
 		  ELSE 0.00 END AS "Rent (Per Month)"
 	,CASE WHEN IFNULL(MTMCharges."MTM Charges",0.00) < 0 THEN 0 -- Added 7.7.2021 
 		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(MTMCharges."MTM Charges",0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
@@ -98,7 +102,9 @@ SELECT
 
 		  ,"Total Days Occupied"
 
-	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentOnlyCharges.Rent_Only,0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
+	,CASE WHEN  b."Total Days Occupied" > 0 AND Renewals."Renewal Date" IS NOT NULL AND LAST_DAY(LeaseAtDate."Lease Start",'MONTH') = LAST_DAY(CalculationPeriod,'MONTH') AND  LeaseAtDate."Lease Start" < LAST_DAY(CalculationPeriod,'MONTH') THEN IFNULL(MostRecentLease.cRENT,0) 
+	      	/*^^05.04.2026 - Added clause for if a renewal happens mid month. Want to grab the latest rent, not the mixed rent from the ledger*/
+		  WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthRentOnlyCharges.Rent_Only,0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
 		  ELSE 0.00 END AS "Base Rent Only"		
 	,CASE WHEN  b."Total Days Occupied" > 0 THEN ROUND(IFNULL(LeaseMonthAmenityOnlyCharges.Amenity_Fee,0.00)  / b."Total Days Occupied" * DATEDIFF(DAY,LAST_DAY(DATEADD(MONTH,-1,CalculationPeriod)),DATEFROMPARTS(Year(CalculationPeriod),MONTH(CalculationPeriod),DAY(LAST_DAY(CalculationPeriod)))),0.00)  
 		  ELSE 0.00 END AS "Amenity Fee"				    
