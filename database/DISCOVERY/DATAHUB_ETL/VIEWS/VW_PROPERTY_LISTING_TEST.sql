@@ -184,49 +184,59 @@ LEFT OUTER JOIN (
 
 LEFT OUTER JOIN (
 
+    WITH LATEST_INSPECTION AS (
+
+        SELECT
+            CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+            INSPECTIONID,
+            MAX(INSPECTIONDATE) AS MAX_INSPECTION_DATE
+
+        FROM RAW_SEEKNOW.VW_PHOTOS_LATEST
+
+        GROUP BY
+            CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+            INSPECTIONID
+
+        QUALIFY ROW_NUMBER() OVER (
+            PARTITION BY CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
+            ORDER BY MAX(INSPECTIONDATE) DESC
+        ) = 1
+    )
+
     SELECT
-        CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+        v.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
 
         ARRAY_AGG(
 
             OBJECT_CONSTRUCT(
 
-                'image_url', PHOTO_URL,
+                'image_url',
+                v.PHOTO_URL,
 
                 'ai_room',
 
                 CASE
-                    WHEN SERVICETYPE = 'Rental Marketing'
-                        THEN COALESCE(AI_ROOM, '')
+                    WHEN v.SERVICETYPE = 'Rental Marketing'
+                        THEN COALESCE(v.AI_ROOM, '')
 
-                    ELSE COALESCE(PHOTO_TITLE, '')
+                    ELSE COALESCE(
+                        TRIM(REPLACE(v.PHOTO_TITLE, '\n', ' ')),
+                        ''
+                    )
                 END
-
             )
 
         ) AS IMAGE_JSON
 
-    FROM (
+    FROM RAW_SEEKNOW.VW_PHOTOS_LATEST v
 
-        SELECT
-            CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
-            PHOTO_URL,
-            AI_ROOM,
-            PHOTO_TITLE,
-            SERVICETYPE,
-            INSPECTIONDATE,
-            ROW_NUMBER() OVER (
-                PARTITION BY CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
-                ORDER BY INSPECTIONDATE DESC
-            ) AS RN
+    INNER JOIN LATEST_INSPECTION li
+        ON v.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER = li.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
+        AND v.INSPECTIONID = li.INSPECTIONID
 
-        FROM RAW_SEEKNOW.VW_PHOTOS_LATEST
+    WHERE v.PHOTO_URL IS NOT NULL
 
-    ) x
-
-    -- only latest inspection per property
-    WHERE RN = 1
-    GROUP BY CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
+    GROUP BY v.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
 
 ) sk
     ON LOWER(p.YARDI_PROPERTY_CODE)

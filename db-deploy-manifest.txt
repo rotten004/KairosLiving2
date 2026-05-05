@@ -40,5 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## few changes made
+## few more changes made
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING_TEST.sql
