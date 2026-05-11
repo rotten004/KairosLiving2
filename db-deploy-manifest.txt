@@ -40,5 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Initial Add of RESIDENT_MEMO
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_RESIDENT_MEMO.sql
+database/DISCOVERY/KAIROS_API/WEBHOOK/VIEWS/VW_API_WORK_ORDER_V1.sql
+database/DISCOVERY/GOOGLE/TABLES/GA4_DATA/alter.sql
