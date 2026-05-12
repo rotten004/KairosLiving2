@@ -40,9 +40,4 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Initial Add of RESIDENT_MEMO
-## Adding again
-##
-## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_RESIDENT_MEMO.sql
-
-database/DISCOVERY/DV_STAGE/VIEWS/VW_LINK_YARDI_PROPERTY.sql
+database/DISCOVERY/GOOGLE/TABLES/GA4_DATA/PAGE_VIEW_DATA.sql
