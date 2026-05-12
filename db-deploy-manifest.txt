@@ -40,8 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## Initial Add of CALL_DISTRIBUTION
-##
-## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_RESIDENT_MEMO.sql
 
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_CALL_DISTRIBUTION.sql
+
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_WORK_ORDER.sql
