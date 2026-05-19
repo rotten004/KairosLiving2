@@ -41,4 +41,6 @@
 
 #################################################################
 ## UPdated Agent_Session to use new missed call count column, CALLS_UNANSWERED_BY_AGENT_COUNT, for MISSED_CALLS_COUNT
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_AGENT_SESSION.sql
+## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_AGENT_SESSION.sql
+
+database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_SEND_EMAIL_CONFIG/002_LOAD_TABLE_PIPELINE_SEND_EMAIL_CONFIG.sql
