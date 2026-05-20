@@ -1,34 +1,34 @@
 /*CHANGE*/
 
-CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY (
-    TAG,
-    HEADING,
-    TYPE,
-    ADDRESS,
-    RENT,
-    DEPOSIT,
-    BEDROOMS,
-    BATHROOMS,
-    PETS,
-    SIZE,
-    DESCRIPTION,
-    IMAGES,
-    LOCKBOX,
-    LOCKBOX_INSTRUCTION,
-    MARKET_ID,
-    PRELEASE,
-    ACTIVE,
-    AGENT_EMAIL,
-    AGENT_PHONE,
-    APPLICATION_URL,
-    AVAILABLE_DATE,
-    VIDEO_URL,
-    SPECIAL_OFFER,
-    SPECIAL_OFFER_DESCRIPTION,
-    SPECIAL_OFFER_END_DATE,
-    AMENITIES,
-    RENTAL_FEES
-) AS
+create or replace view DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY(
+	TAG,
+	HEADING,
+	TYPE,
+	ADDRESS,
+	RENT,
+	DEPOSIT,
+	BEDROOMS,
+	BATHROOMS,
+	PETS,
+	SIZE,
+	DESCRIPTION,
+	IMAGES,
+	LOCKBOX,
+	LOCKBOX_INSTRUCTION,
+	MARKET_ID,
+	PRELEASE,
+	ACTIVE,
+	AGENT_EMAIL,
+	AGENT_PHONE,
+	APPLICATION_URL,
+	AVAILABLE_DATE,
+	VIDEO_URL,
+	SPECIAL_OFFER,
+	SPECIAL_OFFER_DESCRIPTION,
+	SPECIAL_OFFER_END_DATE,
+	AMENITIES,
+	RENTAL_FEES
+) as
 
 SELECT
     UPPER(KP.YARDI_ID) AS TAG,
@@ -134,16 +134,42 @@ SELECT
         ELSE NULL
     END AS SPECIAL_OFFER_END_DATE,
 
-    /* Amenities */
-    ARRAY_COMPACT(
-        ARRAY_CAT(
-            SPLIT(COALESCE(PBL.COMMUNITYAMENITIES, ''), ','),
-            ARRAY_CAT(
-                SPLIT(COALESCE(PBL.AMENITIES, ''), ','),
-                SPLIT(COALESCE(PBL.IMPORTEDAMENITIES, ''), ',')
-            )
-        )
-    ) AS AMENITIES,
+   /* Amenities */
+ARRAY_COMPACT(
+    SPLIT(
+        NULLIF(
+            CASE 
+                WHEN COALESCE(PBL.COMMUNITYAMENITIES, '') != '' 
+                     AND COALESCE(PBL.IMPORTEDAMENITIES, '') != '' 
+                    THEN CONCAT(
+                        COALESCE(PBL.AMENITIES, ''),
+                        ',',
+                        PBL.COMMUNITYAMENITIES,
+                        ',',
+                        PBL.IMPORTEDAMENITIES
+                    )
+
+                WHEN COALESCE(PBL.COMMUNITYAMENITIES, '') != '' 
+                    THEN CONCAT(
+                        COALESCE(PBL.AMENITIES, ''),
+                        ',',
+                        PBL.COMMUNITYAMENITIES
+                    )
+
+                WHEN COALESCE(PBL.IMPORTEDAMENITIES, '') != '' 
+                    THEN CONCAT(
+                        COALESCE(PBL.AMENITIES, ''),
+                        ',',
+                        PBL.IMPORTEDAMENITIES
+                    )
+
+                ELSE COALESCE(PBL.AMENITIES, '')
+            END,
+            ''
+        ),
+        ','
+    )
+) AS AMENITIES,
 
     /* Rental Fees */
     ARRAY_COMPACT(
@@ -316,6 +342,6 @@ WHERE
             AND KP.SALE_DATE IS NULL
         )
     );
-
+    
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY;
