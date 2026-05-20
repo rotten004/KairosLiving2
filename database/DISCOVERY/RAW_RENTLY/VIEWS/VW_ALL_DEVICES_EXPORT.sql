@@ -31,6 +31,14 @@ SELECT
     ,is_current                             
 FROM RAW_RENTLY_ETL.ALL_DEVICES_EXPORT
 WHERE property_id is not null 
+AND SHA1(UPPER(CONCAT_WS('|',
+        property_id,
+        api_code,
+        device_type,
+        device_name,
+        product_name,
+        hub_serial_number
+    ))) IS NOT NULL
 ;
 
 /*ROLLBACK*/
