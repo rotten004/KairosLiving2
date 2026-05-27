@@ -25,6 +25,42 @@ WITH prsp AS (
        AND Status IN ('New Lead', 'Pre-Tour Outreach', 'Scheduled Tour','Abandoned Tour','Completed Tour','Waitlist')
   GROUP BY Yardi_Property_Code__c 
 )
+, propbut_uw AS (
+    SELECT hcode
+          ,homeid
+          ,dealname
+      FROM raw_yardi.propbut_underwriting
+)
+, propbut_spec AS (
+    SELECT hcode
+          ,fencedinyard
+      FROM raw_yardi.propbut_specs
+)
+, propbut_auth AS (
+    SELECT hcode
+          ,LISTAGG(
+               CASE WHEN Requirement = 'Delay Move In'
+                    THEN Requirement_Details
+                    ELSE CONCAT(Requirement, ': ', Requirement_Details)
+               END, ','
+           ) AS Requirements
+      FROM raw_yardi.propbut_authority
+  GROUP BY hcode
+)
+, sfyp_id AS (
+    SELECT Yardi_Property_Code__c
+          ,Id
+      FROM SALESFORCE.YARDI_PROPERTY
+     WHERE is_current = true
+)
+, active_groups AS (
+    SELECT Desired_Property__c
+          ,COUNT(*) AS Active_Groups_Count
+      FROM SALESFORCE.OPPORTUNITY_APPLICANT
+     WHERE is_current = true
+       AND StageName IN ('Application Started','Decision Assist Review','Kairos QA','Approved','Lease Execution')
+  GROUP BY Desired_Property__c
+)
 , statusupdate AS (
     SELECT hUnit
         ,MAX(dtDateOccurred) AS dtOccurred
@@ -64,7 +100,9 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
       ,unit.srent                                   AS Listed_Rental_Price
       ,amenityfee.amenfee                           AS Amenity_Fee
       ,crosssell.available_count                    AS Cross_Sell_Available
-      ,'N/A'                                        AS Concession_Description
+      ,CASE WHEN marketing.marketingstrategy not in ('Agent Represented', 'Inventory Control', 'Pending Marketing Photos')
+            THEN marketing.marketingstrategy
+            ELSE '' END                             AS Concession_Description
       ,0                                            AS Concession_Amount
       ,'1900-01-01'                                 AS Concession_Start_Date
       ,'1900-01-01'                                 AS Concession_End_Date
@@ -78,6 +116,20 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
         THEN substr(marketing.ListingAgent,0,(LENGTH(marketing.ListingAgent)-11))
         ELSE marketing.listingagent END             AS Listing_Agent
    
+      -- Start New Fields 2
+      ,sf_homes.Id                                                    AS Homes
+      ,propbut_uw.dealname                                            AS Community_Deal_Name
+      ,IFF(propbut_spec.fencedinyard IS NOT NULL, TRUE, FALSE)        AS Fenced_In_Yard
+      ,sf_homes.Floorplan_Model__c                                    AS Floorplan_Model
+      ,IFF(kl_prop.hoa IS NOT NULL, TRUE, FALSE)                      AS HOA_Required
+      ,IFF(marketing.pestissues IS NOT NULL, TRUE, FALSE)             AS Major_Pest_Issues
+      ,NVL(active_groups.Active_Groups_Count, 0)::NUMBER(38,0)        AS Active_Groups_Count
+      ,kl_status.installed_device                                     AS Installed_Device_Smart_Lock
+      ,propbut_auth.Requirements                                      AS Leasing_Requirements
+      ,TRY_TO_BOOLEAN(kl_status.on_hold::STRING)                      AS On_Hold
+      ,kl_status.hold_reason                                          AS Hold_Reasons
+      -- End New Fields 2
+
       ,GREATEST(NVL(prop.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(home.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(mark.dtLastModified,'1900-01-01 00:00:00.000')
@@ -86,6 +138,8 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
                ,NVL(statusupdate.dtOccurred,'1900-01-01 00:00:00.000')
                ,NVL(rently.lastmodified,'1900-01-01 00:00:00.000')
                ,NVL(tent.dtlastmodified,'1900-01-01 00:00:00.000')
+               ,NVL(marketingaudit.dtLastModified,'1900-01-01 00:00:00.000')
+               ,NVL(holdaudit.dtLastModified,'1900-01-01 00:00:00.000')
                 )::TIMESTAMP_NTZ(9)                 AS greatest_etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
   FROM raw_yardi.Property                           AS prop
@@ -152,8 +206,26 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
         WHERE l.ETL_INSERTED_DTM = (SELECT MAX(ETL_INSERTED_DTM) FROM RAW_FINDIGS_ETL.LISTINGS)
             AND l.LISTING_IS_PRIVATE = FALSE
     ) f ON LOWER(kl_prop.YARDI_ID) = LOWER(SPLIT_PART(f.PMS_UNIT_ID, '|', 1))
-  LEFT OUTER JOIN                                   prsp            ON prsp.hProperty = prop.hmy 
-  LEFT OUTER JOIN                                   lead            ON lead.Yardi_Property_Code__c = prop.sCode 
+  LEFT OUTER JOIN                                   prsp            ON prsp.hProperty = prop.hmy
+  LEFT OUTER JOIN                                   lead            ON lead.Yardi_Property_Code__c = prop.sCode
+  LEFT OUTER JOIN                                   propbut_uw      ON propbut_uw.hcode = prop.hmy
+  LEFT OUTER JOIN SALESFORCE.HOMES                  AS sf_homes     ON sf_homes.Id = propbut_uw.homeid AND sf_homes.IS_CURRENT = true
+  LEFT OUTER JOIN                                   propbut_spec    ON propbut_spec.hcode = prop.hmy
+  LEFT OUTER JOIN                                   propbut_auth    ON propbut_auth.hcode = prop.hmy
+  LEFT OUTER JOIN                                   sfyp_id         ON sfyp_id.Yardi_Property_Code__c = prop.sCode
+  LEFT OUTER JOIN                                   active_groups   ON active_groups.Desired_Property__c = sfyp_id.Id
+  LEFT OUTER JOIN (
+    SELECT WOBUT_MARKETING.HCODE, MAX(DTTIMESTAMP) AS dtLastModified
+    FROM RAW_YARDi.AuditTableEntry
+    INNER JOIN RAW_YARDI.WOBUT_MARKETING ON WOBUT_MARKETING.HMY = AuditTableEntry.HOBJPOINTER AND AuditTableEntry.HOBJPOINTER = WOBUT_MARKETING.hmy
+    WHERE sTableName = 'WOBUT_MARKETING'
+    GROUP BY WOBUT_MARKETING.HCODE)                 MARKETINGAUDIT  ON MARKETINGAUDIT.HCODE = marketing.HCODE
+LEFT OUTER JOIN (
+    SELECT PROPBUT_HOLDREASONS.HCODE, MAX(DTTIMESTAMP) AS dtLastModified
+    FROM RAW_YARDi.AuditTableEntry
+    INNER JOIN RAW_YARDI.PROPBUT_HOLDREASONS ON PROPBUT_HOLDREASONS.HMY = AuditTableEntry.HOBJPOINTER AND AuditTableEntry.HOBJPOINTER = PROPBUT_HOLDREASONS.hmy
+    WHERE sTableName = 'PROPBUT_HOLDREASONS'
+    GROUP BY PROPBUT_HOLDREASONS.HCODE)             HOLDAUDIT       ON HOLDAUDIT.HCODE = kl_prop.HPROPERTY
  WHERE Formatted_Address_ID IS NOT NULL
 ;
 

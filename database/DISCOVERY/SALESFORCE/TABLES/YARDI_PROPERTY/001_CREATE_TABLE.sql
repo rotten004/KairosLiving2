@@ -56,7 +56,22 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROPERTY (
     ,Short_URL_Findigs_Application_Link__c      VARCHAR
     ,Property_Sale_Date__c                      TIMESTAMP_NTZ(9)
 
-	,ETL_INSERTED_DATE                          TIMESTAMP_NTZ(9)    NOT NULL 
+    -- New Fields 2
+    ,Community_Deal_Name__c                     VARCHAR
+    ,Fenced_In_Yard__c                          BOOLEAN
+    ,Floorplan_Model__c                         VARCHAR(255)
+    ,HOA_Required__c                            BOOLEAN
+    ,Acquisition_Status__c                      VARCHAR
+    ,Days_Ready__c                              NUMBER(18,0)
+    ,Major_Pest_Issues__c                       BOOLEAN
+    ,Reserved_Group__c                          VARCHAR(50)
+    ,Active_Groups_Count__c                     NUMBER(18,0)
+    ,Installed_Device_Smart_Lock__c             VARCHAR
+    ,Leasing_Requirements__c                    VARCHAR
+    ,On_Hold__c                                 BOOLEAN
+    ,Hold_Reasons__c                            VARCHAR
+
+	,ETL_INSERTED_DATE                          TIMESTAMP_NTZ(9)    NOT NULL
 	,ETL_INSERTED_BY                            VARCHAR(100)        NOT NULL 
 	,IS_CURRENT                                 BOOLEAN             NOT NULL 
 	,ETL_TASK_KEY                               NUMBER(38,0)        NOT NULL 

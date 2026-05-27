@@ -39,7 +39,20 @@ CREATE OR REPLACE TABLE dv_stage.link_yardi_property (
    -- End New Fields
    ,Marketing_Strategy          VARCHAR
    ,Listing_Agent               VARCHAR
-   ,etl_inserted_date           TIMESTAMP_NTZ(9)    NOT NULL 
+   -- Start New Fields 2
+   ,Homes                       VARCHAR(50)
+   ,Community_Deal_Name         VARCHAR
+   ,Fenced_In_Yard              BOOLEAN
+   ,Floorplan_Model             VARCHAR(255)
+   ,HOA_Required                BOOLEAN
+   ,Major_Pest_Issues           BOOLEAN
+   ,Active_Groups_Count         NUMBER(38,0)
+   ,Installed_Device_Smart_Lock VARCHAR
+   ,Leasing_Requirements        VARCHAR
+   ,On_Hold                     BOOLEAN
+   ,Hold_Reasons                VARCHAR
+   -- End New Fields 2
+   ,etl_inserted_date           TIMESTAMP_NTZ(9)    NOT NULL
    ,etl_inserted_by             VARCHAR(50)         NOT NULL
    ,etl_task_key                NUMBER(38,0) 	    NOT NULL       
 );

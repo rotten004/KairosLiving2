@@ -55,6 +55,21 @@ WITH CTE AS (
           ,NULLIF(t.$51::STRING,'')                         AS Short_URL_Findigs_Application_Link__c
           ,NULLIF(t.$52::STRING,'')                         AS Property_Sale_Date__c
           -- End New Fields
+          -- Begin New Fields 2
+          ,NULLIF(t.$53::STRING,'')                         AS Acquisition_Status__c
+          ,TRY_TO_NUMBER(NULLIF(t.$54::STRING,''),18,0)     AS Days_Ready__c
+          ,NULLIF(t.$55::STRING,'')                         AS Reserved_Group__c
+          ,NULLIF(t.$56::STRING,'')                         AS Community_Deal_Name__c
+          ,TRY_TO_BOOLEAN(NULLIF(t.$57::STRING,''))         AS Fenced_In_Yard__c
+          ,NULLIF(t.$58::STRING,'')                         AS Floorplan_Model__c
+          ,TRY_TO_BOOLEAN(NULLIF(t.$59::STRING,''))         AS HOA_Required__c
+          ,TRY_TO_BOOLEAN(NULLIF(t.$60::STRING,''))         AS Major_Pest_Issues__c
+          ,TRY_TO_NUMBER(NULLIF(t.$61::STRING,''),18,0)     AS Active_Groups_Count__c
+          ,NULLIF(t.$62::STRING,'')                         AS Installed_Device_Smart_Lock__c
+          ,NULLIF(t.$63::STRING,'')                         AS Leasing_Requirements__c
+          ,TRY_TO_BOOLEAN(NULLIF(t.$64::STRING,''))         AS On_Hold__c
+          ,NULLIF(t.$65::STRING,'')                         AS Hold_Reasons__c
+          -- End New Fields 2
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROPERTY/YARDI_PROPERTY.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL 
        AND Address__c IS NOT NULL 
@@ -116,7 +131,22 @@ SELECT Id
       ,Findigs_Application_Link__c
       ,Short_URL_Findigs_Application_Link__c
       ,Property_Sale_Date__c
-       -- End New Fields
+      -- End New Fields
+      -- Begin New Fields 2
+      ,Acquisition_Status__c
+      ,Days_Ready__c
+      ,Reserved_Group__c
+      ,Community_Deal_Name__c
+      ,Fenced_In_Yard__c
+      ,Floorplan_Model__c
+      ,HOA_Required__c
+      ,Major_Pest_Issues__c
+      ,Active_Groups_Count__c
+      ,Installed_Device_Smart_Lock__c
+      ,Leasing_Requirements__c
+      ,On_Hold__c
+      ,Hold_Reasons__c
+      -- End New Fields 2
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current

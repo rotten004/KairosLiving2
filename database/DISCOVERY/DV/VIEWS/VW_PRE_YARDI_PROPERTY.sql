@@ -42,11 +42,32 @@ SELECT sp.id                                      AS "Id"
       ,sp.Short_URL_Findigs_Application_Link__c   AS "Short_URL_Findigs_Application_Link__c"
       ,yp.Property_Sale_Date                      AS "Property_Sale_Date__c"
       -- End New Fields
+      -- Start New Fields 2
+      ,yp.Homes                                   AS "Homes__c"
+      ,yp.Community_Deal_Name                     AS "Community_Deal_Name__c"
+      ,yp.Fenced_In_Yard                          AS "Fenced_In_Yard__c"
+      ,yp.Floorplan_Model                         AS "Floorplan_Model__c"
+      ,yp.HOA_Required                            AS "HOA_Required__c"
+      ,yp.Major_Pest_Issues                       AS "Major_Pest_Issues__c"
+      ,yp.Active_Groups_Count                     AS "Active_Groups_Count__c"
+      ,yp.Installed_Device_Smart_Lock             AS "Installed_Device_Smart_Lock__c"
+      ,yp.Leasing_Requirements                    AS "Leasing_Requirements__c"
+      ,yp.On_Hold                                 AS "On_Hold__c"
+      ,yp.Hold_Reasons                            AS "Hold_Reasons__c"
+      ,sp.Acquisition_Status__c                   AS "Acquisition_Status__c"
+      ,sp.Days_Ready__c                           AS "Days_Ready__c"
+      ,sp.Reserved_Group__c                       AS "Reserved_Group__c"
+      -- End New Fields 2
       ,CONCAT(NULLIF(yp.Address,''),' ',NULLIF(yp.city,''),' ',NULLIF(yp.state,''),' ',NULLIF(yp.zip,''))   AS "Name"
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_property AS yp 
   LEFT JOIN salesforce.yardi_property AS sp ON sp.Yardi_Property_Code__c = yp.Yardi_Property_Code and is_current = true
+-- for testing only
+  -- WHERE yp.state = 'FL'
+  -- for testing only
     QUALIFY ROW_NUMBER() OVER (PARTITION BY yp.Yardi_Property_Code ORDER BY yp.etl_inserted_date DESC) = 1
+
+
 ;
 
 /*ROLLBACK*/

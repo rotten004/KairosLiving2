@@ -52,16 +52,29 @@ SELECT
     ,Yardi_Property_Status__c
     ,Yardi_Property_URL__c
     ,Zip__c
+    ,Findigs_Application_Link__c
+    ,Short_URL_Findigs_Application_Link__c
+    ,Property_Sale_Date__c
 
-    ,NULL AS Findigs_Application_Link__c
-    ,NULL AS Short_URL_Findigs_Application_Link__c
-    ,NULL AS Property_Sale_Date__c
+    ,NULL AS Community_Deal_Name__c
+    ,NULL AS Fenced_In_Yard__c
+    ,NULL AS Floorplan_Model__c
+    ,NULL AS HOA_Required__c
+    ,NULL AS Acquisition_Status__c
+    ,NULL AS Days_Ready__c
+    ,NULL AS Major_Pest_Issues__c
+    ,NULL AS Reserved_Group__c
+    ,NULL AS Active_Groups_Count__c
+    ,NULL AS Installed_Device_Smart_Lock__c
+    ,NULL AS Leasing_Requirements__c
+    ,NULL AS On_Hold__c
+    ,NULL AS Hold_Reasons__c
 
-	,ETL_INSERTED_DATE 
-	,ETL_INSERTED_BY 
-	,IS_CURRENT 
-	,ETL_TASK_KEY 
-	,HASH_DIFF_KEY 
+	,ETL_INSERTED_DATE
+	,ETL_INSERTED_BY
+	,IS_CURRENT
+	,ETL_TASK_KEY
+	,HASH_DIFF_KEY
 
 FROM SALESFORCE.YARDI_PROPERTY_BKP;
 
