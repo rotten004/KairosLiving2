@@ -1,34 +1,34 @@
 /*CHANGE*/
 
-CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY (
-    TAG,
-    HEADING,
-    TYPE,
-    ADDRESS,
-    RENT,
-    DEPOSIT,
-    BEDROOMS,
-    BATHROOMS,
-    PETS,
-    SIZE,
-    DESCRIPTION,
-    IMAGES,
-    LOCKBOX,
-    LOCKBOX_INSTRUCTION,
-    MARKET_ID,
-    PRELEASE,
-    ACTIVE,
-    AGENT_EMAIL,
-    AGENT_PHONE,
-    APPLICATION_URL,
-    AVAILABLE_DATE,
-    VIDEO_URL,
-    SPECIAL_OFFER,
-    SPECIAL_OFFER_DESCRIPTION,
-    SPECIAL_OFFER_END_DATE,
-    AMENITIES,
-    RENTAL_FEES
-) AS
+create or replace view DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY(
+	TAG,
+	HEADING,
+	TYPE,
+	ADDRESS,
+	RENT,
+	DEPOSIT,
+	BEDROOMS,
+	BATHROOMS,
+	PETS,
+	SIZE,
+	DESCRIPTION,
+	IMAGES,
+	LOCKBOX,
+	LOCKBOX_INSTRUCTION,
+	MARKET_ID,
+	PRELEASE,
+	ACTIVE,
+	AGENT_EMAIL,
+	AGENT_PHONE,
+	APPLICATION_URL,
+	AVAILABLE_DATE,
+	VIDEO_URL,
+	SPECIAL_OFFER,
+	SPECIAL_OFFER_DESCRIPTION,
+	SPECIAL_OFFER_END_DATE,
+	AMENITIES,
+	RENTAL_FEES
+) as
 
 SELECT * EXCLUDE (RN)
 FROM (
@@ -84,15 +84,15 @@ FROM (
         /* Prelease */
         CASE
             WHEN PBL.LISTINGSTATUS IN ('Waitlist', 'Waitlist (Unmarketed)')
-                THEN 'true'
-            ELSE 'false'
+                THEN true
+            ELSE false
         END AS PRELEASE,
 
         /* Active */
         CASE
             WHEN PBL.LISTINGSTATUS IN ('Auto Showing', 'Waitlist')
-                THEN 'true'
-            ELSE 'false'
+                THEN true
+            ELSE false
         END AS ACTIVE,
 
         NULL AS AGENT_EMAIL,
@@ -131,8 +131,8 @@ END AS AVAILABLE_DATE,
 
         CASE
             WHEN PBL.SPECIALOFFERS = 'Yes'
-                THEN 'true'
-            ELSE 'false'
+                THEN true
+            ELSE false
         END AS SPECIAL_OFFER,
 
         CASE
