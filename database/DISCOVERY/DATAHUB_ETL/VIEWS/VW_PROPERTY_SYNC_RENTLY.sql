@@ -1,6 +1,6 @@
 /*CHANGE*/
 
-CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY (
+CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_SYNC_RENTLY_TEST (
     TAG,
     HEADING,
     TYPE,
@@ -111,7 +111,17 @@ FROM (
                 THEN 'https://rent.findigs.com/ba513318-90c8-4bb1-8f03-925d97a0c186'
         END AS APPLICATION_URL,
 
-        PBL.READYDATE AS AVAILABLE_DATE,
+        /* AVAILABLE_DATE */
+
+        CASE
+    WHEN PBL.READYDATE IS NOT NULL THEN
+        OBJECT_CONSTRUCT(
+            'year', YEAR(PBL.READYDATE),
+            'month', MONTH(PBL.READYDATE),
+            'day', DAY(PBL.READYDATE)
+        )
+    ELSE NULL
+END AS AVAILABLE_DATE,
 
         /* Video */
         COALESCE(
