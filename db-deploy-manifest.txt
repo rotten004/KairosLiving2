@@ -40,5 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## date format issue fix
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
+## Refactored to get speed of answer columns from call_log_export where the values are fractional.
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_AGENT_PERFORMANCE.sql
