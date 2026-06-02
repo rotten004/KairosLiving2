@@ -41,4 +41,6 @@
 
 #################################################################
 ## date format issue fix
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
+## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
+
+database/DISCOVERY/ETL_MGMT/TABLES/PIPELINE_SEND_EMAIL_CONFIG/002_LOAD_TABLE_PIPELINE_SEND_EMAIL_CONFIG.sql

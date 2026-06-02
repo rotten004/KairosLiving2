@@ -561,7 +561,7 @@ VALUES  (
 	,'Listed Properties'
 	,'Listed Properties'
 	,'GA Realtor Referral A - Listed Properties.txt'
-	,'kmiles@lanternrealestategroup.com;laina@extolrealtygroup.com;alockman@lanternrealestategroup.com'
+	,'kmilesrealtor@gmail.com;laina@extolrealtygroup.com;aglrealtor26@gmail.com'
 	,'wyerxa@kairosliving.com'
 	,'<html>HI there,<br /><br />Please see attached our current vacant and listed properties in your area.<br /><br />Thank you!<br />Kairos Living<br /><br />CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
@@ -576,7 +576,7 @@ VALUES  (
 	,'Open Applicants'
 	,'Open Applicants'
 	,'GA Realtor Referral A - Open Applicants.txt'
-	,'kmiles@lanternrealestategroup.com;laina@extolrealtygroup.com;alockman@lanternrealestategroup.com'
+	,'kmilesrealtor@gmail.com;laina@extolrealtygroup.com;aglrealtor26@gmail.com'
 	,'wyerxa@kairosliving.com'
 	,'<html>HI there,<br /><br />Please see attached our current vacant and listed properties in your area.<br /><br />Thank you!<br />Kairos Living<br /><br />CONFIDENTIALITY WARNING: This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>'
 	,'/exportdata/','1'
@@ -973,7 +973,7 @@ VALUES  (
 	'Listed Properties',
 	'Listed Properties',
     'FL Realtor Referral – Orlando - Listed Properties.txt',
-    'elizabeth@lanternrealestategroup.com',
+    'ElizabethGreerRealtor@gmail.com',
 	'leasing@kairosliving.com;wyerxa@kairosliving.com',
     '<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
 	'/exportdata/',
@@ -989,7 +989,7 @@ VALUES  (
 	'Open Applicants',
 	'Open Applicants',
 	'FL Realtor Referral – Orlando - Open Applicants.txt',
-	'elizabeth@lanternrealestategroup.com',
+	'ElizabethGreerRealtor@gmail.com',
 	'leasing@kairosliving.com;wyerxa@kairosliving.com',
 	'<html>Hi there,<br><br>Please see attached our current vacant and listed properties in your area.<br><br>Thank you!<br>Kairos Living<br><br><b>CONFIDENTIALITY WARNING:</b> This email may contain privileged or confidential information and is for the sole use of the intended recipient(s). Any unauthorized use or disclosure of this communication is prohibited. If you believe that you have received this email in error, please notify the sender immediately and delete it from your system.</html>',
 	'/exportdata/',
