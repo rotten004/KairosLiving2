@@ -10,9 +10,9 @@ SELECT soa.id                                             AS "Id"
       
       -- Salesforce identifiers (standard fields)
       -- DEVELOPMENT VALUES - NEED TO UPDATED FOR PRODUCTION --
-      ,CASE WHEN soa.AccountID IS NULL THEN '001Em000019dahDIAQ'
+      ,CASE WHEN soa.AccountID IS NULL THEN '001Qi00001J1Y7RIAV'
         ELSE soa.ACCOUNTID END                            AS "AccountId"
-      ,'012Em000008EQSfIAO'                               AS "RecordTypeId"
+      ,'012Qi000002upZlIAI'                               AS "RecordTypeId"
       ,soa.OwnerId                                        AS "OwnerId"
       -- DEVELOPMENT VALUES - NEED TO UPDATED FOR PRODUCTION --
 
@@ -120,7 +120,9 @@ SELECT soa.id                                             AS "Id"
       -- ,oa.Move_In_Amount_Due                              AS "Move_In_Amount_Due__c"
       ,oa.Approval_Amount                                 AS "Approval_Amount__c"
       ,oa.Applicant_Type                                  AS "Applicant_Type__c"
-      ,oa.Lease_Signed                                    AS "Lease_Signed__c"
+      ,TO_VARCHAR(
+        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Lease_Signed::TIMESTAMP_NTZ),
+        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Lease_Signed__c"
       -- End New Fields
 
       ,CASE WHEN soa.Name is not null then soa.Name

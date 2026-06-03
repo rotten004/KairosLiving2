@@ -459,6 +459,8 @@ INSERT OVERWRITE INTO SALESFORCE.HOMES (TABLE_KEY
 	,Fund__c
 	,Approved_For_Address_Pipeline__c
 	,Address_Change_Type__c
+	,Funds_to_Close__c
+	
 	,ETL_INSERTED_DATE                     
 	,ETL_INSERTED_BY                      
 	,IS_CURRENT                            
@@ -925,8 +927,9 @@ TABLE_KEY
 	,County_State_Lookup__c
 	,County_ZipCode_Lookup__c
 	,Fund__c
-	,null as Approved_For_Address_Pipeline__c
-	,null as Address_Change_Type__c
+	,Approved_For_Address_Pipeline__c
+	,Address_Change_Type__c
+	,null as Funds_to_Close__c
 	,ETL_INSERTED_DATE                     
 	,ETL_INSERTED_BY                      
 	,IS_CURRENT                            

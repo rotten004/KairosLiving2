@@ -460,9 +460,9 @@ CREATE OR REPLACE TABLE SALESFORCE.HOMES (
 	,County_ZipCode_Lookup__c 							VARCHAR(255)
 	,Homes_Appendix__c                                  VARCHAR(250)
 	,Fund__c											VARCHAR(255)
-
 	,Approved_For_Address_Pipeline__c					BOOLEAN
 	,Address_Change_Type__c  							VARCHAR(255)
+	,Funds_to_Close__c									NUMBER(18,2)
 	
 	,ETL_INSERTED_DATE                    				TIMESTAMP_NTZ(9) NOT NULL 
 	,ETL_INSERTED_BY                      				VARCHAR(100) NOT NULL 

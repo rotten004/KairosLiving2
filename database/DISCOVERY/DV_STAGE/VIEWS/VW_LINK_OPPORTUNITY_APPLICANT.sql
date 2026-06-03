@@ -180,16 +180,17 @@ SELECT
 
       -- Adding Stage, derived field
       ,CASE WHEN t.Resident_Status in ('Future','Current') 
-                AND tp.TOTAL_AMOUNT_PAID >= mb.property_hold_fee     THEN 'Won'
+                AND (tp.TOTAL_AMOUNT_PAID >= mb.property_hold_fee or tp.total_amount_paid >= 2500)
+                                                                     THEN 'Won'
             WHEN grp.group_status in ('submitted','pending_review')  THEN 'Decision Assist Review'
-            WHEN grp.group_workflow_status = 'Kairos Living - QA'    THEN 'Kairos QA'
+            WHEN grp.group_workflow_status in ('Kairos Living - QA', 'Property Manager QA', 'KL Pending Review') 
+                                                                     THEN 'Kairos QA'
             WHEN grp.group_status like 'declined' 
                 AND grp.group_workflow_status like 'Completed%'      THEN 'Declined'
             WHEN rp.prospect_status in ('Approved','Resident') 
                 AND t.Resident_Status in ('Applicant','Future') 
                 AND tp.TOTAL_AMOUNT_PAID < mb.property_hold_fee      THEN 'Lease Execution'
-            WHEN grp.group_status like 'approved' 
-                AND grp.group_workflow_status like 'Completed%'      THEN 'Approved'            
+            WHEN grp.group_status like 'approved'                    THEN 'Approved'            
             WHEN rp.prospect_status in ('Canceled','Canceled Guest')
                 OR t.Resident_Status = 'Canceled'                    THEN 'Canceled'
             ELSE 'Application Started' END        AS OppStage -- this will be derived in the next iteration, but need to add it here to avoid breaking downstream dependencies
