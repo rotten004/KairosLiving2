@@ -118,7 +118,7 @@ SELECT sca.id                                                   AS "Id"
       ,lca.Previous_Prospect_Resident_Status                    AS "Previous_Prospect_Resident_Status__c"
       
       -- Salesforce-only fields (from SALESFORCE)
-      ,'001Em000019dahDIAQ'                                     AS "AccountId"
+      ,'001Qi00001J1Y7RIAV'                                     AS "AccountId"
       ,lca.Applicant_First_Name                                 AS "FirstName"
       ,lca.Applicant_Last_Name                                  AS "LastName"
       ,lca.Opportunity                                          AS "Opportunity__c"

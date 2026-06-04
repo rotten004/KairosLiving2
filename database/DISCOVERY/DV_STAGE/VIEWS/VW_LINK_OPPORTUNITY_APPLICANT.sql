@@ -179,20 +179,26 @@ SELECT
       ,t.lease_sign_date                                             AS Lease_Signed
 
       -- Adding Stage, derived field
-      ,CASE WHEN t.Resident_Status in ('Future','Current') 
-                AND (tp.TOTAL_AMOUNT_PAID >= mb.property_hold_fee or tp.total_amount_paid >= 2500)
+      ,CASE WHEN grp.group_workflow_status in ('RCA - Pending Review','Existing Resident') 
+                                                                     THEN 'Existing Resident'
+            WHEN t.Resident_Status in ('Future','Current','Notice','Eviction','Past') 
+                AND (tp.TOTAL_AMOUNT_PAID >= mb.property_hold_fee or tp.total_amount_paid >= 1500)
                                                                      THEN 'Won'
-            WHEN grp.group_status in ('submitted','pending_review')  THEN 'Decision Assist Review'
+            WHEN grp.group_status in ('submitted') OR
+              (grp.group_status in ('pending_review') AND grp.group_workflow_status in ('Eviction Report Pending', 'Offer Letter Verification', 'Criminal Report Pending','Request Documents','Escalate','Underwriting in Progress','Manual Offer Letter Verification','Waiting for Co-Applicant','Credit Report Pending','Housing History Pending'))  
+                                                                     THEN 'Decision Assist Review'
             WHEN grp.group_workflow_status in ('Kairos Living - QA', 'Property Manager QA', 'KL Pending Review') 
-                                                                     THEN 'Kairos QA'
+                AND grp.group_status in ('pending_review')           THEN 'Kairos QA'
             WHEN grp.group_status like 'declined' 
                 AND grp.group_workflow_status like 'Completed%'      THEN 'Declined'
             WHEN rp.prospect_status in ('Approved','Resident') 
                 AND t.Resident_Status in ('Applicant','Future') 
-                AND tp.TOTAL_AMOUNT_PAID < mb.property_hold_fee      THEN 'Lease Execution'
-            WHEN grp.group_status like 'approved'                    THEN 'Approved'            
+                AND (tp.TOTAL_AMOUNT_PAID < mb.property_hold_fee or tp.total_amount_paid is null)      THEN 'Lease Execution'
+            WHEN grp.group_status like 'approved' 
+                OR (grp.group_status like 'pending_review' AND grp.group_workflow_status in ('Pre-Approved: Cross-Sell','Completed - Voucher Review','Pending Lease Details','RFTA - Pending','RFTA - Sent'))                           THEN 'Approved'            
             WHEN rp.prospect_status in ('Canceled','Canceled Guest')
-                OR t.Resident_Status = 'Canceled'                    THEN 'Canceled'
+                OR t.Resident_Status = 'Canceled' 
+                or grp.group_status = 'canceled'                     THEN 'Canceled'
             ELSE 'Application Started' END        AS OppStage -- this will be derived in the next iteration, but need to add it here to avoid breaking downstream dependencies
 
       ,sfyp.ID                                                      AS Desired_Property

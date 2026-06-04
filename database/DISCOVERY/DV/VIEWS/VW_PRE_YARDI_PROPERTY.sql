@@ -24,7 +24,7 @@ SELECT sp.id                                      AS "Id"
       ,yp.Latitude                                AS "YardiGeoloc__Latitude__s"
       ,yp.Longitude                               AS "YardiGeoloc__Longitude__s"
       ,yp.Rently_Property_Status                  AS "Rently_Property_Status__c"
-      ,yp.Tenant_Status                           AS "Tenant_Status__c"
+      ,IFF(NULLIF(yp.Tenant_Status, '') IS NULL, '#N/A', yp.Tenant_Status)  AS "Tenant_Status__c"
       ,yp.Listed_Rental_Price                     AS "Listed_Rental_Price__c"
       ,yp.Amenity_Fee                             AS "Amenity_Fee__c"
       ,yp.Cross_Sell_Available                    AS "Cross_Sell_Available__c"
@@ -33,8 +33,8 @@ SELECT sp.id                                      AS "Id"
       ,yp.Concession_Start_Date                   AS "Concession_Start_Date__c"
       ,yp.Concession_End_Date                     AS "Concession_End_Date__c"
       ,yp.Application_Link                        AS "Application_Link__c"
-      ,yp.Marketing_Strategy                      AS "Marketing_Strategy__c"
-      ,yp.Listing_Agent                           AS "Listing_Agent__c"
+      ,IFF(NULLIF(yp.Marketing_Strategy, '') IS NULL, '#N/A', yp.Marketing_Strategy)  AS "Marketing_Strategy__c"
+      ,IFF(NULLIF(yp.Listing_Agent, '') IS NULL, '#N/A', yp.Listing_Agent)            AS "Listing_Agent__c"
       ,sp.Short_URL_Application_Link__c           AS "Short_URL_Application_Link__c"
       ,sp.Short_URL_Rently_Marketing_Link__c      AS "Short_URL_Rently_Marketing_Link__c"
       -- Start New Fields
@@ -53,7 +53,7 @@ SELECT sp.id                                      AS "Id"
       ,yp.Installed_Device_Smart_Lock             AS "Installed_Device_Smart_Lock__c"
       ,yp.Leasing_Requirements                    AS "Leasing_Requirements__c"
       ,yp.On_Hold                                 AS "On_Hold__c"
-      ,yp.Hold_Reasons                            AS "Hold_Reasons__c"
+      ,IFF(NULLIF(yp.Hold_Reasons, '') IS NULL, '#N/A', yp.Hold_Reasons)              AS "Hold_Reasons__c"
       ,sp.Acquisition_Status__c                   AS "Acquisition_Status__c"
       ,sp.Days_Ready__c                           AS "Days_Ready__c"
       ,sp.Reserved_Group__c                       AS "Reserved_Group__c"
@@ -66,8 +66,6 @@ SELECT sp.id                                      AS "Id"
   -- WHERE yp.state = 'FL'
   -- for testing only
     QUALIFY ROW_NUMBER() OVER (PARTITION BY yp.Yardi_Property_Code ORDER BY yp.etl_inserted_date DESC) = 1
-
-
 ;
 
 /*ROLLBACK*/
