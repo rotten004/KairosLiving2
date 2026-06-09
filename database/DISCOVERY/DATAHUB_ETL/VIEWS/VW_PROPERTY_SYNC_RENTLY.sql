@@ -74,7 +74,11 @@ FROM (
         ) AS IMAGES,
 
         /* Lockbox */
-        PD.HUB_SERIAL_NUMBER AS LOCKBOX,
+        CASE
+            WHEN PBL.LISTINGSTATUS IN('Off Market','Inventory Control')
+                THEN 'unassign'
+            ELSE PD.HUB_SERIAL_NUMBER
+        END AS LOCKBOX,
 
         PBL.ACCESSINSTRUCTION AS LOCKBOX_INSTRUCTION,
 
