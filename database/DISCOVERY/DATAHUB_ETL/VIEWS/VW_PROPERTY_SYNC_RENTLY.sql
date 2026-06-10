@@ -75,7 +75,7 @@ FROM (
 
         /* Lockbox */
         CASE
-            WHEN PBL.LISTINGSTATUS IN('Off Market','Inventory Control')
+            WHEN IFNULL(PBL.LISTINGSTATUS,'Off Market') IN('Off Market','Inventory Control')
                 THEN 'unassign'
             ELSE PD.HUB_SERIAL_NUMBER
         END AS LOCKBOX,
