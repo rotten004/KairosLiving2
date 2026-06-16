@@ -43,5 +43,6 @@
 ## images col update
 ## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
 
+
 ## add property comps view
 database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_COMPS.sql
