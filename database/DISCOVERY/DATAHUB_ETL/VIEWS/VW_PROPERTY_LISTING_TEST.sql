@@ -27,21 +27,41 @@ CREATE OR REPLACE VIEW DATAHUB_ETL.VW_PROPERTY_LISTING_TEST(
     OFFER_DESCRIPTION,
     DESCRIPTION,
     IMAGES,
+    FLOOR_PLANS,
     VIDEO_URL,
     LATITUDE,
     LONGITUDE
 ) AS
 
+WITH FLOOR_PLANS AS (
+    SELECT
+        CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+        ARRAY_AGG(
+            OBJECT_CONSTRUCT(
+                'TYPE', PROPERTY_IMAGE_TYPE,
+                'URL',
+                'https://sakldataservicesprod.blob.core.windows.net/' ||
+                PHOTO_PATH ||
+                '?sp=r&st=2026-02-17T11:35:13Z&se=2040-05-17T19:50:13Z&spr=https&sv=2024-11-04&sr=c&sig=6HLKAR%2F%2FVQfSoWaY5uZGNjhQwteOyyLANSBmq7mmk4s%3D'
+            )
+        ) AS FLOOR_PLANS
+    FROM RAW_SEEKNOW.PHOTOS
+    WHERE PROPERTY_IMAGE_TYPE LIKE 'PROPERTY_FLOOR_PLAN%'
+    GROUP BY CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
+)
+
 SELECT 
     p.PROPERTY_ID,
     p.YARDI_PROPERTY_CODE,
     p.MARKET_MSA,
+
     CASE
         WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing')
-            AND rul.READY_DATE <= CURRENT_DATE()
+             AND rul.READY_DATE <= CURRENT_DATE()
         THEN 'Available Now'
         ELSE 'Coming Soon'
     END AS LISTING_STATUS,
+
     rp.STATUS_TITLE AS RENTLY_STATUS,
     p.MASTER_STATUS,
     p.PROPERTY_STATUS,
@@ -54,204 +74,102 @@ SELECT
     p.BEDROOMS,
     p.BATHROOMS,
     p.SQUARE_FEET,
+
     COALESCE(fc.FENCE, 'No') AS FENCE,
     COALESCE(g.GARAGE, 'No') AS GARAGE,
+
     p.COMMUNITY_SUBDIVISION,
+
     CASE
         WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing')
-            AND rul.READY_DATE <= CURRENT_DATE()
-        THEN CONCAT(
-            rp.URL,
-            '&btnTxt=ENTER%20PROPERTY%20YOURSELF&fromsearch=true'
-        )
+             AND rul.READY_DATE <= CURRENT_DATE()
+        THEN CONCAT(rp.URL, '&btnTxt=ENTER%20PROPERTY%20YOURSELF&fromsearch=true')
 
-        ELSE CONCAT(
-            rp.URL,
-            '&btnTxt=ADD%20TO%20WAITING%20LIST&fromsearch=true'
-        )
+        WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing')
+        THEN CONCAT(rp.URL, '&btnTxt=ADD%20TO%20WAITING%20LIST&fromsearch=true')
     END AS TOUR_URL,
+
     NULL AS RENT_CAFE_URL,
+
     f.LISTING_MANAGE_URL AS FINDIGS_URL,
     f.LISTING_URL AS APPLICATION_URL,
+
     rul.OFFER_DESCRIPTION,
     rul.DESCRIPTION,
-    sk.IMAGE_JSON AS IMAGES,
+
+    rul.IMAGE_JSON AS IMAGES,
+
+    COALESCE(fp.FLOOR_PLANS, ARRAY_CONSTRUCT()) AS FLOOR_PLANS,
+
     rul.VIDEO_URL,
+
     COALESCE(rul.LATITUDE, p.LATITUDE) AS LATITUDE,
     COALESCE(rul.LONGITUDE, p.LONGITUDE) AS LONGITUDE
 
 FROM DATAHUB.PROPERTY p
 
-LEFT OUTER JOIN (
+    LEFT OUTER JOIN (
+        SELECT 
+            PMS_UNIT_ID,
+            CONCAT('https://rent.findigs.com/', FINDIGS_UNIT_ID) AS LISTING_URL,
+            LISTING_MANAGE_URL
+        FROM RAW_FINDIGS_ETL.LISTINGS l
+        WHERE l.ETL_INSERTED_DTM = (
+            SELECT MAX(ETL_INSERTED_DTM)
+            FROM RAW_FINDIGS_ETL.LISTINGS
+        )
+        AND l.LISTING_DATE_AVAILABLE IS NOT NULL
+    ) f
+        ON LOWER(p.YARDI_PROPERTY_CODE) = LOWER(SPLIT_PART(f.PMS_UNIT_ID, '|', 1))
 
-    -- properties that should have findigs link
-    SELECT 
-        PMS_UNIT_ID,
-
-        CONCAT(
-            'https://rent.findigs.com/',
-            FINDIGS_UNIT_ID
-        ) AS LISTING_URL,
-
-        LISTING_MANAGE_URL
-
-    FROM RAW_FINDIGS_ETL.LISTINGS l
-
-    WHERE l.ETL_INSERTED_DTM = (
-        SELECT MAX(ETL_INSERTED_DTM)
-        FROM RAW_FINDIGS_ETL.LISTINGS
-    )
-    AND l.LISTING_DATE_AVAILABLE IS NOT NULL
-
-) f
-    ON LOWER(p.YARDI_PROPERTY_CODE)
-        = LOWER(SPLIT_PART(f.PMS_UNIT_ID, '|', 1))
-
-INNER JOIN (
-
-    SELECT *
-    FROM RAW_RENTLY.PROPERTIES rp
-
-    WHERE rp.STATUS_TITLE NOT IN ('Inactive')
-
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY UNIT_NUMBER
-        ORDER BY CREATED_AT DESC
-    ) = 1
-
-) rp
-    ON LOWER(p.YARDI_PROPERTY_CODE)
-        = LOWER(rp.UNIT_NUMBER)
-
-LEFT OUTER JOIN (
-
-    -- Fence
-    SELECT 
-        HCODE AS PROPERTY_ID,
-
-        CASE
-            WHEN LOWER(FENCEDINYARD) = 'yes'
-                THEN 'Yes'
-            ELSE 'No'
-        END AS FENCE
-
-    FROM RAW_YARDI.PROPBUT_SPECS
-
-    WHERE LOWER(FENCEDINYARD) = 'yes'
-
-) fc
-    ON p.PROPERTY_ID = fc.PROPERTY_ID
-
-LEFT OUTER JOIN (
-
-    -- Garage
-    SELECT 
-        HPROP AS PROPERTY_ID,
-
-        CASE
-            WHEN SUBGROUP6 = 'Garage'
-                THEN 'Yes'
-            ELSE 'No'
-        END AS GARAGE
-
-    FROM RAW_YARDI.ATTRIBUTES
-
-    WHERE SUBGROUP6 = 'Garage'
-
-) g
-    ON p.PROPERTY_ID = g.PROPERTY_ID
-
-LEFT OUTER JOIN RAW_RENTLY.VW_URL_LISTINGS rul
-    ON p.YARDI_PROPERTY_CODE = rul.YARDI_PROPERTY_CODE
-
-LEFT OUTER JOIN (
-
-    SELECT
-        HPROPERTY,
-        RESIDENT_ID
-
-    FROM RAW_YARDI.KL_TENANT
-
-    WHERE UPPER(RESIDENT_STATUS) IN (
-        'CURRENT',
-        'FUTURE',
-        'NOTICE',
-        'EVICTION'
-    )
-
-) r
-    ON p.PROPERTY_ID = r.HPROPERTY
-
-LEFT OUTER JOIN (
-
-    WITH LATEST_INSPECTION AS (
-
-        SELECT
-            CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
-            INSPECTIONID,
-            MAX(INSPECTIONDATE) AS MAX_INSPECTION_DATE
-
-        FROM RAW_SEEKNOW.VW_PHOTOS_LATEST
-
-        GROUP BY
-            CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
-            INSPECTIONID
-
+    INNER JOIN (
+        SELECT *
+        FROM RAW_RENTLY.PROPERTIES rp
+        WHERE rp.STATUS_TITLE NOT IN ('Inactive')
         QUALIFY ROW_NUMBER() OVER (
-            PARTITION BY CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
-            ORDER BY MAX(INSPECTIONDATE) DESC
+            PARTITION BY UNIT_NUMBER
+            ORDER BY CREATED_AT DESC
         ) = 1
-    )
+    ) rp
+        ON LOWER(p.YARDI_PROPERTY_CODE) = LOWER(rp.UNIT_NUMBER)
 
-    SELECT
-        v.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER,
+    LEFT OUTER JOIN (
+        SELECT
+            HCODE AS PROPERTY_ID,
+            CASE
+                WHEN LOWER(FENCEDINYARD) = 'yes' THEN 'Yes'
+                ELSE 'No'
+            END AS FENCE
+        FROM RAW_YARDI.PROPBUT_SPECS
+        WHERE LOWER(FENCEDINYARD) = 'yes'
+    ) fc
+        ON p.PROPERTY_ID = fc.PROPERTY_ID
 
-        ARRAY_AGG(
+    LEFT OUTER JOIN (
+        SELECT
+            HPROP AS PROPERTY_ID,
+            CASE
+                WHEN SUBGROUP6 = 'Garage' THEN 'Yes'
+                ELSE 'No'
+            END AS GARAGE
+        FROM RAW_YARDI.ATTRIBUTES
+        WHERE SUBGROUP6 = 'Garage'
+    ) g
+        ON p.PROPERTY_ID = g.PROPERTY_ID
 
-            OBJECT_CONSTRUCT(
+    LEFT OUTER JOIN RAW_RENTLY.VW_URL_LISTINGS rul
+        ON p.YARDI_PROPERTY_CODE = rul.YARDI_PROPERTY_CODE
 
-                'image_url',
-                v.PHOTO_URL,
-
-                'ai_room',
-
-                CASE
-                    WHEN v.SERVICETYPE = 'Rental Marketing'
-                        THEN COALESCE(v.AI_ROOM, '')
-
-                    ELSE COALESCE(
-                        TRIM(REPLACE(v.PHOTO_TITLE, '\n', ' ')),
-                        ''
-                    )
-                END
-            )
-
-        ) AS IMAGE_JSON
-
-    FROM RAW_SEEKNOW.VW_PHOTOS_LATEST v
-
-    INNER JOIN LATEST_INSPECTION li
-        ON v.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER = li.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
-        AND v.INSPECTIONID = li.INSPECTIONID
-
-    WHERE v.PHOTO_URL IS NOT NULL
-
-    GROUP BY v.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
-
-) sk
-    ON LOWER(p.YARDI_PROPERTY_CODE)
-        = LOWER(sk.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER)
+    LEFT JOIN FLOOR_PLANS fp
+        ON p.YARDI_PROPERTY_CODE = fp.CUSTOMERPROVIDEDINSPECTIONIDENTIFIER
 
 WHERE p.PROPERTY_STATUS NOT IN (
-    'Vacant Rented Not Ready',
-    'Occupied No Notice',
-    'Notice Rented'
-)
-
-AND r.RESIDENT_ID IS NULL
-
-AND p.DISPOSITION_DATE IS NULL
-;
+        'Vacant Rented Not Ready',
+        'Occupied No Notice',
+        'Notice Rented',
+        'Vacant Rented Ready'
+    )
+    AND p.DISPOSITION_DATE IS NULL;
   
 /*ROLLBACK*/
 DROP VIEW IF EXISTS DATAHUB_ETL.VW_PROPERTY_LISTING_TEST;

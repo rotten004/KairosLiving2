@@ -40,8 +40,5 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## images col update
-## database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_SYNC_RENTLY.sql
-
-## add property comps view
-database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_COMPS.sql
+## testing floor plan column
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_PROPERTY_LISTING_TEST.sql
