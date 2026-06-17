@@ -1,0 +1,36 @@
+/*CHANGE*/
+
+DROP TABLE IF EXISTS RAW_YARDI_ETL.KL_ENTITY_ORG_CHART;
+
+CREATE OR REPLACE TABLE RAW_YARDI_ETL.KL_ENTITY_ORG_CHART (
+
+       ORGCHART_ID                     NUMBER(18,0)
+      ,PROPERTY_HPROPERTY              NUMBER(18,0)
+      ,PROPERTY_YARDIID                VARCHAR(8)
+      ,PROPERTY_NAME                   VARCHAR(255)
+      ,OWNER_HMYPERSON                 NUMBER(18,0)
+      ,OWNER_UCODE                     VARCHAR(8)
+      ,OWNER_NAME                      VARCHAR(256)
+      ,ENTITY_HPROPERTY                NUMBER(18,0)
+      ,ENTITY_YARDIID                  VARCHAR(8)
+      ,ENTITY_NAME                     VARCHAR(255)
+      ,OWNERSHIP_PCT                   NUMBER(21,6)
+      ,EFFECTIVE_OWNERSHIP_PCT         DECIMAL(18,6)
+      ,OWNERSHIP_CHAIN                 VARCHAR(4000)
+      ,OWNERSHIP_LEVEL                 NUMBER(18,0)
+      ,HIERARCHY_LEVEL                 NUMBER(18,0)
+      ,ROOT_ENTITY_HPROPERTY           NUMBER(18,0)
+      ,ROOT_ENTITY_YARDIID             VARCHAR(8)
+      ,ROOT_ENTITY_NAME                VARCHAR(255)
+      ,TOP_ENTITY_HPROPERTY            NUMBER(18,0)
+      ,TOP_ENTITY_YARDIID              VARCHAR(8)
+      ,TOP_ENTITY_NAME                 VARCHAR(255)
+
+      ,ETL_INSERTED_BY    VARCHAR         DEFAULT CURRENT_USER()
+      ,ETL_INSERTED_DTM   TIMESTAMP_NTZ   DEFAULT CURRENT_TIMESTAMP()
+);
+
+
+/*ROLLBACK*/
+
+DROP TABLE IF EXISTS RAW_YARDI_ETL.KL_ENTITY_ORG_CHART;
