@@ -107,10 +107,10 @@ SELECT
     ----------------------------------------
     -- APPLICATION DATES & STATUS (ca)
     ----------------------------------------
-    ,ca.APPLICATION_COMPLETED_AT                            AS application_completed_at
-    ,ca.APPLICATION_CREATED_AT                              AS application_created_at
-    ,ca.APPLICATION_LAST_UPDATED_AT                         AS application_last_updated_at
-    ,ca.APPLICATION_LAST_CHAT_AT                            AS application_last_chat_at
+    ,CONVERT_TIMEZONE('UTC', 'America/Chicago', ca.APPLICATION_COMPLETED_AT::TIMESTAMP_NTZ)   AS application_completed_at
+    ,CONVERT_TIMEZONE('UTC', 'America/Chicago', ca.APPLICATION_CREATED_AT::TIMESTAMP_NTZ)    AS application_created_at
+    ,CONVERT_TIMEZONE('UTC', 'America/Chicago', ca.APPLICATION_LAST_UPDATED_AT::TIMESTAMP_NTZ) AS application_last_updated_at
+    ,CONVERT_TIMEZONE('UTC', 'America/Chicago', ca.APPLICATION_LAST_CHAT_AT::TIMESTAMP_NTZ)  AS application_last_chat_at
     
     ----------------------------------------
     -- APPLICATION FEES (ca)
@@ -118,7 +118,7 @@ SELECT
     ,ca.APPLICATION_FEE                                     AS application_fee
     ,ca.APPLICATION_FEE_AMOUNT_REFUNDED                     AS application_fee_amount_refunded
     ,ca.APPLICATION_FEE_IS_WAIVED                           AS application_fee_is_waived
-    ,ca.APPLICATION_FEE_TRANSACTION_AT                      AS application_fee_transaction_at
+    ,CONVERT_TIMEZONE('UTC', 'America/Chicago', ca.APPLICATION_FEE_TRANSACTION_AT::TIMESTAMP_NTZ) AS application_fee_transaction_at
     ,ca.APPLICATION_FEE_IS_ANY_REFUNDED                     AS application_fee_is_any_refunded
     ,ca.APPLICATION_FEE_PM_REVENUE                          AS application_fee_pm_revenue
     

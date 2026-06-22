@@ -111,20 +111,27 @@ SELECT
     ,Follow_Up_Date__c
     ,Rent_to_Income__c
     ,Approval_Amount__c
-    ,NULL AS Applied_Concessions__c
-    ,NULL AS Proration_Rate__c
-    ,NULL AS First_Months_Rent_Prorated__c
-    ,NULL AS Balance_Rent_Type__c
-    ,NULL AS Balance_First_Months_Rent__c
-    ,NULL AS Balance_Other_Charges_Type__c
-    ,NULL AS Balance_Specials_Adjustments__c
-    ,NULL AS Amenity_Fee__c
-    ,NULL AS Amenity_Fee_Type__c
-    ,NULL AS Deferred_Deposit_Payment__c
-    ,NULL AS Balance_Due_Within_24_Hours__c
-    ,NULL AS Total_Move_In_Balance_Due__c
-    ,NULL AS Pet_Fee__c
-    ,NULL AS Pet_Rent__c
+    ,Applied_Concessions__c
+    ,Proration_Rate__c
+    ,First_Months_Rent_Prorated__c
+    ,Balance_Rent_Type__c
+    ,Balance_First_Months_Rent__c
+    ,Balance_Other_Charges_Type__c
+    ,Balance_Specials_Adjustments__c
+    ,Amenity_Fee__c
+    ,Amenity_Fee_Type__c
+    ,Deferred_Deposit_Payment__c
+    ,Balance_Due_Within_24_Hours__c
+    ,Total_Move_In_Balance_Due__c
+    ,Pet_Fee__c
+    ,Pet_Rent__c
+
+    -- New Fields
+    ,NULL AS Bond__c
+    ,NULL AS Proof_of_Utilities_Recorded__c
+    ,NULL AS Proof_of_Alternate_Deposit_Confirmed__c
+    ,NULL AS Total_Due_at_Move_In__c
+    ,NULL AS Move_In_Requirements_Met__c
 
     ,ETL_INSERTED_DATE
     ,ETL_INSERTED_BY

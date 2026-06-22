@@ -50,12 +50,9 @@ WITH CTE AS (
           ,NULLIF(t.$47::STRING,'')                         AS Listing_Agent__c
           ,NULLIF(t.$48::STRING,'')                         AS Short_URL_Application_Link__c
           ,NULLIF(t.$49::STRING,'')                         AS Short_URL_Rently_Marketing_Link__c
-          -- Begin New Fields
           ,NULLIF(t.$50::STRING,'')                         AS Findigs_Application_Link__c
           ,NULLIF(t.$51::STRING,'')                         AS Short_URL_Findigs_Application_Link__c
           ,NULLIF(t.$52::STRING,'')                         AS Property_Sale_Date__c
-          -- End New Fields
-          -- Begin New Fields 2
           ,NULLIF(t.$53::STRING,'')                         AS Acquisition_Status__c
           ,TRY_TO_NUMBER(NULLIF(t.$54::STRING,''),18,0)     AS Days_Ready__c
           ,NULLIF(t.$55::STRING,'')                         AS Reserved_Group__c
@@ -69,7 +66,16 @@ WITH CTE AS (
           ,NULLIF(t.$63::STRING,'')                         AS Leasing_Requirements__c
           ,TRY_TO_BOOLEAN(NULLIF(t.$64::STRING,''))         AS On_Hold__c
           ,NULLIF(t.$65::STRING,'')                         AS Hold_Reasons__c
-          -- End New Fields 2
+          -- Begin New Fields
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$66::STRING,''))       AS Leasing_Cycle_Start_Date__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$67::STRING,''))       AS Marketing_L1_Completed_Date__c
+          ,TRY_TO_NUMBER(NULLIF(t.$68::STRING,''),18,0)     AS Days_In_Marketing__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$69::STRING,''))       AS Marketing_Certified_Date__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$70::STRING,''))       AS Construction_Certified_Date__c
+          ,TRY_TO_TIMESTAMP(NULLIF(t.$71::STRING,''))       AS Last_Rent_Change_Date__c
+          ,TRY_TO_BOOLEAN(NULLIF(t.$72::STRING,''))         AS Is_Occupied_Waitlist__c
+          ,TRY_TO_BOOLEAN(NULLIF(t.$73::STRING,''))         AS Is_Vacant_Waitlist__c
+          -- End New Fields
       FROM @STAGE.AZSTAGE/SALESFORCE/YARDI_PROPERTY/YARDI_PROPERTY.csv (file_format => 'STAGE.CSV_FORMAT') AS t
     WHERE Id IS NOT NULL 
        AND Address__c IS NOT NULL 
@@ -127,12 +133,9 @@ SELECT Id
       ,Rently_Marketing_Link__c
       ,YardiGeoloc__Latitude__s
       ,YardiGeoloc__Longitude__s
-      -- Begin New Fields
       ,Findigs_Application_Link__c
       ,Short_URL_Findigs_Application_Link__c
       ,Property_Sale_Date__c
-      -- End New Fields
-      -- Begin New Fields 2
       ,Acquisition_Status__c
       ,Days_Ready__c
       ,Reserved_Group__c
@@ -146,7 +149,16 @@ SELECT Id
       ,Leasing_Requirements__c
       ,On_Hold__c
       ,Hold_Reasons__c
-      -- End New Fields 2
+      -- Begin New Fields
+      ,Leasing_Cycle_Start_Date__c
+      ,Marketing_L1_Completed_Date__c
+      ,Days_In_Marketing__c
+      ,Marketing_Certified_Date__c
+      ,Construction_Certified_Date__c
+      ,Last_Rent_Change_Date__c
+      ,Is_Occupied_Waitlist__c
+      ,Is_Vacant_Waitlist__c
+      -- End New Fields
       ,CURRENT_TIMESTAMP::timestamp_ntz(9)          AS etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
       ,TRUE                                         AS is_current

@@ -9,12 +9,19 @@ SELECT soa.id                                             AS "Id"
       ,oa.Findigs_Company_ID                              AS "Findigs_Company_ID__c"
       
       -- Salesforce identifiers (standard fields)
-      -- DEVELOPMENT VALUES - NEED TO UPDATED FOR PRODUCTION --
+      -- PROD VALUES --
       ,CASE WHEN soa.AccountID IS NULL THEN '001Qi00001J1Y7RIAV'
         ELSE soa.ACCOUNTID END                            AS "AccountId"
       ,'012Qi000002upZlIAI'                               AS "RecordTypeId"
       ,soa.OwnerId                                        AS "OwnerId"
-      -- DEVELOPMENT VALUES - NEED TO UPDATED FOR PRODUCTION --
+      -- PROD VALUES --
+
+      -- DEV VALUES --
+      --,CASE WHEN soa.AccountID IS NULL THEN '001Em000019dahDIAQ'
+      --  ELSE soa.ACCOUNTID END                            AS "AccountId"
+      --,'012Em000008EQSfIAO'                               AS "RecordTypeId"
+      --,soa.OwnerId                                        AS "OwnerId"
+      -- DEV VALUES --
 
       -- Property/Unit information from Findigs
       ,oa.Portfolio_Name                                  AS "Portfolio_Name__c"
@@ -111,23 +118,32 @@ SELECT soa.id                                             AS "Id"
       ,soa.TotalOpportunityQuantity                       AS "TotalOpportunityQuantity"
       ,oa.OppStage                                        AS "StageName"
       ,soa.Type                                           AS "Type"
-      ,COALESCE(soa.Desired_Property__c, oa.Desired_Property) AS "Desired_Property__c"
+      ,oa.Desired_Property                                AS "Desired_Property__c"
       ,'MLS'                                              AS "Deal_Type__c"
       ,'Single Property'                                  AS "Subtype__c"
 
-      -- New Fields
       ,oa.Payment_Made                                    AS "Payment_Made__c"
-      -- ,oa.Move_In_Amount_Due                              AS "Move_In_Amount_Due__c"
+      -- Note: Move In Amount Due was commented out as it is a formula field in Salesforce
+      -- ,oa.Move_In_Amount_Due                              AS "Move_In_Amount_Due__c" 
       ,oa.Approval_Amount                                 AS "Approval_Amount__c"
       ,oa.Applicant_Type                                  AS "Applicant_Type__c"
       ,TO_VARCHAR(
         CONVERT_TIMEZONE('America/Chicago','UTC',oa.Lease_Signed::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Lease_Signed__c"
-      -- End New Fields
 
       ,CASE WHEN soa.Name is not null then soa.Name
-        else left(CONCAT(IFNULL(oa.Applicant_Names,''),' - ',IFNULL(oa.PMS_Unit_ID,'')),120) end AS "Name"
+        else left(CONCAT(IFNULL(oa.Applicant_Names,''),' - ',IFNULL(oa.PMS_Unit_ID,'')),120) end 
+                                                          AS "Name"
       ,oa.etl_inserted_date -- WHY IS THIS HERE?
+
+      -- Begin New Fields
+      ,oa.Bond                                            AS "Bond__c"
+      ,oa.Proof_of_Utilities_Recorded                     AS "Proof_of_Utilities_Recorded__c"
+      ,oa.Proof_of_Alternate_Deposit_Confirmed            AS "Proof_of_Alternate_Deposit_Confirmed__c"
+      ,oa.Total_Due_at_Move_In                            AS "Total_Due_at_Move_In__c"
+      ,oa.Move_In_Requirements_Met                        AS "Move_In_Requirements_Met__c"
+      ,oa.Move_In_Date                                    AS "Move_In_Date__c"  
+      -- End New Fields
 
   FROM dv.link_opportunity_applicant AS oa 
   LEFT JOIN salesforce.opportunity_applicant AS soa 

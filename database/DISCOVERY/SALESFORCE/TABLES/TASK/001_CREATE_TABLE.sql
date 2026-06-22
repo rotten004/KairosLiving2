@@ -69,14 +69,48 @@
     ,Five9__Five9SessionID__c       VARCHAR(50)
     ,Five9__Five9TaskType__c        VARCHAR(100)
     -- END NEW FIELDS
-    ,ETL_INSERTED_DATE              TIMESTAMP_NTZ(9) NOT NULL 
-    ,ETL_INSERTED_BY                VARCHAR(100) NOT NULL 
-    ,IS_CURRENT                     BOOLEAN NOT NULL 
+    -- START NEW FIELDS
+    ,Application_Fee__c                         NUMBER(18,2)
+    ,Concessions_Realtor__c                     VARCHAR(255)
+    ,Construction_Cert_Date__c                  DATE
+    ,Cover_Photo_Uploaded_to_Listing__c         BOOLEAN
+    ,Currently_on_Waitlist__c                   BOOLEAN
+    ,hCode__c                                   VARCHAR(255)
+    ,Houselens_Reactivation__c                  VARCHAR(255)
+    ,ILS_Syndication__c                         BOOLEAN
+    ,Inventory_Control__c                       BOOLEAN
+    ,Kairos_Living_Approval__c                  VARCHAR(255)
+    ,KL_Website__c                              BOOLEAN
+    ,Lawn_Maintenance_Included__c               BOOLEAN
+    ,Listing_Preview__c                         BOOLEAN
+    ,Market__c                                  VARCHAR(255)
+    ,Marketing_Certification_Date__c            DATE
+    ,Marketing_Photo_Source__c                  VARCHAR(255)
+    ,Original_Rent_Ready_Date__c                DATE
+    ,Photo_Order_Date_if_pending__c             DATE
+    ,Price_Verified_and_Updated__c              BOOLEAN
+    ,Property_Address_City_State__c             VARCHAR(255)
+    ,Rent_Amount__c                             NUMBER(18,2)
+    ,Rent_Updated_On__c                         DATE
+    ,Rently_Activation_Self_Showing_Date__c     DATE
+    ,ToG_Agent__c                               VARCHAR(255)
+    ,ToG_Type__c                                VARCHAR(255)
+    ,Uncheck_Autocorrect_Address_Verify_Coo__c  BOOLEAN
+    ,UNIQUE_LISTING_DESCRIPTION__c              VARCHAR(5000)
+    ,Update_Listing_Description_Remove_Com__c   BOOLEAN
+    ,Upload_Listing_Photos__c                   BOOLEAN
+    ,Virtual_Tour__c                            BOOLEAN
+    ,Waitlist_Activation__c                     DATE
+    ,Work_Order__c                              VARCHAR(255)
+    -- END NEW FIELDS
+    ,ETL_INSERTED_DATE              TIMESTAMP_NTZ(9) NOT NULL
+    ,ETL_INSERTED_BY                VARCHAR(100) NOT NULL
+    ,IS_CURRENT                     BOOLEAN NOT NULL
     ,ETL_TASK_KEY                   NUMBER(38,0) NOT NULL
-    ,HASH_DIFF_KEY                  VARCHAR(40) NOT NULL  
+    ,HASH_DIFF_KEY                  VARCHAR(40) NOT NULL
 	,CONSTRAINT PK_SALESFORCE_TASK  PRIMARY KEY(TABLE_KEY)
 	,CONSTRAINT AK1_SALESFORCE_TASK UNIQUE(ID, ETL_INSERTED_DATE)
-); 
+);
 
- /*ROLLBACK*/ 
+ /*ROLLBACK*/
 DROP TABLE IF EXISTS SALESFORCE.TASK;

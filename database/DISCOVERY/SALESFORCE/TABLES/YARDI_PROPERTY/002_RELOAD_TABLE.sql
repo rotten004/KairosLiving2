@@ -55,20 +55,28 @@ SELECT
     ,Findigs_Application_Link__c
     ,Short_URL_Findigs_Application_Link__c
     ,Property_Sale_Date__c
+    ,Community_Deal_Name__c
+    ,Fenced_In_Yard__c
+    ,Floorplan_Model__c
+    ,HOA_Required__c
+    ,Acquisition_Status__c
+    ,Days_Ready__c
+    ,Major_Pest_Issues__c
+    ,Reserved_Group__c
+    ,Active_Groups_Count__c
+    ,Installed_Device_Smart_Lock__c
+    ,Leasing_Requirements__c
+    ,On_Hold__c
+    ,Hold_Reasons__c
 
-    ,NULL AS Community_Deal_Name__c
-    ,NULL AS Fenced_In_Yard__c
-    ,NULL AS Floorplan_Model__c
-    ,NULL AS HOA_Required__c
-    ,NULL AS Acquisition_Status__c
-    ,NULL AS Days_Ready__c
-    ,NULL AS Major_Pest_Issues__c
-    ,NULL AS Reserved_Group__c
-    ,NULL AS Active_Groups_Count__c
-    ,NULL AS Installed_Device_Smart_Lock__c
-    ,NULL AS Leasing_Requirements__c
-    ,NULL AS On_Hold__c
-    ,NULL AS Hold_Reasons__c
+    ,NULL AS Leasing_Cycle_Start_Date__c
+    ,NULL AS Marketing_L1_Completed_Date__c
+    ,NULL AS Days_In_Marketing__c
+    ,NULL AS Marketing_Certified_Date__c
+    ,NULL AS Construction_Certified_Date__c
+    ,NULL AS Last_Rent_Change_Date__c
+    ,NULL AS Is_Occupied_Waitlist__c
+    ,NULL AS Is_Vacant_Waitlist__c
 
 	,ETL_INSERTED_DATE
 	,ETL_INSERTED_BY

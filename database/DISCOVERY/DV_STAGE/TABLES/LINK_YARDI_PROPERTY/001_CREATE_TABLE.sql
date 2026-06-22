@@ -33,13 +33,10 @@ CREATE OR REPLACE TABLE dv_stage.link_yardi_property (
    ,Concession_Start_Date       DATE
    ,Concession_End_Date         DATE
    ,Application_Link            VARCHAR
-   -- Start New Fields
    ,Findigs_Application_Link    VARCHAR
    ,Property_Sale_Date          TIMESTAMP_NTZ(9)
-   -- End New Fields
    ,Marketing_Strategy          VARCHAR
    ,Listing_Agent               VARCHAR
-   -- Start New Fields 2
    ,Homes                       VARCHAR(50)
    ,Community_Deal_Name         VARCHAR
    ,Fenced_In_Yard              BOOLEAN
@@ -51,7 +48,15 @@ CREATE OR REPLACE TABLE dv_stage.link_yardi_property (
    ,Leasing_Requirements        VARCHAR
    ,On_Hold                     BOOLEAN
    ,Hold_Reasons                VARCHAR
-   -- End New Fields 2
+   -- Begin New Fields
+   ,Leasing_Cycle_Start_Date    DATE
+   ,Construction_Certified_Date DATE
+   ,Marketing_Certified_Date    DATE
+   ,Last_Rent_Change_Date       DATE
+   ,Is_Occupied_Waitlist        BOOLEAN
+   ,Is_Vacant_Waitlist          BOOLEAN
+   ,Move_In_Date                DATE
+   -- End New Fields 
    ,etl_inserted_date           TIMESTAMP_NTZ(9)    NOT NULL
    ,etl_inserted_by             VARCHAR(50)         NOT NULL
    ,etl_task_key                NUMBER(38,0) 	    NOT NULL       

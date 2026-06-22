@@ -124,6 +124,12 @@ CREATE OR REPLACE TABLE SALESFORCE.OPPORTUNITY_APPLICANT (
     ,Total_Move_In_Balance_Due__c           NUMBER(18,2)
     ,Pet_Fee__c                             NUMBER(18,2)
     ,Pet_Rent__c                            NUMBER(18,2)
+    -- New Fields   
+    ,Bond__c                                VARCHAR(255)
+    ,Proof_of_Utilities_Recorded__c         VARCHAR(255)
+    ,Proof_of_Alternate_Deposit_Confirmed__c VARCHAR(255)
+    ,Total_Due_at_Move_In__c                NUMBER(18,2)
+    ,Move_In_Requirements_Met__c            BOOLEAN
 
     ,ETL_INSERTED_DATE                      TIMESTAMP_NTZ(9) NOT NULL
     ,ETL_INSERTED_BY                        VARCHAR(100) NOT NULL

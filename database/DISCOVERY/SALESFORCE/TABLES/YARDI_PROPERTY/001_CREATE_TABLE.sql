@@ -51,12 +51,9 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROPERTY (
     ,Yardi_Property_Status__c                   VARCHAR
     ,Yardi_Property_URL__c                      VARCHAR
     ,Zip__c                                     VARCHAR(15)
-
     ,Findigs_Application_Link__c                VARCHAR
     ,Short_URL_Findigs_Application_Link__c      VARCHAR
     ,Property_Sale_Date__c                      TIMESTAMP_NTZ(9)
-
-    -- New Fields 2
     ,Community_Deal_Name__c                     VARCHAR
     ,Fenced_In_Yard__c                          BOOLEAN
     ,Floorplan_Model__c                         VARCHAR(255)
@@ -70,6 +67,16 @@ CREATE OR REPLACE TABLE SALESFORCE.YARDI_PROPERTY (
     ,Leasing_Requirements__c                    VARCHAR
     ,On_Hold__c                                 BOOLEAN
     ,Hold_Reasons__c                            VARCHAR
+    -- Begin New Fields
+    ,Leasing_Cycle_Start_Date__c                TIMESTAMP_NTZ(9)
+    ,Marketing_L1_Completed_Date__c             TIMESTAMP_NTZ(9)
+    ,Days_In_Marketing__c                       NUMBER(18,0)
+    ,Marketing_Certified_Date__c                TIMESTAMP_NTZ(9)
+    ,Construction_Certified_Date__c             TIMESTAMP_NTZ(9)
+    ,Last_Rent_Change_Date__c               TIMESTAMP_NTZ(9)
+    ,Is_Occupied_Waitlist__c                BOOLEAN
+    ,Is_Vacant_Waitlist__c                  BOOLEAN
+    -- End New Fields 
 
 	,ETL_INSERTED_DATE                          TIMESTAMP_NTZ(9)    NOT NULL
 	,ETL_INSERTED_BY                            VARCHAR(100)        NOT NULL 

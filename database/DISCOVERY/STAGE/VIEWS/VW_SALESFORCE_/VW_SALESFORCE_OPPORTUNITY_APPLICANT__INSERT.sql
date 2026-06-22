@@ -124,7 +124,13 @@ SELECT
     TRY_TO_NUMBER(NULLIF(t.$120::STRING,''),18,2)           AS Balance_Due_Within_24_Hours__c,
     TRY_TO_NUMBER(NULLIF(t.$121::STRING,''),18,2)           AS Total_Move_In_Balance_Due__c,
     TRY_TO_NUMBER(NULLIF(t.$122::STRING,''),18,2)           AS Pet_Fee__c,
-    TRY_TO_NUMBER(NULLIF(t.$123::STRING,''),18,2)           AS Pet_Rent__c
+    TRY_TO_NUMBER(NULLIF(t.$123::STRING,''),18,2)           AS Pet_Rent__c,
+    -- New Fields
+    NULLIF(t.$124::STRING,'')                               AS Bond__c,
+    NULLIF(t.$125::STRING,'')                               AS Proof_of_Utilities_Recorded__c,
+    NULLIF(t.$126::STRING,'')                               AS Proof_of_Alternate_Deposit_Confirmed__c,
+    TRY_TO_NUMBER(NULLIF(t.$127::STRING,''),18,2)           AS Total_Due_at_Move_In__c,
+    TRY_TO_BOOLEAN(NULLIF(t.$128::STRING,''))               AS Move_In_Requirements_Met__c
 
 FROM @STAGE.AZSTAGE/SALESFORCE/OPPORTUNITY_APPLICANT/OPPORTUNITY_APPLICANT.csv (file_format => 'STAGE.CSV_FORMAT') AS t 
     WHERE t.$1 IS NOT NULL AND t.$2 IS NOT NULL
@@ -253,10 +259,16 @@ SELECT
     Total_Move_In_Balance_Due__c,
     Pet_Fee__c,
     Pet_Rent__c,
+    -- New Fields
+    Bond__c, 	
+    Proof_of_Utilities_Recorded__c, 
+    Proof_of_Alternate_Deposit_Confirmed__c, 
+    Total_Due_at_Move_In__c, 	
+    Move_In_Requirements_Met__c,
 
     CURRENT_TIMESTAMP::TIMESTAMP_NTZ AS ETL_INSERTED_AT,
-    CURRENT_USER() AS ETL_INSERTED_BY
-    ,TRUE AS is_current
+    CURRENT_USER() AS ETL_INSERTED_BY,
+    TRUE AS is_current
 FROM CTE 
 QUALIFY ROW_NUMBER() OVER (PARTITION BY NAME, RECORDTYPEID ORDER BY ID DESC) = 1
 ;

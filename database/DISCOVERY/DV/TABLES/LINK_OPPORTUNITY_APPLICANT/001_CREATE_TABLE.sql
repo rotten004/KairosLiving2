@@ -109,6 +109,15 @@ CREATE OR REPLACE TABLE DV.LINK_OPPORTUNITY_APPLICANT (
    ,Applicant_Type                         VARCHAR(255)
    ,Lease_Signed                           TIMESTAMP_NTZ(9)
 
+   -- Begin New Fields
+   ,Bond                                   NUMBER(21,2)
+   ,Proof_of_Utilities_Recorded            VARCHAR(255)
+   ,Proof_of_Alternate_Deposit_Confirmed   VARCHAR(255)
+   ,Total_Due_at_Move_In                   NUMBER(21,2)
+   ,Move_In_Requirements_Met               BOOLEAN
+   ,Move_In_Date                           DATE
+    -- End New Fields
+
    -- ETL metadata
    ,etl_inserted_date                       TIMESTAMP_NTZ(9)    NOT NULL
    ,etl_inserted_by                         VARCHAR(100)        NOT NULL

@@ -37,12 +37,9 @@ SELECT sp.id                                      AS "Id"
       ,IFF(NULLIF(yp.Listing_Agent, '') IS NULL, '#N/A', yp.Listing_Agent)            AS "Listing_Agent__c"
       ,sp.Short_URL_Application_Link__c           AS "Short_URL_Application_Link__c"
       ,sp.Short_URL_Rently_Marketing_Link__c      AS "Short_URL_Rently_Marketing_Link__c"
-      -- Start New Fields
       ,yp.Findigs_Application_Link                AS "Findigs_Application_Link__c"
       ,sp.Short_URL_Findigs_Application_Link__c   AS "Short_URL_Findigs_Application_Link__c"
       ,yp.Property_Sale_Date                      AS "Property_Sale_Date__c"
-      -- End New Fields
-      -- Start New Fields 2
       ,yp.Homes                                   AS "Homes__c"
       ,yp.Community_Deal_Name                     AS "Community_Deal_Name__c"
       ,yp.Fenced_In_Yard                          AS "Fenced_In_Yard__c"
@@ -57,7 +54,14 @@ SELECT sp.id                                      AS "Id"
       ,sp.Acquisition_Status__c                   AS "Acquisition_Status__c"
       ,sp.Days_Ready__c                           AS "Days_Ready__c"
       ,sp.Reserved_Group__c                       AS "Reserved_Group__c"
-      -- End New Fields 2
+      -- Begin New Fields 
+      ,yp.Leasing_Cycle_Start_Date                AS "Leasing_Cycle_Start_Date__c"
+      ,yp.Construction_Certified_Date             AS "Construction_Certified_Date__c"
+      ,yp.Marketing_Certified_Date                AS "Marketing_Certified_Date__c"
+      ,yp.Last_Rent_Change_Date                   AS "Last_Rent_Change_Date__c"
+      ,yp.Is_Occupied_Waitlist                    AS "Is_Occupied_Waitlist__c"
+      ,yp.Is_Vacant_Waitlist                      AS "Is_Vacant_Waitlist__c"
+      -- End New Fields
       ,CONCAT(NULLIF(yp.Address,''),' ',NULLIF(yp.city,''),' ',NULLIF(yp.state,''),' ',NULLIF(yp.zip,''))   AS "Name"
       ,yp.etl_inserted_date 
   FROM dv.link_yardi_property AS yp 

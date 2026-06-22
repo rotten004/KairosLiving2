@@ -98,6 +98,7 @@ SELECT sca.id                                                   AS "Id"
       ,lca.PMS_Applicant_ID                                     AS "pms_applicant_id__c"
       ,lca.PMS_Application_URL                                  AS "pms_application_url__c"
       ,lca.Findigs_Group_ID                                     AS "findigs_group_id__c"
+      ,lca.Findigs_Applicant_ID                                 AS "findigs_applicant_id__c"
       
       -- Yardi Fields (from LINK)
       ,lca.Yardi_Prospect_Code                                  AS "Yardi_Prospect_Code__c"
@@ -136,15 +137,18 @@ SELECT sca.id                                                   AS "Id"
       ,lca.etl_inserted_date
   
   FROM DV.LINK_CONTACT_APPLICANT AS lca 
-  LEFT JOIN SALESFORCE.CONTACT_APPLICANT AS sca 
-    ON sca.pms_applicant_id__c = lca.PMS_Applicant_ID AND sca.is_current = TRUE
+  LEFT JOIN SALESFORCE.CONTACT_APPLICANT AS sca
+    ON (
+      (sca.findigs_applicant_id__c IS NOT NULL AND sca.findigs_applicant_id__c = lca.Findigs_Applicant_ID)
+      OR (sca.findigs_applicant_id__c IS NULL AND sca.pms_applicant_id__c = lca.PMS_Applicant_ID)
+    ) AND sca.is_current = TRUE
 ---------------------------------------------------------------------------------
 -- FOR TESTING ONLY - FILTER BY STATE --
 ---------------------------------------------------------------------------------
 -- WHERE lca.Unit_State = 'FL'
 -- FOR TESTING ONLY - FILTER BY STATE --
 
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY lca.PMS_Applicant_ID ORDER BY lca.etl_inserted_date DESC) = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY lca.Findigs_Applicant_ID ORDER BY lca.etl_inserted_date DESC) = 1
 ;
 
 /*ROLLBACK*/

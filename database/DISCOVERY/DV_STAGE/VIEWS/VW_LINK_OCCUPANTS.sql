@@ -38,7 +38,7 @@ SELECT
       ,pto.findigs_group_id                                        AS Findigs_Group_ID
 
       -- ETL metadata
-      ,o.ETL_INSERTED_DTM                                          AS Greatest_ETL_Inserted_Date
+      ,o.DTLASTMODIFIED                                             AS Greatest_ETL_Inserted_Date
       ,CURRENT_USER()                                              AS ETL_Inserted_By
 
   FROM RAW_YARDI.PROSPECT o

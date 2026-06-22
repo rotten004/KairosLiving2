@@ -50,12 +50,9 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_YARDI_PROPERTY (
     ,Rently_Marketing_Link__c               VARCHAR
     ,YardiGeoloc__Latitude__s               VARCHAR
     ,YardiGeoloc__Longitude__s              VARCHAR
-    -- Begin New Fields
     ,Findigs_Application_Link__c            VARCHAR
     ,Short_URL_Findigs_Application_Link__c  VARCHAR
     ,Property_Sale_Date__c                  TIMESTAMP_NTZ(9)
-    -- End New Fields
-    -- Begin New Fields 2
     ,Acquisition_Status__c                  VARCHAR
     ,Days_Ready__c                          NUMBER(18,0)
     ,Reserved_Group__c                      VARCHAR(50)
@@ -66,10 +63,20 @@ CREATE OR REPLACE TABLE STAGE.SALESFORCE_YARDI_PROPERTY (
     ,Major_Pest_Issues__c                   BOOLEAN
     ,Active_Groups_Count__c                 NUMBER(18,0)
     ,Installed_Device_Smart_Lock__c         VARCHAR
-    ,Leasing_Requirements__c               VARCHAR
+    ,Leasing_Requirements__c                VARCHAR
     ,On_Hold__c                             BOOLEAN
     ,Hold_Reasons__c                        VARCHAR
-    -- End New Fields 2
+    -- Begin New Fields
+    ,Leasing_Cycle_Start_Date__c            TIMESTAMP_NTZ(9)
+    ,Marketing_L1_Completed_Date__c         TIMESTAMP_NTZ(9)
+    ,Days_In_Marketing__c                   NUMBER(18,0)
+    ,Marketing_Certified_Date__c            TIMESTAMP_NTZ(9)
+    ,Construction_Certified_Date__c         TIMESTAMP_NTZ(9)
+    ,Last_Rent_Change_Date__c               TIMESTAMP_NTZ(9)
+    ,Is_Occupied_Waitlist__c                BOOLEAN
+    ,Is_Vacant_Waitlist__c                  BOOLEAN
+     -- End New Fields
+    -- End New Fields 
 
 	,ETL_INSERTED_DATE                      TIMESTAMP_NTZ(9)    NOT NULL 
 	,ETL_INSERTED_BY                        VARCHAR(100)        NOT NULL 

@@ -90,12 +90,12 @@ SELECT
       ,grp.GROUP_STATUS                                             AS Group_Status
       ,grp.GROUP_WORKFLOW_STATUS                                    AS Group_Workflow_Status
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_WORKFLOW_STATUS_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_WORKFLOW_STATUS_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Workflow_Status_At
       ,grp.GROUP_REVIEW_URL                                         AS Group_Review_URL
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.LAST_GROUP_CHAT_MESSAGE_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.LAST_GROUP_CHAT_MESSAGE_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Last_Group_Chat_Message_At
       ,grp.GROUP_DECLINE_REASONS                                    AS Group_Decline_Reasons
@@ -115,35 +115,35 @@ SELECT
       ,grp.GROUP_ASSIGNEE_INITIAL_NAME                              AS Group_Assignee_Initial_Name
       ,grp.GROUP_ASSIGNEE_INITIAL_EMAIL                             AS Group_Assignee_Initial_Email
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_ASSIGNED_INITIAL_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_ASSIGNED_INITIAL_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Assigned_Initial_At
       ,grp.GROUP_ASSIGNEE_LATEST_NAME                               AS Group_Assignee_Latest_Name
       ,grp.GROUP_ASSIGNEE_LATEST_EMAIL                              AS Group_Assignee_Latest_Email
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_ASSIGNED_LATEST_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_ASSIGNED_LATEST_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Assigned_Latest_At
 
       -- Time metrics from Findigs
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_SUBMITTED_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_SUBMITTED_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Submitted_At
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_PENDING_REVIEW_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_PENDING_REVIEW_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Pending_Review_At
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_LAST_CONVERTED_TO_TENANT_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_LAST_CONVERTED_TO_TENANT_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Last_Converted_To_Tenant_At
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_DECISIONED_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_DECISIONED_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Decisioned_At
       ,TO_CHAR(
-        CONVERT_TIMEZONE('America/Chicago', 'UTC', grp.GROUP_CREATED_AT::TIMESTAMP_NTZ),
+        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_CREATED_AT::TIMESTAMP_NTZ),
         'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
         )                                                           AS Group_Created_At
       ,grp.TIME_TAGGING_HOURS                                       AS Time_Tagging_Hours
@@ -155,53 +155,61 @@ SELECT
       ,grp.WORKING_TIME_TOTAL_PROCESS_HOURS                         AS Working_Time_Total_Process_Hours
 
       -- Adding Prospect Code
-      ,pc.pms_applicant_id                                           AS PMS_Applicant_ID
+      ,pc.pms_applicant_id                                          AS PMS_Applicant_ID
 
       -- Fields from KL_PROSPECT (using parent record if hparent > 0, otherwise child record)
-      ,rp.HPROSPECT                                                  AS KL_Prospect_HProspect
-      ,rp.PROSPECT_ID                                                AS KL_Prospect_ID
-      ,rp.FIRST_NAME                                                 AS KL_Prospect_First_Name
-      ,rp.LAST_NAME                                                  AS KL_Prospect_Last_Name
-      ,rp.EMAIL                                                      AS KL_Prospect_Email
-      ,rp.CELL                                                       AS KL_Prospect_Cell
-      ,rp.PROSPECT_STATUS                                            AS KL_Prospect_Status
-      ,rp.APPLICATION_DATE                                           AS KL_Prospect_Application_Date
-      ,rp.APPROVED_DATE                                              AS KL_Prospect_Approved_Date
-      ,rp.DENIED_DATE                                                AS KL_Prospect_Denied_Date
-      ,rp.CANCELED_DATE                                              AS KL_Prospect_Canceled_Date
-      ,rp.HPARENT                                                    AS KL_Prospect_HParent
-      ,rp.HAS_PARENT                                                 AS KL_Prospect_Has_Parent
+      ,rp.HPROSPECT                                                 AS KL_Prospect_HProspect
+      ,rp.PROSPECT_ID                                               AS KL_Prospect_ID
+      ,rp.FIRST_NAME                                                AS KL_Prospect_First_Name
+      ,rp.LAST_NAME                                                 AS KL_Prospect_Last_Name
+      ,rp.EMAIL                                                     AS KL_Prospect_Email
+      ,rp.CELL                                                      AS KL_Prospect_Cell
+      ,rp.PROSPECT_STATUS                                           AS KL_Prospect_Status
+      ,rp.APPLICATION_DATE                                          AS KL_Prospect_Application_Date
+      ,rp.APPROVED_DATE                                             AS KL_Prospect_Approved_Date
+      ,rp.DENIED_DATE                                               AS KL_Prospect_Denied_Date
+      ,rp.CANCELED_DATE                                             AS KL_Prospect_Canceled_Date
+      ,rp.HPARENT                                                   AS KL_Prospect_HParent
+      ,rp.HAS_PARENT                                                AS KL_Prospect_Has_Parent
       
       -- Tenant payment data from KL_TRANSACTIONS_RECEIPTS
-      ,t.Resident_Status                                             AS Resident_Status
-      ,tp.TOTAL_AMOUNT_PAID                                          AS Payment_Made
-      ,mb.property_hold_fee                                          AS Move_In_Amount_Due
-      ,t.lease_sign_date                                             AS Lease_Signed
+      ,t.Resident_Status                                            AS Resident_Status
+      ,tp.TOTAL_AMOUNT_PAID                                         AS Payment_Made
+      ,mb.property_hold_fee                                         AS Move_In_Amount_Due
+      ,t.lease_sign_date                                            AS Lease_Signed
 
       -- Adding Stage, derived field
       ,CASE WHEN grp.group_workflow_status in ('RCA - Pending Review','Existing Resident') 
                                                                      THEN 'Existing Resident'
             WHEN t.Resident_Status in ('Future','Current','Notice','Eviction','Past') 
-                AND (tp.TOTAL_AMOUNT_PAID >= mb.property_hold_fee or tp.total_amount_paid >= 1500)
-                                                                     THEN 'Won'
+                AND (tp.TOTAL_AMOUNT_PAID >= FLOOR(mb.property_hold_fee) or tp.total_amount_paid >= 1500)
+                                                                    THEN 'Won'
             WHEN grp.group_status in ('submitted') OR
               (grp.group_status in ('pending_review') AND grp.group_workflow_status in ('Eviction Report Pending', 'Offer Letter Verification', 'Criminal Report Pending','Request Documents','Escalate','Underwriting in Progress','Manual Offer Letter Verification','Waiting for Co-Applicant','Credit Report Pending','Housing History Pending'))  
-                                                                     THEN 'Decision Assist Review'
+                                                                    THEN 'Decision Assist Review'
             WHEN grp.group_workflow_status in ('Kairos Living - QA', 'Property Manager QA', 'KL Pending Review') 
-                AND grp.group_status in ('pending_review')           THEN 'Kairos QA'
+                AND grp.group_status in ('pending_review')          THEN 'Kairos QA'
             WHEN grp.group_status like 'declined' 
-                AND grp.group_workflow_status like 'Completed%'      THEN 'Declined'
+                AND grp.group_workflow_status like 'Completed%'     THEN 'Declined'
             WHEN rp.prospect_status in ('Approved','Resident') 
                 AND t.Resident_Status in ('Applicant','Future') 
-                AND (tp.TOTAL_AMOUNT_PAID < mb.property_hold_fee or tp.total_amount_paid is null)      THEN 'Lease Execution'
+                AND (tp.TOTAL_AMOUNT_PAID < mb.property_hold_fee or tp.total_amount_paid is null)      
+                                                                    THEN 'Lease Execution'
             WHEN grp.group_status like 'approved' 
-                OR (grp.group_status like 'pending_review' AND grp.group_workflow_status in ('Pre-Approved: Cross-Sell','Completed - Voucher Review','Pending Lease Details','RFTA - Pending','RFTA - Sent'))                           THEN 'Approved'            
+                OR (grp.group_status like 'pending_review' AND grp.group_workflow_status in ('Pre-Approved: Cross-Sell','Completed - Voucher Review','Pending Lease Details','RFTA - Pending','RFTA - Sent'))                          
+                                                                    THEN 'Pre-Approved'            
             WHEN rp.prospect_status in ('Canceled','Canceled Guest')
                 OR t.Resident_Status = 'Canceled' 
-                or grp.group_status = 'canceled'                     THEN 'Canceled'
+                or grp.group_status = 'canceled'                    THEN 'Canceled'
             ELSE 'Application Started' END        AS OppStage -- this will be derived in the next iteration, but need to add it here to avoid breaking downstream dependencies
 
-      ,sfyp.ID                                                      AS Desired_Property
+      ,CASE
+          WHEN rp.PROSPECT_STATUS IN ('Approved','Resident')
+            THEN sfyp_yardi.ID
+          WHEN sf_oa.STAGENAME IN ('Lease Execution','Approved')
+            THEN sf_oa.DESIRED_PROPERTY__c
+          ELSE sfyp.ID
+       END                                                             AS Desired_Property
 
       -- Approval Amount: parsed from Group_Comments, format "Approved Up To: $5,153"
       ,TRY_TO_NUMBER(
@@ -209,9 +217,23 @@ SELECT
           REGEXP_SUBSTR(grp.GROUP_COMMENTS, 'Approved Up To:\\s*\\$([0-9,]+(\\.[0-9]+)?)', 1, 1, 'e', 1),
           ',', ''
         ), 21, 2
-       )                                                            AS Approval_Amount
+       )                                                             AS Approval_Amount
 
       ,IFF(CONTAINS(grp.GROUP_COMMENTS, 'Section 8 Voucher Application'), 'Subsidy', 'Market') AS Applicant_Type
+
+      -- Begin New Fields
+      ,lbmi.atlernatedeposit                                                                          AS Bond
+      ,CASE WHEN lbmi.utilitiesdt IS NULL THEN CONCAT('No - ', lbmi.utilities) ELSE 'Yes' END        AS Proof_of_Utilities_Recorded
+      ,CASE WHEN lbmi.alternativedepositdt IS NULL THEN CONCAT('No - ', lbmi.atlernatedeposit) ELSE 'Yes' END
+                                                                                                      AS Proof_of_Alternate_Deposit_Confirmed
+      ,mb.Total_Charges                                                                               AS Total_Due_at_Move_In
+      ,IFF(
+          lbmi.utilitiesdt IS NOT NULL
+          AND NVL(mb.Balance, 0) <= 0
+          AND (t.DEPOSIT_TYPE = 'Traditional' OR (t.DEPOSIT_TYPE <> 'Traditional' AND lbmi.alternativedepositdt IS NOT NULL))
+        , TRUE, FALSE)                                                                                AS Move_In_Requirements_Met
+      ,CASE WHEN t.istatus in (0,2) THEN t.move_in_date ELSE NULL END AS Move_In_Date
+      -- End New Fields
 
       -- ETL metadata
       ,GREATEST(NVL(grp.Group_Workflow_Status_At,'1900-01-01 00:00:00.000') -- this will cause problems, because Findigs is full refresh each time. Need to identify deltas somewhere.
@@ -242,7 +264,13 @@ SELECT
     ON rp.HPROSPECT = mb.HPROSPECT
   LEFT JOIN SALESFORCE.YARDI_PROPERTY sfyp
     ON UPPER(LEFT(grp.PMS_UNIT_ID, 8)) = UPPER(sfyp.Yardi_Property_Code__c)
-   AND sfyp.IS_CURRENT = TRUE
+    AND sfyp.IS_CURRENT = TRUE
+  LEFT JOIN RAW_YARDI.Property                               AS yardi_prop   ON yardi_prop.hmy = t.HPROPERTY
+  LEFT JOIN SALESFORCE.YARDI_PROPERTY                        AS sfyp_yardi   ON UPPER(sfyp_yardi.Yardi_Property_Code__c) = UPPER(yardi_prop.sCode)
+                                                                              AND sfyp_yardi.IS_CURRENT = TRUE
+  LEFT JOIN SALESFORCE.OPPORTUNITY_APPLICANT                 AS sf_oa        ON sf_oa.FINDIGS_GROUP_ID__c = grp.FINDIGS_GROUP_ID
+                                                                              AND sf_oa.IS_CURRENT = TRUE
+  LEFT JOIN RAW_YARDI.LEASEBUT_MOVEIN                        AS lbmi         ON lbmi.hcode = t.HTENANT
 
   -- for testing only
   -- WHERE grp.unit_state = 'FL'

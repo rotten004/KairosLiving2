@@ -21,6 +21,7 @@ SELECT spa.ID                                                    AS "Id"
       AND spa.OPPORTUNITY__c = pa.Opportunity_ID
       AND spa.IS_CURRENT = TRUE
   WHERE pa.opportunity_id IS NOT NULL
+    AND spa.ID IS NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY pa.Pet_HMY ORDER BY pa.etl_inserted_date DESC) = 1
 ;
 
