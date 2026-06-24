@@ -49,6 +49,7 @@ property AS (
         SQUARE_FEET,
         BEDROOMS,
         BATHROOMS,
+        PROPERTY_TYPE,
         YARDI_URL,
         UPPER(TRIM(ADDRESS))  AS ADDRESS_NORM,
         UPPER(TRIM(ZIP_CODE)) AS ZIP_NORM
@@ -97,6 +98,10 @@ zillow AS (
     LEFT JOIN property_by_address p
         ON UPPER(TRIM(z.ADDRESSSTREET))  = p.ADDRESS_NORM
        AND UPPER(TRIM(z.ADDRESSZIPCODE)) = p.ZIP_NORM
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY z.ZPID, z.ETL_INSERTED_DTM, z.ZESTIMATE, z.RENTZESTIMATE, z.UNFORMATTEDPRICE
+        ORDER BY z.ETL_INSERTED_DTM
+    ) = 1
 ),
 
 -- 2. RENT CHANGE HISTORY
@@ -110,7 +115,7 @@ rent_change AS (
         rc.START_DATE                                 AS EVENT_HISTORY_DTM,
         'INTERNAL'                                    AS PROPERTY_SOURCE,
         p.YARDI_URL                                   AS URL,
-        NULL                                          AS HOME_TYPE,
+        p.PROPERTY_TYPE                               AS HOME_TYPE,
         NULL                                          AS HOME_STATUS,
         p.BEDROOMS,
         p.BATHROOMS,
@@ -133,6 +138,10 @@ rent_change AS (
     INNER JOIN property p
         ON p.PROPERTY_ID         = rc.HPROPERTY
        AND p.YARDI_PROPERTY_CODE = rc.YARDI_ID
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY p.YARDI_PROPERTY_CODE, rc.START_DATE, rc.RENT
+        ORDER BY rc.START_DATE
+    ) = 1
 ),
 
 -- 3. VALUATIONS (join on PROPERTY_ID = HCODE)
@@ -146,7 +155,7 @@ valuation AS (
         v.VALUATIONDT                                 AS EVENT_HISTORY_DTM,
         'INTERNAL'                                    AS PROPERTY_SOURCE,
         p.YARDI_URL                                   AS URL,
-        NULL                                          AS HOME_TYPE,
+        p.PROPERTY_TYPE                               AS HOME_TYPE,
         NULL                                          AS HOME_STATUS,
         p.BEDROOMS,
         p.BATHROOMS,
@@ -168,6 +177,10 @@ valuation AS (
     FROM RAW_YARDI.PROPBUT_VALUATIONS v
     INNER JOIN property p
         ON p.PROPERTY_ID = v.HCODE
+        QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY p.PROPERTY_ID, v.VALUATIONDT, v.ASISVALUE
+        ORDER BY v.VALUATIONDT
+    ) = 1
 ),
 
 -- 4. OCCUPANCY EVENTS
@@ -181,7 +194,7 @@ occupancy AS (
         o.EVENT_START_DATE                            AS EVENT_HISTORY_DTM,
         'INTERNAL'                                    AS PROPERTY_SOURCE,
         p.YARDI_URL                                   AS URL,
-        NULL                                          AS HOME_TYPE,
+        p.PROPERTY_TYPE                               AS HOME_TYPE,
         o.PROPERTY_STATUS                             AS HOME_STATUS,
         p.BEDROOMS,
         p.BATHROOMS,
@@ -203,6 +216,10 @@ occupancy AS (
     FROM DATAHUB_ETL.VW_PROPERTY_OCCUPANCY o
     LEFT JOIN property p
         ON p.PROPERTY_ID = o.PROPERTY_ID
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY o.PROPERTY_ID, o.EVENT, o.EVENT_START_DATE, o.BASE_RENT, o.TOTAL_RENT
+        ORDER BY o.EVENT_START_DATE
+    ) = 1
 ),
 
 -- 5. UNION ALL SOURCES
@@ -215,7 +232,7 @@ unioned AS (
 
 -- 6. FINAL: rank earliest -> latest events
 SELECT
-    HASH(YARDI_PROPERTY_CODE, ZPID, PROPERTY_EVENT_HISTORY, EVENT_HISTORY_DTM) AS PROPERTY_COMPS_KEY,
+    HASH(YARDI_PROPERTY_CODE, ZPID, PROPERTY_EVENT_HISTORY, EVENT_HISTORY_DTM, KL_BASE_RENT, KL_TOTAL_RENT, KL_MARKETED_RENT, KL_VALUATION, ZESTIMATE, ZILLOW_MARKETED_RENT, RENT_ZESTIMATE) AS PROPERTY_COMPS_KEY,
     PROPERTY_KEY,
     PROPERTY_ID,
     YARDI_PROPERTY_CODE,
@@ -251,9 +268,21 @@ FROM unioned
 
 --filter out properties with missing critical fields
 WHERE 
-    (BEDROOMS IS NOT NULL
+    (
+    BEDROOMS IS NOT NULL
     AND BATHROOMS IS NOT NULL
-    AND SQUARE_FEET IS NOT NULL)
+    AND SQUARE_FEET IS NOT NULL
+    AND (EVENT_HISTORY_DTM <= CURRENT_TIMESTAMP() OR KL_BASE_RENT != 0)
+    AND (
+          Zestimate IS NOT NULL 
+          OR KL_VALUATION IS NOT NULL 
+          OR RENT_ZESTIMATE IS NOT NULL 
+          OR ZILLOW_MARKETED_RENT IS NOT NULL 
+          OR KL_MARKETED_RENT IS NOT NULL
+          OR KL_BASE_RENT IS NOT NULL
+          OR KL_TOTAL_RENT IS NOT NULL
+          )
+    )
 ORDER BY ADDRESS, EVENT_HISTORY_RANK;
 
 /*ROLLBACK*/
