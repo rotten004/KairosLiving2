@@ -82,11 +82,11 @@ SELECT
     p.COMMUNITY_SUBDIVISION,
 
     CASE
-        WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing')
+        WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing', 'Stabilized In Repair')
              AND rul.READY_DATE <= CURRENT_DATE()
         THEN CONCAT(rp.URL, '&btnTxt=ENTER%20PROPERTY%20YOURSELF&fromsearch=true')
 
-        WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing')
+        WHEN p.MASTER_STATUS IN ('Marketing', 'Stabilized Marketing', 'Stabilized In Repair')
         THEN CONCAT(rp.URL, '&btnTxt=ADD%20TO%20WAITING%20LIST&fromsearch=true')
     END AS TOUR_URL,
 
