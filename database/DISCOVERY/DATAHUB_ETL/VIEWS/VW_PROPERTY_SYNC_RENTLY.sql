@@ -234,7 +234,7 @@ END AS SPECIAL_OFFER_END_DATE,
                     'PER_ITEM', false,
                     'PRICE_TYPE', OBJECT_CONSTRUCT(
                         'TYPE', 'flat_fee',
-                        'PRICE', 9.99
+                        'PRICE', 11.99
                     ),
                     'FREQUENCY', 'monthly',
                     'REFUND', 'non_refundable',
