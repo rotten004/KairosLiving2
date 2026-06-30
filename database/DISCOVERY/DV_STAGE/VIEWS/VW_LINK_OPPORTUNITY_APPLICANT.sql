@@ -89,15 +89,9 @@ SELECT
       ,grp.GROUP_INTENT                                             AS Group_Intent
       ,grp.GROUP_STATUS                                             AS Group_Status
       ,grp.GROUP_WORKFLOW_STATUS                                    AS Group_Workflow_Status
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_WORKFLOW_STATUS_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Workflow_Status_At
+      ,grp.GROUP_WORKFLOW_STATUS_AT::TIMESTAMP_NTZ                   AS Group_Workflow_Status_At
       ,grp.GROUP_REVIEW_URL                                         AS Group_Review_URL
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.LAST_GROUP_CHAT_MESSAGE_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Last_Group_Chat_Message_At
+      ,grp.LAST_GROUP_CHAT_MESSAGE_AT::TIMESTAMP_NTZ               AS Last_Group_Chat_Message_At
       ,grp.GROUP_DECLINE_REASONS                                    AS Group_Decline_Reasons
       ,grp.GROUP_RECOMMENDATION                                     AS Group_Recommendation
       ,LEFT(grp.GROUP_COMMENTS, 5000)                               AS Group_Comments
@@ -114,38 +108,17 @@ SELECT
       -- Assignee information from Findigs
       ,grp.GROUP_ASSIGNEE_INITIAL_NAME                              AS Group_Assignee_Initial_Name
       ,grp.GROUP_ASSIGNEE_INITIAL_EMAIL                             AS Group_Assignee_Initial_Email
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_ASSIGNED_INITIAL_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Assigned_Initial_At
+      ,grp.GROUP_ASSIGNED_INITIAL_AT::TIMESTAMP_NTZ                  AS Group_Assigned_Initial_At
       ,grp.GROUP_ASSIGNEE_LATEST_NAME                               AS Group_Assignee_Latest_Name
       ,grp.GROUP_ASSIGNEE_LATEST_EMAIL                              AS Group_Assignee_Latest_Email
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_ASSIGNED_LATEST_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Assigned_Latest_At
+      ,grp.GROUP_ASSIGNED_LATEST_AT::TIMESTAMP_NTZ                 AS Group_Assigned_Latest_At
 
       -- Time metrics from Findigs
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_SUBMITTED_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Submitted_At
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_PENDING_REVIEW_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Pending_Review_At
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_LAST_CONVERTED_TO_TENANT_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Last_Converted_To_Tenant_At
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_DECISIONED_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Decisioned_At
-      ,TO_CHAR(
-        CONVERT_TIMEZONE('UTC', 'America/Chicago', grp.GROUP_CREATED_AT::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"'
-        )                                                           AS Group_Created_At
+      ,grp.GROUP_SUBMITTED_AT::TIMESTAMP_NTZ                         AS Group_Submitted_At
+      ,grp.GROUP_PENDING_REVIEW_AT::TIMESTAMP_NTZ                   AS Group_Pending_Review_At
+      ,grp.GROUP_LAST_CONVERTED_TO_TENANT_AT::TIMESTAMP_NTZ        AS Group_Last_Converted_To_Tenant_At
+      ,grp.GROUP_DECISIONED_AT::TIMESTAMP_NTZ                       AS Group_Decisioned_At
+      ,grp.GROUP_CREATED_AT::TIMESTAMP_NTZ                          AS Group_Created_At
       ,grp.TIME_TAGGING_HOURS                                       AS Time_Tagging_Hours
       ,grp.TIME_TO_DECISION_HOURS                                   AS Time_To_Decision_Hours
       ,grp.TIME_TOTAL_PROCESS_HOURS                                 AS Time_Total_Process_Hours
@@ -175,7 +148,7 @@ SELECT
       -- Tenant payment data from KL_TRANSACTIONS_RECEIPTS
       ,t.Resident_Status                                            AS Resident_Status
       ,tp.TOTAL_AMOUNT_PAID                                         AS Payment_Made
-      ,mb.property_hold_fee                                         AS Move_In_Amount_Due
+      ,FLOOR(mb.property_hold_fee)                                  AS Move_In_Amount_Due
       ,t.lease_sign_date                                            AS Lease_Signed
 
       -- Adding Stage, derived field
@@ -195,12 +168,16 @@ SELECT
                 AND t.Resident_Status in ('Applicant','Future') 
                 AND (tp.TOTAL_AMOUNT_PAID < mb.property_hold_fee or tp.total_amount_paid is null)      
                                                                     THEN 'Lease Execution'
-            WHEN grp.group_status like 'approved' 
-                OR (grp.group_status like 'pending_review' AND grp.group_workflow_status in ('Pre-Approved: Cross-Sell','Completed - Voucher Review','Pending Lease Details','RFTA - Pending','RFTA - Sent'))                          
+            WHEN grp.GROUP_SUBMITTED_AT < DATEADD(day, -30, CURRENT_DATE)
+                                                                    THEN 'Canceled'
+            WHEN grp.group_status like 'approved'
+                OR (grp.group_status like 'pending_review' AND grp.group_workflow_status in ('Pre-Approved: Cross-Sell','Completed - Voucher Review','Pending Lease Details','RFTA - Pending','RFTA - Sent'))
                                                                     THEN 'Pre-Approved'            
             WHEN rp.prospect_status in ('Canceled','Canceled Guest')
-                OR t.Resident_Status = 'Canceled' 
+                OR t.Resident_Status = 'Canceled'
                 or grp.group_status = 'canceled'                    THEN 'Canceled'
+            WHEN grp.GROUP_CREATED_AT < DATEADD(day, -5, CURRENT_DATE)
+                                                                    THEN 'Canceled'
             ELSE 'Application Started' END        AS OppStage -- this will be derived in the next iteration, but need to add it here to avoid breaking downstream dependencies
 
       ,CASE
@@ -248,6 +225,9 @@ SELECT
                -- Add more for Tenant table so we can detect payments and signatures
                ,NVL(rp.PROSPECT_MODIFIED_DATE,'1900-01-01 00:00:00.000')
                ,NVL(tp.LAST_PAYMENT_DATE,'1900-01-01 00:00:00.000')
+               -- Force refresh when Move_In_Date is within 5 days so Salesforce automation criteria stay current
+               ,IFF(t.istatus IN (0,2) AND t.move_in_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 5,
+                    CURRENT_TIMESTAMP::TIMESTAMP_NTZ, '1900-01-01 00:00:00.000'::TIMESTAMP_NTZ)
                 )::TIMESTAMP_NTZ(9)                                 AS Greatest_ETL_Inserted_Date
       ,CURRENT_USER()                                               AS ETL_Inserted_By
 

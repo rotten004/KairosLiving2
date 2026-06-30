@@ -189,6 +189,7 @@ SELECT UTILITY.FN_BUILD_ADDRESS_ID(kl_prop.address, NULL, kl_prop.city, kl_prop.
                ,NVL(tent.dtlastmodified,'1900-01-01 00:00:00.000')
                ,NVL(marketingaudit.dtLastModified,'1900-01-01 00:00:00.000')
                ,NVL(holdaudit.dtLastModified,'1900-01-01 00:00:00.000')
+               ,NVL(last_rent_change.LAST_RENT_CHANGE_DATE,'1900-01-01 00:00:00.000')
                 )::TIMESTAMP_NTZ(9)                 AS greatest_etl_inserted_date
       ,CURRENT_USER()                               AS etl_inserted_by
   FROM raw_yardi.Property                           AS prop

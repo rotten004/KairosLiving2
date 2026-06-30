@@ -48,13 +48,9 @@ SELECT soa.id                                             AS "Id"
       ,oa.Group_Intent                                    AS "Group_Intent__c"
       ,oa.Group_Status                                    AS "Group_Status__c"
       ,oa.Group_Workflow_Status                           AS "Group_Workflow_Status__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Workflow_Status_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Workflow_Status_At__c"
+      ,TO_VARCHAR(oa.Group_Workflow_Status_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Workflow_Status_At__c"
       ,oa.Group_Review_URL                                AS "Group_Review_URL__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Last_Group_Chat_Message_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Last_Group_Chat_Message_At__c"
+      ,TO_VARCHAR(oa.Last_Group_Chat_Message_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Last_Group_Chat_Message_At__c"
       ,oa.Group_Decline_Reasons                           AS "Group_Decline_Reasons__c"
       ,oa.Group_Recommendation                            AS "Group_Recommendation__c"
       ,oa.Group_Comments                                  AS "Group_Comments__c"
@@ -71,31 +67,17 @@ SELECT soa.id                                             AS "Id"
       -- Assignee information from Findigs
       ,oa.Group_Assignee_Initial_Name                     AS "Group_Assignee_Initial_Name__c"
       ,oa.Group_Assignee_Initial_Email                    AS "Group_Assignee_Initial_Email__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Assigned_Initial_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Assigned_Initial_At__c"
+      ,TO_VARCHAR(oa.Group_Assigned_Initial_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Assigned_Initial_At__c"
       ,oa.Group_Assignee_Latest_Name                      AS "Group_Assignee_Latest_Name__c"
       ,oa.Group_Assignee_Latest_Email                     AS "Group_Assignee_Latest_Email__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Assigned_Latest_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Assigned_Latest_At__c"
+      ,TO_VARCHAR(oa.Group_Assigned_Latest_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Assigned_Latest_At__c"
       
       -- Time metrics from Findigs
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Submitted_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Submitted_At__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Pending_Review_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Pending_Review_At__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Last_Converted_To_Tenant_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Last_Converted_To_Tenant_At__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Decisioned_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Decisioned_At__c"
-      ,TO_VARCHAR(
-        CONVERT_TIMEZONE('America/Chicago','UTC',oa.Group_Created_At::TIMESTAMP_NTZ),
-        'YYYY-MM-DD"T"HH24:MI:SS".000Z"')                 AS "Group_Created_At__c"
+      ,TO_VARCHAR(oa.Group_Submitted_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Submitted_At__c"
+      ,TO_VARCHAR(oa.Group_Pending_Review_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Pending_Review_At__c"
+      ,TO_VARCHAR(oa.Group_Last_Converted_To_Tenant_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Last_Converted_To_Tenant_At__c"
+      ,TO_VARCHAR(oa.Group_Decisioned_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Decisioned_At__c"
+      ,TO_VARCHAR(oa.Group_Created_At, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "Group_Created_At__c"
       ,oa.Time_Tagging_Hours                              AS "Time_Tagging_Hours__c"
       ,oa.Time_To_Decision_Hours                          AS "Time_To_Decision_Hours__c"
       ,oa.Time_Total_Process_Hours                        AS "Time_Total_Process_Hours__c"

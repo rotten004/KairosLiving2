@@ -8,7 +8,7 @@ SELECT so.ID                                                     AS "Id"
       ,oa.Last_Name                                              AS "Last_Name__c"
       ,oa.Relationship                                           AS "Relationship__c"
       ,oa.Occupant_Type                                          AS "Occupant_Type__c"
-      ,oa.Date_of_Birth                                          AS "Date_of_Birth__c"
+      ,TO_VARCHAR(oa.Date_of_Birth, 'YYYY-MM-DD')                AS "Date_of_Birth__c"
       ,oa.Cell_Phone                                             AS "Cell_Phone__c"
       ,oa.Email                                                  AS "Email__c"
       ,CASE WHEN oa.Lessee = 0 THEN true
@@ -21,6 +21,8 @@ SELECT so.ID                                                     AS "Id"
   LEFT JOIN SALESFORCE.OCCUPANTS AS so
     ON so.PRIMARY_PROSPECT_CODE__C = oa.Primary_Prospect_Code
    AND so.OPPORTUNITY__C = oa.Opportunity_ID
+   AND so.FIRST_NAME__C = oa.First_Name
+   AND so.LAST_NAME__C = oa.Last_Name
    AND so.IS_CURRENT = TRUE
   WHERE oa.Opportunity_ID IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY oa.Occupant_HMY ORDER BY oa.etl_inserted_date DESC) = 1
