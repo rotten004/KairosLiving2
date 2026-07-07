@@ -41,4 +41,7 @@
 
 #################################################################
 ## image issue fix
-database/DISCOVERY/RAW_RENTLY/VIEWS/VW_URL_LISTINGS.sql
+## database/DISCOVERY/RAW_RENTLY/VIEWS/VW_URL_LISTINGS.sql
+
+## Lead update
+database/DISCOVERY/DATAHUB_ETL/VIEWS/VW_LEAD.sql
