@@ -40,9 +40,6 @@
 ## database/DISCOVERY/RAW_YARDI/TABLES/KL_GLDETAIL/001_CREATE_TABLE.sql
 
 #################################################################
-## image issue fix
-database/DISCOVERY/RAW_RENTLY/VIEWS/VW_URL_LISTINGS.sql
-
 
 ## Example to add Yardi table
  database/DISCOVERY/ETL_MGMT/TABLES/SOURCE_OBJECT_SELECTION/002_LOAD_TABLE_YARDI.sql
